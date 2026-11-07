@@ -21,8 +21,15 @@ from enum import Enum
 from fractions import Fraction
 from typing import Any
 
-from .certificate import Certificate, CertificateError, parse_certificate
-from .model import BERNSTEIN_Q, NUM_PARAMS, Problem, barrier, residual
+from .certificate import (
+    Certificate,
+    CertificateError,
+    Paving,
+    PavingLeaf,
+    PavingSplit,
+    parse_certificate,
+)
+from .model import BERNSTEIN_Q, NUM_PARAMS, Problem, barrier, q_poly, residual
 from .poly import Poly, sup_abs_bound
 from .rational import format_rational, parse_rational
 
@@ -33,7 +40,9 @@ __all__ = [
     "check_witness",
     "check_pair",
     "check_box",
+    "check_paving",
     "check_certificate",
+    "box_residual_bound",
 ]
 
 DEFAULT_DEPTH = 6
@@ -179,15 +188,40 @@ def check_pair(
     )
 
 
+class _CandidateCache:
+    """Per-candidate quantities that do not depend on the box (p'', p^3, sup |B_j p^3|)."""
+
+    def __init__(self, p: Poly, depth: int):
+        self.p = p
+        self.depth = depth
+        self.p2 = p.deriv(2)
+        self.p3 = p**3
+        self._sup_bj_p3: list[Fraction | None] = [None] * NUM_PARAMS
+
+    def sup_bj_p3(self, j: int) -> Fraction:
+        v = self._sup_bj_p3[j]
+        if v is None:
+            v = sup_abs_bound(BERNSTEIN_Q[j] * self.p3, self.depth)
+            self._sup_bj_p3[j] = v
+        return v
+
+    def residual(self, theta: Sequence[Fraction]) -> Poly:
+        return -self.p2 + q_poly(theta) * self.p3 - Poly.const(1)
+
+
 def box_residual_bound(
-    center: Sequence[Fraction], half_width: Sequence[Fraction], p: Poly, depth: int = DEFAULT_DEPTH
+    center: Sequence[Fraction],
+    half_width: Sequence[Fraction],
+    p: Poly,
+    depth: int = DEFAULT_DEPTH,
+    cache: _CandidateCache | None = None,
 ) -> Fraction:
     """Upper bound of sup_{x in [0,1], theta in center +- half_width} |r(x; theta)| (T3)."""
-    rho = sup_abs_bound(residual(p, center), depth)
-    p3 = p**3
-    for h, bj in zip(half_width, BERNSTEIN_Q, strict=True):
+    cc = cache if cache is not None else _CandidateCache(p, depth)
+    rho = sup_abs_bound(cc.residual(center), depth)
+    for j, h in enumerate(half_width):
         if h:
-            rho += h * sup_abs_bound(bj * p3, depth)
+            rho += h * cc.sup_bj_p3(j)
     return rho
 
 
@@ -240,6 +274,107 @@ def check_box(
     return undecided
 
 
+def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -> Report:
+    """Verify a SIVIA paving and its claim lower <= D_Q(y) <= upper (DESIGN.md section 6)."""
+    k = problem.target
+    for i, cand in enumerate(paving.candidates):
+        bc = _boundary_ok(cand)
+        if bc:
+            return _invalid(f"candidates[{i}]: {bc}")
+    caches: dict[int, _CandidateCache] = {}
+    counts = {"inside": 0, "outside": 0, "unresolved": 0}
+    inside_lo: Fraction | None = None
+    inside_hi: Fraction | None = None
+    outer_lo: Fraction | None = None
+    outer_hi: Fraction | None = None
+    undecided: list[str] = []
+    stack: list[tuple[PavingLeaf | PavingSplit, tuple[tuple[Fraction, Fraction], ...], str]] = [
+        (paving.root, problem.box, "paving")
+    ]
+    while stack:
+        node, box, where = stack.pop()
+        if isinstance(node, PavingSplit):
+            lo, hi = box[node.axis]
+            if not (lo < node.at < hi):
+                return _invalid(f"{where}: split point {_fmt(node.at)} not strictly inside "
+                                f"[{_fmt(lo)}, {_fmt(hi)}] on axis {node.axis}")
+            left = tuple((lo_, node.at) if j == node.axis else (lo_, hi_)
+                         for j, (lo_, hi_) in enumerate(box))
+            right = tuple((node.at, hi_) if j == node.axis else (lo_, hi_)
+                          for j, (lo_, hi_) in enumerate(box))
+            stack.append((node.right, right, f"{where}.children[1]"))
+            stack.append((node.left, left, f"{where}.children[0]"))
+            continue
+        counts[node.status] += 1
+        lo_k, hi_k = box[k]
+        if node.status in ("inside", "unresolved"):
+            outer_lo = lo_k if outer_lo is None else min(outer_lo, lo_k)
+            outer_hi = hi_k if outer_hi is None else max(outer_hi, hi_k)
+        if node.status == "inside":
+            inside_lo = lo_k if inside_lo is None else min(inside_lo, lo_k)
+            inside_hi = hi_k if inside_hi is None else max(inside_hi, hi_k)
+        if node.status == "unresolved":
+            continue
+        assert node.p is not None
+        cache = caches.get(node.p)
+        if cache is None:
+            cache = caches[node.p] = _CandidateCache(paving.candidates[node.p], depth)
+        center = tuple((lo + hi) / 2 for lo, hi in box)
+        half = tuple((hi - lo) / 2 for lo, hi in box)
+        rho = box_residual_bound(center, half, cache.p, depth, cache)
+        all_inside, outside, _ = _sensor_analysis(problem, cache.p, rho)
+        if node.status == "inside":
+            if outside:
+                return _invalid(f"{where}: labelled inside but proved disjoint from C_y")
+            if not all_inside:
+                undecided.append(where)
+        else:
+            if all_inside:
+                return _invalid(f"{where}: labelled outside but proved inside C_y")
+            if not outside:
+                undecided.append(where)
+
+    lower_cert = None if inside_lo is None else inside_hi - inside_lo
+    upper_cert = Fraction(0) if outer_lo is None else outer_hi - outer_lo
+    details: dict[str, Any] = {
+        "leaves": counts,
+        "target_index": k,
+        "certified_lower": None if lower_cert is None else _fmt(lower_cert),
+        "certified_upper": _fmt(upper_cert),
+        "claimed_lower": None if paving.lower is None else _fmt(paving.lower),
+        "claimed_upper": _fmt(paving.upper),
+        "compatible_set_empty": outer_lo is None,
+    }
+    if paving.lower is not None:
+        if lower_cert is None:
+            return Report(Verdict.INVALID, ("claim.lower needs at least one inside leaf",), details)
+        if paving.lower > lower_cert:
+            return Report(
+                Verdict.INVALID,
+                (f"claim.lower {_fmt(paving.lower)} exceeds the certified {_fmt(lower_cert)}",),
+                details,
+            )
+    if paving.upper < upper_cert:
+        return Report(
+            Verdict.INVALID,
+            (f"claim.upper {_fmt(paving.upper)} is below the certified {_fmt(upper_cert)}",),
+            details,
+        )
+    if undecided:
+        details["undecided_leaves"] = undecided[:20]
+        return Report(
+            Verdict.INCONCLUSIVE,
+            (f"{len(undecided)} labelled leaf/leaves could not be verified",),
+            details,
+        )
+    if outer_lo is None:
+        msg = "every leaf is outside: C_y is empty"
+    else:
+        lo_txt = "-" if lower_cert is None else _fmt(lower_cert)
+        msg = f"certified {lo_txt} <= D_Q(y) <= {_fmt(upper_cert)} for theta_{k}"
+    return Report(Verdict.VALID, (msg,), details)
+
+
 def check_certificate(cert: Certificate | dict, depth: int = DEFAULT_DEPTH) -> Report:
     """Check a parsed Certificate or a raw decoded-JSON dict."""
     if not isinstance(cert, Certificate):
@@ -254,6 +389,9 @@ def check_certificate(cert: Certificate | dict, depth: int = DEFAULT_DEPTH) -> R
         a, b = cert.witnesses
         assert cert.gap is not None
         return check_pair(cert.problem, (a.theta, a.p), (b.theta, b.p), cert.gap, depth)
+    if cert.kind == "paving":
+        assert cert.paving is not None
+        return check_paving(cert.problem, cert.paving, depth)
     assert cert.box is not None
     bx = cert.box
     return check_box(cert.problem, bx.center, bx.half_width, bx.p, bx.status, depth)
