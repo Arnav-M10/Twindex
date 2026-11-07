@@ -295,3 +295,20 @@ def test_pair_reasons_name_only_the_failing_witness():
     rep = check_pair(prob, ([0] * 4, bad), ([4] * 4, W), 0)
     assert rep.verdict is Verdict.INVALID
     assert len(rep.reasons) == 1 and rep.reasons[0].startswith("witness 1: p(0)")
+
+
+def test_oversized_rational_in_certificate_is_invalid_not_a_crash():
+    """Regression (Codex review): a 4301-digit epsilon raised a raw ValueError."""
+    d = _pair_dict()
+    d["problem"]["epsilon"] = "1" * 4301
+    with pytest.raises(CertificateError):
+        parse_certificate(d)
+    assert check_certificate(d).verdict is Verdict.INVALID
+
+
+def test_huge_exact_values_do_not_crash_reports():
+    d = _pair_dict()
+    d["problem"]["epsilon"] = "1e1000"  # absurdly loose but legal: everything is compatible
+    rep = check_certificate(d)
+    assert rep.verdict is Verdict.VALID
+    assert len(rep.details["witnesses"][0]["details"]["sensors"][0]["slack"]) > 1000

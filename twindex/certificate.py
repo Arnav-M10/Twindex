@@ -160,6 +160,21 @@ class Paving:
             raise CertificateError("claim bounds must be nonnegative")
         object.__setattr__(self, "upper", upper)
         object.__setattr__(self, "lower", lower)
+        # Same structural limits as the JSON path, plus candidate references.
+        nodes = 0
+        stack: list[tuple[PavingLeaf | PavingSplit, int]] = [(self.root, 0)]
+        while stack:
+            node, depth = stack.pop()
+            nodes += 1
+            if nodes > MAX_PAVING_NODES:
+                raise CertificateError(f"paving has more than {MAX_PAVING_NODES} nodes")
+            if depth > MAX_PAVING_DEPTH:
+                raise CertificateError(f"paving is deeper than {MAX_PAVING_DEPTH}")
+            if isinstance(node, PavingSplit):
+                stack.append((node.left, depth + 1))
+                stack.append((node.right, depth + 1))
+            elif node.p is not None and node.p >= len(cands):
+                raise CertificateError(f"leaf candidate index {node.p} is out of range")
 
 
 @dataclass(frozen=True)

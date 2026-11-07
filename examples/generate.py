@@ -3,6 +3,7 @@ from copy import deepcopy
 from fractions import Fraction
 from pathlib import Path
 
+from twindex.candidate import to_candidate
 from twindex.certificate import (
     dump_certificate,
     make_box_certificate,
@@ -12,6 +13,7 @@ from twindex.certificate import (
 from twindex.model import Problem
 from twindex.poly import Poly
 from twindex.search import find_pair, make_problem, sivia
+from twindex.solver import solve_bvp
 
 
 def generate():
@@ -33,6 +35,9 @@ def generate():
         "invalid_gap": invalid_gap,
         "invalid_bc": invalid_bc,
         "inconclusive": make_witness_certificate(main, [1000] * 4, p),
+        "witness_theta500": make_witness_certificate(
+            main, [500] * 4, Poly(to_candidate(solve_bvp([500] * 4, n=48)))
+        ),
         "box_inside": make_box_certificate(regression, [1] * 4, [1] * 4, p, "inside"),
         "box_outside": make_box_certificate(main, [2] * 4, [2] * 4, p, "outside"),
     }
