@@ -1,5 +1,6 @@
 """Run the notebook's actual proof cells without its optional Torch dependency."""
 import json
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -10,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_notebook_proof_cells(tmp_path, monkeypatch):
-    notebook = json.loads((ROOT / 'notebooks/pinn_twin.ipynb').read_text())
+    notebook = json.loads((ROOT / 'notebooks/pinn_twin.ipynb').read_text(encoding='utf-8'))
     monkeypatch.chdir(tmp_path)
     namespace = {'__name__': '__notebook_test__'}
     cells = [c for c in notebook['cells'] if c['cell_type'] == 'code'
@@ -21,8 +22,14 @@ def test_notebook_proof_cells(tmp_path, monkeypatch):
     pair = load_certificate(tmp_path / 'pinn_twin_evidence/pair.json')
     truth = load_certificate(tmp_path / 'pinn_twin_evidence/truth.json')
     assert pair.problem == truth.problem
-    assert pair == load_certificate(ROOT / 'notebooks/pinn_twin_evidence/pair.json')
-    assert truth == load_certificate(ROOT / 'notebooks/pinn_twin_evidence/truth.json')
+    saved_pair = load_certificate(ROOT / 'notebooks/pinn_twin_evidence/pair.json')
+    saved_truth = load_certificate(ROOT / 'notebooks/pinn_twin_evidence/truth.json')
+
+    def proof(cert):  # provenance is free-form metadata the checker ignores (DESIGN.md)
+        return replace(cert, provenance={})
+
+    assert proof(pair) == proof(saved_pair)
+    assert proof(truth) == proof(saved_truth)
     assert pair.problem.box == ((Fraction(0), Fraction(1000)),) * 4
     assert pair.problem.target == 0
     assert pair.problem.epsilon == Fraction(1, 1000)
@@ -35,7 +42,7 @@ def test_notebook_proof_cells(tmp_path, monkeypatch):
 
 
 def test_notebook_has_executed_training_and_figure():
-    notebook = json.loads((ROOT / 'notebooks/pinn_twin.ipynb').read_text())
+    notebook = json.loads((ROOT / 'notebooks/pinn_twin.ipynb').read_text(encoding='utf-8'))
     code = [c for c in notebook['cells'] if c['cell_type'] == 'code']
     assert all(c['execution_count'] is not None for c in code)
     assert not any(o['output_type'] == 'error' for c in code for o in c['outputs'])
