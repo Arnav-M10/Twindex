@@ -3,6 +3,14 @@
   <img src="assets/logo-dark.svg#only-dark" alt="Twindex" width="560">
 </p>
 
+**Your inverse solver returned a parameter. Twindex proves whether the data could have determined it.**
+
+![Two very different coefficients give the same measurements](assets/hero.png)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Arnav-M10/Twindex/blob/main/notebooks/pinn_twin.ipynb)
+**Does your PINN have a twin?** Train a small PINN, then let Twindex prove that
+a very different parameter fits the same data. Runs in seconds.
+
 **Twindex** produces exact, replayable proofs that noisy measurements of a PDE
 solution cannot tell two parameter sets apart.
 
@@ -38,6 +46,8 @@ pair.json: VALID: both witnesses are data-compatible; D_Q(y) >= 1000, so every e
 ## Where to go next
 
 * [Getting started](getting-started.md): install, check certificates, run a search.
+* [Tutorial](tutorial.md): certify your own twins in five minutes.
+* [Audit your data](audit.md): your measurements, your model, a certified answer.
 * [Examples](examples.md): the bundled certificates and what each one proves.
 * [Theory](THEORY.md): complete proofs.
 * [Certificate format and design](DESIGN.md): the JSON schema and verdict rules.
