@@ -64,3 +64,44 @@ The checker uses only the standard library and exact rational arithmetic.
 See the [tutorial](tutorial.md) to construct a measured-data problem. Certificates
 prove implications of a noise bound and model; they do not validate the noise
 bound or establish that this PDE models a physical experiment.
+
+## Interior coefficients: the same experiment
+
+We repeated the **same full grid** for targets θ₁ and θ₂, with the same
+16-leaf budget, n = 24, depth 4, two search rounds, rounded data and prior.
+The two targets gave identical rational lower bounds in these runs (reflection
+symmetry of the equation and sensor layout makes that plausible). All 32 pair
+certificates and 32 full-prior paving certificates replay as VALID. Exact
+values, timings and paths are recorded in `studies/results/target1/summary.csv`
+and `studies/results/target2/summary.csv`.
+
+| Sensors M | ε = 10⁻² | ε = 10⁻³ | ε = 10⁻⁴ | ε = 10⁻⁵ | U, all noise levels |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 1000 | 1000 | 1000 | 1000 | 1000 |
+| 5 | 1000 | 1000 | 1000 | 136.07 | 1000 |
+| 9 | 1000 | 1000 | 1000 | 133.12 | 1000 |
+| 17 | 1000 | 1000 | 1000 | 130.86 | 1000 |
+
+Lower bounds are rounded down. At M = 17, ε = 10⁻⁵, the exact gap is
+32715321/250000 = 130.861284, which is **larger** than the θ₀ gap found by this
+heuristic. This does not rank the true diameters: a local search can find
+unequally good pairs for different targets. Every leaf remains unresolved, so
+none of these runs certifies an informative upper bound or identifiability.
+
+A **heuristic**, not a theorem or demonstrated explanation of this table, is
+that endpoint Bernstein basis functions concentrate near the boundary, where
+u vanishes and q·u³ has weak effect. Interior basis functions overlap larger u.
+That intuition concerns individual sensitivities; compensation between the
+other unknown coefficients can still preserve sensor data. The certified
+pairs show that interior parameters also remain highly ambiguous here. Testing
+identifiability needs sharper upper bounds or different data, not just this
+sensitivity argument.
+
+Reproduce each target with:
+
+```sh
+PYTHONPATH=. python studies/sensor_sweep.py --target 1 --output studies/results/target1
+PYTHONPATH=. python studies/sensor_sweep.py --target 2 --output studies/results/target2
+```
+
+Use [audit](audit.md) to perform the corresponding search on your own CSV data.
