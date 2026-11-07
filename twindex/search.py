@@ -118,18 +118,23 @@ def find_pair(problem, *, seed=None, n=48, rounds=3, digits=6, depth=6):
 
 
 def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
-          candidate_factory=None):
+          candidate_factory=None, affine=True):
     """Build a bounded adaptive paving, then replay every claim exactly.
 
     Bisect the widest coordinate (target first on ties), processing boxes with
     the widest target projection first. Numerical failures and budget-limited
     boxes remain unresolved, so even an unfinished search has an honest upper
     bound. ``candidate_factory(center)`` may supply an alternative exact Poly.
-    No convergence or tightness is promised by this heuristic.
+    With ``affine=True`` (default), undecided plain boxes also try centred
+    finite-difference sensitivities of exact candidates. Probes stay in the
+    prior; fixed coordinates use zero sensitivities. Failed probes or oversized
+    expansions fall back to the plain result. No convergence or tightness is
+    promised by this heuristic.
     """
     import heapq
     from itertools import count
 
+    from .affine import sensor_range
     from .certificate import MAX_PAVING_DEPTH, MAX_PAVING_NODES, make_paving_certificate
     from .checker import check_box
 
@@ -155,29 +160,75 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
     def enqueue(box, node, level):
         heapq.heappush(queue, (-(box[k][1] - box[k][0]), next(serial), box, node, level))
 
+    def classify(center, half, p, sens=()):
+        if sens:
+            ranges = [sensor_range(p, sens, half, x) for x in problem.sensors]
+            # If even zero residual cannot close either sufficient test, no
+            # expansion can help. This shortcut only retains unresolved boxes.
+            could_be_outside = any(lo - y > problem.epsilon or y - hi > problem.epsilon
+                                   for (lo, hi), y in zip(ranges, problem.data, strict=True))
+            could_be_inside = all(max(abs(lo - y), abs(hi - y)) <= problem.epsilon
+                                  for (lo, hi), y in zip(ranges, problem.data, strict=True))
+            if not could_be_outside and not could_be_inside:
+                return "unresolved"
+        report = check_box(problem, center, half, p, "inside", depth,
+                           sensitivities=sens)
+        if report.verdict is Verdict.VALID:
+            return "inside"
+        # INCONCLUSIVE for inside also means outside is undecided. Only
+        # retry INVALID reports: these may prove disjointness or reject
+        # malformed input. Never interpret INVALID alone as exclusion.
+        if (report.verdict is Verdict.INVALID
+                and check_box(problem, center, half, p, "outside", depth,
+                              sensitivities=sens).verdict is Verdict.VALID):
+            return "outside"
+        return "unresolved"
+
     enqueue(problem.box, tree, 0)
     while queue:
         _, _, box, node, level = heapq.heappop(queue)
         center = tuple((lo + hi) / 2 for lo, hi in box)
         half = tuple((hi - lo) / 2 for lo, hi in box)
         status = "unresolved"
+        sensitivities = ()
+
+        failures = (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError)
         try:
             p = candidate_factory(center)
             if not isinstance(p, Poly):
                 raise ValueError("candidate_factory must return a Poly")
-            for claim in ("inside", "outside"):
-                if check_box(problem, center, half, p, claim, depth).verdict is Verdict.VALID:
-                    status = claim
-                    break
-        except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError):
-            # A failed numerical solve is never evidence for excluding a box.
+            status = classify(center, half, p)
+            if status == "unresolved" and affine:
+                sens = []
+                for j, h in enumerate(half):
+                    if h == 0:
+                        sens.append(Poly())
+                        continue
+                    step = min(Fraction(1, 10), h)
+                    plus, minus = list(center), list(center)
+                    plus[j] += step
+                    minus[j] -= step
+                    sp, sm = candidate_factory(tuple(plus)), candidate_factory(tuple(minus))
+                    if not isinstance(sp, Poly) or not isinstance(sm, Poly):
+                        raise ValueError("candidate_factory must return a Poly")
+                    sens.append((sp - sm).scale(1 / (2 * step)))
+                status = classify(center, half, p, sens)
+                if status != "unresolved":
+                    sensitivities = tuple(sens)
+        except failures:
+            # Failed numerics or an oversized expansion never exclude a box.
             pass
         if status != "unresolved":
-            key = p.coeffs
-            if key not in indices:
-                indices[key] = len(candidates)
-                candidates.append(p)
-            node.update(status=status, p=indices[key])
+            def register(poly):
+                key = poly.coeffs
+                if key not in indices:
+                    indices[key] = len(candidates)
+                    candidates.append(poly)
+                return indices[key]
+
+            node.update(status=status, p=register(p))
+            if sensitivities:
+                node["s"] = [register(s) for s in sensitivities]
         else:
             widths = [hi - lo for lo, hi in box]
             axis = max(range(problem.model.num_params), key=lambda j: (widths[j], j == k))

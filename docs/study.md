@@ -105,3 +105,60 @@ PYTHONPATH=. python studies/sensor_sweep.py --target 2 --output studies/results/
 ```
 
 Use [audit](audit.md) to perform the corresponding search on your own CSV data.
+
+## Affine candidate families
+
+SIVIA now tries `p(θ) = p(c) + Σ_j (θ_j − c_j) s_j` after an undecided plain
+box. Each `s_j` is a centred difference of exact candidate polynomials, with
+step min(0.1, box half-width). Fixed coordinates use zero polynomials. Probes
+stay in the prior. The checker expands the residual exactly; numerical
+sensitivities are proposals and need no numerical accuracy assumption.
+The generator shares and deduplicates all candidate polynomials. Failed probes
+or expansion limits leave the box unresolved. `sivia(..., affine=False)` selects
+the original method; `studies/sensor_sweep.py` keeps that setting to reproduce
+the historical tables above.
+
+The small example `examples/study/m17_eps1000_affine_local_paving.json` certifies
+**every point of the local prior [475,525]⁴** at ε = 10⁻³ with one affine inside
+leaf, hence L = U = 50. Plain SIVIA leaves this same box unresolved. This is
+another local-prior result, and supplies no upper bound for [0,1000]⁴.
+
+The larger affine experiment uses all 17 sensors, ε = 10⁻⁵, the full prior
+[0,1000]⁴, targets θ₀ and θ₁, and budgets 256 and 1024. Synthetic data are
+unchanged (n = 24); paving candidates use n = 16 and exact subdivision depth 4.
+Large certificates and `summary.csv` live under `studies/results/affine`, outside
+the examples replayed in CI. Reproduce with:
+
+```sh
+PYTHONPATH=. python studies/affine_sweep.py
+```
+
+Every full-prior paving replayed as VALID, with these results:
+
+| Target | Leaf budget | Inside | Outside | Unresolved | U | Wall time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| θ₀ | 256 | 0 | 64 | 192 | 1000 | 110.15 |
+| θ₀ | 1024 | 0 | 493 | 531 | 1000 | 636.47 |
+| θ₁ | 256 | 0 | 74 | 182 | 1000 | 116.07 |
+| θ₁ | 1024 | 0 | 477 | 547 | 1000 | 616.05 |
+
+No tested full-prior upper bound falls below 1000. Combining these pavings
+with the earlier pair certificates retains 85.588919 ≤ D_θ₀ ≤ 1000 and
+130.861284 ≤ D_θ₁ ≤ 1000. All outside leaves in these runs use affine families.
+For θ₀ at 1024 leaves, the excluded boxes cover exactly 1309/2048 (about 63.9%)
+of the prior volume, yet the remaining outer boxes reach both target endpoints.
+We stopped at 1024 leaves given the measured costs.
+
+The remaining limitation is geometric as well as numerical. At c = (500,…,500)
+with n = 16, a uniform half-width of 125 gives a midpoint affine prediction
+spread of about 0.00407 and a residual barrier error about 0.00170, versus
+ε = 0.00001. Even half-width 1 gives prediction spread about 0.0000326, so
+that box cannot pass the inside test even with zero residual error. Thin,
+correlated compatible regions can require much finer boxes than these budgets
+produce. Excluding some boxes also need not remove every outer box touching
+a target endpoint, which is necessary to improve U.
+
+Wall times include generation and SIVIA's internal exact replay. The two targets
+partly ran concurrently on the development machine; timings are observations
+under shared load, not portable benchmarks. Every reported paving additionally
+passed a separate exact check before being written.
