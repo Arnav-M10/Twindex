@@ -55,3 +55,38 @@ def test_local_paving_is_explicitly_a_smaller_prior():
     assert cert.problem.box == ((Fraction(49999, 100), Fraction(50001, 100)),) * 4
     assert cert.paving.lower == cert.paving.upper == Fraction(1, 50)
     assert report.details["leaves"] == {"inside": 1, "outside": 0, "unresolved": 0}
+
+
+def test_interior_target_sweeps_replay_all_evidence():
+    for target in (1, 2):
+        directory = ROOT / f'studies/results/target{target}'
+        with (directory / 'summary.csv').open() as stream:
+            rows = list(csv.DictReader(stream))
+        assert len(rows) == 16
+        assert {(int(r['sensors']), Fraction(r['epsilon'])) for r in rows} == {
+            (m, Fraction(1, d)) for m in (3, 5, 9, 17) for d in (100, 1000, 10000, 100000)
+        }
+        for row in rows:
+            assert int(row['target']) == target
+            assert 0 < Fraction(row['lower']) <= Fraction(row['upper']) <= 1000
+            for kind in ('pair', 'paving'):
+                cert = load_certificate(directory / row[kind])
+                assert cert.problem.target == target
+                assert cert.problem.box == ((Fraction(0), Fraction(1000)),) * 4
+                assert cert.problem.sensors == tuple(
+                    Fraction(i, int(row['sensors']) + 1)
+                    for i in range(1, int(row['sensors']) + 1))
+                assert cert.problem.epsilon == Fraction(row['epsilon'])
+                report = check_certificate(cert, int(row['depth']))
+                assert report.verdict is Verdict.VALID
+                if kind == 'pair':
+                    assert cert.gap == Fraction(row['lower'])
+                    for witness in report.details['witnesses']:
+                        rho = Fraction(witness['details']['rho'])
+                        assert rho / 8 <= cert.problem.epsilon / 10
+                else:
+                    assert Fraction(report.details['certified_upper']) == Fraction(row['upper'])
+                    assert report.details['leaves'] == {
+                        key: int(row[key]) for key in ('inside', 'outside', 'unresolved')
+                    }
+                    assert sum(report.details['leaves'].values()) <= int(row['max_leaves'])

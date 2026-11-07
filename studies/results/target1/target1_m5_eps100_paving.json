@@ -1,0 +1,199 @@
+{
+  "format": "twindex-certificate",
+  "version": 2,
+  "kind": "paving",
+  "problem": {
+    "sensors": [
+      "1/6",
+      "1/3",
+      "1/2",
+      "2/3",
+      "5/6"
+    ],
+    "data": [
+      "10822946143/200000000000",
+      "5186911301/62500000000",
+      "91757280247/1000000000000",
+      "5186911301/62500000000",
+      "10822946143/200000000000"
+    ],
+    "epsilon": "1/100",
+    "box": [
+      [
+        "0",
+        "1000"
+      ],
+      [
+        "0",
+        "1000"
+      ],
+      [
+        "0",
+        "1000"
+      ],
+      [
+        "0",
+        "1000"
+      ]
+    ],
+    "target": 1,
+    "model": {
+      "coefficient_degree": 3,
+      "source": [
+        "1"
+      ],
+      "nonlinearity": [
+        {
+          "power": 3,
+          "coefficient": "1"
+        }
+      ]
+    }
+  },
+  "candidates": [],
+  "paving": {
+    "split": 1,
+    "at": "500",
+    "children": [
+      {
+        "split": 0,
+        "at": "500",
+        "children": [
+          {
+            "split": 2,
+            "at": "500",
+            "children": [
+              {
+                "split": 3,
+                "at": "500",
+                "children": [
+                  {
+                    "status": "unresolved"
+                  },
+                  {
+                    "status": "unresolved"
+                  }
+                ]
+              },
+              {
+                "split": 3,
+                "at": "500",
+                "children": [
+                  {
+                    "status": "unresolved"
+                  },
+                  {
+                    "status": "unresolved"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "split": 2,
+            "at": "500",
+            "children": [
+              {
+                "split": 3,
+                "at": "500",
+                "children": [
+                  {
+                    "status": "unresolved"
+                  },
+                  {
+                    "status": "unresolved"
+                  }
+                ]
+              },
+              {
+                "split": 3,
+                "at": "500",
+                "children": [
+                  {
+                    "status": "unresolved"
+                  },
+                  {
+                    "status": "unresolved"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "split": 0,
+        "at": "500",
+        "children": [
+          {
+            "split": 2,
+            "at": "500",
+            "children": [
+              {
+                "split": 3,
+                "at": "500",
+                "children": [
+                  {
+                    "status": "unresolved"
+                  },
+                  {
+                    "status": "unresolved"
+                  }
+                ]
+              },
+              {
+                "split": 3,
+                "at": "500",
+                "children": [
+                  {
+                    "status": "unresolved"
+                  },
+                  {
+                    "status": "unresolved"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "split": 2,
+            "at": "500",
+            "children": [
+              {
+                "split": 3,
+                "at": "500",
+                "children": [
+                  {
+                    "status": "unresolved"
+                  },
+                  {
+                    "status": "unresolved"
+                  }
+                ]
+              },
+              {
+                "split": 3,
+                "at": "500",
+                "children": [
+                  {
+                    "status": "unresolved"
+                  },
+                  {
+                    "status": "unresolved"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "claim": {
+    "upper": "1000"
+  },
+  "provenance": {
+    "generator": "twindex.search.sivia 0.1.0",
+    "notes": "Bounded adaptive search; unresolved leaves retained in outer set."
+  }
+}
