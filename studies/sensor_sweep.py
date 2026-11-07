@@ -27,7 +27,7 @@ def run_case(count, epsilon, output, *, max_leaves=16, n=24, depth=4, target=0):
     pair = find_pair(problem, n=n, rounds=2, depth=depth)
     pair_seconds = perf_counter() - start
     start = perf_counter()
-    paving = sivia(problem, max_leaves=max_leaves, n=n, depth=depth)
+    paving = sivia(problem, max_leaves=max_leaves, n=n, depth=depth, affine=False)
     paving_seconds = perf_counter() - start
     reports = [check_certificate(c, depth) for c in (pair, paving)]
     if any(r.verdict is not Verdict.VALID for r in reports):

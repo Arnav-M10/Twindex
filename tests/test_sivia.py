@@ -81,3 +81,101 @@ def test_adaptive_mixed_cover_tightens_upper_bound():
     assert all(report.details["leaves"][status] > 0
                for status in ("inside", "outside", "unresolved"))
     assert 0 < Fraction(cert["claim"]["lower"]) <= Fraction(cert["claim"]["upper"]) < 1000
+
+
+def test_affine_enlarges_certified_box_and_serializes_sensitivities():
+    from twindex.search import make_problem
+    p = make_problem([500] * 4, ["1/2"], "1/1000", [[475, 525]] * 4, n=24)
+    plain = sivia(p, max_leaves=1, n=24, affine=False)
+    cert = sivia(p, max_leaves=1, n=24)
+    assert plain["paving"] == {"status": "unresolved"}
+    assert cert["paving"]["status"] == "inside"
+    assert len(cert["paving"]["s"]) == 4
+    assert check_certificate(cert).verdict is Verdict.VALID
+
+
+def test_affine_probe_failure_and_expansion_failure_fall_back(monkeypatch):
+    import twindex.checker as checker
+    from twindex.affine import ExpansionTooLarge
+
+    calls = []
+
+    def factory(c):
+        calls.append(c)
+        if len(calls) > 1:
+            raise RuntimeError("probe failed")
+        return Poly()
+
+    cert = sivia(problem(), max_leaves=1, candidate_factory=factory)
+    assert len(calls) == 2
+    assert cert["paving"] == {"status": "unresolved"}
+
+    def limited(*args, **kwargs):
+        raise ExpansionTooLarge("test resource limit")
+
+    monkeypatch.setattr(checker, "affine_residual_bound", limited)
+    cert = sivia(problem(), max_leaves=1, candidate_factory=lambda c: Poly())
+    assert cert["paving"] == {"status": "unresolved"}
+    assert check_certificate(cert).verdict is Verdict.VALID
+
+
+def test_affine_probes_stay_in_prior_and_fixed_axes_are_zero():
+    p = problem(box=[["49999/100", "50001/100"], [500, 500], [500, 500], [500, 500]])
+    centers = []
+
+    def factory(c):
+        assert all(lo <= v <= hi for v, (lo, hi) in zip(c, p.box, strict=True))
+        centers.append(c)
+        return Poly()
+
+    cert = sivia(p, max_leaves=1, candidate_factory=factory)
+    assert len(centers) == 3  # centre and two probes on the sole free axis
+    assert all(c[1:] == (500, 500, 500) for c in centers)
+    assert cert["paving"] == {"status": "unresolved"}
+
+
+def test_affine_outside_leaf_replays_and_invalid_candidates_never_exclude():
+    from dataclasses import replace
+
+    from twindex.search import make_problem
+
+    p = make_problem([500] * 4, ["1/2"], "1/1000", [[475, 525]] * 4, n=24)
+    p = replace(p, data=(p.data[0] + Fraction(1, 500),))
+    assert sivia(p, max_leaves=1, n=24, affine=False)["paving"] == {"status": "unresolved"}
+    cert = sivia(p, max_leaves=1, n=24)
+    assert cert["paving"]["status"] == "outside"
+    assert len(cert["paving"]["s"]) == 4
+    assert cert["claim"] == {"upper": "0"}
+    assert check_certificate(cert).verdict is Verdict.VALID
+    bad = sivia(p, max_leaves=1, candidate_factory=lambda c: Poly([1]))
+    assert bad["paving"] == {"status": "unresolved"}
+
+
+def test_affine_sensor_prefilter_only_retains_unresolved_boxes(monkeypatch):
+    import twindex.checker as checker
+
+    p = Problem.build(["1/2"], ["1/8"], "1/1000000", [[0, 2]] * 4)
+    original = checker.check_box
+
+    def forbid_expansion(*args, **kwargs):
+        assert not kwargs.get("sensitivities")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(checker, "check_box", forbid_expansion)
+    cert = sivia(p, max_leaves=1, candidate_factory=lambda c: P.scale(c[0]))
+    assert cert["paving"] == {"status": "unresolved"}
+    assert check_certificate(cert).verdict is Verdict.VALID
+
+
+def test_bundled_affine_local_paving():
+    from pathlib import Path
+
+    from twindex.certificate import load_certificate
+
+    cert = load_certificate(Path(__file__).resolve().parents[1]
+                            / "examples/study/m17_eps1000_affine_local_paving.json")
+    report = check_certificate(cert, 4)
+    assert report.verdict is Verdict.VALID
+    assert cert.problem.box == ((Fraction(475), Fraction(525)),) * 4
+    assert cert.paving.lower == cert.paving.upper == 50
+    assert report.details["leaves"] == {"inside": 1, "outside": 0, "unresolved": 0}
