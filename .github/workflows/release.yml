@@ -6,6 +6,9 @@ on:
     types: [published]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,11 +25,7 @@ jobs:
           python -m venv /tmp/v
           /tmp/v/bin/pip install dist/*.whl
           cd /tmp
-          ! /tmp/v/bin/python -c "import numpy" 2>/dev/null
-          for name in $(/tmp/v/bin/python -c "from importlib.resources import files; print(' '.join(p.name[:-5] for p in files('twindex').joinpath('data').iterdir() if p.name.endswith('.json')))"); do
-            /tmp/v/bin/twindex example "$name" > "/tmp/$name.json"
-          done
-          /tmp/v/bin/twindex check /tmp/regression_pair.json /tmp/theta500_pair.json /tmp/witness_theta500.json /tmp/paving_regression.json
+          /tmp/v/bin/python "$GITHUB_WORKSPACE/scripts/verify_release.py"
       - uses: actions/upload-artifact@v4
         with:
           name: dist

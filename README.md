@@ -27,7 +27,7 @@
 Twindex searches for *twins*: two different parameter vectors whose true PDE
 solutions both fit the same noisy measurements. It then writes a certificate
 that a small exact checker, using only the standard library, replays with no
-floating point at all. A VALID certificate is a mathematical proof that **no
+floating point at all. A VALID pair certificate is a mathematical proof that **no
 method** (least squares, Bayesian inference, a physics-informed neural network,
 anything) can recover the parameter from those data to better than half the
 certified gap.
@@ -46,6 +46,15 @@ certified gap.
   `twindex check`.
 
 ## Installation
+
+Until the first PyPI release is published, install from source:
+
+```console
+$ pip install "git+https://github.com/Arnav-M10/Twindex.git"
+$ pip install "twindex[search] @ git+https://github.com/Arnav-M10/Twindex.git"
+```
+
+After publication:
 
 ```console
 $ pip install twindex             # checker + CLI, no dependencies
