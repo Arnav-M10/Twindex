@@ -1,0 +1,175 @@
+# Twindex design contract (v1)
+
+This file is the interface agreement between contributors. Change it only in a
+reviewed commit, and update every affected module in the same change.
+
+## 1. The problem Twindex certifies
+
+Boundary value problem, for a parameter vector `θ = (θ0, θ1, θ2, θ3)`:
+
+    −u''(x) + q(x; θ) u(x)³ = 1   on (0, 1),     u(0) = u(1) = 0,
+    q(x; θ) = Σ_{j=0..3} θ_j B_j(x),   B_j(x) = C(3, j) x^j (1 − x)^(3 − j).
+
+A *problem instance* fixes:
+
+| field      | meaning                                                         |
+|------------|-----------------------------------------------------------------|
+| `sensors`  | points `x_i` in the open interval (0, 1)                        |
+| `data`     | measured values `y_i`, one per sensor                           |
+| `epsilon`  | noise bound `ε > 0` (sup norm over sensors)                     |
+| `box`      | prior box `Θ = Π [lo_j, hi_j]` with `0 ≤ lo_j ≤ hi_j`           |
+| `target`   | index `k` of the scalar target `Q(θ) = θ_k` (default `0`)       |
+
+Data-compatible set: `C_y = { θ ∈ Θ : max_i |u_θ(x_i) − y_i| ≤ ε }`.
+Target diameter: `D_Q(y) = sup_{θ, θ' ∈ C_y} |θ_k − θ'_k|`.
+
+Every number in a problem or certificate is an **exact rational**. Floating point
+never enters the checker.
+
+## 2. The mathematics the checker relies on
+
+See `docs/THEORY.md` for full proofs. Summary:
+
+* **Existence and uniqueness.** If `q ≥ 0` on [0, 1] the problem has exactly one
+  classical solution `u_θ`, and `0 ≤ u_θ ≤ x(1 − x)/2`.
+* **Barrier bound.** Let `p` be a polynomial with `p(0) = p(1) = 0` and residual
+  `r = −p'' + q p³ − 1`. If `|r(x)| ≤ ρ` on [0, 1] then
+  `|u_θ(x) − p(x)| ≤ ρ x(1 − x)/2` for every `x` in [0, 1].
+* **Box extension.** For a fixed `p`, `r(x; θ)` is affine in `θ`. For a box
+  `B = θc ± h` (with `B ⊆ Θ` and `lo ≥ 0`),
+  `sup_{x, θ ∈ B} |r| ≤ sup_x |r(x; θc)| + Σ_j h_j sup_x |B_j(x) p(x)³|`.
+* **Sup bounds.** A polynomial's sup norm on [0, 1] is bounded above by the
+  largest absolute Bernstein coefficient, refined by exact de Casteljau
+  subdivision at dyadic points.
+
+## 3. Modules and ownership
+
+| module                    | owner       | purpose                                             |
+|---------------------------|-------------|-----------------------------------------------------|
+| `twindex/rational.py`     | Claude Code | parse/format exact rationals (`"a/b"` strings)      |
+| `twindex/poly.py`         | Claude Code | exact rational polynomials, Bernstein sup bounds    |
+| `twindex/model.py`        | Claude Code | problem definition, `q`, residual, barrier bounds   |
+| `twindex/certificate.py`  | Claude Code | certificate JSON schema: load, validate, dump       |
+| `twindex/checker.py`      | Claude Code | verdicts: witness, pair, box, paving                |
+| `twindex/solver.py`       | Codex       | float Chebyshev/Newton solver for the BVP (numpy)   |
+| `twindex/candidate.py`    | Codex       | float solution → exact rational `p` with exact BCs  |
+| `twindex/search.py`       | Codex       | witness-pair search, SIVIA driver → certificates    |
+| `twindex/cli.py`          | Codex       | `twindex check`, `twindex search`, `twindex example`|
+| `examples/`               | Codex       | certificates for the regression and θ̄=500 cases     |
+| `docs/THEORY.md`          | Claude Code | proofs                                              |
+| `tests/`                  | both        | each owner tests their modules; each reviews the other's |
+
+**Trust boundary.** `rational`, `poly`, `model`, `certificate`, `checker` form the
+*trusted core*: standard library only (`fractions`, `json`, `dataclasses`), no
+numpy, no floats. Everything else is *untrusted*: it may use floats freely, and
+its only job is to produce certificates that the core then checks. A bug in
+untrusted code can cause INCONCLUSIVE results, never a wrong VALID.
+
+## 4. Public API of the trusted core
+
+```python
+# rational.py
+def parse_rational(s: str | int) -> Fraction        # "3/7", "-2", "0.125" (finite decimal) ; rejects floats, nan, inf
+def format_rational(q: Fraction) -> str              # canonical "a/b" or "a"
+
+# poly.py
+class Poly:                                          # immutable, monomial basis, Fraction coefficients
+    coeffs: tuple[Fraction, ...]                     # coeffs[k] multiplies x**k; trailing zeros stripped
+    def __init__(self, coeffs: Iterable[Fraction | int | str])
+    def degree(self) -> int                          # -1 for the zero polynomial
+    def __call__(self, x: Fraction) -> Fraction
+    def __add__, __sub__, __mul__, __neg__, __pow__(n: int), __eq__
+    def scale(self, c) -> Poly
+    def deriv(self, k: int = 1) -> Poly
+    @staticmethod
+    def x() -> Poly ; def const(c) -> Poly
+def bernstein_coeffs(p: Poly, n: int | None = None) -> list[Fraction]   # degree-n Bernstein coefficients on [0,1], n >= deg p
+def sup_abs_bound(p: Poly, depth: int = 6) -> Fraction                   # certified upper bound of max_{[0,1]} |p|
+
+# model.py
+BERNSTEIN_Q: tuple[Poly, Poly, Poly, Poly]           # B_0..B_3
+def q_poly(theta: Sequence[Fraction]) -> Poly
+def residual(p: Poly, theta: Sequence[Fraction]) -> Poly      # −p'' + q p³ − 1
+def barrier(x: Fraction) -> Fraction                          # x(1−x)/2
+@dataclass(frozen=True)
+class Problem:
+    sensors: tuple[Fraction, ...]
+    data: tuple[Fraction, ...]
+    epsilon: Fraction
+    box: tuple[tuple[Fraction, Fraction], ...]                # length 4
+    target: int = 0
+
+# checker.py
+class Verdict(Enum): VALID, INVALID, INCONCLUSIVE
+@dataclass(frozen=True)
+class Report:
+    verdict: Verdict
+    reasons: tuple[str, ...]          # human-readable, one per failed or decisive check
+    details: dict                     # rho, sensor slacks, gap ... as canonical strings
+def check_witness(problem, theta, p, depth=6) -> Report       # VALID: θ ∈ C_y proved
+def check_pair(problem, w1, w2, claimed_gap, depth=6) -> Report
+def check_box(problem, center, half_width, p, depth=6) -> Report   # VALID: B ⊆ C_y ; INVALID: B ∩ C_y = ∅ proved
+def check_certificate(cert: dict, depth=6) -> Report          # dispatch on cert["kind"]
+```
+
+## 5. Verdict semantics (binding)
+
+* **VALID** — every inequality of the claim was proved in exact arithmetic.
+* **INVALID** — the certificate is malformed, violates a hypothesis (e.g.
+  `p(0) ≠ 0`, `θ ∉ Θ`, `lo < 0`), states a false exact fact (e.g. a claimed gap
+  larger than the exact `|θ_k − θ'_k|`), or the checker *proved* the claim false
+  (e.g. some sensor has `|p(x_i) − y_i| − s_i > ε`, which proves `θ ∉ C_y`).
+* **INCONCLUSIVE** — the certificate is well formed and not disproved, but the
+  sufficient inequalities did not close (e.g. `ρ` too large). A larger `depth`
+  or a better candidate may close it.
+
+A failed *sufficient* condition is INCONCLUSIVE, never INVALID.
+
+## 6. Certificate format v1 (JSON)
+
+All numbers are JSON strings holding exact rationals (`"1/1000"`, `"500"`).
+
+```json
+{
+  "format": "twindex-certificate",
+  "version": 1,
+  "kind": "pair",
+  "problem": {
+    "sensors": ["1/6", "1/3", "1/2", "2/3", "5/6"],
+    "data":    ["...", "...", "...", "...", "..."],
+    "epsilon": "1/1000",
+    "box": [["0","1000"], ["0","1000"], ["0","1000"], ["0","1000"]],
+    "target": 0
+  },
+  "witnesses": [
+    {"theta": ["500","500","500","500"], "p": ["0", "c1", "c2", "..."]},
+    {"theta": ["...", "...", "...", "..."], "p": ["0", "..."]}
+  ],
+  "claim": {"gap": "..."},
+  "provenance": {"generator": "twindex.search 0.1.0", "notes": "free text, ignored by the checker"}
+}
+```
+
+* `kind` ∈ {`"witness"`, `"pair"`, `"box"`, `"paving"`}.
+* `p` lists monomial coefficients, constant term first.
+* `kind: "witness"` has exactly one witness and no `claim`.
+* `kind: "pair"`: `claim.gap` is a lower bound the checker verifies:
+  `|θ_k − θ'_k| ≥ gap`.
+* `kind: "box"`: `{"center": [...], "half_width": [...], "p": [...]}` and
+  `claim.status` ∈ {`"inside"`, `"outside"`}.
+* `kind: "paving"` (SIVIA output, later stage): a list of boxes with statuses
+  plus the bisection tree; the checker verifies that the leaves cover `Θ`
+  exactly, re-checks every `inside`/`outside` leaf, keeps every `unresolved`
+  leaf in the outer set, and reports certified bounds `L ≤ D_Q(y) ≤ U`.
+  The exact schema is fixed in a later revision of this file before any code
+  for it is written.
+* Unknown top-level keys → INVALID (catch typos). `provenance` is free-form.
+
+## 7. Engineering rules
+
+* Python ≥ 3.10. Trusted core: standard library only. `numpy` only in
+  untrusted modules (`pip install twindex[search]`).
+* `ruff check` and `pytest` must pass before any merge to `main`.
+* Every bug fix gets a regression test.
+* No float literal ever reaches a `Fraction` constructor in the core
+  (`parse_rational` rejects Python floats).
