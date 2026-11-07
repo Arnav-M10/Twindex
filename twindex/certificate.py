@@ -49,7 +49,7 @@ VERSION = 2
 SUPPORTED_VERSIONS = (1, 2)
 KINDS = ("witness", "pair", "box", "paving")
 _PROBLEM_KEYS = {"sensors", "data", "epsilon", "box", "target"}
-_MODEL_KEYS = {"coefficient_degree", "source", "nonlinearity"}
+_MODEL_KEYS = {"coefficient_degree", "source", "nonlinearity", "boundary"}
 _TERM_KEYS = {"power", "coefficient"}
 _WITNESS_KEYS = {"theta", "p"}
 _BOX_KEYS = {"center", "half_width", "p", "sensitivities"}
@@ -302,7 +302,7 @@ def _poly(obj: Any, where: str) -> Poly:
 
 def _model(obj: Any) -> Model:
     m = _require_mapping(obj, "problem.model")
-    _check_keys(m, _MODEL_KEYS, _MODEL_KEYS, "problem.model")
+    _check_keys(m, _MODEL_KEYS, _MODEL_KEYS - {"boundary"}, "problem.model")
     degree = m["coefficient_degree"]
     if isinstance(degree, bool) or not isinstance(degree, int):
         raise CertificateError("problem.model.coefficient_degree must be an integer")
@@ -319,8 +319,10 @@ def _model(obj: Any) -> Model:
         if isinstance(power, bool) or not isinstance(power, int):
             raise CertificateError(f"{where}.power must be an integer")
         terms.append((power, _rational(tm["coefficient"], f"{where}.coefficient")))
+    boundary = _rational_list(m.get("boundary", ["0", "0"]), "problem.model.boundary", 2)
     try:
-        return Model(degree=degree, source=source, nonlinearity=tuple(terms))
+        return Model(degree=degree, source=source, nonlinearity=tuple(terms),
+                     boundary=(boundary[0], boundary[1]))
     except ProblemError as e:
         raise CertificateError(f"problem.model: {e}") from None
 
@@ -549,6 +551,7 @@ def model_to_dict(model: Model) -> dict[str, Any]:
         "nonlinearity": [
             {"power": m, "coefficient": format_rational(a)} for m, a in model.nonlinearity
         ],
+        "boundary": _fmt_list(model.boundary),
     }
 
 

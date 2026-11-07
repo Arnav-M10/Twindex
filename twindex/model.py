@@ -1,6 +1,6 @@
 """The boundary value problem and its exact building blocks (trusted core).
 
-    -u''(x) + q(x; theta) f(u(x)) = g(x) on (0, 1),   u(0) = u(1) = 0,
+    -u''(x) + q(x; theta) f(u(x)) = g(x) on (0, 1),   u(0) = alpha, u(1) = beta,
     q(x; theta) = sum_{j=0..d} theta_j B_j(x),   B_j(x) = C(d, j) x^j (1 - x)^(d - j),
     f(u) = sum_m a_m u^m   with odd m and a_m >= 0,   g a polynomial.
 
@@ -90,6 +90,7 @@ class Model:
     degree: int = 3
     source: Poly = field(default_factory=lambda: Poly([1]))
     nonlinearity: tuple[tuple[int, Fraction], ...] = ((3, Fraction(1)),)
+    boundary: tuple[Fraction, Fraction] = (Fraction(0), Fraction(0))  # (u(0), u(1))
 
     def __post_init__(self) -> None:
         if isinstance(self.degree, bool) or not isinstance(self.degree, int):
@@ -101,6 +102,12 @@ class Model:
         if self.source.degree() > MAX_SOURCE_DEGREE:
             raise ProblemError(f"source degree must be at most {MAX_SOURCE_DEGREE}")
         object.__setattr__(self, "nonlinearity", _nonlinearity(self.nonlinearity))
+        try:
+            left, right = self.boundary
+            bc = (parse_rational(left), parse_rational(right))
+        except (TypeError, ValueError) as e:
+            raise ProblemError(f"boundary must be two exact rationals: {e}") from None
+        object.__setattr__(self, "boundary", bc)
 
     @property
     def num_params(self) -> int:

@@ -8,8 +8,8 @@ Notation: `I = [0, 1]`, `‖f‖ = max_{x∈I} |f(x)|`.
 
 ## 1. The problem
 
-A *model* fixes a coefficient degree `d ≥ 0`, a polynomial source `g`, and a
-nonlinearity
+A *model* fixes a coefficient degree `d ≥ 0`, a polynomial source `g`,
+boundary values `α, β` (rational; default 0), and a nonlinearity
 
 ```
 f(u) = Σ_{m ∈ M} a_m u^m,   every m ∈ M odd,   every a_m ≥ 0.
@@ -24,10 +24,10 @@ q(x; θ) = Σ_{j=0}^{d} θ_j B_j(x),   B_j(x) = C(d, j) x^j (1 − x)^{d−j},
 and consider
 
 ```
-(P_θ)   −u''(x) + q(x; θ) f(u(x)) = g(x)  on (0, 1),   u(0) = u(1) = 0.
+(P_θ)   −u''(x) + q(x; θ) f(u(x)) = g(x)  on (0, 1),   u(0) = α,  u(1) = β.
 ```
 
-The original (v1) model is `d = 3`, `f(u) = u³`, `g = 1`.
+The original (v1) model is `d = 3`, `f(u) = u³`, `g = 1`, `α = β = 0`.
 
 Two facts are used throughout.
 
@@ -60,17 +60,19 @@ contradicting `w(x₀) < 0`. ∎
 *Proof.*
 
 *Existence.* Let `F(t) = Σ_m a_m t^{m+1}/(m+1)`. Each `m + 1` is even, so `F` is
-convex and `F ≥ 0`. On `H¹₀(0,1)` consider
-`E(v) = ∫₀¹ ( ½ v'² + q F(v) − g v ) dx`. In one dimension `H¹₀ ⊂ C(I)` with
-`‖v‖_{L²} ≤ ‖v‖ ≤ ‖v'‖_{L²}`, so `E` is well defined and
-`E(v) ≥ ½‖v'‖²_{L²} − ‖g‖_{L²}‖v'‖_{L²}`, which is coercive. `E` is strictly convex
+convex and `F ≥ 0`. Let `ℓ(x) = α(1 − x) + βx` and write `u = ℓ + v` with
+`v ∈ H¹₀(0,1)`. Consider
+`E(v) = ∫₀¹ ( ½ (v' + ℓ')² + q F(ℓ + v) − g (ℓ + v) ) dx`. In one dimension
+`H¹₀ ⊂ C(I)` with `‖v‖_{L²} ≤ ‖v‖ ≤ ‖v'‖_{L²}`, so `E` is well defined and
+`E(v) ≥ ½‖v'‖²_{L²} − (|ℓ'| + ‖g‖_{L²})‖v'‖_{L²} − C` for a constant `C`, which
+is coercive. `E` is strictly convex
 (strictly convex `½‖v'‖²`, plus the convex `∫ q F(v)` since `q ≥ 0`, plus a
 linear term). It is weakly lower semicontinuous: the first term is a norm
 squared, and the other two are continuous under the compact embedding
 `H¹₀ ⊂ C(I)`. So `E` has a unique minimiser `u`, whose Euler–Lagrange equation is
-`∫ u' φ' + q f(u) φ − g φ = 0` for all `φ ∈ H¹₀`. Since `q f(u) − g ∈ C(I)`, the
+`∫ u' φ' + q f(u) φ − g φ = 0` for all `φ ∈ H¹₀`, with `u = ℓ + v`. Since `q f(u) − g ∈ C(I)`, the
 weak second derivative `u'' = q f(u) − g` is continuous, and `u ∈ C²(I)` solves
-`(P_θ)` classically.
+`(P_θ)` classically, with `u(0) = α`, `u(1) = β`.
 
 *Uniqueness.* If `u₁, u₂` are classical solutions, `e = u₁ − u₂` satisfies
 `−e'' + c e = 0` with `c = q H(u₁, u₂) ≥ 0` (§1), and `e(0) = e(1) = 0`.
@@ -85,7 +87,7 @@ The checker does not use these bounds.
 ## 4. The barrier bound (from a candidate to the true solution)
 
 **Theorem 2.** Let `q ≥ 0` on `I` and let `u` solve `(P_θ)`. Let `p` be a
-polynomial with `p(0) = p(1) = 0`, set `r = −p'' + q f(p) − g`, and suppose
+polynomial with `p(0) = α` and `p(1) = β`, set `r = −p'' + q f(p) − g`, and suppose
 `‖r‖ ≤ ρ`. Then for every `x ∈ I`
 
 ```
@@ -105,7 +107,8 @@ Let `b = ρ x(1−x)/2`, so `−b'' = ρ` and `b ≥ 0`. For `w± = b ∓ e`,
 −w±'' + c w± = ρ + c b ± r ≥ ρ − |r| ≥ 0,
 ```
 
-and `w±(0) = w±(1) = 0`. Lemma 1 gives `w± ≥ 0`, i.e. `|e| ≤ b`. ∎
+and `w±(0) = w±(1) = 0`, because `e = u − p` vanishes at both ends. Lemma 1
+gives `w± ≥ 0`, i.e. `|e| ≤ b`. ∎
 
 Notes.
 * The bound needs **no** assumption about how `p` was obtained: no convergence
@@ -114,6 +117,7 @@ Notes.
   each sensor, which is never larger than `1/8`.
 * The hypotheses the checker must verify are exactly: `p(0) = 0`, `p(1) = 0`
   (exact rational equality), `θ ≥ 0` (via the prior box), and `‖r‖ ≤ ρ` (§6).
+  With inhomogeneous boundary values the first two become `p(0) = α`, `p(1) = β`.
 
 ## 5. Uniform bounds over a parameter box
 
@@ -133,7 +137,7 @@ for **every** `θ` in a box `B = c ± h`. If `B` lies in a prior box with `lo �
 Theorem 2 then applies to every `θ ∈ B` with the same `ρ_B`.
 
 **Theorem 3′ (affine candidate families).** Fix polynomials `p₀, s₀, …, s_d`
-with `p₀(0) = p₀(1) = 0` and every `s_j(0) = s_j(1) = 0`, a centre `c` and
+with `p₀(0) = α`, `p₀(1) = β` and every `s_j(0) = s_j(1) = 0`, a centre `c` and
 half-widths `h ≥ 0`. For `Δ ∈ D = Π_j [−h_j, h_j]` put
 
 ```
@@ -150,7 +154,7 @@ Then:
 3. at each `x`, `{p_Δ(x) : Δ ∈ D} = [p₀(x) − Σ_j h_j |s_j(x)|, p₀(x) + Σ_j h_j |s_j(x)|]`.
 
 *Proof.* (1) `|Δ^α| ≤ h^α` on `D`, then the triangle inequality. (2) For a fixed
-`Δ`, `p_Δ` is a polynomial vanishing at 0 and 1, and its residual is bounded by
+`Δ`, `p_Δ` is a polynomial with `p_Δ(0) = α`, `p_Δ(1) = β`, and its residual is bounded by
 `ρ_D` by (1). Since `θ ≥ 0`, `q ≥ 0`, so Theorem 2 applies to the candidate `p_Δ`.
 (3) `p_Δ(x)` is affine in `Δ`, so over the box it attains exactly the interval
 `p₀(x) ± Σ_j h_j |s_j(x)|`. ∎

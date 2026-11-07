@@ -7,12 +7,13 @@ reviewed commit, and update every affected module in the same change.
 
 Boundary value problem, for a parameter vector `θ = (θ0, …, θd)`:
 
-    −u''(x) + q(x; θ) f(u(x)) = g(x)   on (0, 1),     u(0) = u(1) = 0,
+    −u''(x) + q(x; θ) f(u(x)) = g(x)   on (0, 1),     u(0) = α,  u(1) = β,
     q(x; θ) = Σ_{j=0..d} θ_j B_j(x),   B_j(x) = C(d, j) x^j (1 − x)^(d − j),
     f(u) = Σ_m a_m u^m   (every m odd, every a_m ≥ 0),   g a polynomial.
 
-A **model** (`twindex.model.Model`) fixes `d` (0..20), the source `g` (degree ≤ 50)
-and the nonlinearity terms `(m, a_m)` (odd `m` in 1..15, `a_m ≥ 0`). The default
+A **model** (`twindex.model.Model`) fixes `d` (0..20), the source `g` (degree ≤ 50),
+the nonlinearity terms `(m, a_m)` (odd `m` in 1..15, `a_m ≥ 0`) and the boundary
+values `(α, β)` (default `(0, 0)`). The default
 model, `V1_MODEL`, is the original problem: `d = 3`, `f(u) = u³`, `g = 1`.
 Odd powers with nonnegative coefficients make `f` nondecreasing, which is exactly
 what the barrier theorem needs.
@@ -40,7 +41,7 @@ See `docs/THEORY.md` for full proofs. Summary:
 
 * **Existence and uniqueness.** If `q ≥ 0` on [0, 1] the problem has exactly one
   classical solution `u_θ`.
-* **Barrier bound.** Let `p` be a polynomial with `p(0) = p(1) = 0` and residual
+* **Barrier bound.** Let `p` be a polynomial with `p(0) = α`, `p(1) = β` and residual
   `r = −p'' + q f(p) − g`. If `|r(x)| ≤ ρ` on [0, 1] then
   `|u_θ(x) − p(x)| ≤ ρ x(1 − x)/2` for every `x` in [0, 1].
 * **Box extension.** For a fixed `p`, `r(x; θ)` is affine in `θ`. For a box
@@ -101,6 +102,7 @@ class Model:
     degree: int = 3
     source: Poly = Poly([1])
     nonlinearity: tuple[tuple[int, Fraction], ...] = ((3, Fraction(1)),)
+    boundary: tuple[Fraction, Fraction] = (0, 0)             # u(0), u(1); optional in JSON
     num_params: int                                          # property: degree + 1
     basis: tuple[Poly, ...]                                  # Bernstein basis of `degree`
     def q(self, theta) -> Poly ; def f_of(self, p: Poly) -> Poly
@@ -164,7 +166,8 @@ version 2, `problem.model` is required.
     "model": {
       "coefficient_degree": 3,
       "source": ["1"],
-      "nonlinearity": [{"power": 3, "coefficient": "1"}]
+      "nonlinearity": [{"power": 3, "coefficient": "1"}],
+      "boundary": ["0", "0"]
     }
   },
   "witnesses": [
