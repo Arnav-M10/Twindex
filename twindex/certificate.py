@@ -52,7 +52,7 @@ _PROBLEM_KEYS = {"sensors", "data", "epsilon", "box", "target"}
 _MODEL_KEYS = {"coefficient_degree", "source", "nonlinearity"}
 _TERM_KEYS = {"power", "coefficient"}
 _WITNESS_KEYS = {"theta", "p"}
-_BOX_KEYS = {"center", "half_width", "p"}
+_BOX_KEYS = {"center", "half_width", "p", "sensitivities"}
 _MAX_DEGREE = 400
 MAX_PAVING_NODES = 200_000
 MAX_PAVING_DEPTH = 200
@@ -97,8 +97,12 @@ class BoxClaim:
     half_width: tuple[Fraction, ...]
     p: Poly
     status: str  # "inside" | "outside"
+    sensitivities: tuple[Poly, ...] = ()  # optional affine family p + sum_j D_j s_j
 
     def __post_init__(self) -> None:
+        sens = tuple(_typed_poly(s, f"box.sensitivities[{i}]")
+                     for i, s in enumerate(self.sensitivities))
+        object.__setattr__(self, "sensitivities", sens)
         object.__setattr__(self, "center", _typed_rationals(self.center, "center"))
         hw = _typed_rationals(self.half_width, "half_width")
         if any(h < 0 for h in hw):
@@ -113,15 +117,22 @@ class BoxClaim:
 class PavingLeaf:
     status: str  # "inside" | "outside" | "unresolved"
     p: int | None  # index into Paving.candidates; None for unresolved
+    s: tuple[int, ...] | None = None  # optional sensitivity candidate indices
 
     def __post_init__(self) -> None:
         if self.status not in _STATUSES:
             raise CertificateError(f"leaf status must be one of {_STATUSES}")
         if self.status == "unresolved":
-            if self.p is not None:
+            if self.p is not None or self.s is not None:
                 raise CertificateError("an unresolved leaf takes no candidate")
-        elif isinstance(self.p, bool) or not isinstance(self.p, int) or self.p < 0:
+            return
+        if isinstance(self.p, bool) or not isinstance(self.p, int) or self.p < 0:
             raise CertificateError("leaf p must be a nonnegative candidate index")
+        if self.s is not None:
+            s = tuple(self.s)
+            if any(isinstance(i, bool) or not isinstance(i, int) or i < 0 for i in s):
+                raise CertificateError("leaf s must list nonnegative candidate indices")
+            object.__setattr__(self, "s", s)
 
 
 @dataclass(frozen=True)
@@ -179,8 +190,11 @@ class Paving:
             if isinstance(node, PavingSplit):
                 stack.append((node.left, depth + 1))
                 stack.append((node.right, depth + 1))
-            elif node.p is not None and node.p >= len(cands):
-                raise CertificateError(f"leaf candidate index {node.p} is out of range")
+            else:
+                refs = ([] if node.p is None else [node.p]) + list(node.s or ())
+                for idx in refs:
+                    if idx >= len(cands):
+                        raise CertificateError(f"leaf candidate index {idx} is out of range")
 
 
 @dataclass(frozen=True)
@@ -230,6 +244,8 @@ class Certificate:
                 raise CertificateError(f"witnesses[{i}].theta must have {n} entries")
         if self.box is not None and (len(self.box.center) != n or len(self.box.half_width) != n):
             raise CertificateError(f"box center and half_width must have {n} entries")
+        if self.box is not None and self.box.sensitivities and len(self.box.sensitivities) != n:
+            raise CertificateError(f"box.sensitivities must have {n} entries")
 
 
 # ---------------------------------------------------------------- parsing
@@ -340,6 +356,13 @@ def _problem(obj: Any, version: int) -> Problem:
         raise CertificateError(f"problem: {e}") from None
 
 
+def _list(m: Mapping[str, Any], key: str) -> list[Any]:
+    v = m.get(key, [])
+    if not isinstance(v, list):
+        raise CertificateError(f"{key} must be a JSON array")
+    return v
+
+
 def _witness(obj: Any, where: str) -> Witness:
     m = _require_mapping(obj, where)
     _check_keys(m, _WITNESS_KEYS, _WITNESS_KEYS, where)
@@ -404,7 +427,7 @@ def parse_certificate(obj: Any) -> Certificate:
         return Certificate(kind, problem, (), None, None, provenance, paving)
 
     b = _require_mapping(m["box"], "box")
-    _check_keys(b, _BOX_KEYS, _BOX_KEYS, "box")
+    _check_keys(b, _BOX_KEYS, _BOX_KEYS - {"sensitivities"}, "box")
     claim = _require_mapping(m["claim"], "claim")
     _check_keys(claim, {"status"}, {"status"}, "claim")
     status = claim["status"]
@@ -415,6 +438,9 @@ def parse_certificate(obj: Any) -> Certificate:
         half_width=_rational_list(b["half_width"], "box.half_width"),
         p=_poly(b["p"], "box.p"),
         status=status,
+        sensitivities=tuple(
+            _poly(s, f"box.sensitivities[{i}]") for i, s in enumerate(_list(b, "sensitivities"))
+        ),
     )
     if any(h < 0 for h in box.half_width):
         raise CertificateError("box.half_width entries must be nonnegative")
@@ -461,20 +487,31 @@ def _paving(cands_obj: Any, tree_obj: Any, claim_obj: Any) -> Paving:
                 stack.append((children[1], depth + 1, f"{where}.children[1]", False))
                 stack.append((children[0], depth + 1, f"{where}.children[0]", False))
                 continue
-            _check_keys(m, {"status", "p"}, {"status"}, where)
+            _check_keys(m, {"status", "p", "s"}, {"status"}, where)
             status = m["status"]
             if status not in _STATUSES:
                 raise CertificateError(f"{where}.status must be one of {_STATUSES}")
             idx = m.get("p")
             if status == "unresolved":
-                if "p" in m:  # DESIGN.md section 6: forbidden, even as null
+                if "p" in m or "s" in m:  # DESIGN.md section 6: forbidden, even as null
                     raise CertificateError(f"{where}: an unresolved leaf takes no candidate")
             else:
                 if isinstance(idx, bool) or not isinstance(idx, int):
                     raise CertificateError(f"{where}.p must be a candidate index")
                 if not (0 <= idx < len(candidates)):
                     raise CertificateError(f"{where}.p = {idx} is out of range")
-            results.append(PavingLeaf(status, idx))
+            sens = None
+            if "s" in m:
+                sens_obj = m["s"]
+                if not isinstance(sens_obj, list):
+                    raise CertificateError(f"{where}.s must be an array of candidate indices")
+                for j in sens_obj:
+                    if isinstance(j, bool) or not isinstance(j, int) or not (
+                        0 <= j < len(candidates)
+                    ):
+                        raise CertificateError(f"{where}.s has an invalid index {j!r}")
+                sens = tuple(sens_obj)
+            results.append(PavingLeaf(status, idx, sens))
         else:
             # children were pushed right-then-left, so the left subtree finished first
             right = results.pop()
@@ -574,6 +611,7 @@ def make_box_certificate(
     p: Poly,
     status: str,
     provenance: Mapping[str, Any] | None = None,
+    sensitivities: Sequence[Poly] | None = None,
 ) -> dict[str, Any]:
     d = _envelope("box", problem, provenance)
     d["box"] = {
@@ -581,6 +619,8 @@ def make_box_certificate(
         "half_width": _fmt_list(half_width),
         "p": _fmt_list(p.coeffs or (Fraction(0),)),
     }
+    if sensitivities:
+        d["box"]["sensitivities"] = [_fmt_list(s.coeffs or (Fraction(0),)) for s in sensitivities]
     d["claim"] = {"status": status}
     return _reorder(d)
 
@@ -622,6 +662,8 @@ def _format_tree(tree: Mapping[str, Any]) -> dict[str, Any]:
             dst["status"] = src["status"]
             if src.get("p") is not None:
                 dst["p"] = src["p"]
+            if src.get("s") is not None:
+                dst["s"] = list(src["s"])
     return root
 
 

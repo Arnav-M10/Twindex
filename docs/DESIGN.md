@@ -184,8 +184,10 @@ version 2, `problem.model` is required.
 * `kind: "witness"` has exactly one witness and no `claim`.
 * `kind: "pair"`: `claim.gap` is a lower bound the checker verifies:
   `|θ_k − θ'_k| ≥ gap`.
-* `kind: "box"`: `{"center": [...], "half_width": [...], "p": [...]}` and
-  `claim.status` ∈ {`"inside"`, `"outside"`}.
+* `kind: "box"`: `{"center": [...], "half_width": [...], "p": [...], "sensitivities"?: [[...], ...]}`
+  and `claim.status` ∈ {`"inside"`, `"outside"`}. The optional `sensitivities`
+  (one polynomial per parameter, each vanishing at 0 and 1) turn the candidate
+  into the affine family `p + Σ_j Δ_j s_j` of THEORY Theorem 3′.
 * `kind: "paving"` (SIVIA output): a bisection tree over the prior box `Θ`.
   Coverage holds by construction, because every split partitions its parent box.
 
@@ -201,9 +203,11 @@ version 2, `problem.model` is required.
 
   * A node is either a split `{"split": j, "at": m, "children": [left, right]}`
     with `lo_j < m < hi_j` for the node's box (the left child gets `θ_j ∈ [lo_j, m]`,
-    the right child `[m, hi_j]`), or a leaf `{"status": s, "p": index}` with
-    `s ∈ {"inside", "outside", "unresolved"}`. `p` indexes `candidates`; it is
-    required for inside/outside and forbidden for unresolved.
+    the right child `[m, hi_j]`), or a leaf `{"status": s, "p": index, "s"?: [indices]}`
+    with `s ∈ {"inside", "outside", "unresolved"}`. `p` indexes `candidates`; it is
+    required for inside/outside and forbidden for unresolved. The optional `s`
+    lists one candidate index per parameter: the leaf's affine-family
+    sensitivities (Theorem 3′), centred at the leaf's centre.
   * The checker re-verifies every inside and outside leaf with `check_box`.
     Let `In` be the inside leaves and `Out⁺` the inside plus unresolved leaves.
     Certified bounds on the target coordinate `k` are
