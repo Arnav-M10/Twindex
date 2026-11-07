@@ -57,10 +57,32 @@ class CertificateError(ValueError):
     """The certificate is malformed (a structural or hypothesis violation)."""
 
 
+def _typed_rationals(values: Any, where: str, length: int | None = None) -> tuple[Fraction, ...]:
+    try:
+        out = tuple(parse_rational(v) for v in values)
+    except (TypeError, RationalError) as e:
+        raise CertificateError(f"{where}: {e}") from None
+    if length is not None and len(out) != length:
+        raise CertificateError(f"{where} must have {length} entries")
+    return out
+
+
+def _typed_poly(p: Any, where: str) -> Poly:
+    if not isinstance(p, Poly):
+        raise CertificateError(f"{where} must be a Poly")
+    if p.degree() > _MAX_DEGREE:
+        raise CertificateError(f"{where} has degree above the limit {_MAX_DEGREE}")
+    return p
+
+
 @dataclass(frozen=True)
 class Witness:
     theta: tuple[Fraction, ...]
     p: Poly
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "theta", _typed_rationals(self.theta, "theta", NUM_PARAMS))
+        _typed_poly(self.p, "p")
 
 
 @dataclass(frozen=True)
@@ -70,11 +92,30 @@ class BoxClaim:
     p: Poly
     status: str  # "inside" | "outside"
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "center", _typed_rationals(self.center, "center", NUM_PARAMS))
+        hw = _typed_rationals(self.half_width, "half_width", NUM_PARAMS)
+        if any(h < 0 for h in hw):
+            raise CertificateError("half_width entries must be nonnegative")
+        object.__setattr__(self, "half_width", hw)
+        _typed_poly(self.p, "box.p")
+        if self.status not in ("inside", "outside"):
+            raise CertificateError("status must be 'inside' or 'outside'")
+
 
 @dataclass(frozen=True)
 class PavingLeaf:
     status: str  # "inside" | "outside" | "unresolved"
     p: int | None  # index into Paving.candidates; None for unresolved
+
+    def __post_init__(self) -> None:
+        if self.status not in _STATUSES:
+            raise CertificateError(f"leaf status must be one of {_STATUSES}")
+        if self.status == "unresolved":
+            if self.p is not None:
+                raise CertificateError("an unresolved leaf takes no candidate")
+        elif isinstance(self.p, bool) or not isinstance(self.p, int) or self.p < 0:
+            raise CertificateError("leaf p must be a nonnegative candidate index")
 
 
 @dataclass(frozen=True)
@@ -84,6 +125,19 @@ class PavingSplit:
     left: PavingLeaf | PavingSplit
     right: PavingLeaf | PavingSplit
 
+    def __post_init__(self) -> None:
+        if isinstance(self.axis, bool) or not isinstance(self.axis, int):
+            raise CertificateError("split axis must be an int")
+        if not (0 <= self.axis < NUM_PARAMS):
+            raise CertificateError(f"split axis must be in 0..{NUM_PARAMS - 1}")
+        try:
+            object.__setattr__(self, "at", parse_rational(self.at))
+        except RationalError as e:
+            raise CertificateError(f"split point: {e}") from None
+        for child in (self.left, self.right):
+            if not isinstance(child, (PavingLeaf, PavingSplit)):
+                raise CertificateError("split children must be PavingLeaf or PavingSplit")
+
 
 @dataclass(frozen=True)
 class Paving:
@@ -91,6 +145,21 @@ class Paving:
     root: PavingLeaf | PavingSplit
     lower: Fraction | None
     upper: Fraction
+
+    def __post_init__(self) -> None:
+        cands = tuple(_typed_poly(p, f"candidates[{i}]") for i, p in enumerate(self.candidates))
+        object.__setattr__(self, "candidates", cands)
+        if not isinstance(self.root, (PavingLeaf, PavingSplit)):
+            raise CertificateError("paving root must be a PavingLeaf or PavingSplit")
+        try:
+            upper = parse_rational(self.upper)
+            lower = None if self.lower is None else parse_rational(self.lower)
+        except RationalError as e:
+            raise CertificateError(f"paving claim: {e}") from None
+        if upper < 0 or (lower is not None and lower < 0):
+            raise CertificateError("claim bounds must be nonnegative")
+        object.__setattr__(self, "upper", upper)
+        object.__setattr__(self, "lower", lower)
 
 
 @dataclass(frozen=True)
@@ -102,6 +171,38 @@ class Certificate:
     box: BoxClaim | None = None
     provenance: Mapping[str, Any] = field(default_factory=dict)
     paving: Paving | None = None
+
+    def __post_init__(self) -> None:
+        if self.kind not in KINDS:
+            raise CertificateError(f"kind must be one of {KINDS}")
+        if not isinstance(self.problem, Problem):
+            raise CertificateError("problem must be a Problem")
+        if not all(isinstance(w, Witness) for w in self.witnesses):
+            raise CertificateError("witnesses must be Witness objects")
+        object.__setattr__(self, "witnesses", tuple(self.witnesses))
+        expected = {"witness": 1, "pair": 2}.get(self.kind, 0)
+        if len(self.witnesses) != expected:
+            raise CertificateError(f"kind {self.kind!r} needs exactly {expected} witness(es)")
+        if self.kind == "pair":
+            if self.gap is None:
+                raise CertificateError("a pair certificate needs a gap")
+            try:
+                gap = parse_rational(self.gap)
+            except RationalError as e:
+                raise CertificateError(f"gap: {e}") from None
+            if gap < 0:
+                raise CertificateError("gap must be nonnegative")
+            object.__setattr__(self, "gap", gap)
+        elif self.gap is not None:
+            raise CertificateError(f"kind {self.kind!r} takes no gap")
+        if (self.kind == "box") != (self.box is not None):
+            raise CertificateError("a box claim is required for kind 'box' and only there")
+        if self.box is not None and not isinstance(self.box, BoxClaim):
+            raise CertificateError("box must be a BoxClaim")
+        if (self.kind == "paving") != (self.paving is not None):
+            raise CertificateError("a paving is required for kind 'paving' and only there")
+        if self.paving is not None and not isinstance(self.paving, Paving):
+            raise CertificateError("paving must be a Paving")
 
 
 # ---------------------------------------------------------------- parsing

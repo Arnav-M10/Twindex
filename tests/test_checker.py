@@ -224,3 +224,66 @@ def test_witness_kind_rejects_claim():
     d = make_witness_certificate(regression_problem(), [0] * 4, W)
     d["claim"] = {"gap": "1"}
     assert check_certificate(d).verdict is Verdict.INVALID
+
+
+# ------------------------------------------- regressions from Codex's review
+
+
+def test_direct_problem_rejects_floats():
+    """Regression (Codex review): a float datum must never reach checker arithmetic."""
+    p = Poly([0, F(1, 2), -F(1, 2)])
+    x = F(1, 3)
+    with pytest.raises(ProblemError):
+        Problem((x,), (0.1,), F(1, 1000), ((F(0), F(4)),) * 4)
+    with pytest.raises(ProblemError):
+        Problem((x,), (F(0),), 0.001, ((F(0), F(4)),) * 4)
+    with pytest.raises(ProblemError):
+        Problem((0.5,), (F(0),), F(1, 1000), ((F(0), F(4)),) * 4)
+    with pytest.raises(ProblemError):
+        Problem((x,), (F(0),), F(1, 1000), ((F(0), 4.0),) * 4)
+    with pytest.raises(ProblemError):
+        Problem((x,), (True,), F(1, 1000), ((F(0), F(4)),) * 4)
+    ok = Problem((x,), (p(x),), F(1, 1000), ((0, 4),) * 4)  # ints are exact: accepted
+    assert ok.box[0] == (F(0), F(4)) and isinstance(ok.box[0][1], F)
+
+
+def test_checker_rejects_non_exact_inputs():
+    prob = regression_problem()
+    assert check_witness(prob, [0.0, 0, 0, 0], W).verdict is Verdict.INVALID
+    assert check_witness(prob, [0] * 4, [0, 1]).verdict is Verdict.INVALID
+    assert check_witness("problem", [0] * 4, W).verdict is Verdict.INVALID
+    assert check_pair(prob, ([0] * 4, W), ([4] * 4, W), 0.5).verdict is Verdict.INVALID
+    assert check_box(prob, [0.5] * 4, [F(1, 2)] * 4, W, "inside").verdict is Verdict.INVALID
+
+
+def test_poly_is_immutable():
+    p = Poly([1, 2])
+    with pytest.raises(AttributeError):
+        p._coeffs = (F(5),)
+    with pytest.raises(AttributeError):
+        del p._coeffs
+    assert p == Poly([1, 2])
+
+
+def test_typed_certificates_validate_themselves():
+    from twindex.certificate import BoxClaim, Certificate, Witness
+
+    prob = regression_problem()
+    with pytest.raises(CertificateError):
+        Certificate("pair", prob)  # missing witnesses
+    with pytest.raises(CertificateError):
+        Certificate("pair", prob, (Witness((0, 0, 0, 0), W),) * 2)  # missing gap
+    with pytest.raises(CertificateError):
+        Witness((0.0, 0, 0, 0), W)
+    with pytest.raises(CertificateError):
+        Witness((0, 0, 0), W)
+    with pytest.raises(CertificateError):
+        Witness((0, 0, 0, 0), [0, 1])
+    with pytest.raises(CertificateError):
+        BoxClaim((1, 1, 1, 1), (-1, 0, 0, 0), W, "inside")
+    with pytest.raises(CertificateError):
+        Certificate("box", prob)
+    with pytest.raises(CertificateError):
+        Certificate("nonsense", prob)
+    good = Certificate("pair", prob, (Witness((0,) * 4, W), Witness((4,) * 4, W)), F(4))
+    assert check_certificate(good).verdict is Verdict.VALID

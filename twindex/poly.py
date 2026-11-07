@@ -42,7 +42,13 @@ class Poly:
         cs = [_to_fraction(c) for c in coeffs]
         while cs and cs[-1] == 0:
             cs.pop()
-        self._coeffs: tuple[Fraction, ...] = tuple(cs)
+        object.__setattr__(self, "_coeffs", tuple(cs))
+
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError("Poly is immutable")
+
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError("Poly is immutable")
 
     # construction helpers -------------------------------------------------
     @staticmethod

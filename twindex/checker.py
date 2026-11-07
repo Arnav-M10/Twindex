@@ -76,6 +76,14 @@ def _fmt(q: Fraction) -> str:
     return format_rational(q)
 
 
+def _bad_inputs(problem: object, p: object) -> str | None:
+    if not isinstance(problem, Problem):
+        return "problem must be a twindex.model.Problem"
+    if not isinstance(p, Poly):
+        return "candidate must be a twindex.poly.Poly"
+    return None
+
+
 def _boundary_ok(p: Poly) -> str | None:
     if p(0) != 0:
         return f"p(0) = {_fmt(p(0))} must be exactly 0"
@@ -114,7 +122,13 @@ def check_witness(
     problem: Problem, theta: Sequence[Fraction | int | str], p: Poly, depth: int = DEFAULT_DEPTH
 ) -> Report:
     """Claim: theta is in C_y. VALID proves it; INVALID means malformed or disproved."""
-    t = tuple(parse_rational(v) for v in theta)
+    bad = _bad_inputs(problem, p)
+    if bad:
+        return _invalid(bad)
+    try:
+        t = tuple(parse_rational(v) for v in theta)
+    except (TypeError, ValueError) as e:
+        return _invalid(f"theta: {e}")
     if len(t) != NUM_PARAMS:
         return _invalid(f"theta must have {NUM_PARAMS} entries")
     if not problem.contains(t):
@@ -148,14 +162,19 @@ def check_pair(
     depth: int = DEFAULT_DEPTH,
 ) -> Report:
     """Claim: both thetas are in C_y and |theta_k - theta'_k| >= claimed_gap."""
-    gap_claim = parse_rational(claimed_gap)
+    try:
+        gap_claim = parse_rational(claimed_gap)
+        t1 = tuple(parse_rational(v) for v in w1[0])
+        t2 = tuple(parse_rational(v) for v in w2[0])
+    except (TypeError, ValueError) as e:
+        return _invalid(f"pair: {e}")
     if gap_claim < 0:
         return _invalid("claimed gap must be nonnegative")
     r1 = check_witness(problem, *w1, depth=depth)
     r2 = check_witness(problem, *w2, depth=depth)
+    if not isinstance(problem, Problem):
+        return r1
     k = problem.target
-    t1 = tuple(parse_rational(v) for v in w1[0])
-    t2 = tuple(parse_rational(v) for v in w2[0])
     details: dict[str, Any] = {"witnesses": [r1.to_dict(), r2.to_dict()]}
     if len(t1) == NUM_PARAMS and len(t2) == NUM_PARAMS:
         actual = abs(t1[k] - t2[k])
@@ -234,8 +253,14 @@ def check_box(
     depth: int = DEFAULT_DEPTH,
 ) -> Report:
     """Claim: B = center +- half_width lies inside C_y ('inside') or misses it ('outside')."""
-    c = tuple(parse_rational(v) for v in center)
-    h = tuple(parse_rational(v) for v in half_width)
+    bad = _bad_inputs(problem, p)
+    if bad:
+        return _invalid(bad)
+    try:
+        c = tuple(parse_rational(v) for v in center)
+        h = tuple(parse_rational(v) for v in half_width)
+    except (TypeError, ValueError) as e:
+        return _invalid(f"box: {e}")
     if len(c) != NUM_PARAMS or len(h) != NUM_PARAMS:
         return _invalid(f"center and half_width must have {NUM_PARAMS} entries")
     if any(v < 0 for v in h):
@@ -276,6 +301,10 @@ def check_box(
 
 def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -> Report:
     """Verify a SIVIA paving and its claim lower <= D_Q(y) <= upper (DESIGN.md section 6)."""
+    if not isinstance(problem, Problem):
+        return _invalid("problem must be a twindex.model.Problem")
+    if not isinstance(paving, Paving):
+        return _invalid("paving must be a twindex.certificate.Paving")
     k = problem.target
     for i, cand in enumerate(paving.candidates):
         bc = _boundary_ok(cand)
