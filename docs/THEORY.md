@@ -132,6 +132,40 @@ So one candidate `p` and one exact computation give a residual bound `ρ_B` vali
 for **every** `θ` in a box `B = c ± h`. If `B` lies in a prior box with `lo ≥ 0`,
 Theorem 2 then applies to every `θ ∈ B` with the same `ρ_B`.
 
+**Theorem 3′ (affine candidate families).** Fix polynomials `p₀, s₀, …, s_d`
+with `p₀(0) = p₀(1) = 0` and every `s_j(0) = s_j(1) = 0`, a centre `c` and
+half-widths `h ≥ 0`. For `Δ ∈ D = Π_j [−h_j, h_j]` put
+
+```
+p_Δ = p₀ + Σ_j Δ_j s_j,     θ = c + Δ.
+```
+
+The residual `r(x; Δ) = −p_Δ'' + q(x; c + Δ) f(p_Δ) − g` is a polynomial in
+`(x, Δ)`. Write it as `Σ_α Δ^α R_α(x)`, a finite sum over multi-indices `α`.
+Then:
+
+1. `sup_{x∈I, Δ∈D} |r(x; Δ)| ≤ ρ_D := Σ_α h^α ‖R_α‖`, where `h^α = Π_j h_j^{α_j}`;
+2. if `c + D ⊆ [0, ∞)^{d+1}`, then for every `θ = c + Δ` with `Δ ∈ D`,
+   `|u_θ(x) − p_Δ(x)| ≤ ρ_D x(1−x)/2`;
+3. at each `x`, `{p_Δ(x) : Δ ∈ D} = [p₀(x) − Σ_j h_j |s_j(x)|, p₀(x) + Σ_j h_j |s_j(x)|]`.
+
+*Proof.* (1) `|Δ^α| ≤ h^α` on `D`, then the triangle inequality. (2) For a fixed
+`Δ`, `p_Δ` is a polynomial vanishing at 0 and 1, and its residual is bounded by
+`ρ_D` by (1). Since `θ ≥ 0`, `q ≥ 0`, so Theorem 2 applies to the candidate `p_Δ`.
+(3) `p_Δ(x)` is affine in `Δ`, so over the box it attains exactly the interval
+`p₀(x) ± Σ_j h_j |s_j(x)|`. ∎
+
+With all `s_j = 0` this is exactly Theorem 3. The gain comes from choosing `s_j`
+close to the sensitivities `∂u/∂θ_j`: the first-order terms `R_{e_j}` then
+nearly cancel, leaving a residual that is `O(|h|²)`. The checker expands `r`
+exactly (rational arithmetic, at most 20 000 monomials in `Δ`) and computes every
+`‖R_α‖` with the certified bound of §6.
+
+Sensor tests over the box (§7) use the exact interval from (3). Every `θ ∈ c + D`
+is compatible if `max(|lo_i − y_i|, |hi_i − y_i|) + s_i ≤ ε` at every sensor.
+No `θ` is compatible if `lo_i − y_i > ε + s_i` or `y_i − hi_i > ε + s_i` at some
+sensor. Here `s_i = ρ_D x_i(1−x_i)/2`.
+
 ## 6. Certified sup norms of polynomials
 
 Let `p` have degree at most `n`, and write it in the Bernstein basis of degree

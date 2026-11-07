@@ -21,6 +21,7 @@ from enum import Enum
 from fractions import Fraction
 from typing import Any
 
+from .affine import ExpansionTooLarge, affine_residual_bound, sensor_range
 from .certificate import (
     Certificate,
     CertificateError,
@@ -93,19 +94,28 @@ def _boundary_ok(p: Poly) -> str | None:
 
 
 def _sensor_analysis(
-    problem: Problem, p: Poly, rho: Fraction
+    problem: Problem,
+    p: Poly,
+    rho: Fraction,
+    sens: Sequence[Poly] = (),
+    half_width: Sequence[Fraction] = (),
 ) -> tuple[bool, list[int], list[dict]]:
-    """Return (all_inside, proved_outside_indices, per-sensor details)."""
+    """Return (all_inside, proved_outside_indices, per-sensor details).
+
+    With an affine family the candidate value at x ranges over [lo, hi] (exactly);
+    without one, lo = hi = p(x).
+    """
     eps = problem.epsilon
     all_inside = True
     outside: list[int] = []
     rows = []
     for i, (x, y) in enumerate(zip(problem.sensors, problem.data, strict=True)):
-        dev = abs(p(x) - y)
+        lo, hi = sensor_range(p, sens, half_width, x) if sens else (p(x), p(x))
+        dev = max(abs(lo - y), abs(hi - y))  # worst case over the family
         s = rho * barrier(x)
         if dev + s > eps:
             all_inside = False
-        if dev - s > eps:
+        if lo - y > eps + s or y - hi > eps + s:  # every member is too far on one side
             outside.append(i)
         rows.append(
             {
@@ -250,6 +260,34 @@ def box_residual_bound(
     return rho
 
 
+def _check_sensitivities(sens: Sequence[object], n: int) -> str | None:
+    if not sens:
+        return None
+    if len(sens) != n:
+        return f"sensitivities must have {n} entries"
+    for j, s in enumerate(sens):
+        if not isinstance(s, Poly):
+            return f"sensitivities[{j}] must be a Poly"
+        bc = _boundary_ok(s)
+        if bc:
+            return f"sensitivities[{j}]: {bc}"
+    return None
+
+
+def _family_bound(
+    model: Model,
+    c: Sequence[Fraction],
+    h: Sequence[Fraction],
+    p: Poly,
+    sens: Sequence[Poly],
+    depth: int,
+    cache: _CandidateCache | None,
+) -> Fraction:
+    if sens:
+        return affine_residual_bound(model, c, h, p, sens, depth)
+    return box_residual_bound(c, h, p, depth, cache, model)
+
+
 def check_box(
     problem: Problem,
     center: Sequence[Fraction | int | str],
@@ -257,8 +295,12 @@ def check_box(
     p: Poly,
     status: str,
     depth: int = DEFAULT_DEPTH,
+    sensitivities: Sequence[Poly] = (),
 ) -> Report:
-    """Claim: B = center +- half_width lies inside C_y ('inside') or misses it ('outside')."""
+    """Claim: B = center +- half_width lies inside C_y ('inside') or misses it ('outside').
+
+    With ``sensitivities`` the candidate is the affine family p + sum_j D_j s_j.
+    """
     bad = _bad_inputs(problem, p)
     if bad:
         return _invalid(bad)
@@ -280,8 +322,15 @@ def check_box(
     bc = _boundary_ok(p)
     if bc:
         return _invalid(bc)
-    rho = box_residual_bound(c, h, p, depth, model=problem.model)
-    all_inside, outside, rows = _sensor_analysis(problem, p, rho)
+    sens = tuple(sensitivities)
+    bad_sens = _check_sensitivities(sens, n)
+    if bad_sens:
+        return _invalid(bad_sens)
+    try:
+        rho = _family_bound(problem.model, c, h, p, sens, depth, None)
+    except ExpansionTooLarge as e:
+        return _invalid(str(e))
+    all_inside, outside, rows = _sensor_analysis(problem, p, rho, sens, h)
     details = {
         "center": [_fmt(v) for v in c],
         "half_width": [_fmt(v) for v in h],
@@ -361,8 +410,15 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
             )
         center = tuple((lo + hi) / 2 for lo, hi in box)
         half = tuple((hi - lo) / 2 for lo, hi in box)
-        rho = box_residual_bound(center, half, cache.p, depth, cache)
-        all_inside, outside, _ = _sensor_analysis(problem, cache.p, rho)
+        sens = tuple(paving.candidates[j] for j in (node.s or ()))
+        bad_sens = _check_sensitivities(sens, problem.num_params)
+        if bad_sens:
+            return _invalid(f"{where}: {bad_sens}")
+        try:
+            rho = _family_bound(problem.model, center, half, cache.p, sens, depth, cache)
+        except ExpansionTooLarge as e:
+            return _invalid(f"{where}: {e}")
+        all_inside, outside, _ = _sensor_analysis(problem, cache.p, rho, sens, half)
         if node.status == "inside":
             if outside:
                 return _invalid(f"{where}: labelled inside but proved disjoint from C_y")
@@ -434,4 +490,6 @@ def check_certificate(cert: Certificate | dict, depth: int = DEFAULT_DEPTH) -> R
         return check_paving(cert.problem, cert.paving, depth)
     assert cert.box is not None
     bx = cert.box
-    return check_box(cert.problem, bx.center, bx.half_width, bx.p, bx.status, depth)
+    return check_box(
+        cert.problem, bx.center, bx.half_width, bx.p, bx.status, depth, bx.sensitivities
+    )
