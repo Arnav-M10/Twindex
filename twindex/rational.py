@@ -9,9 +9,23 @@ been rounded already and silently accepting one would hide that.
 from __future__ import annotations
 
 import re
+import sys
 from fractions import Fraction
 
-__all__ = ["RationalError", "parse_rational", "format_rational"]
+__all__ = [
+    "RationalError",
+    "parse_rational",
+    "format_rational",
+    "MAX_RATIONAL_CHARS",
+    "MAX_EXPONENT",
+]
+
+#: Longest accepted string form of one number. Larger inputs are rejected
+#: predictably, before any big-integer conversion, so a certificate can never
+#: trigger interpreter conversion limits or quadratic-time parsing.
+MAX_RATIONAL_CHARS = 4000
+#: Largest accepted decimal exponent magnitude (as in "1e-300").
+MAX_EXPONENT = 1000
 
 _INT = r"[+-]?\d+"
 _FRACTION_RE = re.compile(rf"^({_INT})/(\d+)$")
@@ -42,23 +56,43 @@ def parse_rational(value: str | int | Fraction) -> Fraction:
     if not isinstance(value, str):
         raise RationalError(f"expected a string rational, got {type(value).__name__}")
     s = value.strip()
-    m = _FRACTION_RE.match(s)
-    if m:
-        den = int(m.group(2))
-        if den == 0:
-            raise RationalError(f"zero denominator in {value!r}")
-        return Fraction(int(m.group(1)), den)
-    if _DECIMAL_RE.match(s):
-        exp_match = re.search(r"[eE]([+-]?\d+)$", s)
-        if exp_match and abs(int(exp_match.group(1))) > 10_000:
-            raise RationalError(f"exponent too large in {value!r}")
-        return Fraction(s)  # Fraction parses finite decimals exactly
-    raise RationalError(f"not an exact rational: {value!r}")
+    if len(s) > MAX_RATIONAL_CHARS:
+        raise RationalError(f"rational string longer than {MAX_RATIONAL_CHARS} characters")
+    try:
+        m = _FRACTION_RE.match(s)
+        if m:
+            den = int(m.group(2))
+            if den == 0:
+                raise RationalError(f"zero denominator in {value!r}")
+            return Fraction(int(m.group(1)), den)
+        if _DECIMAL_RE.match(s):
+            exp_match = re.search(r"[eE]([+-]?\d+)$", s)
+            if exp_match and abs(int(exp_match.group(1))) > MAX_EXPONENT:
+                raise RationalError(f"exponent too large in {value!r}")
+            return Fraction(s)  # Fraction parses finite decimals exactly
+    except RationalError:
+        raise
+    except (ValueError, OverflowError, ZeroDivisionError) as e:
+        raise RationalError(f"cannot convert {s[:40]!r}...: {e}") from None
+    raise RationalError(f"not an exact rational: {value[:80]!r}")
 
 
 def format_rational(q: Fraction | int) -> str:
     """Canonical string form: ``"a"`` for integers, ``"a/b"`` otherwise (lowest terms)."""
     q = Fraction(q)
-    if q.denominator == 1:
-        return str(q.numerator)
-    return f"{q.numerator}/{q.denominator}"
+    return _exact_str(q.numerator) if q.denominator == 1 else (
+        f"{_exact_str(q.numerator)}/{_exact_str(q.denominator)}"
+    )
+
+
+def _exact_str(n: int) -> str:
+    """Decimal string of any int, exact even past Python's int-to-str digit limit."""
+    try:
+        return str(n)
+    except ValueError:  # Python >= 3.11 limits int -> str conversion length
+        old = sys.get_int_max_str_digits()
+        sys.set_int_max_str_digits(0)
+        try:
+            return str(n)
+        finally:
+            sys.set_int_max_str_digits(old)

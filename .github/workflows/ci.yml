@@ -15,7 +15,7 @@ jobs:
       - run: ruff check .
       - run: pytest -q
       - name: Replay valid examples
-        run: twindex check examples/regression_pair.json examples/theta500_pair.json examples/box_inside.json examples/box_outside.json examples/paving_regression.json examples/paving_theta500.json
+        run: twindex check examples/regression_pair.json examples/theta500_pair.json examples/box_inside.json examples/box_outside.json examples/paving_regression.json examples/paving_theta500.json examples/witness_theta500.json
       - name: Replay negative examples and check exit codes
         shell: bash
         run: |

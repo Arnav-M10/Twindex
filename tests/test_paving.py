@@ -157,3 +157,19 @@ def test_unresolved_leaf_rejects_explicit_null_candidate():
     d["paving"]["p"] = None
     with pytest.raises(CertificateError, match="takes no candidate"):
         parse_certificate(d)
+
+
+def test_typed_paving_validates_candidate_references_and_limits():
+    """Regression (Codex review): a typed Paving with a dangling index crashed check_paving."""
+    from twindex.certificate import Paving, PavingLeaf, PavingSplit
+
+    with pytest.raises(CertificateError, match="out of range"):
+        Paving((), PavingLeaf("inside", 0), None, F(4))
+    with pytest.raises(CertificateError, match="out of range"):
+        Paving((W,), PavingSplit(0, 1, PavingLeaf("unresolved", None), PavingLeaf("outside", 3)),
+               None, F(4))
+    node = PavingLeaf("unresolved", None)
+    for _ in range(MAX_PAVING_DEPTH + 1):
+        node = PavingSplit(0, 1, PavingLeaf("unresolved", None), node)
+    with pytest.raises(CertificateError, match="deeper"):
+        Paving((), node, None, F(4))

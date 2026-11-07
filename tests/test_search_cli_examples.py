@@ -18,6 +18,7 @@ EXPECTED = {
     "regression_pair": "VALID", "theta500_pair": "VALID",
     "invalid_gap": "INVALID", "invalid_bc": "INVALID",
     "inconclusive": "INCONCLUSIVE", "box_inside": "VALID", "box_outside": "VALID",
+    "witness_theta500": "VALID",
 }
 
 

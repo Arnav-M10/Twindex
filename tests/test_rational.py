@@ -37,3 +37,27 @@ def test_format_roundtrip():
         assert parse_rational(format_rational(q)) == q
     assert format_rational(Fraction(6, 3)) == "2"
     assert format_rational(Fraction(-1, 2)) == "-1/2"
+
+
+def test_oversized_and_unconvertible_inputs_are_rational_errors():
+    from twindex.rational import MAX_EXPONENT, MAX_RATIONAL_CHARS
+
+    for bad in [
+        "1" * (MAX_RATIONAL_CHARS + 1),
+        "1/" + "7" * (MAX_RATIONAL_CHARS + 1),
+        f"1e{MAX_EXPONENT + 1}",
+        f"1e-{MAX_EXPONENT + 1}",
+    ]:
+        with pytest.raises(RationalError):
+            parse_rational(bad)
+    # the largest accepted forms parse exactly
+    assert parse_rational("9" * MAX_RATIONAL_CHARS) == int("9" * MAX_RATIONAL_CHARS)
+    assert parse_rational(f"1e-{MAX_EXPONENT}") == Fraction(1, 10**MAX_EXPONENT)
+
+
+def test_format_is_exact_beyond_int_str_limit():
+    big = Fraction(10**5000 + 1, 3)
+    s = format_rational(big)
+    num, den = s.split("/")
+    # 10**5000 + 1 is "1", then 4999 zeros, then "1" (compared as text: int() of it is limited too)
+    assert den == "3" and num == "1" + "0" * 4999 + "1"

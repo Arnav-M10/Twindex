@@ -47,11 +47,11 @@ twins:
 ```
 
 Both fit every measurement to within `ε`, and each candidate solution is
-certified with `ρ/8 < 3·10⁻¹⁶`. So `θ₀` is **not identifiable at all** from
-these data within the prior: the certified diameter is the full prior width of
-1000. This is a prior-limited bound, and it is honest about that. It says the
-five sensors carry no usable information about `θ₀`, not that a cleverer
-estimator would do better.
+certified with `ρ/8 < 3·10⁻¹⁶`. The certified diameter in `θ₀` is therefore the
+full prior width of 1000. These data do not reduce the worst-case uncertainty in
+`θ₀` below the prior bound: every estimator has worst-case error at least 500.
+This is a prior-limited result. It does not claim that every intermediate
+`θ₀` is compatible, and it says nothing about the other coordinates.
 
 ## How it works
 
@@ -113,7 +113,7 @@ print(check_witness(problem, [4, 4, 4, 4], p).verdict)   # Verdict.VALID
 ## Examples
 
 `examples/` holds checked-in certificates for every kind (witness, pair, box,
-paving) and every verdict, replayed in CI on Python 3.10–3.13. They include two
+paving) and every verdict (VALID, INVALID, INCONCLUSIVE), replayed in CI on Python 3.10–3.13. They include two
 pavings with certified two-sided bounds: `L = U = 4` on the analytic `[0,4]⁴`
 case, and `L = U = 2` on a local `[499,501]⁴` prior around `θ̄ = 500`. See
 [examples/README.md](examples/README.md).

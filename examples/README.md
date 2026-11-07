@@ -3,6 +3,8 @@ intentionally return exit 1; inconclusive examples intentionally return exit 2.
 Generate them with `PYTHONPATH=. python examples/generate.py` (requires numpy).
 Bundled copies in `twindex/data` support `twindex example NAME` after installation.
 
+- `witness_theta500.json`: VALID; the generating parameter theta=(500,500,500,500)
+  is certified data-compatible for the main problem.
 - `regression_pair.json`: VALID; analytic barrier candidate over [0,4]^4, gap 4.
 - `theta500_pair.json`: VALID; local witness search near theta=500, epsilon=1/1000;
   each witness satisfies rho/8 <= epsilon/10. The gap is a certified lower bound,
