@@ -58,7 +58,7 @@ and the boundary values are yours to choose. Given sensors $x_i$, measurements
 $y_i$ and a noise bound $\varepsilon$, the **data-compatible set** is
 
 $$
-\mathcal{C}_y = \Big\{\, \theta \in \Theta \;:\; \max_i \big| u_\theta(x_i) - y_i \big| \le \varepsilon \,\Big\}.
+\mathcal{C}_y = \Big\lbrace\, \theta \in \Theta \;:\; \max_i \big\vert u_\theta(x_i) - y_i \big\vert \le \varepsilon \,\Big\rbrace.
 $$
 
 | certificate | proves |
@@ -66,7 +66,7 @@ $$
 | `witness` | one parameter $\theta \in \mathcal{C}_y$ |
 | `pair` | twins $\theta, \theta' \in \mathcal{C}_y$, so every estimator $T$ satisfies $\sup_{\vartheta \in \mathcal{C}_y} \lvert T(y) - \vartheta_k \rvert \ge \tfrac12 \lvert \theta_k - \theta'_k \rvert$ |
 | `box` | a whole box of parameters lies inside $\mathcal{C}_y$, or misses it entirely |
-| `paving` | a covering of $\Theta$ with certified two-sided bounds $L \le \operatorname{diam}_k \mathcal{C}_y \le U$ |
+| `paving` | a covering of $\Theta$ with certified two-sided bounds $L \le \mathrm{diam}_k \mathcal{C}_y \le U$ |
 
 ## Why you can trust a VALID
 
@@ -75,13 +75,13 @@ If a polynomial $p$ matches the boundary values exactly and its residual is
 bounded,
 
 $$
-\rho \;\ge\; \max_{x \in [0,1]} \Big| -p''(x) + q(x;\theta)\, f\big(p(x)\big) - g(x) \Big|,
+\rho \;\ge\; \max_{x \in [0,1]} \Big\vert -p''(x) + q(x;\theta)\, f\big(p(x)\big) - g(x) \Big\vert,
 $$
 
 then the **true** solution satisfies, for every $x \in [0,1]$,
 
 $$
-\big| u_\theta(x) - p(x) \big| \;\le\; \rho \, \frac{x(1-x)}{2}.
+\big\vert u_\theta(x) - p(x) \big\vert \;\le\; \rho \, \frac{x(1-x)}{2}.
 $$
 
 There is no convergence assumption and no floating point. $\rho$ is computed
