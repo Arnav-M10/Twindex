@@ -287,3 +287,11 @@ def test_typed_certificates_validate_themselves():
         Certificate("nonsense", prob)
     good = Certificate("pair", prob, (Witness((0,) * 4, W), Witness((4,) * 4, W)), F(4))
     assert check_certificate(good).verdict is Verdict.VALID
+
+
+def test_pair_reasons_name_only_the_failing_witness():
+    prob = regression_problem()
+    bad = W + Poly([1])
+    rep = check_pair(prob, ([0] * 4, bad), ([4] * 4, W), 0)
+    assert rep.verdict is Verdict.INVALID
+    assert len(rep.reasons) == 1 and rep.reasons[0].startswith("witness 1: p(0)")

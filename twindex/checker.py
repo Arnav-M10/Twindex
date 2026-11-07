@@ -187,12 +187,16 @@ def check_pair(
                 (f"claimed gap {_fmt(gap_claim)} exceeds the exact gap {_fmt(actual)}",),
                 details,
             )
-    reasons = tuple(f"witness {i + 1}: {msg}" for i, r in enumerate((r1, r2)) for msg in r.reasons)
     verdicts = {r1.verdict, r2.verdict}
-    if Verdict.INVALID in verdicts:
-        return Report(Verdict.INVALID, reasons, details)
-    if Verdict.INCONCLUSIVE in verdicts:
-        return Report(Verdict.INCONCLUSIVE, reasons, details)
+    for worst in (Verdict.INVALID, Verdict.INCONCLUSIVE):
+        if worst in verdicts:
+            reasons = tuple(
+                f"witness {i + 1}: {msg}"
+                for i, r in enumerate((r1, r2))
+                if r.verdict is worst
+                for msg in r.reasons
+            )
+            return Report(worst, reasons, details)
     diameter = abs(t1[k] - t2[k])
     details["diameter_lower_bound"] = _fmt(diameter)
     details["recovery_error_lower_bound"] = _fmt(diameter / 2)

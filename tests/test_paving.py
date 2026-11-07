@@ -150,3 +150,10 @@ def test_size_limits():
     d["paving"] = full
     with pytest.raises(CertificateError, match="more than"):
         parse_certificate(d)
+
+
+def test_unresolved_leaf_rejects_explicit_null_candidate():
+    d = make_paving_certificate(problem(), [W], UNRESOLVED, F(2))
+    d["paving"]["p"] = None
+    with pytest.raises(CertificateError, match="takes no candidate"):
+        parse_certificate(d)

@@ -403,7 +403,7 @@ def _paving(cands_obj: Any, tree_obj: Any, claim_obj: Any) -> Paving:
                 raise CertificateError(f"{where}.status must be one of {_STATUSES}")
             idx = m.get("p")
             if status == "unresolved":
-                if idx is not None:
+                if "p" in m:  # DESIGN.md section 6: forbidden, even as null
                     raise CertificateError(f"{where}: an unresolved leaf takes no candidate")
             else:
                 if isinstance(idx, bool) or not isinstance(idx, int):

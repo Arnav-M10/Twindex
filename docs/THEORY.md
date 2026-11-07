@@ -187,13 +187,43 @@ because both `θ` and `θ'` are consistent with the same observed `y` at noise
 level `ε`. This is the triangle inequality. So no method, PINN or otherwise, can
 recover `θ_k` from these data with worst-case error below half the certified gap.
 
+**Theorem 5 (paving certificate).** Let a binary tree be given whose root box is
+`Θ` and in which every internal node splits its box `B` on an axis `j` at a point
+`m` with `lo_j(B) < m < hi_j(B)` into the two closed boxes
+`{θ ∈ B : θ_j ≤ m}` and `{θ ∈ B : θ_j ≥ m}`. Suppose every leaf labelled
+*inside* is certified `⊆ C_y`, and every leaf labelled *outside* is certified
+`∩ C_y = ∅`, by §5 and the case analysis above. Let `In` be the inside leaves and
+`Out⁺` the inside and unresolved leaves. Then
+
+```
+max_{B∈In} hi_k(B) − min_{B∈In} lo_k(B)  ≤  D_Q(y)  ≤  max_{B∈Out⁺} hi_k(B) − min_{B∈Out⁺} lo_k(B),
+```
+
+where the left side requires `In ≠ ∅`. If `Out⁺ = ∅` then `C_y = ∅`.
+
+*Proof.* Coverage: by induction on the tree, the leaves cover `Θ`, because each
+split writes its box as the union of its two children. *Upper bound:* let
+`θ ∈ C_y ⊆ Θ`. Then `θ` lies in some leaf, and that leaf is not an outside leaf
+(those are disjoint from `C_y`), so it belongs to `Out⁺` and
+`θ_k ∈ [min_{Out⁺} lo_k, max_{Out⁺} hi_k]`. Hence any two points of `C_y` differ
+in coordinate `k` by at most the stated width. If `Out⁺ = ∅` no leaf can contain
+`θ`, so `C_y = ∅`. *Lower bound:* pick an inside leaf `A` attaining the maximum
+of `hi_k` and an inside leaf `A'` attaining the minimum of `lo_k`. Then choose
+`θ ∈ A` with `θ_k = hi_k(A)` and `θ' ∈ A'` with `θ'_k = lo_k(A')`. Both lie in
+`C_y` because inside leaves are subsets of `C_y`. ∎
+
+The checker verifies the split condition at every node, recomputes every leaf
+box exactly from the root and the splits, re-certifies every inside and outside
+leaf, and compares the claimed bounds with the two expressions above.
+
 ## 8. What a certificate does not say
 
 * It concerns the declared data `y` and the bounded-noise model `max_i |noise_i| ≤ ε`.
   It is not a statistical statement and does not assert non-identifiability
   for exact (noise-free) data.
 * A pair certificate gives a **lower** bound on `D_Q(y)`. Upper bounds need a
-  covering of `Θ` (the planned paving certificates, DESIGN.md §6).
+  covering of `Θ` by a paving certificate (Theorem 5), and a paving is only as
+  tight as its unresolved leaves allow.
 * INCONCLUSIVE means the sufficient inequalities did not close. It is not
   evidence that the claim is false.
 
