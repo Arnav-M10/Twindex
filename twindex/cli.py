@@ -28,6 +28,23 @@ def main(argv=None):
     paving.add_argument("--min-width", default="1/100")
     paving.add_argument("--n", type=int, default=32)
     paving.add_argument("--depth", type=int, default=6)
+    audit_parser = commands.add_parser("audit", help="certify ambiguity from measured x,y CSV")
+    audit_parser.add_argument("--data", required=True, help="CSV with exact x,y columns")
+    audit_parser.add_argument("--epsilon", required=True)
+    audit_parser.add_argument("--prior", action="append", required=True,
+                              help="lo,hi; repeat or broadcast")
+    audit_parser.add_argument("--target", type=int, default=0)
+    audit_parser.add_argument("--degree", type=int, default=3)
+    audit_parser.add_argument("--source", default="1",
+                              help="monomial coefficients, comma separated")
+    audit_parser.add_argument("--power", action="append",
+                              help="odd power:coefficient; repeat for a sum")
+    audit_parser.add_argument("--estimate", help="comma separated parameter estimate")
+    audit_parser.add_argument("--output", required=True,
+                              help="directory for seed.json and pair.json")
+    audit_parser.add_argument("--n", type=int, default=32)
+    audit_parser.add_argument("--rounds", type=int, default=3)
+    audit_parser.add_argument("--depth", type=int, default=6)
     args = parser.parse_args(argv)
     if args.command == "check":
         if args.depth < 0:
@@ -59,6 +76,33 @@ def main(argv=None):
         from fractions import Fraction
 
         from .search import find_pair, make_problem, sivia
+
+        if args.command == "audit":
+            from .audit import audit, read_data
+            from .model import Model, Problem
+            from .poly import Poly
+            from .rational import parse_rational
+
+            if args.depth < 0 or args.rounds < 1 or args.n < 2:
+                raise ValueError("require depth >= 0, rounds >= 1 and n >= 2")
+            terms = []
+            for item in args.power or ["3:1"]:
+                power, coefficient = item.split(":")
+                terms.append((int(power), parse_rational(coefficient)))
+            model = Model(args.degree, Poly(args.source.split(",")), tuple(terms))
+            prior = [tuple(item.split(",")) for item in args.prior]
+            if len(prior) == 1:
+                prior *= model.num_params
+            sensors, data = read_data(args.data)
+            problem = Problem.build(sensors, data, args.epsilon, prior, args.target, model)
+            estimate = None if args.estimate is None else tuple(
+                parse_rational(v) for v in args.estimate.split(","))
+            if estimate is not None and len(estimate) != model.num_params:
+                raise ValueError("estimate length must match model.num_params")
+            code, summary = audit(problem, args.output, estimate=estimate, n=args.n,
+                                  rounds=args.rounds, depth=args.depth)
+            print(summary)
+            return code
 
         if args.command == "sivia":
             problem = load_certificate(args.problem).problem
