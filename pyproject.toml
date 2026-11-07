@@ -32,14 +32,14 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/Arnav-M10/Twindex"
-Documentation = "https://github.com/Arnav-M10/Twindex/blob/main/docs/THEORY.md"
+Documentation = "https://arnav-m10.github.io/Twindex/"
 Source = "https://github.com/Arnav-M10/Twindex"
 Issues = "https://github.com/Arnav-M10/Twindex/issues"
 
 [project.optional-dependencies]
 search = ["numpy>=1.24"]
 docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.26", "numpy>=1.24"]
-dev = ["numpy>=1.24", "pytest>=7", "hypothesis>=6", "ruff>=0.4", "build>=1", "twine>=5"]
+dev = ["numpy>=1.24", "pytest>=7", "hypothesis>=6", "ruff>=0.4", "build>=1", "twine>=5", "setuptools>=77"]
 
 [project.scripts]
 twindex = "twindex.cli:main"
