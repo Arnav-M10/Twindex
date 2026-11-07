@@ -13,13 +13,15 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from .model import NUM_PARAMS, Problem, ProblemError
+from .model import MAX_COEFFICIENT_DEGREE, V1_MODEL, Model, Problem, ProblemError
 from .poly import Poly
 from .rational import RationalError, format_rational, parse_rational
 
 __all__ = [
     "FORMAT",
     "VERSION",
+    "SUPPORTED_VERSIONS",
+    "model_to_dict",
     "KINDS",
     "CertificateError",
     "Witness",
@@ -42,9 +44,13 @@ __all__ = [
 ]
 
 FORMAT = "twindex-certificate"
-VERSION = 1
+#: Version written by this library. Version 1 (implicit v1 model) is still read.
+VERSION = 2
+SUPPORTED_VERSIONS = (1, 2)
 KINDS = ("witness", "pair", "box", "paving")
 _PROBLEM_KEYS = {"sensors", "data", "epsilon", "box", "target"}
+_MODEL_KEYS = {"coefficient_degree", "source", "nonlinearity"}
+_TERM_KEYS = {"power", "coefficient"}
 _WITNESS_KEYS = {"theta", "p"}
 _BOX_KEYS = {"center", "half_width", "p"}
 _MAX_DEGREE = 400
@@ -81,7 +87,7 @@ class Witness:
     p: Poly
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "theta", _typed_rationals(self.theta, "theta", NUM_PARAMS))
+        object.__setattr__(self, "theta", _typed_rationals(self.theta, "theta"))
         _typed_poly(self.p, "p")
 
 
@@ -93,8 +99,8 @@ class BoxClaim:
     status: str  # "inside" | "outside"
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "center", _typed_rationals(self.center, "center", NUM_PARAMS))
-        hw = _typed_rationals(self.half_width, "half_width", NUM_PARAMS)
+        object.__setattr__(self, "center", _typed_rationals(self.center, "center"))
+        hw = _typed_rationals(self.half_width, "half_width")
         if any(h < 0 for h in hw):
             raise CertificateError("half_width entries must be nonnegative")
         object.__setattr__(self, "half_width", hw)
@@ -128,8 +134,8 @@ class PavingSplit:
     def __post_init__(self) -> None:
         if isinstance(self.axis, bool) or not isinstance(self.axis, int):
             raise CertificateError("split axis must be an int")
-        if not (0 <= self.axis < NUM_PARAMS):
-            raise CertificateError(f"split axis must be in 0..{NUM_PARAMS - 1}")
+        if not (0 <= self.axis <= MAX_COEFFICIENT_DEGREE):
+            raise CertificateError(f"split axis must be in 0..{MAX_COEFFICIENT_DEGREE}")
         try:
             object.__setattr__(self, "at", parse_rational(self.at))
         except RationalError as e:
@@ -218,6 +224,12 @@ class Certificate:
             raise CertificateError("a paving is required for kind 'paving' and only there")
         if self.paving is not None and not isinstance(self.paving, Paving):
             raise CertificateError("paving must be a Paving")
+        n = self.problem.num_params
+        for i, w in enumerate(self.witnesses):
+            if len(w.theta) != n:
+                raise CertificateError(f"witnesses[{i}].theta must have {n} entries")
+        if self.box is not None and (len(self.box.center) != n or len(self.box.half_width) != n):
+            raise CertificateError(f"box center and half_width must have {n} entries")
 
 
 # ---------------------------------------------------------------- parsing
@@ -272,12 +284,45 @@ def _poly(obj: Any, where: str) -> Poly:
     return Poly(coeffs)
 
 
-def _problem(obj: Any) -> Problem:
+def _model(obj: Any) -> Model:
+    m = _require_mapping(obj, "problem.model")
+    _check_keys(m, _MODEL_KEYS, _MODEL_KEYS, "problem.model")
+    degree = m["coefficient_degree"]
+    if isinstance(degree, bool) or not isinstance(degree, int):
+        raise CertificateError("problem.model.coefficient_degree must be an integer")
+    source = _poly(m["source"], "problem.model.source")
+    terms_obj = m["nonlinearity"]
+    if not isinstance(terms_obj, list):
+        raise CertificateError("problem.model.nonlinearity must be a JSON array")
+    terms = []
+    for i, t in enumerate(terms_obj):
+        where = f"problem.model.nonlinearity[{i}]"
+        tm = _require_mapping(t, where)
+        _check_keys(tm, _TERM_KEYS, _TERM_KEYS, where)
+        power = tm["power"]
+        if isinstance(power, bool) or not isinstance(power, int):
+            raise CertificateError(f"{where}.power must be an integer")
+        terms.append((power, _rational(tm["coefficient"], f"{where}.coefficient")))
+    try:
+        return Model(degree=degree, source=source, nonlinearity=tuple(terms))
+    except ProblemError as e:
+        raise CertificateError(f"problem.model: {e}") from None
+
+
+def _problem(obj: Any, version: int) -> Problem:
     m = _require_mapping(obj, "problem")
-    _check_keys(m, _PROBLEM_KEYS, _PROBLEM_KEYS - {"target"}, "problem")
+    if version == 1:
+        _check_keys(m, _PROBLEM_KEYS, _PROBLEM_KEYS - {"target"}, "problem")
+        model = V1_MODEL
+    else:
+        _check_keys(m, _PROBLEM_KEYS | {"model"}, (_PROBLEM_KEYS - {"target"}) | {"model"},
+                    "problem")
+        model = _model(m["model"])
     box_obj = m["box"]
-    if not isinstance(box_obj, list) or len(box_obj) != NUM_PARAMS:
-        raise CertificateError(f"problem.box must be an array of {NUM_PARAMS} [lo, hi] pairs")
+    if not isinstance(box_obj, list) or len(box_obj) != model.num_params:
+        raise CertificateError(
+            f"problem.box must be an array of {model.num_params} [lo, hi] pairs"
+        )
     box = tuple(_rational_list(iv, f"problem.box[{j}]", 2) for j, iv in enumerate(box_obj))
     target = m.get("target", 0)
     if isinstance(target, bool) or not isinstance(target, int):
@@ -289,6 +334,7 @@ def _problem(obj: Any) -> Problem:
             epsilon=_rational(m["epsilon"], "problem.epsilon"),
             box=tuple((lo, hi) for lo, hi in box),
             target=target,
+            model=model,
         )
     except ProblemError as e:
         raise CertificateError(f"problem: {e}") from None
@@ -298,7 +344,7 @@ def _witness(obj: Any, where: str) -> Witness:
     m = _require_mapping(obj, where)
     _check_keys(m, _WITNESS_KEYS, _WITNESS_KEYS, where)
     return Witness(
-        theta=_rational_list(m["theta"], f"{where}.theta", NUM_PARAMS),
+        theta=_rational_list(m["theta"], f"{where}.theta"),
         p=_poly(m["p"], f"{where}.p"),
     )
 
@@ -311,9 +357,10 @@ def parse_certificate(obj: Any) -> Certificate:
     m = _require_mapping(obj, "certificate")
     if m.get("format") != FORMAT:
         raise CertificateError(f"format must be {FORMAT!r}")
-    if m.get("version") != VERSION or isinstance(m.get("version"), bool):
+    version = m.get("version")
+    if isinstance(version, bool) or version not in SUPPORTED_VERSIONS:
         raise CertificateError(
-            f"unsupported version {m.get('version')!r}; this checker reads {VERSION}"
+            f"unsupported version {version!r}; this checker reads {SUPPORTED_VERSIONS}"
         )
     kind = m.get("kind")
     if kind not in KINDS:
@@ -332,7 +379,7 @@ def parse_certificate(obj: Any) -> Certificate:
         required |= {"candidates", "paving", "claim"}
         allowed = required | {"provenance"}
     _check_keys(m, allowed, required, "certificate")
-    problem = _problem(m["problem"])
+    problem = _problem(m["problem"], version)
     provenance = m.get("provenance", {})
     if not isinstance(provenance, Mapping):
         raise CertificateError("provenance must be a JSON object")
@@ -364,8 +411,8 @@ def parse_certificate(obj: Any) -> Certificate:
     if status not in ("inside", "outside"):
         raise CertificateError("claim.status must be 'inside' or 'outside'")
     box = BoxClaim(
-        center=_rational_list(b["center"], "box.center", NUM_PARAMS),
-        half_width=_rational_list(b["half_width"], "box.half_width", NUM_PARAMS),
+        center=_rational_list(b["center"], "box.center"),
+        half_width=_rational_list(b["half_width"], "box.half_width"),
         p=_poly(b["p"], "box.p"),
         status=status,
     )
@@ -403,8 +450,10 @@ def _paving(cands_obj: Any, tree_obj: Any, claim_obj: Any) -> Paving:
                 axis, children = m["split"], m["children"]
                 if isinstance(axis, bool) or not isinstance(axis, int):
                     raise CertificateError(f"{where}.split must be an integer axis")
-                if not (0 <= axis < NUM_PARAMS):
-                    raise CertificateError(f"{where}.split must be in 0..{NUM_PARAMS - 1}")
+                if not (0 <= axis <= MAX_COEFFICIENT_DEGREE):
+                    raise CertificateError(
+                        f"{where}.split must be in 0..{MAX_COEFFICIENT_DEGREE}"
+                    )
                 _rational(m["at"], f"{where}.at")
                 if not isinstance(children, list) or len(children) != 2:
                     raise CertificateError(f"{where}.children must hold exactly two nodes")
@@ -456,6 +505,16 @@ def _fmt_list(values: Sequence[Fraction | int | str]) -> list[str]:
     return [format_rational(parse_rational(v)) for v in values]
 
 
+def model_to_dict(model: Model) -> dict[str, Any]:
+    return {
+        "coefficient_degree": model.degree,
+        "source": _fmt_list(model.source.coeffs or (Fraction(0),)),
+        "nonlinearity": [
+            {"power": m, "coefficient": format_rational(a)} for m, a in model.nonlinearity
+        ],
+    }
+
+
 def problem_to_dict(problem: Problem) -> dict[str, Any]:
     return {
         "sensors": _fmt_list(problem.sensors),
@@ -463,6 +522,7 @@ def problem_to_dict(problem: Problem) -> dict[str, Any]:
         "epsilon": format_rational(problem.epsilon),
         "box": [_fmt_list(iv) for iv in problem.box],
         "target": problem.target,
+        "model": model_to_dict(problem.model),
     }
 
 

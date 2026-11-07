@@ -186,7 +186,7 @@ def _pair_dict():
     "mutate",
     [
         lambda d: d.update(format="other"),
-        lambda d: d.update(version=2),
+        lambda d: d.update(version=3),
         lambda d: d.update(version=True),
         lambda d: d.update(kind="paving"),
         lambda d: d.update(extra=1),
@@ -275,8 +275,8 @@ def test_typed_certificates_validate_themselves():
         Certificate("pair", prob, (Witness((0, 0, 0, 0), W),) * 2)  # missing gap
     with pytest.raises(CertificateError):
         Witness((0.0, 0, 0, 0), W)
-    with pytest.raises(CertificateError):
-        Witness((0, 0, 0), W)
+    with pytest.raises(CertificateError):  # length is checked against the problem's model
+        Certificate("witness", prob, (Witness((0, 0, 0), W),))
     with pytest.raises(CertificateError):
         Witness((0, 0, 0, 0), [0, 1])
     with pytest.raises(CertificateError):
