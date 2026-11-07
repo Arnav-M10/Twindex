@@ -1,0 +1,5 @@
+target,sensors,epsilon,max_leaves,n,depth,upper,lower,inside,outside,unresolved,paving_seconds,paving
+0,17,1/100000,256,16,4,1000,,0,64,192,110.145956,target0_m17_eps100000_leaves256.json
+0,17,1/100000,1024,16,4,1000,,0,493,531,636.469017,target0_m17_eps100000_leaves1024.json
+1,17,1/100000,256,16,4,1000,,0,74,182,116.070665,target1_m17_eps100000_leaves256.json
+1,17,1/100000,1024,16,4,1000,,0,477,547,616.050070,target1_m17_eps100000_leaves1024.json
