@@ -12,3 +12,14 @@ python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest
 ```
+
+Docs (MkDocs Material, deployed to GitHub Pages from `main`):
+
+```bash
+.venv/bin/pip install -e ".[docs]"
+.venv/bin/mkdocs serve
+```
+
+Releasing: bump `version` in `pyproject.toml` and `twindex/__init__.py`, update
+`CHANGELOG.md` and `CITATION.cff`, then publish a GitHub release tagged `vX.Y.Z`.
+The `release` workflow builds, verifies and uploads to PyPI through trusted publishing.

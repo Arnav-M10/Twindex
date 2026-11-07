@@ -1,0 +1,48 @@
+name: release
+# Publishes to PyPI when a GitHub release is published, using PyPI trusted
+# publishing (OIDC): no API token is stored anywhere.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Verify the wheel replays every bundled example without numpy
+        run: |
+          python -m venv /tmp/v
+          /tmp/v/bin/pip install dist/*.whl
+          cd /tmp
+          ! /tmp/v/bin/python -c "import numpy" 2>/dev/null
+          for name in $(/tmp/v/bin/python -c "from importlib.resources import files; print(' '.join(p.name[:-5] for p in files('twindex').joinpath('data').iterdir() if p.name.endswith('.json')))"); do
+            /tmp/v/bin/twindex example "$name" > "/tmp/$name.json"
+          done
+          /tmp/v/bin/twindex check /tmp/regression_pair.json /tmp/theta500_pair.json /tmp/witness_theta500.json /tmp/paving_regression.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/twindex/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -1,17 +1,60 @@
-# Twindex
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Arnav-M10/Twindex/main/docs/assets/logo-dark.svg">
+    <img alt="Twindex" src="https://raw.githubusercontent.com/Arnav-M10/Twindex/main/docs/assets/logo-light.svg" width="560">
+  </picture>
+</p>
 
-**Exact, replayable proofs that noisy PDE data cannot tell two parameter sets apart.**
+<p align="center">
+  <a href="https://github.com/Arnav-M10/Twindex/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Arnav-M10/Twindex/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://pypi.org/project/twindex/"><img alt="PyPI" src="https://img.shields.io/pypi/v/twindex.svg"></a>
+  <a href="https://pypi.org/project/twindex/"><img alt="Python" src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg"></a>
+  <a href="https://arnav-m10.github.io/Twindex/"><img alt="Docs" src="https://img.shields.io/badge/docs-online-informational.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
+</p>
+
+<p align="center">
+  <b>Exact, replayable proofs that noisy PDE data cannot tell two parameter sets apart.</b><br>
+  <a href="https://arnav-m10.github.io/Twindex/">Documentation</a> ·
+  <a href="https://arnav-m10.github.io/Twindex/getting-started/">Getting started</a> ·
+  <a href="docs/THEORY.md">Theory</a> ·
+  <a href="examples/">Examples</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+---
 
 Twindex searches for *twins*: two different parameter vectors whose true PDE
 solutions both fit the same noisy measurements. It then writes a certificate
-that a tiny exact checker, using only the standard library, replays with no
+that a small exact checker, using only the standard library, replays with no
 floating point at all. A VALID certificate is a mathematical proof that **no
 method** (least squares, Bayesian inference, a physics-informed neural network,
 anything) can recover the parameter from those data to better than half the
 certified gap.
 
+**Highlights**
+
+* **Exact.** The checker never touches a float. Every number is a `Fraction`,
+  and floats are rejected at every entry point.
+* **Small trusted core.** About 1,500 lines of standard-library Python, with
+  zero runtime dependencies.
+* **Proved, not tested.** Each verdict follows from theorems proved in full in
+  [docs/THEORY.md](docs/THEORY.md).
+* **Two-sided bounds.** Pair certificates give lower bounds on non-identifiability,
+  and SIVIA-style pavings give certified upper bounds as well.
+* **Replayable.** Certificates are plain JSON that anyone can re-check with
+  `twindex check`.
+
+## Installation
+
 ```console
-$ pip install "twindex[search] @ git+https://github.com/Arnav-M10/Twindex"
+$ pip install twindex             # checker + CLI, no dependencies
+$ pip install "twindex[search]"   # + numerical search (numpy)
+```
+
+## Quick start
+
+```console
 $ twindex example theta500_pair > pair.json
 $ twindex check pair.json
 pair.json: VALID: both witnesses are data-compatible; D_Q(y) >= 1000, so every estimator of theta_0 has worst-case error >= 500 on these data
@@ -139,11 +182,33 @@ a posteriori bounds (Nochetto et al.). What it adds is an exact, independently
 replayable checker for a nonlinear PDE inverse problem. See
 [docs/THEORY.md §9](docs/THEORY.md#9-related-work).
 
-## Development
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and
+the [design contract](docs/DESIGN.md) first. A soundness bug (VALID for a false
+claim) is a security issue: report it privately as described in
+[SECURITY.md](SECURITY.md).
 
 ```console
 $ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 $ .venv/bin/ruff check . && .venv/bin/pytest
 ```
 
-Built by Arnav Mittal with Claude Code and Codex. MIT licensed.
+## Citing Twindex
+
+If Twindex helps your research, please cite it. GitHub's "Cite this
+repository" button uses [CITATION.cff](CITATION.cff).
+
+```bibtex
+@software{twindex,
+  author  = {Mittal, Arnav},
+  title   = {Twindex: exact, replayable certificates of data-compatible ambiguity for a PDE inverse problem},
+  year    = {2026},
+  version = {0.1.0},
+  url     = {https://github.com/Arnav-M10/Twindex}
+}
+```
+
+## License
+
+[MIT](LICENSE). Built by Arnav Mittal with Claude Code and Codex.
