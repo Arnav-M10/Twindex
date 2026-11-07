@@ -150,19 +150,48 @@ All numbers are JSON strings holding exact rationals (`"1/1000"`, `"500"`).
 }
 ```
 
-* `kind` ∈ {`"witness"`, `"pair"`, `"box"`, `"paving"`}.
+* `kind` ∈ {`"witness"`, `"pair"`, `"box"`, `"paving"`}. Top-level keys allowed per
+  kind: witness `{witnesses}`, pair `{witnesses, claim}`, box `{box, claim}`,
+  paving `{candidates, paving, claim}`; plus `format`, `version`, `kind`,
+  `problem`, and optional `provenance` for all kinds.
 * `p` lists monomial coefficients, constant term first.
 * `kind: "witness"` has exactly one witness and no `claim`.
 * `kind: "pair"`: `claim.gap` is a lower bound the checker verifies:
   `|θ_k − θ'_k| ≥ gap`.
 * `kind: "box"`: `{"center": [...], "half_width": [...], "p": [...]}` and
   `claim.status` ∈ {`"inside"`, `"outside"`}.
-* `kind: "paving"` (SIVIA output, later stage): a list of boxes with statuses
-  plus the bisection tree; the checker verifies that the leaves cover `Θ`
-  exactly, re-checks every `inside`/`outside` leaf, keeps every `unresolved`
-  leaf in the outer set, and reports certified bounds `L ≤ D_Q(y) ≤ U`.
-  The exact schema is fixed in a later revision of this file before any code
-  for it is written.
+* `kind: "paving"` (SIVIA output): a bisection tree over the prior box `Θ`.
+  Coverage holds by construction, because every split partitions its parent box.
+
+  ```json
+  "candidates": [["0", "c1", "..."], ["0", "..."]],
+  "paving": {"split": 0, "at": "500",
+             "children": [ {"status": "outside", "p": 0},
+                           {"split": 2, "at": "750", "children": [
+                               {"status": "inside", "p": 1},
+                               {"status": "unresolved"} ]} ]},
+  "claim": {"lower": "120", "upper": "180"}
+  ```
+
+  * A node is either a split `{"split": j, "at": m, "children": [left, right]}`
+    with `lo_j < m < hi_j` for the node's box (the left child gets `θ_j ∈ [lo_j, m]`,
+    the right child `[m, hi_j]`), or a leaf `{"status": s, "p": index}` with
+    `s ∈ {"inside", "outside", "unresolved"}`. `p` indexes `candidates`; it is
+    required for inside/outside and forbidden for unresolved.
+  * The checker re-verifies every inside and outside leaf with `check_box`.
+    Let `In` be the inside leaves and `Out⁺` the inside plus unresolved leaves.
+    Certified bounds on the target coordinate `k` are
+    `L = max_{B∈In} hi_k(B) − min_{B∈In} lo_k(B)` (any two points of inside
+    leaves are compatible) and
+    `U = max_{B∈Out⁺} hi_k(B) − min_{B∈Out⁺} lo_k(B)` (every compatible θ lies
+    in some leaf of `Out⁺`). `U = 0` when `Out⁺` is empty, and then `C_y = ∅`
+    is proved.
+  * `claim.lower` (optional; requires a nonempty `In`) and `claim.upper`
+    (required) state the bounds this paving proves. The verdict is VALID iff
+    every leaf verifies and `claim.lower ≤ L` and `claim.upper ≥ U`. A leaf
+    proved wrong, or a claim outside `[L, U]`, gives INVALID. A leaf the checker
+    cannot decide gives INCONCLUSIVE.
+  * Limits (to bound checking cost): at most 200 000 nodes, tree depth at most 200.
 * Unknown top-level keys → INVALID (catch typos). `provenance` is free-form.
 
 ## 7. Engineering rules

@@ -32,17 +32,25 @@ __all__ = [
     "make_witness_certificate",
     "make_pair_certificate",
     "make_box_certificate",
+    "make_paving_certificate",
     "dump_certificate",
+    "PavingLeaf",
+    "PavingSplit",
+    "Paving",
+    "MAX_PAVING_NODES",
+    "MAX_PAVING_DEPTH",
 ]
 
 FORMAT = "twindex-certificate"
 VERSION = 1
-KINDS = ("witness", "pair", "box")
-_TOP_KEYS = {"format", "version", "kind", "problem", "witnesses", "claim", "box", "provenance"}
+KINDS = ("witness", "pair", "box", "paving")
 _PROBLEM_KEYS = {"sensors", "data", "epsilon", "box", "target"}
 _WITNESS_KEYS = {"theta", "p"}
 _BOX_KEYS = {"center", "half_width", "p"}
 _MAX_DEGREE = 400
+MAX_PAVING_NODES = 200_000
+MAX_PAVING_DEPTH = 200
+_STATUSES = ("inside", "outside", "unresolved")
 
 
 class CertificateError(ValueError):
@@ -64,6 +72,28 @@ class BoxClaim:
 
 
 @dataclass(frozen=True)
+class PavingLeaf:
+    status: str  # "inside" | "outside" | "unresolved"
+    p: int | None  # index into Paving.candidates; None for unresolved
+
+
+@dataclass(frozen=True)
+class PavingSplit:
+    axis: int
+    at: Fraction
+    left: PavingLeaf | PavingSplit
+    right: PavingLeaf | PavingSplit
+
+
+@dataclass(frozen=True)
+class Paving:
+    candidates: tuple[Poly, ...]
+    root: PavingLeaf | PavingSplit
+    lower: Fraction | None
+    upper: Fraction
+
+
+@dataclass(frozen=True)
 class Certificate:
     kind: str
     problem: Problem
@@ -71,6 +101,7 @@ class Certificate:
     gap: Fraction | None = None
     box: BoxClaim | None = None
     provenance: Mapping[str, Any] = field(default_factory=dict)
+    paving: Paving | None = None
 
 
 # ---------------------------------------------------------------- parsing
@@ -178,8 +209,11 @@ def parse_certificate(obj: Any) -> Certificate:
     elif kind == "pair":
         required |= {"witnesses", "claim"}
         allowed = required | {"provenance"}
-    else:  # box
+    elif kind == "box":
         required |= {"box", "claim"}
+        allowed = required | {"provenance"}
+    else:  # paving
+        required |= {"candidates", "paving", "claim"}
         allowed = required | {"provenance"}
     _check_keys(m, allowed, required, "certificate")
     problem = _problem(m["problem"])
@@ -202,6 +236,10 @@ def parse_certificate(obj: Any) -> Certificate:
                 raise CertificateError("claim.gap must be nonnegative")
         return Certificate(kind, problem, witnesses, gap, None, provenance)
 
+    if kind == "paving":
+        paving = _paving(m["candidates"], m["paving"], m["claim"])
+        return Certificate(kind, problem, (), None, None, provenance, paving)
+
     b = _require_mapping(m["box"], "box")
     _check_keys(b, _BOX_KEYS, _BOX_KEYS, "box")
     claim = _require_mapping(m["claim"], "claim")
@@ -218,6 +256,67 @@ def parse_certificate(obj: Any) -> Certificate:
     if any(h < 0 for h in box.half_width):
         raise CertificateError("box.half_width entries must be nonnegative")
     return Certificate(kind, problem, (), None, box, provenance)
+
+
+def _paving(cands_obj: Any, tree_obj: Any, claim_obj: Any) -> Paving:
+    if not isinstance(cands_obj, list):
+        raise CertificateError("candidates must be a JSON array")
+    candidates = tuple(_poly(c, f"candidates[{i}]") for i, c in enumerate(cands_obj))
+    claim = _require_mapping(claim_obj, "claim")
+    _check_keys(claim, {"lower", "upper"}, {"upper"}, "claim")
+    upper = _rational(claim["upper"], "claim.upper")
+    lower = _rational(claim["lower"], "claim.lower") if "lower" in claim else None
+    if upper < 0 or (lower is not None and lower < 0):
+        raise CertificateError("claim bounds must be nonnegative")
+
+    # Iterative post-order build: avoids recursion limits on deep trees.
+    count = 0
+    results: list[PavingLeaf | PavingSplit] = []
+    stack: list[tuple[Any, int, str, bool]] = [(tree_obj, 0, "paving", False)]
+    while stack:
+        node, depth, where, expanded = stack.pop()
+        if not expanded:
+            count += 1
+            if count > MAX_PAVING_NODES:
+                raise CertificateError(f"paving has more than {MAX_PAVING_NODES} nodes")
+            if depth > MAX_PAVING_DEPTH:
+                raise CertificateError(f"paving is deeper than {MAX_PAVING_DEPTH}")
+            m = _require_mapping(node, where)
+            if "split" in m:
+                _check_keys(m, {"split", "at", "children"}, {"split", "at", "children"}, where)
+                axis, children = m["split"], m["children"]
+                if isinstance(axis, bool) or not isinstance(axis, int):
+                    raise CertificateError(f"{where}.split must be an integer axis")
+                if not (0 <= axis < NUM_PARAMS):
+                    raise CertificateError(f"{where}.split must be in 0..{NUM_PARAMS - 1}")
+                _rational(m["at"], f"{where}.at")
+                if not isinstance(children, list) or len(children) != 2:
+                    raise CertificateError(f"{where}.children must hold exactly two nodes")
+                stack.append((node, depth, where, True))
+                stack.append((children[1], depth + 1, f"{where}.children[1]", False))
+                stack.append((children[0], depth + 1, f"{where}.children[0]", False))
+                continue
+            _check_keys(m, {"status", "p"}, {"status"}, where)
+            status = m["status"]
+            if status not in _STATUSES:
+                raise CertificateError(f"{where}.status must be one of {_STATUSES}")
+            idx = m.get("p")
+            if status == "unresolved":
+                if idx is not None:
+                    raise CertificateError(f"{where}: an unresolved leaf takes no candidate")
+            else:
+                if isinstance(idx, bool) or not isinstance(idx, int):
+                    raise CertificateError(f"{where}.p must be a candidate index")
+                if not (0 <= idx < len(candidates)):
+                    raise CertificateError(f"{where}.p = {idx} is out of range")
+            results.append(PavingLeaf(status, idx))
+        else:
+            # children were pushed right-then-left, so the left subtree finished first
+            right = results.pop()
+            left = results.pop()
+            results.append(PavingSplit(node["split"], parse_rational(node["at"]), left, right))
+    (root,) = results
+    return Paving(candidates, root, lower, upper)
 
 
 def load_certificate(path: str | Path) -> Certificate:
@@ -310,7 +409,50 @@ def make_box_certificate(
     return _reorder(d)
 
 
-_ORDER = ["format", "version", "kind", "problem", "witnesses", "box", "claim", "provenance"]
+def make_paving_certificate(
+    problem: Problem,
+    candidates: Sequence[Poly],
+    tree: Mapping[str, Any],
+    upper: Fraction,
+    lower: Fraction | None = None,
+    provenance: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build a paving certificate. ``tree`` uses the JSON node shape of DESIGN.md section 6;
+    ``at`` values may be Fractions and are formatted here."""
+    d = _envelope("paving", problem, provenance)
+    d["candidates"] = [_fmt_list(p.coeffs or (Fraction(0),)) for p in candidates]
+    d["paving"] = _format_tree(tree)
+    claim: dict[str, str] = {}
+    if lower is not None:
+        claim["lower"] = format_rational(lower)
+    claim["upper"] = format_rational(upper)
+    d["claim"] = claim
+    return _reorder(d)
+
+
+def _format_tree(tree: Mapping[str, Any]) -> dict[str, Any]:
+    root: dict[str, Any] = {}
+    stack: list[tuple[Mapping[str, Any], dict[str, Any]]] = [(tree, root)]
+    while stack:
+        src, dst = stack.pop()
+        if "split" in src:
+            dst["split"] = src["split"]
+            dst["at"] = format_rational(parse_rational(src["at"]))
+            kids: list[dict[str, Any]] = [{}, {}]
+            dst["children"] = kids
+            stack.append((src["children"][0], kids[0]))
+            stack.append((src["children"][1], kids[1]))
+        else:
+            dst["status"] = src["status"]
+            if src.get("p") is not None:
+                dst["p"] = src["p"]
+    return root
+
+
+_ORDER = [
+    "format", "version", "kind", "problem", "witnesses", "box", "candidates", "paving",
+    "claim", "provenance",
+]
 
 
 def _reorder(d: dict[str, Any]) -> dict[str, Any]:
