@@ -31,6 +31,7 @@ nav:
   - Home: index.md
   - Getting started: getting-started.md
   - Tutorial: tutorial.md
+  - Audit measured data: audit.md
   - Sensor/noise study: study.md
   - Examples: examples.md
   - Theory: THEORY.md
