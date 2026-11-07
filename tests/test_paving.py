@@ -173,3 +173,17 @@ def test_typed_paving_validates_candidate_references_and_limits():
         node = PavingSplit(0, 1, PavingLeaf("unresolved", None), node)
     with pytest.raises(CertificateError, match="deeper"):
         Paving((), node, None, F(4))
+
+
+def test_typed_paving_counts_shared_subtrees_per_occurrence(monkeypatch):
+    """Replay visits occurrences, so a DAG must not bypass the tree node budget."""
+    import twindex.certificate as schema
+
+    monkeypatch.setattr(schema, "MAX_PAVING_NODES", 7)
+    node = schema.PavingLeaf("unresolved", None)
+    for _ in range(2):
+        node = schema.PavingSplit(0, 1, node, node)
+    schema.Paving((), node, None, F(4))  # exactly seven node occurrences
+    node = schema.PavingSplit(0, 1, node, node)
+    with pytest.raises(CertificateError, match="more than 7 nodes"):
+        schema.Paving((), node, None, F(4))
