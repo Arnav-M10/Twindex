@@ -1,0 +1,66 @@
+# What do more sensors and less noise buy?
+
+For this cubic PDE, **even 17 sensors at noise 10⁻³ cannot reduce the worst-case
+uncertainty of θ₀ below its entire prior width of 1000**. Exact certificates
+exhibit compatible parameters with θ₀ = 0 and θ₀ = 1000. At noise 10⁻⁵,
+17 sensors still admit certified twins separated by more than 85 in θ₀.
+
+These statements concern the rounded synthetic data generated near
+θ̄ = (500,500,500,500), not every possible dataset. Sensors are equispaced at
+i/(M+1), i = 1,…,M. The full prior is [0,1000]⁴ and the target is θ₀.
+The noise bound applies simultaneously at all sensors in the sup norm.
+
+![Certified diameter bounds against sensor noise](assets/sensor_sweep.png)
+
+The table shows pair lower bounds L rounded **down** to two decimals. Every
+full-prior paving upper bound U is 1000. Exact rational values, generation times,
+and leaf counts are in `studies/results/summary.csv` in the repository.
+
+| Sensors M | ε = 10⁻² | ε = 10⁻³ | ε = 10⁻⁴ | ε = 10⁻⁵ | U, all noise levels |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 1000 | 1000 | 749.44 | 718.42 | 1000 |
+| 5 | 1000 | 1000 | 763.03 | 85.13 | 1000 |
+| 9 | 1000 | 1000 | 766.91 | 97.70 | 1000 |
+| 17 | 1000 | 1000 | 761.82 | 85.58 | 1000 |
+
+The local search does not optimize the gap globally. Its nonmonotone lower
+bounds across sensor counts are not evidence that adding sensors hurts. These
+sensor sets are also not nested. No tested configuration has a certified small
+upper bound, so this experiment establishes ambiguity, not an identifiability
+threshold. A pair gap L rules out a uniform absolute-error guarantee below L/2.
+
+## Budgets and limitations
+
+Each SIVIA run starts at the full prior and uses at most **16 leaves**, numerical
+resolution n = 24, and exact Bernstein subdivision depth 4. All sixteen leaves
+remain unresolved in every case. Consequently U = 1000 follows only from full
+coverage and the prior. It is rigorous but supplies no new upper-bound
+information. Each pair endpoint also passes the residual budget ρ/8 ≤ ε/10.
+
+On the development machine, pair generation (including synthetic data) took
+0.27–0.32 seconds per case and paving generation 2.23–2.37 seconds. These are
+single-run wall times, not portable benchmarks. The exact replay is cheaper than
+generation. Raising the leaf budget can be expensive in four dimensions and
+is not guaranteed to tighten a bound. A diagnostic run at M = 17, ε = 10⁻⁵
+with 128 leaves took 18.84 seconds and still left every leaf unresolved.
+
+For comparison, `examples/study/m17_eps100000_local_paving.json` certifies
+the entire local prior [499.99,500.01]⁴ as compatible with the same 17-sensor
+data at ε = 10⁻⁵, using one inside leaf. Its diameter is exactly 0.02. This
+answers a different question by assuming a smaller prior; it cannot improve
+the global upper bound.
+
+## Reproduce and inspect
+
+From a source checkout with the search extra installed, run
+`PYTHONPATH=. python studies/sensor_sweep.py --output studies/results`.
+Add `--plot` after installing matplotlib to write a new plot alongside the CSV.
+The script fails if an exact claim does not replay. Generation writes all 32
+certificates; eight copies for the four sensor/noise corners and the local paving are kept in
+`examples/study/` and replayed by the test suite. Run
+`twindex check examples/study/*.json` to independently replay those corners.
+The checker uses only the standard library and exact rational arithmetic.
+
+See the [tutorial](tutorial.md) to construct a measured-data problem. Certificates
+prove implications of a noise bound and model; they do not validate the noise
+bound or establish that this PDE models a physical experiment.

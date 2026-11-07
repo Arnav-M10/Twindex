@@ -30,6 +30,8 @@ theme:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - Tutorial: tutorial.md
+  - Sensor/noise study: study.md
   - Examples: examples.md
   - Theory: THEORY.md
   - Certificate format and design: DESIGN.md
