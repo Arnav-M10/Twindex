@@ -11,6 +11,7 @@
   <a href="https://pypi.org/project/twindex/"><img alt="Python" src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg"></a>
   <a href="https://arnav-m10.github.io/Twindex/"><img alt="Docs" src="https://img.shields.io/badge/docs-online-informational.svg"></a>
   <img alt="Typed core" src="https://img.shields.io/badge/core-mypy%20--strict-2f81f7.svg">
+  <a href="https://colab.research.google.com/github/Arnav-M10/Twindex/blob/main/notebooks/pinn_twin.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
 </p>
 
@@ -141,6 +142,22 @@ three verdicts:
 * **VALID**: the claim is proved;
 * **INVALID**: the certificate is malformed or its claim is false;
 * **INCONCLUSIVE**: nothing was proved either way.
+
+## Does your PINN have a twin?
+
+<a href="https://colab.research.google.com/github/Arnav-M10/Twindex/blob/main/notebooks/pinn_twin.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
+
+The [flagship notebook](notebooks/pinn_twin.ipynb) trains a small
+physics-informed neural network to recover $`\theta`$ from five noisy sensors.
+The PINN reports a plausible $`\hat\theta \approx (509, 533, 417, 599)`$ and
+fits the data. Then Twindex **certifies** two twins on the same data, with
+$`\theta_0 = 0`$ and $`\theta_0 = 1000`$. So no estimator, this PINN included,
+can have worst-case error below 500 for $`\theta_0`$ on these data. The whole
+notebook runs in seconds on a CPU.
+
+> [!NOTE]
+> This does not say the PINN is wrong about the true parameter. It says the data
+> cannot certify *any* value of $`\theta_0`$ more precisely than that, whatever the method.
 
 ## Installation
 
