@@ -1,0 +1,212 @@
+"""Untrusted, deterministic local witness search; every output is checked exactly.
+
+This is a heuristic lower-bound search, with no claim of global optimality.
+Adaptive SIVIA retains every undecided box in a certified outer enclosure.
+"""
+from fractions import Fraction
+
+import numpy as np
+from numpy.polynomial.chebyshev import chebval
+
+from .candidate import to_candidate
+from .certificate import make_pair_certificate
+from .checker import Verdict, check_certificate, check_witness
+from .model import Problem
+from .poly import Poly
+from .rational import parse_rational
+from .solver import solve_bvp
+
+
+def _rounded(values, digits):
+    return tuple(Fraction(f"{float(v):.{digits}f}") for v in values)
+
+
+def make_problem(theta_bar, sensors, eps, box, *, target=0, n=48, digits=12):
+    """Round synthetic data to decimals and certify the generating parameter.
+
+    Raises RuntimeError if rounding or the candidate prevents exact certification.
+    """
+    theta = tuple(parse_rational(v) for v in theta_bar)
+    xs = tuple(parse_rational(x) for x in sensors)
+    coeffs = solve_bvp(theta, n=n)
+    data = _rounded(chebval(2 * np.array(xs, dtype=float) - 1, coeffs), digits)
+    problem = Problem.build(xs, data, eps, box, target)
+    report = check_witness(problem, theta, Poly(to_candidate(coeffs)))
+    if report.verdict is not Verdict.VALID:
+        raise RuntimeError(f"synthetic-data seed did not certify: {report.reasons}")
+    return problem
+
+
+def find_pair(problem, *, seed=None, n=48, rounds=3, digits=6, depth=6):
+    """Locally enlarge the target gap, rationalise, then certify both witnesses.
+
+    Start from a feasible seed (default: prior midpoint). Use target-coordinate
+    steps and least-squares sensor compensation in the other coordinates.
+    Bisection accepts only numerical sensor deviations below 0.9 epsilon.
+    Final exact checks also require rho/8 <= epsilon/10. Failure raises;
+    numerical feasibility alone never produces an output certificate.
+    """
+    if rounds < 1 or digits < 0:
+        raise ValueError("rounds must be positive and digits nonnegative")
+    lo, hi = np.array(problem.box, dtype=float).T
+    start = (lo + hi) / 2 if seed is None else np.array(seed, dtype=float)
+    if start.shape != (4,) or not np.all(np.isfinite(start)):
+        raise ValueError("seed must contain four finite parameters")
+    xs = np.array(problem.sensors, dtype=float)
+    y = np.array(problem.data, dtype=float)
+    limit = 0.9 * float(problem.epsilon)
+    k = problem.target
+    others = [j for j in range(4) if j != k]
+
+    def values(t):
+        return chebval(2 * xs - 1, solve_bvp(t, n=n))
+
+    def feasible(t):
+        return (np.all(t >= lo) and np.all(t <= hi)
+                and np.max(np.abs(values(t) - y)) <= limit)
+
+    if not feasible(start):
+        raise RuntimeError("seed is outside the prior or lacks the numerical safety margin")
+    endpoints = []
+    for sign in (-1, 1):
+        t = start.copy()
+        for _ in range(rounds):
+            base = values(t)
+            jac = np.empty((len(xs), 4))
+            for j in range(4):
+                h = max(1e-3, abs(t[j]) * 1e-4)
+                probe = t.copy()
+                probe[j] += h
+                jac[:, j] = (values(probe) - base) / h
+            compensated = np.zeros(4)
+            compensated[k] = sign
+            compensated[others] = np.linalg.lstsq(
+                jac[:, others], -sign * jac[:, k], rcond=None
+            )[0]
+            direct = np.zeros(4)
+            direct[k] = sign
+            for direction in (compensated, direct):
+                caps = [(hi[j] - t[j]) / v if v > 0 else (lo[j] - t[j]) / v
+                        for j, v in enumerate(direction) if v != 0]
+                left, right = 0.0, max(0.0, min(caps))
+                for _ in range(28):
+                    step = (left + right) / 2
+                    if feasible(t + step * direction):
+                        left = step
+                    else:
+                        right = step
+                t += left * direction
+        theta = _rounded(t, digits)
+        p = Poly(to_candidate(solve_bvp(theta, n=n)))
+        report = check_witness(problem, theta, p, depth)
+        if (report.verdict is not Verdict.VALID
+                or Fraction(report.details['rho']) / 8 > problem.epsilon / 10):
+            raise RuntimeError(f"search endpoint did not certify with residual budget: {report}")
+        endpoints.append((theta, p))
+    gap = abs(endpoints[0][0][k] - endpoints[1][0][k])
+    if gap == 0:
+        raise RuntimeError("search found no positive target gap")
+    cert = make_pair_certificate(
+        problem, *endpoints, gap,
+        provenance={"generator": "twindex.search 0.1.0",
+                    "notes": "Local heuristic; no global optimality claim."},
+    )
+    if check_certificate(cert, depth).verdict is not Verdict.VALID:
+        raise RuntimeError("final pair certificate failed exact replay")
+    return cert
+
+
+def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
+          candidate_factory=None):
+    """Build a bounded adaptive paving, then replay every claim exactly.
+
+    Bisect the widest coordinate (target first on ties), processing boxes with
+    the widest target projection first. Numerical failures and budget-limited
+    boxes remain unresolved, so even an unfinished search has an honest upper
+    bound. ``candidate_factory(center)`` may supply an alternative exact Poly.
+    No convergence or tightness is promised by this heuristic.
+    """
+    import heapq
+    from itertools import count
+
+    from .certificate import MAX_PAVING_DEPTH, MAX_PAVING_NODES, make_paving_certificate
+    from .checker import check_box
+
+    width_limit = parse_rational(min_width)
+    if (isinstance(max_leaves, bool) or not isinstance(max_leaves, int)
+            or not 1 <= max_leaves <= (MAX_PAVING_NODES + 1) // 2):
+        raise ValueError("max_leaves must be a positive integer within the schema node limit")
+    if width_limit <= 0 or depth < 0:
+        raise ValueError("min_width must be positive and depth nonnegative")
+    if candidate_factory is None:
+        def candidate_factory(center):
+            return Poly(to_candidate(solve_bvp(center, n=n)))
+
+    tree = {}
+    queue = []
+    serial = count()
+    candidates = []
+    indices = {}
+    finished = []
+    leaf_count = 1
+    k = problem.target
+
+    def enqueue(box, node, level):
+        heapq.heappush(queue, (-(box[k][1] - box[k][0]), next(serial), box, node, level))
+
+    enqueue(problem.box, tree, 0)
+    while queue:
+        _, _, box, node, level = heapq.heappop(queue)
+        center = tuple((lo + hi) / 2 for lo, hi in box)
+        half = tuple((hi - lo) / 2 for lo, hi in box)
+        status = "unresolved"
+        try:
+            p = candidate_factory(center)
+            if not isinstance(p, Poly):
+                raise ValueError("candidate_factory must return a Poly")
+            for claim in ("inside", "outside"):
+                if check_box(problem, center, half, p, claim, depth).verdict is Verdict.VALID:
+                    status = claim
+                    break
+        except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError):
+            # A failed numerical solve is never evidence for excluding a box.
+            pass
+        if status != "unresolved":
+            key = p.coeffs
+            if key not in indices:
+                indices[key] = len(candidates)
+                candidates.append(p)
+            node.update(status=status, p=indices[key])
+        else:
+            widths = [hi - lo for lo, hi in box]
+            axis = max(range(4), key=lambda j: (widths[j], j == k))
+            if (leaf_count < max_leaves and widths[axis] > width_limit
+                    and level < MAX_PAVING_DEPTH):
+                midpoint = center[axis]
+                children = [{}, {}]
+                node.update(split=axis, at=midpoint, children=children)
+                for side, child in enumerate(children):
+                    child_box = list(box)
+                    lo, hi = box[axis]
+                    child_box[axis] = (lo, midpoint) if side == 0 else (midpoint, hi)
+                    enqueue(tuple(child_box), child, level + 1)
+                leaf_count += 1
+                continue
+            node.update(status="unresolved")
+        finished.append((box, status))
+
+    def diameter(boxes):
+        return max(b[k][1] for b in boxes) - min(b[k][0] for b in boxes)
+
+    inside = [box for box, status in finished if status == "inside"]
+    outer = [box for box, status in finished if status != "outside"]
+    cert = make_paving_certificate(
+        problem, candidates, tree, diameter(outer) if outer else Fraction(0),
+        diameter(inside) if inside else None,
+        provenance={"generator": "twindex.search.sivia 0.1.0",
+                    "notes": "Bounded adaptive search; unresolved leaves retained in outer set."},
+    )
+    report = check_certificate(cert, depth)
+    if report.verdict is not Verdict.VALID:
+        raise RuntimeError(f"final paving failed exact replay: {report.reasons}")
+    return cert
