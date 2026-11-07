@@ -10,51 +10,148 @@
   <a href="https://pypi.org/project/twindex/"><img alt="PyPI" src="https://img.shields.io/pypi/v/twindex.svg"></a>
   <a href="https://pypi.org/project/twindex/"><img alt="Python" src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg"></a>
   <a href="https://arnav-m10.github.io/Twindex/"><img alt="Docs" src="https://img.shields.io/badge/docs-online-informational.svg"></a>
+  <img alt="Typed core" src="https://img.shields.io/badge/core-mypy%20--strict-2f81f7.svg">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
 </p>
 
 <p align="center">
-  <b>Exact, replayable proofs that noisy PDE data cannot tell two parameter sets apart.</b><br>
+  <b>Your inverse solver returned a parameter. Twindex proves whether the data could have determined it.</b><br>
   <a href="https://arnav-m10.github.io/Twindex/">Documentation</a> ·
-  <a href="https://arnav-m10.github.io/Twindex/getting-started/">Getting started</a> ·
+  <a href="https://arnav-m10.github.io/Twindex/tutorial/">Tutorial</a> ·
+  <a href="https://arnav-m10.github.io/Twindex/audit/">Audit your data</a> ·
   <a href="docs/THEORY.md">Theory</a> ·
-  <a href="examples/">Examples</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="examples/">Examples</a>
 </p>
 
 ---
 
-Twindex searches for *twins*: two different parameter vectors whose true PDE
-solutions both fit the same noisy measurements. It then writes a certificate
-that a small exact checker, using only the standard library, replays with no
-floating point at all. A VALID pair certificate is a mathematical proof that **no
-method** (least squares, Bayesian inference, a physics-informed neural network,
-anything) can recover the parameter from those data to better than half the
-certified gap.
+<p align="center">
+  <img src="docs/assets/hero.png" alt="Two very different coefficients q(x) give solutions that agree at every sensor to within the noise" width="100%">
+</p>
 
-**Highlights**
+Least squares, Bayesian inference and physics-informed neural networks will
+always *return* a parameter. None of them can tell you whether a **completely
+different** parameter fits your measurements just as well. Twindex finds such
+*twins* and proves it: it writes an exact certificate that a small checker,
+standard-library Python with no floating point, replays and verifies.
 
-* **Exact.** The checker never touches a float. Every number is a `Fraction`,
-  and floats are rejected at every entry point.
-* **Small trusted core.** About 1,500 lines of standard-library Python, with
-  zero runtime dependencies.
-* **Proved, not tested.** Each verdict follows from theorems proved in full in
-  [docs/THEORY.md](docs/THEORY.md).
-* **Two-sided bounds.** Pair certificates give lower bounds on non-identifiability,
-  and SIVIA-style pavings give certified upper bounds as well.
-* **Replayable.** Certificates are plain JSON that anyone can re-check with
-  `twindex check`.
+> [!IMPORTANT]
+> The figure above is a real certificate (`examples/theta500_pair.json`). Two
+> coefficient fields that differ by up to 1000 produce solutions that agree at all
+> five sensors to within the noise level $\varepsilon = 10^{-3}$. Therefore **no
+> method** can recover $\theta_0$ from those data with worst-case error below 500.
+> Anyone can re-check the claim with `twindex check`.
+
+**Contents:**
+[Why Twindex](#why-twindex) ·
+[What it certifies](#what-twindex-certifies) ·
+[Why you can trust a VALID](#why-you-can-trust-a-valid) ·
+[Installation](#installation) ·
+[Quick start](#quick-start) ·
+[Features](#features) ·
+[Results](#results) ·
+[How it works](#how-it-works) ·
+[Documentation](#documentation) ·
+[Citing](#citing-twindex)
+
+## Why Twindex
+
+PINN libraries such as DeepXDE and PhysicsNeMo, Bayesian samplers and classical
+least squares are built to **estimate** parameters. Twindex answers a different
+question, *could any estimate be trusted?*, and it answers with a proof.
+
+| | returns | uncertainty | proves that the data cannot pin the parameter down |
+|---|---|---|---|
+| least squares, PINNs | one estimate $\hat\theta$ | none | no |
+| Bayesian inference | a posterior | probabilistic, depends on the prior and likelihood | no |
+| **Twindex** | **certified twins** $\theta, \theta'$ | **worst case, under bounded noise** | **yes, by an exact certificate** |
+
+Twindex complements estimators rather than replacing them: run your solver, then
+ask Twindex whether a very different answer fits the data just as well.
+
+## What Twindex certifies
+
+Twindex works with the boundary value problem
+
+$$
+-u''(x) + q(x;\theta)\, f\big(u(x)\big) = g(x), \qquad x \in (0,1), \qquad u(0)=\alpha,\quad u(1)=\beta,
+$$
+
+$$
+q(x;\theta) = \sum_{j=0}^{d} \theta_j \binom{d}{j} x^j (1-x)^{d-j}, \qquad
+f(u) = \sum_{m \text{ odd}} a_m u^m \quad (a_m \ge 0), \qquad \theta \in \Theta \subseteq [0,\infty)^{d+1}.
+$$
+
+Here $g$ is any polynomial, and the coefficient degree $d$, the nonlinearity
+and the boundary values are yours to choose. Given sensors $x_i$, measurements
+$y_i$ and a noise bound $\varepsilon$, the **data-compatible set** is
+
+$$
+\mathcal{C}_y = \Big\lbrace\, \theta \in \Theta \;:\; \max_i \big\vert u_\theta(x_i) - y_i \big\vert \le \varepsilon \,\Big\rbrace.
+$$
+
+| certificate | proves |
+|---|---|
+| `witness` | one parameter $\theta \in \mathcal{C}_y$ |
+| `pair` | twins $\theta, \theta' \in \mathcal{C}_y$, so every estimator $T$ satisfies $\sup_{\vartheta \in \mathcal{C}_y} \lvert T(y) - \vartheta_k \rvert \ge \tfrac12 \lvert \theta_k - \theta'_k \rvert$ |
+| `box` | a whole box of parameters lies inside $\mathcal{C}_y$, or misses it entirely |
+| `paving` | a covering of $\Theta$ with certified two-sided bounds $L \le \mathrm{diam}_k \mathcal{C}_y \le U$ |
+
+## Why you can trust a VALID
+
+Every verdict follows from one theorem, proved in [docs/THEORY.md](docs/THEORY.md).
+If a polynomial $p$ matches the boundary values exactly and its residual is
+bounded,
+
+$$
+\rho \;\ge\; \max_{x \in [0,1]} \Big\vert -p''(x) + q(x;\theta)\, f\big(p(x)\big) - g(x) \Big\vert,
+$$
+
+then the **true** solution satisfies, for every $x \in [0,1]$,
+
+$$
+\big\vert u_\theta(x) - p(x) \big\vert \;\le\; \rho \, \frac{x(1-x)}{2}.
+$$
+
+<details>
+<summary><b>Proof sketch</b> (complete proofs in <a href="docs/THEORY.md">docs/THEORY.md</a>)</summary>
+
+<br>
+
+Let $e = u_\theta - p$ and $r = -p'' + q f(p) - g$. Because $f$ is a sum of odd
+powers with nonnegative coefficients, $f(u) - f(p) = (u - p)\,H(u, p)$ with
+$H \ge 0$. Hence
+
+$$
+-e'' + c\,e = -r, \qquad c = q\,H(u_\theta, p) \ge 0, \qquad e(0) = e(1) = 0.
+$$
+
+The barrier $b(x) = \rho\,x(1-x)/2$ satisfies $-b'' + c\,b \ge \rho \ge \lvert r \rvert$, so
+$w_\pm = b \mp e$ satisfy $-w_\pm'' + c\,w_\pm \ge 0$ with zero boundary values.
+A one-dimensional maximum principle gives $w_\pm \ge 0$, that is, $\lvert e \rvert \le b$.
+
+</details>
+
+There is no convergence assumption and no floating point. $\rho$ is computed
+from Bernstein coefficients with exact rational subdivision, and every sensor
+inequality is decided in exact arithmetic. The checker, about 2,000 lines of
+standard-library Python and type-checked with `mypy --strict`, gives one of
+three verdicts:
+
+* **VALID**: the claim is proved;
+* **INVALID**: the certificate is malformed or its claim is false;
+* **INCONCLUSIVE**: nothing was proved either way.
 
 ## Installation
 
 ```console
-$ pip install twindex             # checker + CLI, no dependencies
-$ pip install "twindex[search]"   # + numerical search (numpy)
+$ pip install twindex              # exact checker + CLI, zero dependencies
+$ pip install "twindex[search]"    # + numerical search, audits and fitting (numpy)
 ```
 
-Latest development version: `pip install "git+https://github.com/Arnav-M10/Twindex.git"`.
-
 ## Quick start
+
+**Replay a certificate.**
 
 ```console
 $ twindex example theta500_pair > pair.json
@@ -62,117 +159,92 @@ $ twindex check pair.json
 pair.json: VALID: both witnesses are data-compatible; D_Q(y) >= 1000, so every estimator of theta_0 has worst-case error >= 500 on these data
 ```
 
-## The problem
+**Audit your own measurements** (a CSV file with columns `x,y`):
 
-```
-−u''(x) + q(x; θ) u(x)³ = 1   on (0, 1),   u(0) = u(1) = 0,
-q(x; θ) = θ₀(1−x)³ + 3θ₁x(1−x)² + 3θ₂x²(1−x) + θ₃x³,   θ ∈ Θ ⊆ [0, ∞)⁴
-```
-
-You observe `u` at sensors `x₁ … x_M` with bounded noise, `|noise| ≤ ε`. The
-**data-compatible set** is `C_y = {θ ∈ Θ : max_i |u_θ(x_i) − y_i| ≤ ε}`.
-Twindex certifies facts about `C_y`:
-
-| certificate | proves |
-|---|---|
-| `witness` | one `θ ∈ C_y` |
-| `pair` | `θ, θ' ∈ C_y`, hence `diam_k C_y ≥ |θ_k − θ'_k|`, and every estimator has worst-case error `≥ |θ_k − θ'_k| / 2` |
-| `box` | a whole box of parameters lies inside `C_y`, or misses it entirely |
-| `paving` | a covering of `Θ` by bisection: certified **two-sided** bounds `L ≤ diam_k C_y ≤ U` |
-
-## Headline result
-
-With five sensors at `x = 1/6, …, 5/6`, noise `ε = 10⁻³`, data generated at
-`θ̄ = (500, 500, 500, 500)` and prior `Θ = [0, 1000]⁴`, Twindex certifies two
-twins:
-
-```
-θ  = (0,    999.999999, 24.179257, 827.878564)
-θ' = (1000,   0.000001, 975.820743, 172.121436)
+```console
+$ twindex audit --data measurements.csv --epsilon 1/1000 --prior 0,1000 --target 1 --output audit/
+theta_1 cannot have a uniform absolute-error guarantee better than +/-500 from these data (certified).
 ```
 
-Both fit every measurement to within `ε`, and each candidate solution is
-certified with `ρ/8 < 3·10⁻¹⁶`. The certified diameter in `θ₀` is therefore the
-full prior width of 1000. These data do not reduce the worst-case uncertainty in
-`θ₀` below the prior bound: every estimator has worst-case error at least 500.
-This is a prior-limited result. It does not claim that every intermediate
-`θ₀` is compatible, and it says nothing about the other coordinates.
+**Check a PINN** (or any solver) as a black box:
+
+```python
+from twindex.fit import certify_callable
+
+report = certify_callable(lambda x: my_pinn(x), problem, theta_hat)
+print(report.verdict)   # VALID: theta_hat really is consistent with the data
+```
+
+## Features
+
+* **Exact, replayable certificates.** Plain JSON that anyone can re-check with
+  `twindex check`. Floats are rejected everywhere, even inside JSON.
+* **Your model.** Bernstein coefficients of any degree, polynomial sources,
+  odd-power nonlinearities $f(u) = \sum_m a_m u^m$, and inhomogeneous boundary
+  values.
+* **Audits.** `twindex audit` turns measurements, a noise level and a prior into
+  a certified statement about how well a parameter can be recovered.
+* **Bring your own solver.** `twindex.fit` turns any callable (a PINN, scipy,
+  FEM) into an exact candidate.
+* **Two-sided bounds.** SIVIA-style pavings, with affine candidate families that
+  certify whole parameter boxes at once.
+* **Honest by construction.** The search is a heuristic; the checker is the
+  judge. INCONCLUSIVE is never reported as a disproof.
+
+## Results
+
+<p align="center">
+  <img src="docs/assets/results.png" alt="Certified ambiguity of theta_0 against sensor count and noise level" width="80%">
+</p>
+
+How much do more sensors and less noise buy? Certified lower bounds on the
+ambiguity of $\theta_0$, for data generated at $\bar\theta = (500, 500, 500, 500)$
+with prior $[0, 1000]^4$, rounded down ([full study](https://arnav-m10.github.io/Twindex/study/)):
+
+| sensors | $\varepsilon = 10^{-2}$ | $\varepsilon = 10^{-3}$ | $\varepsilon = 10^{-4}$ | $\varepsilon = 10^{-5}$ |
+|---:|---:|---:|---:|---:|
+| 3  | 1000 | 1000 | 749 | 718 |
+| 5  | 1000 | 1000 | 763 | 85 |
+| 9  | 1000 | 1000 | 766 | 97 |
+| 17 | 1000 | 1000 | 761 | 85 |
+
+Even 17 sensors at noise $10^{-3}$ cannot narrow $\theta_0$ below its entire
+prior range. These are certified lower bounds from a local search; they are
+not optimal.
 
 ## How it works
 
-1. **Search (untrusted, floating point).** A Chebyshev–Newton solver and a
-   local search find candidate twins. Each candidate solution is rounded to an
-   exact rational polynomial `p` with `p(0) = p(1) = 0`.
-2. **Certify (trusted, exact).** For the exact residual
-   `r = −p'' + q p³ − 1`, the checker computes a rigorous bound `ρ ≥ max|r|`
-   from Bernstein coefficients and exact de Casteljau subdivision.
-3. **Barrier theorem.** Because `q ≥ 0`, a maximum-principle argument gives
-   `|u_θ(x) − p(x)| ≤ ρ·x(1 − x)/2` for the true solution, with no assumption
-   about how `p` was found ([proof](docs/THEORY.md#4-the-barrier-bound-from-a-candidate-to-the-true-solution)).
-4. **Decide.** At each sensor, `|p(x_i) − y_i| + ρ·x_i(1−x_i)/2 ≤ ε` proves
-   compatibility, and `|p(x_i) − y_i| − ρ·x_i(1−x_i)/2 > ε` proves
-   incompatibility. The residual is affine in `θ`, so one candidate certifies a
-   whole parameter box, which is what makes pavings possible.
+1. **Search** (untrusted, floating point). A Chebyshev–Newton solver and a
+   local search propose twins. Each solution is rounded to an exact rational
+   polynomial that matches the boundary values exactly.
+2. **Bound** (trusted, exact). The residual $\rho$ is bounded from Bernstein
+   coefficients with exact de Casteljau subdivision.
+3. **Transfer.** The barrier theorem moves the bound from the candidate to the
+   true PDE solution.
+4. **Decide.** At each sensor,
+   $\lvert p(x_i) - y_i \rvert + \rho\, x_i(1-x_i)/2 \le \varepsilon$ proves
+   compatibility, and $\lvert p(x_i) - y_i \rvert - \rho\, x_i(1-x_i)/2 > \varepsilon$
+   proves incompatibility.
 
-Every verdict is one of:
+## Documentation
 
-* **VALID**: every claimed inequality was proved in exact arithmetic.
-* **INVALID**: the certificate is malformed, breaks a hypothesis, or its claim
-  was proved false.
-* **INCONCLUSIVE**: well formed and not disproved, but the sufficient
-  inequalities did not close.
+| | |
+|---|---|
+| [Getting started](https://arnav-m10.github.io/Twindex/getting-started/) | install, check, search |
+| [Tutorial](https://arnav-m10.github.io/Twindex/tutorial/) | certify your own twins in five minutes |
+| [Audit](https://arnav-m10.github.io/Twindex/audit/) | your data, your model, a certified answer |
+| [Theory](docs/THEORY.md) | complete proofs of every step |
+| [Certificate format](docs/DESIGN.md) | JSON schema and verdict rules |
+| [API reference](https://arnav-m10.github.io/Twindex/api/) | every public function |
 
-## Trust model
+## Scope
 
-The trusted core is `rational`, `poly`, `model`, `certificate` and `checker`:
-about 1,500 lines of standard-library Python using `fractions.Fraction`. Floats
-are rejected at every entry point, including JSON decoding. Everything else
-(solver, search, CLI) is untrusted, and a bug there can only produce a
-certificate that fails to check. The mathematics is proved in full in
-[docs/THEORY.md](docs/THEORY.md). The certificate format and verdict rules are
-specified in [docs/DESIGN.md](docs/DESIGN.md).
-
-## Usage
-
-```console
-$ twindex check examples/*.json            # exit 0 all VALID, 1 any INVALID, 2 any INCONCLUSIVE
-$ twindex check cert.json --depth 10 --json
-$ twindex example regression_pair          # print a bundled certificate
-$ twindex search --output pair.json        # regenerate the theta = 500 twins (needs numpy)
-$ twindex sivia examples/regression_pair.json --output paving.json --max-leaves 64
-```
-
-```python
-from fractions import Fraction
-from twindex.model import Problem
-from twindex.poly import Poly
-from twindex.checker import check_witness
-
-x = Poly.x()
-p = (x - x**2).scale(Fraction(1, 2))      # exact solution when theta = 0
-sensors = [Fraction(i, 6) for i in range(1, 6)]
-problem = Problem.build(sensors, [p(s) for s in sensors], "1/1000", [[0, 4]] * 4)
-print(check_witness(problem, [4, 4, 4, 4], p).verdict)   # Verdict.VALID
-```
-
-## Examples
-
-`examples/` holds checked-in certificates for every kind (witness, pair, box,
-paving) and every verdict (VALID, INVALID, INCONCLUSIVE), replayed in CI on Python 3.10–3.13. They include two
-pavings with certified two-sided bounds: `L = U = 4` on the analytic `[0,4]⁴`
-case, and `L = U = 2` on a local `[499,501]⁴` prior around `θ̄ = 500`. See
-[examples/README.md](examples/README.md).
-
-## Scope and limitations
-
-* One model problem: a monotone semilinear 1D elliptic equation with a cubic
-  Bernstein coefficient. The barrier argument needs `q ≥ 0`.
+* One space dimension and steady problems with a monotone nonlinearity. The
+  barrier argument needs $q \ge 0$ and a nondecreasing $f$.
 * Bounded (worst-case) noise, not a statistical model. A certificate speaks
-  about the data `y` it declares.
-* Pair certificates give lower bounds. Upper bounds need pavings, whose cost
-  grows with the dimension and with how thin `C_y` is.
-* The search is a local heuristic. A VALID result is a proof; failing to find
-  twins proves nothing.
+  about the data $y$ it declares.
+* The search is a heuristic. A VALID result is a proof; failing to find twins
+  proves nothing.
 
 ## Related work
 
@@ -181,32 +253,21 @@ state and parameter estimation for parametric PDEs (Cohen, Dahmen, Mula,
 Nichols), set inversion by interval analysis (Jaulin–Walter), certified
 reduced-basis possibility regions (Patera and coauthors), and maximum-principle
 a posteriori bounds (Nochetto et al.). What it adds is an exact, independently
-replayable checker for a nonlinear PDE inverse problem. See
-[docs/THEORY.md §9](docs/THEORY.md#9-related-work).
+replayable checker. See [THEORY §9](docs/THEORY.md#9-related-work).
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and
-the [design contract](docs/DESIGN.md) first. A soundness bug (VALID for a false
-claim) is a security issue: report it privately as described in
-[SECURITY.md](SECURITY.md).
-
-```console
-$ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-$ .venv/bin/ruff check . && .venv/bin/pytest
-```
+Contributions are welcome; start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[design contract](docs/DESIGN.md). A soundness bug (VALID for a false claim) is
+treated as a security issue; please report it privately ([SECURITY.md](SECURITY.md)).
 
 ## Citing Twindex
-
-If Twindex helps your research, please cite it. GitHub's "Cite this
-repository" button uses [CITATION.cff](CITATION.cff).
 
 ```bibtex
 @software{twindex,
   author  = {Mittal, Arnav},
   title   = {Twindex: exact, replayable certificates of data-compatible ambiguity for a PDE inverse problem},
   year    = {2026},
-  version = {0.1.0},
   url     = {https://github.com/Arnav-M10/Twindex}
 }
 ```

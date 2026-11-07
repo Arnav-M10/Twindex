@@ -8,10 +8,11 @@ from fractions import Fraction
 import numpy as np
 from numpy.polynomial.chebyshev import chebval
 
+from . import __version__
 from .candidate import to_candidate
 from .certificate import make_pair_certificate
 from .checker import Verdict, check_certificate, check_witness
-from .model import Problem
+from .model import V1_MODEL, Problem
 from .poly import Poly
 from .rational import parse_rational
 from .solver import solve_bvp
@@ -21,16 +22,16 @@ def _rounded(values, digits):
     return tuple(Fraction(f"{float(v):.{digits}f}") for v in values)
 
 
-def make_problem(theta_bar, sensors, eps, box, *, target=0, n=48, digits=12):
+def make_problem(theta_bar, sensors, eps, box, *, target=0, model=V1_MODEL, n=48, digits=12):
     """Round synthetic data to decimals and certify the generating parameter.
 
     Raises RuntimeError if rounding or the candidate prevents exact certification.
     """
     theta = tuple(parse_rational(v) for v in theta_bar)
     xs = tuple(parse_rational(x) for x in sensors)
-    coeffs = solve_bvp(theta, n=n)
+    coeffs = solve_bvp(theta, n=n, model=model)
     data = _rounded(chebval(2 * np.array(xs, dtype=float) - 1, coeffs), digits)
-    problem = Problem.build(xs, data, eps, box, target)
+    problem = Problem.build(xs, data, eps, box, target, model)
     report = check_witness(problem, theta, Poly(to_candidate(coeffs)))
     if report.verdict is not Verdict.VALID:
         raise RuntimeError(f"synthetic-data seed did not certify: {report.reasons}")
@@ -50,16 +51,16 @@ def find_pair(problem, *, seed=None, n=48, rounds=3, digits=6, depth=6):
         raise ValueError("rounds must be positive and digits nonnegative")
     lo, hi = np.array(problem.box, dtype=float).T
     start = (lo + hi) / 2 if seed is None else np.array(seed, dtype=float)
-    if start.shape != (4,) or not np.all(np.isfinite(start)):
-        raise ValueError("seed must contain four finite parameters")
+    if start.shape != (problem.model.num_params,) or not np.all(np.isfinite(start)):
+        raise ValueError("seed must contain model.num_params finite parameters")
     xs = np.array(problem.sensors, dtype=float)
     y = np.array(problem.data, dtype=float)
     limit = 0.9 * float(problem.epsilon)
     k = problem.target
-    others = [j for j in range(4) if j != k]
+    others = [j for j in range(problem.model.num_params) if j != k]
 
     def values(t):
-        return chebval(2 * xs - 1, solve_bvp(t, n=n))
+        return chebval(2 * xs - 1, solve_bvp(t, n=n, model=problem.model))
 
     def feasible(t):
         return (np.all(t >= lo) and np.all(t <= hi)
@@ -72,18 +73,18 @@ def find_pair(problem, *, seed=None, n=48, rounds=3, digits=6, depth=6):
         t = start.copy()
         for _ in range(rounds):
             base = values(t)
-            jac = np.empty((len(xs), 4))
-            for j in range(4):
+            jac = np.empty((len(xs), problem.model.num_params))
+            for j in range(problem.model.num_params):
                 h = max(1e-3, abs(t[j]) * 1e-4)
                 probe = t.copy()
                 probe[j] += h
                 jac[:, j] = (values(probe) - base) / h
-            compensated = np.zeros(4)
+            compensated = np.zeros(problem.model.num_params)
             compensated[k] = sign
             compensated[others] = np.linalg.lstsq(
                 jac[:, others], -sign * jac[:, k], rcond=None
             )[0]
-            direct = np.zeros(4)
+            direct = np.zeros(problem.model.num_params)
             direct[k] = sign
             for direction in (compensated, direct):
                 caps = [(hi[j] - t[j]) / v if v > 0 else (lo[j] - t[j]) / v
@@ -97,7 +98,7 @@ def find_pair(problem, *, seed=None, n=48, rounds=3, digits=6, depth=6):
                         right = step
                 t += left * direction
         theta = _rounded(t, digits)
-        p = Poly(to_candidate(solve_bvp(theta, n=n)))
+        p = Poly(to_candidate(solve_bvp(theta, n=n, model=problem.model)))
         report = check_witness(problem, theta, p, depth)
         if (report.verdict is not Verdict.VALID
                 or Fraction(report.details['rho']) / 8 > problem.epsilon / 10):
@@ -108,7 +109,7 @@ def find_pair(problem, *, seed=None, n=48, rounds=3, digits=6, depth=6):
         raise RuntimeError("search found no positive target gap")
     cert = make_pair_certificate(
         problem, *endpoints, gap,
-        provenance={"generator": "twindex.search 0.1.0",
+        provenance={"generator": f"twindex.search {__version__}",
                     "notes": "Local heuristic; no global optimality claim."},
     )
     if check_certificate(cert, depth).verdict is not Verdict.VALID:
@@ -140,7 +141,7 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
         raise ValueError("min_width must be positive and depth nonnegative")
     if candidate_factory is None:
         def candidate_factory(center):
-            return Poly(to_candidate(solve_bvp(center, n=n)))
+            return Poly(to_candidate(solve_bvp(center, n=n, model=problem.model)))
 
     tree = {}
     queue = []
@@ -179,7 +180,7 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
             node.update(status=status, p=indices[key])
         else:
             widths = [hi - lo for lo, hi in box]
-            axis = max(range(4), key=lambda j: (widths[j], j == k))
+            axis = max(range(problem.model.num_params), key=lambda j: (widths[j], j == k))
             if (leaf_count < max_leaves and widths[axis] > width_limit
                     and level < MAX_PAVING_DEPTH):
                 midpoint = center[axis]
@@ -203,7 +204,7 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
     cert = make_paving_certificate(
         problem, candidates, tree, diameter(outer) if outer else Fraction(0),
         diameter(inside) if inside else None,
-        provenance={"generator": "twindex.search.sivia 0.1.0",
+        provenance={"generator": f"twindex.search.sivia {__version__}",
                     "notes": "Bounded adaptive search; unresolved leaves retained in outer set."},
     )
     report = check_certificate(cert, depth)

@@ -1,0 +1,17 @@
+target,sensors,epsilon,lower,upper,max_leaves,n,depth,inside,outside,unresolved,pair_seconds,paving_seconds,pair,paving
+1,3,1/100,1000,1000,16,24,4,0,0,16,0.272642,2.258592,target1_m3_eps100_pair.json,target1_m3_eps100_paving.json
+1,3,1/1000,1000,1000,16,24,4,0,0,16,0.280236,2.230923,target1_m3_eps1000_pair.json,target1_m3_eps1000_paving.json
+1,3,1/10000,1000,1000,16,24,4,0,0,16,0.282408,2.240381,target1_m3_eps10000_pair.json,target1_m3_eps10000_paving.json
+1,3,1/100000,1000,1000,16,24,4,0,0,16,0.280175,2.259295,target1_m3_eps100000_pair.json,target1_m3_eps100000_paving.json
+1,5,1/100,1000,1000,16,24,4,0,0,16,0.281484,2.272622,target1_m5_eps100_pair.json,target1_m5_eps100_paving.json
+1,5,1/1000,1000,1000,16,24,4,0,0,16,0.281146,2.254208,target1_m5_eps1000_pair.json,target1_m5_eps1000_paving.json
+1,5,1/10000,1000,1000,16,24,4,0,0,16,0.281509,2.255619,target1_m5_eps10000_pair.json,target1_m5_eps10000_paving.json
+1,5,1/100000,68036911/500000,1000,16,24,4,0,0,16,0.280762,2.256636,target1_m5_eps100000_pair.json,target1_m5_eps100000_paving.json
+1,9,1/100,1000,1000,16,24,4,0,0,16,0.282051,2.296608,target1_m9_eps100_pair.json,target1_m9_eps100_paving.json
+1,9,1/1000,1000,1000,16,24,4,0,0,16,0.281808,2.269843,target1_m9_eps1000_pair.json,target1_m9_eps1000_paving.json
+1,9,1/10000,1000,1000,16,24,4,0,0,16,0.283095,2.269680,target1_m9_eps10000_pair.json,target1_m9_eps10000_paving.json
+1,9,1/100000,133129231/1000000,1000,16,24,4,0,0,16,0.284258,2.314576,target1_m9_eps100000_pair.json,target1_m9_eps100000_paving.json
+1,17,1/100,1000,1000,16,24,4,0,0,16,0.292300,2.474314,target1_m17_eps100_pair.json,target1_m17_eps100_paving.json
+1,17,1/1000,1000,1000,16,24,4,0,0,16,0.290262,2.314016,target1_m17_eps1000_pair.json,target1_m17_eps1000_paving.json
+1,17,1/10000,1000,1000,16,24,4,0,0,16,0.285058,2.493830,target1_m17_eps10000_pair.json,target1_m17_eps10000_paving.json
+1,17,1/100000,32715321/250000,1000,16,24,4,0,0,16,0.316360,2.490398,target1_m17_eps100000_pair.json,target1_m17_eps100000_paving.json

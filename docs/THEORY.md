@@ -8,21 +8,36 @@ Notation: `I = [0, 1]`, `‖f‖ = max_{x∈I} |f(x)|`.
 
 ## 1. The problem
 
-For `θ ∈ ℝ⁴` let
+A *model* fixes a coefficient degree `d ≥ 0`, a polynomial source `g`,
+boundary values `α, β` (rational; default 0), and a nonlinearity
 
 ```
-q(x; θ) = Σ_{j=0}^{3} θ_j B_j(x),   B_j(x) = C(3, j) x^j (1 − x)^{3−j},
+f(u) = Σ_{m ∈ M} a_m u^m,   every m ∈ M odd,   every a_m ≥ 0.
+```
+
+For `θ ∈ ℝ^{d+1}` let
+
+```
+q(x; θ) = Σ_{j=0}^{d} θ_j B_j(x),   B_j(x) = C(d, j) x^j (1 − x)^{d−j},
 ```
 
 and consider
 
 ```
-(P_θ)   −u''(x) + q(x; θ) u(x)³ = 1  on (0, 1),   u(0) = u(1) = 0.
+(P_θ)   −u''(x) + q(x; θ) f(u(x)) = g(x)  on (0, 1),   u(0) = α,  u(1) = β.
 ```
 
-The `B_j` are nonnegative on `I` and sum to 1. Hence **θ ≥ 0 (componentwise)
-implies q ≥ 0 on I**. Every prior box Twindex accepts has `lo_j ≥ 0`, so every θ
-the checker reasons about satisfies `q ≥ 0`.
+The original (v1) model is `d = 3`, `f(u) = u³`, `g = 1`, `α = β = 0`.
+
+Two facts are used throughout.
+
+* The `B_j` are nonnegative on `I` and sum to 1. Hence **θ ≥ 0 (componentwise)
+  implies q ≥ 0 on I**. Every prior box Twindex accepts has `lo_j ≥ 0`.
+* For odd `m`, define `h_m(a, b) = Σ_{i=0}^{m−1} a^i b^{m−1−i}`, so that
+  `a^m − b^m = (a − b) h_m(a, b)`. Because `t ↦ t^m` is nondecreasing for odd `m`,
+  `h_m(a, b) ≥ 0` whenever `a ≠ b`; by continuity it is also `≥ 0` when `a = b`.
+  Setting `H(a, b) = Σ_m a_m h_m(a, b) ≥ 0` gives
+  **f(a) − f(b) = (a − b) H(a, b) with H ≥ 0 continuous**.
 
 ## 2. A one-dimensional comparison lemma
 
@@ -37,52 +52,53 @@ have `w ≥ 0` by hypothesis and `w ≤ 0` as a limit of negative values, so aga
 A concave function vanishing at both ends of an interval is `≥ 0` on it,
 contradicting `w(x₀) < 0`. ∎
 
-## 3. Existence, uniqueness and a priori bounds
+## 3. Existence and uniqueness
 
 **Theorem 1.** If `q ∈ C(I)` and `q ≥ 0`, then `(P_θ)` has exactly one solution
-`u ∈ C²(I)`, and `0 ≤ u(x) ≤ x(1 − x)/2` on `I`.
+`u ∈ C²(I)`.
 
 *Proof.*
 
-*Existence.* On `H¹₀(0,1)` consider `E(v) = ∫₀¹ ( ½ v'² + ¼ q v⁴ − v ) dx`.
-In one dimension `H¹₀ ⊂ C(I)` with `‖v‖ ≤ ‖v'‖_{L²}`, so `E` is well defined.
-`E(v) ≥ ½‖v'‖²_{L²} − ‖v'‖_{L²}` (because `q ≥ 0`), so `E` is coercive. It is
-strictly convex (sum of the strictly convex `½‖v'‖²`, the convex `¼∫ q v⁴` and a
-linear term) and weakly lower semicontinuous: the first term is a norm squared,
-and the second is continuous under the compact embedding `H¹₀ ⊂ C(I)`. So `E`
-has a unique minimiser `u`. Its Euler–Lagrange equation is the weak form
-`∫ u' φ' + q u³ φ − φ = 0` for all `φ ∈ H¹₀`. Since `q u³ − 1 ∈ C(I)`, the weak
-second derivative `u'' = q u³ − 1` is continuous, so `u ∈ C²(I)` solves `(P_θ)`
-classically.
+*Existence.* Let `F(t) = Σ_m a_m t^{m+1}/(m+1)`. Each `m + 1` is even, so `F` is
+convex and `F ≥ 0`. Let `ℓ(x) = α(1 − x) + βx` and write `u = ℓ + v` with
+`v ∈ H¹₀(0,1)`. Consider
+`E(v) = ∫₀¹ ( ½ (v' + ℓ')² + q F(ℓ + v) − g (ℓ + v) ) dx`. In one dimension
+`H¹₀ ⊂ C(I)` with `‖v‖_{L²} ≤ ‖v‖ ≤ ‖v'‖_{L²}`, so `E` is well defined and
+`E(v) ≥ ½‖v'‖²_{L²} − (|ℓ'| + ‖g‖_{L²})‖v'‖_{L²} − C` for a constant `C`, which
+is coercive. `E` is strictly convex
+(strictly convex `½‖v'‖²`, plus the convex `∫ q F(v)` since `q ≥ 0`, plus a
+linear term). It is weakly lower semicontinuous: the first term is a norm
+squared, and the other two are continuous under the compact embedding
+`H¹₀ ⊂ C(I)`. So `E` has a unique minimiser `u`, whose Euler–Lagrange equation is
+`∫ u' φ' + q f(u) φ − g φ = 0` for all `φ ∈ H¹₀`, with `u = ℓ + v`. Since `q f(u) − g ∈ C(I)`, the
+weak second derivative `u'' = q f(u) − g` is continuous, and `u ∈ C²(I)` solves
+`(P_θ)` classically, with `u(0) = α`, `u(1) = β`.
 
 *Uniqueness.* If `u₁, u₂` are classical solutions, `e = u₁ − u₂` satisfies
-`−e'' + c e = 0` with `c = q (u₁² + u₁u₂ + u₂²) ≥ 0`, since
-`a² + ab + b² = (a + b/2)² + ¾ b² ≥ 0`, and `e(0) = e(1) = 0`. Lemma 1 applied to
-`e` and to `−e` gives `e = 0`.
+`−e'' + c e = 0` with `c = q H(u₁, u₂) ≥ 0` (§1), and `e(0) = e(1) = 0`.
+Lemma 1 applied to `e` and to `−e` gives `e = 0`. ∎
 
-*Lower bound.* Suppose `min u < 0`, attained at an interior `x₀`. Then
-`u''(x₀) ≥ 0` and `q u³(x₀) ≤ 0`, so `−u''(x₀) + q u(x₀)³ ≤ 0 < 1`,
-contradicting the equation. Hence `u ≥ 0`.
-
-*Upper bound.* Let `w = x(1−x)/2`, so `−w'' = 1`. Then `v = w − u` satisfies
-`−v'' = 1 − (1 − q u³) = q u³ ≥ 0` with `v(0) = v(1) = 0`, and Lemma 1 (with
-`c = 0`) gives `v ≥ 0`. ∎
+*Special case (v1 model, `f(u) = u³`, `g = 1`).* Here also
+`0 ≤ u ≤ x(1 − x)/2`. *Lower bound:* at a negative interior minimum `x₀`,
+`−u''(x₀) + q u(x₀)³ ≤ 0 < 1`, a contradiction. *Upper bound:* `v = x(1−x)/2 − u`
+satisfies `−v'' = q u³ ≥ 0` with zero boundary values, so `v ≥ 0` by Lemma 1.
+The checker does not use these bounds.
 
 ## 4. The barrier bound (from a candidate to the true solution)
 
 **Theorem 2.** Let `q ≥ 0` on `I` and let `u` solve `(P_θ)`. Let `p` be a
-polynomial with `p(0) = p(1) = 0`, set `r = −p'' + q p³ − 1`, and suppose
+polynomial with `p(0) = α` and `p(1) = β`, set `r = −p'' + q f(p) − g`, and suppose
 `‖r‖ ≤ ρ`. Then for every `x ∈ I`
 
 ```
 |u(x) − p(x)| ≤ ρ · x(1 − x) / 2.
 ```
 
-*Proof.* Put `e = u − p` and `c = q (u² + u p + p²) ≥ 0` (as above); `c` is
-continuous. Subtracting the equations,
+*Proof.* Put `e = u − p` and `c = q H(u, p)`. By §1, `c ≥ 0`, and it is
+continuous. Subtracting the equations, and using `f(u) − f(p) = (u − p) H(u, p)`,
 
 ```
-−e'' + c e = (−u'' + q u³) − (−p'' + q p³) = 1 − (r + 1) = −r.
+−e'' + c e = (−u'' + q f(u)) − (−p'' + q f(p)) = g − (r + g) = −r.
 ```
 
 Let `b = ρ x(1−x)/2`, so `−b'' = ρ` and `b ≥ 0`. For `w± = b ∓ e`,
@@ -91,7 +107,8 @@ Let `b = ρ x(1−x)/2`, so `−b'' = ρ` and `b ≥ 0`. For `w± = b ∓ e`,
 −w±'' + c w± = ρ + c b ± r ≥ ρ − |r| ≥ 0,
 ```
 
-and `w±(0) = w±(1) = 0`. Lemma 1 gives `w± ≥ 0`, i.e. `|e| ≤ b`. ∎
+and `w±(0) = w±(1) = 0`, because `e = u − p` vanishes at both ends. Lemma 1
+gives `w± ≥ 0`, i.e. `|e| ≤ b`. ∎
 
 Notes.
 * The bound needs **no** assumption about how `p` was obtained: no convergence
@@ -100,23 +117,58 @@ Notes.
   each sensor, which is never larger than `1/8`.
 * The hypotheses the checker must verify are exactly: `p(0) = 0`, `p(1) = 0`
   (exact rational equality), `θ ≥ 0` (via the prior box), and `‖r‖ ≤ ρ` (§6).
+  With inhomogeneous boundary values the first two become `p(0) = α`, `p(1) = β`.
 
 ## 5. Uniform bounds over a parameter box
 
-**Theorem 3.** Fix `p`. For `θ, c ∈ ℝ⁴`,
-`r(x; θ) = r(x; c) + Σ_j (θ_j − c_j) B_j(x) p(x)³`. Consequently, if
+**Theorem 3.** Fix `p`. For `θ, c ∈ ℝ^{d+1}`,
+`r(x; θ) = r(x; c) + Σ_j (θ_j − c_j) B_j(x) f(p(x))`. Consequently, if
 `|θ_j − c_j| ≤ h_j` for all `j`,
 
 ```
-‖r(·; θ)‖ ≤ ‖r(·; c)‖ + Σ_j h_j ‖B_j p³‖.
+‖r(·; θ)‖ ≤ ‖r(·; c)‖ + Σ_j h_j ‖B_j f(p)‖.
 ```
 
-*Proof.* `q` is linear in `θ` and `r` depends on `θ` only through `q p³`. The
+*Proof.* `q` is linear in `θ` and `r` depends on `θ` only through `q f(p)`. The
 inequality is the triangle inequality. ∎
 
 So one candidate `p` and one exact computation give a residual bound `ρ_B` valid
 for **every** `θ` in a box `B = c ± h`. If `B` lies in a prior box with `lo ≥ 0`,
 Theorem 2 then applies to every `θ ∈ B` with the same `ρ_B`.
+
+**Theorem 3′ (affine candidate families).** Fix polynomials `p₀, s₀, …, s_d`
+with `p₀(0) = α`, `p₀(1) = β` and every `s_j(0) = s_j(1) = 0`, a centre `c` and
+half-widths `h ≥ 0`. For `Δ ∈ D = Π_j [−h_j, h_j]` put
+
+```
+p_Δ = p₀ + Σ_j Δ_j s_j,     θ = c + Δ.
+```
+
+The residual `r(x; Δ) = −p_Δ'' + q(x; c + Δ) f(p_Δ) − g` is a polynomial in
+`(x, Δ)`. Write it as `Σ_α Δ^α R_α(x)`, a finite sum over multi-indices `α`.
+Then:
+
+1. `sup_{x∈I, Δ∈D} |r(x; Δ)| ≤ ρ_D := Σ_α h^α ‖R_α‖`, where `h^α = Π_j h_j^{α_j}`;
+2. if `c + D ⊆ [0, ∞)^{d+1}`, then for every `θ = c + Δ` with `Δ ∈ D`,
+   `|u_θ(x) − p_Δ(x)| ≤ ρ_D x(1−x)/2`;
+3. at each `x`, `{p_Δ(x) : Δ ∈ D} = [p₀(x) − Σ_j h_j |s_j(x)|, p₀(x) + Σ_j h_j |s_j(x)|]`.
+
+*Proof.* (1) `|Δ^α| ≤ h^α` on `D`, then the triangle inequality. (2) For a fixed
+`Δ`, `p_Δ` is a polynomial with `p_Δ(0) = α`, `p_Δ(1) = β`, and its residual is bounded by
+`ρ_D` by (1). Since `θ ≥ 0`, `q ≥ 0`, so Theorem 2 applies to the candidate `p_Δ`.
+(3) `p_Δ(x)` is affine in `Δ`, so over the box it attains exactly the interval
+`p₀(x) ± Σ_j h_j |s_j(x)|`. ∎
+
+With all `s_j = 0` this is exactly Theorem 3. The gain comes from choosing `s_j`
+close to the sensitivities `∂u/∂θ_j`: the first-order terms `R_{e_j}` then
+nearly cancel, leaving a residual that is `O(|h|²)`. The checker expands `r`
+exactly (rational arithmetic, at most 20 000 monomials in `Δ`) and computes every
+`‖R_α‖` with the certified bound of §6.
+
+Sensor tests over the box (§7) use the exact interval from (3). Every `θ ∈ c + D`
+is compatible if `max(|lo_i − y_i|, |hi_i − y_i|) + s_i ≤ ε` at every sensor.
+No `θ` is compatible if `lo_i − y_i > ε + s_i` or `y_i − hi_i > ε + s_i` at some
+sensor. Here `s_i = ρ_D x_i(1−x_i)/2`.
 
 ## 6. Certified sup norms of polynomials
 
@@ -160,7 +212,7 @@ bounds `|p|` on that piece by a quantity `≤ R`. ∎
 ## 7. From sensor inequalities to the claims
 
 Fix a problem instance (sensors `x_i`, rational data `y_i`, tolerance `ε`,
-prior box `Θ ⊆ [0, ∞)⁴`, target index `k`), and let
+prior box `Θ ⊆ [0, ∞)^{d+1}`, target index `k`), and let
 `C_y = {θ ∈ Θ : max_i |u_θ(x_i) − y_i| ≤ ε}`.
 
 Suppose Theorem 2 (or Theorem 3 with Theorem 2) gives `|u_θ(x_i) − p(x_i)| ≤ s_i`.
