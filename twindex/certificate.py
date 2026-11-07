@@ -1,0 +1,325 @@
+"""Certificate JSON format v1: strict parsing, validation and construction (trusted core).
+
+See docs/DESIGN.md section 6. Every number is a JSON string holding an exact
+rational. Unknown keys are rejected so that typos cannot silently drop a field.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+from .model import NUM_PARAMS, Problem, ProblemError
+from .poly import Poly
+from .rational import RationalError, format_rational, parse_rational
+
+__all__ = [
+    "FORMAT",
+    "VERSION",
+    "KINDS",
+    "CertificateError",
+    "Witness",
+    "BoxClaim",
+    "Certificate",
+    "parse_certificate",
+    "load_certificate",
+    "problem_to_dict",
+    "witness_to_dict",
+    "make_witness_certificate",
+    "make_pair_certificate",
+    "make_box_certificate",
+    "dump_certificate",
+]
+
+FORMAT = "twindex-certificate"
+VERSION = 1
+KINDS = ("witness", "pair", "box")
+_TOP_KEYS = {"format", "version", "kind", "problem", "witnesses", "claim", "box", "provenance"}
+_PROBLEM_KEYS = {"sensors", "data", "epsilon", "box", "target"}
+_WITNESS_KEYS = {"theta", "p"}
+_BOX_KEYS = {"center", "half_width", "p"}
+_MAX_DEGREE = 400
+
+
+class CertificateError(ValueError):
+    """The certificate is malformed (a structural or hypothesis violation)."""
+
+
+@dataclass(frozen=True)
+class Witness:
+    theta: tuple[Fraction, ...]
+    p: Poly
+
+
+@dataclass(frozen=True)
+class BoxClaim:
+    center: tuple[Fraction, ...]
+    half_width: tuple[Fraction, ...]
+    p: Poly
+    status: str  # "inside" | "outside"
+
+
+@dataclass(frozen=True)
+class Certificate:
+    kind: str
+    problem: Problem
+    witnesses: tuple[Witness, ...] = ()
+    gap: Fraction | None = None
+    box: BoxClaim | None = None
+    provenance: Mapping[str, Any] = field(default_factory=dict)
+
+
+# ---------------------------------------------------------------- parsing
+
+
+def _require_mapping(obj: Any, where: str) -> Mapping[str, Any]:
+    if not isinstance(obj, Mapping):
+        raise CertificateError(f"{where} must be a JSON object")
+    return obj
+
+
+def _check_keys(obj: Mapping[str, Any], allowed: set[str], required: set[str], where: str) -> None:
+    unknown = set(obj) - allowed
+    if unknown:
+        raise CertificateError(f"unknown key(s) in {where}: {sorted(unknown)}")
+    missing = required - set(obj)
+    if missing:
+        raise CertificateError(f"missing key(s) in {where}: {sorted(missing)}")
+
+
+def _rational_list(obj: Any, where: str, length: int | None = None) -> tuple[Fraction, ...]:
+    if not isinstance(obj, list):
+        raise CertificateError(f"{where} must be a JSON array")
+    if length is not None and len(obj) != length:
+        raise CertificateError(f"{where} must have {length} entries, got {len(obj)}")
+    out = []
+    for i, v in enumerate(obj):
+        if not isinstance(v, str):
+            raise CertificateError(f"{where}[{i}] must be a string rational, got {v!r}")
+        try:
+            out.append(parse_rational(v))
+        except RationalError as e:
+            raise CertificateError(f"{where}[{i}]: {e}") from None
+    return tuple(out)
+
+
+def _rational(obj: Any, where: str) -> Fraction:
+    if not isinstance(obj, str):
+        raise CertificateError(f"{where} must be a string rational, got {obj!r}")
+    try:
+        return parse_rational(obj)
+    except RationalError as e:
+        raise CertificateError(f"{where}: {e}") from None
+
+
+def _poly(obj: Any, where: str) -> Poly:
+    coeffs = _rational_list(obj, where)
+    if len(coeffs) == 0:
+        raise CertificateError(f"{where} must list at least one coefficient")
+    if len(coeffs) - 1 > _MAX_DEGREE:
+        raise CertificateError(f"{where} has degree above the limit {_MAX_DEGREE}")
+    return Poly(coeffs)
+
+
+def _problem(obj: Any) -> Problem:
+    m = _require_mapping(obj, "problem")
+    _check_keys(m, _PROBLEM_KEYS, _PROBLEM_KEYS - {"target"}, "problem")
+    box_obj = m["box"]
+    if not isinstance(box_obj, list) or len(box_obj) != NUM_PARAMS:
+        raise CertificateError(f"problem.box must be an array of {NUM_PARAMS} [lo, hi] pairs")
+    box = tuple(_rational_list(iv, f"problem.box[{j}]", 2) for j, iv in enumerate(box_obj))
+    target = m.get("target", 0)
+    if isinstance(target, bool) or not isinstance(target, int):
+        raise CertificateError("problem.target must be an integer")
+    try:
+        return Problem(
+            sensors=_rational_list(m["sensors"], "problem.sensors"),
+            data=_rational_list(m["data"], "problem.data"),
+            epsilon=_rational(m["epsilon"], "problem.epsilon"),
+            box=tuple((lo, hi) for lo, hi in box),
+            target=target,
+        )
+    except ProblemError as e:
+        raise CertificateError(f"problem: {e}") from None
+
+
+def _witness(obj: Any, where: str) -> Witness:
+    m = _require_mapping(obj, where)
+    _check_keys(m, _WITNESS_KEYS, _WITNESS_KEYS, where)
+    return Witness(
+        theta=_rational_list(m["theta"], f"{where}.theta", NUM_PARAMS),
+        p=_poly(m["p"], f"{where}.p"),
+    )
+
+
+def parse_certificate(obj: Any) -> Certificate:
+    """Validate a decoded JSON object and return a typed Certificate.
+
+    Raises CertificateError on any structural problem.
+    """
+    m = _require_mapping(obj, "certificate")
+    if m.get("format") != FORMAT:
+        raise CertificateError(f"format must be {FORMAT!r}")
+    if m.get("version") != VERSION or isinstance(m.get("version"), bool):
+        raise CertificateError(
+            f"unsupported version {m.get('version')!r}; this checker reads {VERSION}"
+        )
+    kind = m.get("kind")
+    if kind not in KINDS:
+        raise CertificateError(f"kind must be one of {KINDS}, got {kind!r}")
+    required = {"format", "version", "kind", "problem"}
+    if kind == "witness":
+        required |= {"witnesses"}
+        allowed = required | {"provenance"}
+    elif kind == "pair":
+        required |= {"witnesses", "claim"}
+        allowed = required | {"provenance"}
+    else:  # box
+        required |= {"box", "claim"}
+        allowed = required | {"provenance"}
+    _check_keys(m, allowed, required, "certificate")
+    problem = _problem(m["problem"])
+    provenance = m.get("provenance", {})
+    if not isinstance(provenance, Mapping):
+        raise CertificateError("provenance must be a JSON object")
+
+    if kind in ("witness", "pair"):
+        ws = m["witnesses"]
+        expected = 1 if kind == "witness" else 2
+        if not isinstance(ws, list) or len(ws) != expected:
+            raise CertificateError(f"kind {kind!r} needs exactly {expected} witness(es)")
+        witnesses = tuple(_witness(w, f"witnesses[{i}]") for i, w in enumerate(ws))
+        gap = None
+        if kind == "pair":
+            claim = _require_mapping(m["claim"], "claim")
+            _check_keys(claim, {"gap"}, {"gap"}, "claim")
+            gap = _rational(claim["gap"], "claim.gap")
+            if gap < 0:
+                raise CertificateError("claim.gap must be nonnegative")
+        return Certificate(kind, problem, witnesses, gap, None, provenance)
+
+    b = _require_mapping(m["box"], "box")
+    _check_keys(b, _BOX_KEYS, _BOX_KEYS, "box")
+    claim = _require_mapping(m["claim"], "claim")
+    _check_keys(claim, {"status"}, {"status"}, "claim")
+    status = claim["status"]
+    if status not in ("inside", "outside"):
+        raise CertificateError("claim.status must be 'inside' or 'outside'")
+    box = BoxClaim(
+        center=_rational_list(b["center"], "box.center", NUM_PARAMS),
+        half_width=_rational_list(b["half_width"], "box.half_width", NUM_PARAMS),
+        p=_poly(b["p"], "box.p"),
+        status=status,
+    )
+    if any(h < 0 for h in box.half_width):
+        raise CertificateError("box.half_width entries must be nonnegative")
+    return Certificate(kind, problem, (), None, box, provenance)
+
+
+def load_certificate(path: str | Path) -> Certificate:
+    """Read and parse a certificate file. JSON numbers that are floats are rejected."""
+
+    def no_floats(s: str) -> Any:
+        raise CertificateError(f"JSON float {s} rejected: write rationals as strings")
+
+    try:
+        with open(path, encoding="utf-8") as f:
+            obj = json.load(f, parse_float=no_floats, parse_constant=no_floats)
+    except json.JSONDecodeError as e:
+        raise CertificateError(f"invalid JSON: {e}") from None
+    return parse_certificate(obj)
+
+
+# ----------------------------------------------------------- construction
+
+
+def _fmt_list(values: Sequence[Fraction | int | str]) -> list[str]:
+    return [format_rational(parse_rational(v)) for v in values]
+
+
+def problem_to_dict(problem: Problem) -> dict[str, Any]:
+    return {
+        "sensors": _fmt_list(problem.sensors),
+        "data": _fmt_list(problem.data),
+        "epsilon": format_rational(problem.epsilon),
+        "box": [_fmt_list(iv) for iv in problem.box],
+        "target": problem.target,
+    }
+
+
+def witness_to_dict(theta: Sequence[Fraction | int | str], p: Poly) -> dict[str, Any]:
+    coeffs = p.coeffs or (Fraction(0),)
+    return {"theta": _fmt_list(theta), "p": _fmt_list(coeffs)}
+
+
+def _envelope(kind: str, problem: Problem, provenance: Mapping[str, Any] | None) -> dict[str, Any]:
+    d: dict[str, Any] = {
+        "format": FORMAT,
+        "version": VERSION,
+        "kind": kind,
+        "problem": problem_to_dict(problem),
+    }
+    if provenance:
+        d["provenance"] = dict(provenance)
+    return d
+
+
+def make_witness_certificate(
+    problem: Problem,
+    theta: Sequence[Fraction],
+    p: Poly,
+    provenance: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    d = _envelope("witness", problem, provenance)
+    d["witnesses"] = [witness_to_dict(theta, p)]
+    return _reorder(d)
+
+
+def make_pair_certificate(
+    problem: Problem,
+    w1: tuple[Sequence[Fraction], Poly],
+    w2: tuple[Sequence[Fraction], Poly],
+    gap: Fraction,
+    provenance: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    d = _envelope("pair", problem, provenance)
+    d["witnesses"] = [witness_to_dict(*w1), witness_to_dict(*w2)]
+    d["claim"] = {"gap": format_rational(gap)}
+    return _reorder(d)
+
+
+def make_box_certificate(
+    problem: Problem,
+    center: Sequence[Fraction],
+    half_width: Sequence[Fraction],
+    p: Poly,
+    status: str,
+    provenance: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    d = _envelope("box", problem, provenance)
+    d["box"] = {
+        "center": _fmt_list(center),
+        "half_width": _fmt_list(half_width),
+        "p": _fmt_list(p.coeffs or (Fraction(0),)),
+    }
+    d["claim"] = {"status": status}
+    return _reorder(d)
+
+
+_ORDER = ["format", "version", "kind", "problem", "witnesses", "box", "claim", "provenance"]
+
+
+def _reorder(d: dict[str, Any]) -> dict[str, Any]:
+    return {k: d[k] for k in _ORDER if k in d}
+
+
+def dump_certificate(cert: Mapping[str, Any], path: str | Path) -> None:
+    """Write a certificate dict as pretty JSON (validating it first)."""
+    parse_certificate(cert)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(cert, f, indent=2)
+        f.write("\n")
