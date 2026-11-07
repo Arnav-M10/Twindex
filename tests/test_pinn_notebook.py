@@ -1,6 +1,5 @@
 """Run the notebook's actual proof cells without its optional Torch dependency."""
 import json
-from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -25,11 +24,16 @@ def test_notebook_proof_cells(tmp_path, monkeypatch):
     saved_pair = load_certificate(ROOT / 'notebooks/pinn_twin_evidence/pair.json')
     saved_truth = load_certificate(ROOT / 'notebooks/pinn_twin_evidence/truth.json')
 
-    def proof(cert):  # provenance is free-form metadata the checker ignores (DESIGN.md)
-        return replace(cert, provenance={})
+    # Candidate polynomials come from floating-point solves, so their low bits can
+    # differ across CPUs and BLAS builds. Compare what the proof is about (problem,
+    # certified parameters, gap) and require both versions to replay VALID.
+    def claim(cert):
+        return (cert.kind, cert.problem, tuple(w.theta for w in cert.witnesses), cert.gap)
 
-    assert proof(pair) == proof(saved_pair)
-    assert proof(truth) == proof(saved_truth)
+    assert claim(pair) == claim(saved_pair)
+    assert claim(truth) == claim(saved_truth)
+    for cert in (pair, truth, saved_pair, saved_truth):
+        assert check_certificate(cert).verdict is Verdict.VALID
     assert pair.problem.box == ((Fraction(0), Fraction(1000)),) * 4
     assert pair.problem.target == 0
     assert pair.problem.epsilon == Fraction(1, 1000)
