@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "twindex"
 version = "0.1.0"
 description = "Exact, replayable certificates that noisy PDE data cannot tell two parameter sets apart."
-readme = "README.md"
+readme = "docs/pypi.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Arnav Mittal" }]

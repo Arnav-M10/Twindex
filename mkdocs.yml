@@ -59,3 +59,6 @@ markdown_extensions:
   - pymdownx.inlinehilite
   - pymdownx.snippets:
       check_paths: true
+
+not_in_nav: |
+  /pypi.md
