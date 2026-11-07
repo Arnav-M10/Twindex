@@ -82,6 +82,23 @@ class Problem:
     target: int = 0
 
     def __post_init__(self) -> None:
+        # Normalise every numeric field to an exact Fraction. parse_rational rejects
+        # float, bool and anything non-rational, so no float can reach the checker
+        # even when a Problem is constructed directly from Python.
+        try:
+            sensors = tuple(parse_rational(v) for v in self.sensors)
+            data = tuple(parse_rational(v) for v in self.data)
+            epsilon = parse_rational(self.epsilon)
+            box = []
+            for interval in self.box:
+                lo, hi = interval
+                box.append((parse_rational(lo), parse_rational(hi)))
+        except (TypeError, ValueError) as e:
+            raise ProblemError(f"invalid problem field: {e}") from None
+        object.__setattr__(self, "sensors", sensors)
+        object.__setattr__(self, "data", data)
+        object.__setattr__(self, "epsilon", epsilon)
+        object.__setattr__(self, "box", tuple(box))
         if not self.sensors:
             raise ProblemError("at least one sensor is required")
         if len(self.data) != len(self.sensors):
