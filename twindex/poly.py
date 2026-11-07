@@ -37,6 +37,7 @@ class Poly:
     """
 
     __slots__ = ("_coeffs",)
+    _coeffs: tuple[Fraction, ...]
 
     def __init__(self, coeffs: Iterable[Fraction | int | str] = ()):
         cs = [_to_fraction(c) for c in coeffs]
@@ -76,16 +77,16 @@ class Poly:
 
     # arithmetic -----------------------------------------------------------
     @staticmethod
-    def _coerce(other: object) -> Poly:
+    def _coerce(other: object) -> Poly | None:
         if isinstance(other, Poly):
             return other
         if isinstance(other, (int, Fraction, str)) and not isinstance(other, bool):
             return Poly([other])
-        return NotImplemented  # type: ignore[return-value]
+        return None
 
     def __add__(self, other: object) -> Poly:
         o = self._coerce(other)
-        if o is NotImplemented:
+        if o is None:
             return NotImplemented
         n = max(len(self._coeffs), len(o._coeffs))
         a = self._coeffs + (Fraction(0),) * (n - len(self._coeffs))
@@ -99,19 +100,19 @@ class Poly:
 
     def __sub__(self, other: object) -> Poly:
         o = self._coerce(other)
-        if o is NotImplemented:
+        if o is None:
             return NotImplemented
         return self + (-o)
 
     def __rsub__(self, other: object) -> Poly:
         o = self._coerce(other)
-        if o is NotImplemented:
+        if o is None:
             return NotImplemented
         return o - self
 
     def __mul__(self, other: object) -> Poly:
         o = self._coerce(other)
-        if o is NotImplemented:
+        if o is None:
             return NotImplemented
         if not self._coeffs or not o._coeffs:
             return Poly()
