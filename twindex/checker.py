@@ -99,7 +99,7 @@ def _sensor_analysis(
     rho: Fraction,
     sens: Sequence[Poly] = (),
     half_width: Sequence[Fraction] = (),
-) -> tuple[bool, list[int], list[dict]]:
+) -> tuple[bool, list[int], list[dict[str, Any]]]:
     """Return (all_inside, proved_outside_indices, per-sensor details).
 
     With an affine family the candidate value at x ranges over [lo, hi] (exactly);
@@ -430,8 +430,12 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
             if not outside:
                 undecided.append(where)
 
-    lower_cert = None if inside_lo is None else inside_hi - inside_lo
-    upper_cert = Fraction(0) if outer_lo is None else outer_hi - outer_lo
+    lower_cert = None
+    if inside_lo is not None and inside_hi is not None:
+        lower_cert = inside_hi - inside_lo
+    upper_cert = Fraction(0)
+    if outer_lo is not None and outer_hi is not None:
+        upper_cert = outer_hi - outer_lo
     details: dict[str, Any] = {
         "leaves": counts,
         "target_index": k,
@@ -471,7 +475,7 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
     return Report(Verdict.VALID, (msg,), details)
 
 
-def check_certificate(cert: Certificate | dict, depth: int = DEFAULT_DEPTH) -> Report:
+def check_certificate(cert: Certificate | dict[str, Any], depth: int = DEFAULT_DEPTH) -> Report:
     """Check a parsed Certificate or a raw decoded-JSON dict."""
     if not isinstance(cert, Certificate):
         try:
