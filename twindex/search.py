@@ -8,6 +8,7 @@ from fractions import Fraction
 import numpy as np
 from numpy.polynomial.chebyshev import chebval
 
+from . import __version__
 from .candidate import to_candidate
 from .certificate import make_pair_certificate
 from .checker import Verdict, check_certificate, check_witness
@@ -108,7 +109,7 @@ def find_pair(problem, *, seed=None, n=48, rounds=3, digits=6, depth=6):
         raise RuntimeError("search found no positive target gap")
     cert = make_pair_certificate(
         problem, *endpoints, gap,
-        provenance={"generator": "twindex.search 0.1.0",
+        provenance={"generator": f"twindex.search {__version__}",
                     "notes": "Local heuristic; no global optimality claim."},
     )
     if check_certificate(cert, depth).verdict is not Verdict.VALID:
@@ -203,7 +204,7 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
     cert = make_paving_certificate(
         problem, candidates, tree, diameter(outer) if outer else Fraction(0),
         diameter(inside) if inside else None,
-        provenance={"generator": "twindex.search.sivia 0.1.0",
+        provenance={"generator": f"twindex.search.sivia {__version__}",
                     "notes": "Bounded adaptive search; unresolved leaves retained in outer set."},
     )
     report = check_certificate(cert, depth)
