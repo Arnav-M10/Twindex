@@ -1,14 +1,22 @@
-# Twindex design contract (v1)
+# Twindex design contract (v2)
 
 This file is the interface agreement between contributors. Change it only in a
 reviewed commit, and update every affected module in the same change.
 
 ## 1. The problem Twindex certifies
 
-Boundary value problem, for a parameter vector `θ = (θ0, θ1, θ2, θ3)`:
+Boundary value problem, for a parameter vector `θ = (θ0, …, θd)`:
 
-    −u''(x) + q(x; θ) u(x)³ = 1   on (0, 1),     u(0) = u(1) = 0,
-    q(x; θ) = Σ_{j=0..3} θ_j B_j(x),   B_j(x) = C(3, j) x^j (1 − x)^(3 − j).
+    −u''(x) + q(x; θ) f(u(x)) = g(x)   on (0, 1),     u(0) = α,  u(1) = β,
+    q(x; θ) = Σ_{j=0..d} θ_j B_j(x),   B_j(x) = C(d, j) x^j (1 − x)^(d − j),
+    f(u) = Σ_m a_m u^m   (every m odd, every a_m ≥ 0),   g a polynomial.
+
+A **model** (`twindex.model.Model`) fixes `d` (0..20), the source `g` (degree ≤ 50),
+the nonlinearity terms `(m, a_m)` (odd `m` in 1..15, `a_m ≥ 0`) and the boundary
+values `(α, β)` (default `(0, 0)`). The default
+model, `V1_MODEL`, is the original problem: `d = 3`, `f(u) = u³`, `g = 1`.
+Odd powers with nonnegative coefficients make `f` nondecreasing, which is exactly
+what the barrier theorem needs.
 
 A *problem instance* fixes:
 
@@ -17,8 +25,9 @@ A *problem instance* fixes:
 | `sensors`  | points `x_i` in the open interval (0, 1)                        |
 | `data`     | measured values `y_i`, one per sensor                           |
 | `epsilon`  | noise bound `ε > 0` (sup norm over sensors)                     |
-| `box`      | prior box `Θ = Π [lo_j, hi_j]` with `0 ≤ lo_j ≤ hi_j`           |
+| `box`      | prior box `Θ = Π [lo_j, hi_j]` (`d + 1` intervals), `0 ≤ lo_j ≤ hi_j` |
 | `target`   | index `k` of the scalar target `Q(θ) = θ_k` (default `0`)       |
+| `model`    | the `Model` (default `V1_MODEL`)                                |
 
 Data-compatible set: `C_y = { θ ∈ Θ : max_i |u_θ(x_i) − y_i| ≤ ε }`.
 Target diameter: `D_Q(y) = sup_{θ, θ' ∈ C_y} |θ_k − θ'_k|`.
@@ -31,13 +40,13 @@ never enters the checker.
 See `docs/THEORY.md` for full proofs. Summary:
 
 * **Existence and uniqueness.** If `q ≥ 0` on [0, 1] the problem has exactly one
-  classical solution `u_θ`, and `0 ≤ u_θ ≤ x(1 − x)/2`.
-* **Barrier bound.** Let `p` be a polynomial with `p(0) = p(1) = 0` and residual
-  `r = −p'' + q p³ − 1`. If `|r(x)| ≤ ρ` on [0, 1] then
+  classical solution `u_θ`.
+* **Barrier bound.** Let `p` be a polynomial with `p(0) = α`, `p(1) = β` and residual
+  `r = −p'' + q f(p) − g`. If `|r(x)| ≤ ρ` on [0, 1] then
   `|u_θ(x) − p(x)| ≤ ρ x(1 − x)/2` for every `x` in [0, 1].
 * **Box extension.** For a fixed `p`, `r(x; θ)` is affine in `θ`. For a box
   `B = θc ± h` (with `B ⊆ Θ` and `lo ≥ 0`),
-  `sup_{x, θ ∈ B} |r| ≤ sup_x |r(x; θc)| + Σ_j h_j sup_x |B_j(x) p(x)³|`.
+  `sup_{x, θ ∈ B} |r| ≤ sup_x |r(x; θc)| + Σ_j h_j sup_x |B_j(x) f(p(x))|`.
 * **Sup bounds.** A polynomial's sup norm on [0, 1] is bounded above by the
   largest absolute Bernstein coefficient, refined by exact de Casteljau
   subdivision at dyadic points.
@@ -87,17 +96,28 @@ def bernstein_coeffs(p: Poly, n: int | None = None) -> list[Fraction]   # degree
 def sup_abs_bound(p: Poly, depth: int = 6) -> Fraction                   # certified upper bound of max_{[0,1]} |p|
 
 # model.py
-BERNSTEIN_Q: tuple[Poly, Poly, Poly, Poly]           # B_0..B_3
-def q_poly(theta: Sequence[Fraction]) -> Poly
-def residual(p: Poly, theta: Sequence[Fraction]) -> Poly      # −p'' + q p³ − 1
-def barrier(x: Fraction) -> Fraction                          # x(1−x)/2
+def bernstein_basis(d: int) -> tuple[Poly, ...]
+@dataclass(frozen=True)
+class Model:
+    degree: int = 3
+    source: Poly = Poly([1])
+    nonlinearity: tuple[tuple[int, Fraction], ...] = ((3, Fraction(1)),)
+    boundary: tuple[Fraction, Fraction] = (0, 0)             # u(0), u(1); optional in JSON
+    num_params: int                                          # property: degree + 1
+    basis: tuple[Poly, ...]                                  # Bernstein basis of `degree`
+    def q(self, theta) -> Poly ; def f_of(self, p: Poly) -> Poly
+    def residual(self, p: Poly, theta) -> Poly               # −p'' + q f(p) − g
+V1_MODEL: Model                                              # d = 3, f = u³, g = 1
+NUM_PARAMS, BERNSTEIN_Q, q_poly, residual                    # v1-model compatibility aliases
+def barrier(x: Fraction) -> Fraction                         # x(1−x)/2
 @dataclass(frozen=True)
 class Problem:
     sensors: tuple[Fraction, ...]
     data: tuple[Fraction, ...]
     epsilon: Fraction
-    box: tuple[tuple[Fraction, Fraction], ...]                # length 4
+    box: tuple[tuple[Fraction, Fraction], ...]               # length model.num_params
     target: int = 0
+    model: Model = V1_MODEL
 
 # checker.py
 class Verdict(Enum): VALID, INVALID, INCONCLUSIVE
@@ -125,21 +145,30 @@ def check_certificate(cert: dict, depth=6) -> Report          # dispatch on cert
 
 A failed *sufficient* condition is INCONCLUSIVE, never INVALID.
 
-## 6. Certificate format v1 (JSON)
+## 6. Certificate format v2 (JSON)
 
 All numbers are JSON strings holding exact rationals (`"1/1000"`, `"500"`).
+The library writes version 2. It also reads version 1, which is identical
+except that `problem` has no `model` key and the model is `V1_MODEL`. In
+version 2, `problem.model` is required.
 
 ```json
 {
   "format": "twindex-certificate",
-  "version": 1,
+  "version": 2,
   "kind": "pair",
   "problem": {
     "sensors": ["1/6", "1/3", "1/2", "2/3", "5/6"],
     "data":    ["...", "...", "...", "...", "..."],
     "epsilon": "1/1000",
     "box": [["0","1000"], ["0","1000"], ["0","1000"], ["0","1000"]],
-    "target": 0
+    "target": 0,
+    "model": {
+      "coefficient_degree": 3,
+      "source": ["1"],
+      "nonlinearity": [{"power": 3, "coefficient": "1"}],
+      "boundary": ["0", "0"]
+    }
   },
   "witnesses": [
     {"theta": ["500","500","500","500"], "p": ["0", "c1", "c2", "..."]},
@@ -158,8 +187,10 @@ All numbers are JSON strings holding exact rationals (`"1/1000"`, `"500"`).
 * `kind: "witness"` has exactly one witness and no `claim`.
 * `kind: "pair"`: `claim.gap` is a lower bound the checker verifies:
   `|θ_k − θ'_k| ≥ gap`.
-* `kind: "box"`: `{"center": [...], "half_width": [...], "p": [...]}` and
-  `claim.status` ∈ {`"inside"`, `"outside"`}.
+* `kind: "box"`: `{"center": [...], "half_width": [...], "p": [...], "sensitivities"?: [[...], ...]}`
+  and `claim.status` ∈ {`"inside"`, `"outside"`}. The optional `sensitivities`
+  (one polynomial per parameter, each vanishing at 0 and 1) turn the candidate
+  into the affine family `p + Σ_j Δ_j s_j` of THEORY Theorem 3′.
 * `kind: "paving"` (SIVIA output): a bisection tree over the prior box `Θ`.
   Coverage holds by construction, because every split partitions its parent box.
 
@@ -175,9 +206,11 @@ All numbers are JSON strings holding exact rationals (`"1/1000"`, `"500"`).
 
   * A node is either a split `{"split": j, "at": m, "children": [left, right]}`
     with `lo_j < m < hi_j` for the node's box (the left child gets `θ_j ∈ [lo_j, m]`,
-    the right child `[m, hi_j]`), or a leaf `{"status": s, "p": index}` with
-    `s ∈ {"inside", "outside", "unresolved"}`. `p` indexes `candidates`; it is
-    required for inside/outside and forbidden for unresolved.
+    the right child `[m, hi_j]`), or a leaf `{"status": s, "p": index, "s"?: [indices]}`
+    with `s ∈ {"inside", "outside", "unresolved"}`. `p` indexes `candidates`; it is
+    required for inside/outside and forbidden for unresolved. The optional `s`
+    lists one candidate index per parameter: the leaf's affine-family
+    sensitivities (Theorem 3′), centred at the leaf's centre.
   * The checker re-verifies every inside and outside leaf with `check_box`.
     Let `In` be the inside leaves and `Out⁺` the inside plus unresolved leaves.
     Certified bounds on the target coordinate `k` are
