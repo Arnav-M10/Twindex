@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-11-07
 
 ### Added
 - **General models.** `Model(degree, source, nonlinearity)`: Bernstein
@@ -20,6 +20,9 @@ All notable changes to this project are documented here. The format follows
 - **`twindex audit`**: certify how well a parameter can be recovered from your
   own measurements (CSV), noise level, prior and model.
 - Model-aware solver, twin search and SIVIA.
+- `twindex.fit`: certify any callable (a PINN, a solver) as an exact candidate.
+- Inhomogeneous boundary values `u(0) = α`, `u(1) = β`.
+- A redesigned landing page with a hero figure, typeset equations and a results gallery.
 - Sensor/noise studies for targets θ₀, θ₁ and θ₂ with certified results, and an
   executable tutorial.
 - `mypy --strict` on the trusted core, a 90% coverage gate, and CI on Linux
@@ -43,4 +46,5 @@ First public release.
   CI on Python 3.10–3.13.
 - Full proofs in `docs/THEORY.md`; interface contract in `docs/DESIGN.md`.
 
+[0.2.0]: https://github.com/Arnav-M10/Twindex/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Arnav-M10/Twindex/releases/tag/v0.1.0

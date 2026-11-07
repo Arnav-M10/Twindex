@@ -35,10 +35,39 @@ different** parameter fits your measurements just as well. Twindex finds such
 *twins* and proves it: it writes an exact certificate that a small checker,
 standard-library Python with no floating point, replays and verifies.
 
-The figure above is a real certificate (`examples/theta500_pair.json`). Two
-coefficient fields that differ by up to 1000 produce solutions that agree at all
-five sensors to within the noise level $\varepsilon = 10^{-3}$. Therefore **no
-method** can recover $\theta_0$ from those data with worst-case error below 500.
+> [!IMPORTANT]
+> The figure above is a real certificate (`examples/theta500_pair.json`). Two
+> coefficient fields that differ by up to 1000 produce solutions that agree at all
+> five sensors to within the noise level $\varepsilon = 10^{-3}$. Therefore **no
+> method** can recover $\theta_0$ from those data with worst-case error below 500.
+> Anyone can re-check the claim with `twindex check`.
+
+**Contents:**
+[Why Twindex](#why-twindex) ·
+[What it certifies](#what-twindex-certifies) ·
+[Why you can trust a VALID](#why-you-can-trust-a-valid) ·
+[Installation](#installation) ·
+[Quick start](#quick-start) ·
+[Features](#features) ·
+[Results](#results) ·
+[How it works](#how-it-works) ·
+[Documentation](#documentation) ·
+[Citing](#citing-twindex)
+
+## Why Twindex
+
+PINN libraries such as DeepXDE and PhysicsNeMo, Bayesian samplers and classical
+least squares are built to **estimate** parameters. Twindex answers a different
+question, *could any estimate be trusted?*, and it answers with a proof.
+
+| | returns | uncertainty | proves that the data cannot pin the parameter down |
+|---|---|---|---|
+| least squares, PINNs | one estimate $\hat\theta$ | none | no |
+| Bayesian inference | a posterior | probabilistic, depends on the prior and likelihood | no |
+| **Twindex** | **certified twins** $\theta, \theta'$ | **worst case, under bounded noise** | **yes, by an exact certificate** |
+
+Twindex complements estimators rather than replacing them: run your solver, then
+ask Twindex whether a very different answer fits the data just as well.
 
 ## What Twindex certifies
 
@@ -83,6 +112,25 @@ then the **true** solution satisfies, for every $x \in [0,1]$,
 $$
 \big\vert u_\theta(x) - p(x) \big\vert \;\le\; \rho \, \frac{x(1-x)}{2}.
 $$
+
+<details>
+<summary><b>Proof sketch</b> (complete proofs in <a href="docs/THEORY.md">docs/THEORY.md</a>)</summary>
+
+<br>
+
+Let $e = u_\theta - p$ and $r = -p'' + q f(p) - g$. Because $f$ is a sum of odd
+powers with nonnegative coefficients, $f(u) - f(p) = (u - p)\,H(u, p)$ with
+$H \ge 0$. Hence
+
+$$
+-e'' + c\,e = -r, \qquad c = q\,H(u_\theta, p) \ge 0, \qquad e(0) = e(1) = 0.
+$$
+
+The barrier $b(x) = \rho\,x(1-x)/2$ satisfies $-b'' + c\,b \ge \rho \ge \lvert r \rvert$, so
+$w_\pm = b \mp e$ satisfy $-w_\pm'' + c\,w_\pm \ge 0$ with zero boundary values.
+A one-dimensional maximum principle gives $w_\pm \ge 0$, that is, $\lvert e \rvert \le b$.
+
+</details>
 
 There is no convergence assumption and no floating point. $\rho$ is computed
 from Bernstein coefficients with exact rational subdivision, and every sensor
@@ -144,6 +192,10 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
   judge. INCONCLUSIVE is never reported as a disproof.
 
 ## Results
+
+<p align="center">
+  <img src="docs/assets/results.png" alt="Certified ambiguity of theta_0 against sensor count and noise level" width="80%">
+</p>
 
 How much do more sensors and less noise buy? Certified lower bounds on the
 ambiguity of $\theta_0$, for data generated at $\bar\theta = (500, 500, 500, 500)$
