@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a soundness bug privately
+    url: https://github.com/Arnav-M10/Twindex/security/advisories/new
+    about: The checker said VALID for something false? Please report it here, privately.
+  - name: Documentation
+    url: https://arnav-m10.github.io/Twindex/
+    about: Theory, certificate format and API reference.

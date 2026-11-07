@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Twindex in your research, please cite it as below."
+title: "Twindex: exact, replayable certificates of data-compatible ambiguity for a PDE inverse problem"
+type: software
+authors:
+  - family-names: Mittal
+    given-names: Arnav
+version: 0.1.0
+date-released: 2026-11-07
+license: MIT
+repository-code: "https://github.com/Arnav-M10/Twindex"
+url: "https://arnav-m10.github.io/Twindex/"
+keywords:
+  - inverse problems
+  - identifiability
+  - certified computation
+  - exact arithmetic
+  - partial differential equations
+  - set inversion

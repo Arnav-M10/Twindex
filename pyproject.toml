@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,14 +7,39 @@ name = "twindex"
 version = "0.1.0"
 description = "Exact, replayable certificates that noisy PDE data cannot tell two parameter sets apart."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Arnav Mittal" }]
 requires-python = ">=3.10"
 dependencies = []
+keywords = [
+    "inverse problems", "identifiability", "certified computation", "computer-assisted proof",
+    "exact arithmetic", "PDE", "PINN", "set inversion", "optimal recovery",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.urls]
+Homepage = "https://github.com/Arnav-M10/Twindex"
+Documentation = "https://github.com/Arnav-M10/Twindex/blob/main/docs/THEORY.md"
+Source = "https://github.com/Arnav-M10/Twindex"
+Issues = "https://github.com/Arnav-M10/Twindex/issues"
 
 [project.optional-dependencies]
 search = ["numpy>=1.24"]
-dev = ["numpy>=1.24", "pytest>=7", "hypothesis>=6", "ruff>=0.4"]
+docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.26", "numpy>=1.24"]
+dev = ["numpy>=1.24", "pytest>=7", "hypothesis>=6", "ruff>=0.4", "build>=1", "twine>=5"]
 
 [project.scripts]
 twindex = "twindex.cli:main"

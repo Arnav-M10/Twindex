@@ -8,3 +8,5 @@ dist/
 .ruff_cache/
 .hypothesis/
 .DS_Store
+dist/
+site/
