@@ -61,3 +61,34 @@ def test_format_is_exact_beyond_int_str_limit():
     num, den = s.split("/")
     # 10**5000 + 1 is "1", then 4999 zeros, then "1" (compared as text: int() of it is limited too)
     assert den == "3" and num == "1" + "0" * 4999 + "1"
+
+
+def test_conversion_errors_respect_custom_interpreter_limit():
+    """Legal-length strings still fail predictably under a stricter Python limit."""
+    import sys
+
+    if not hasattr(sys, "set_int_max_str_digits"):
+        pytest.skip("interpreter has no integer conversion limit")
+    old = sys.get_int_max_str_digits()
+    try:
+        sys.set_int_max_str_digits(640)
+        for value in ["9" * 641, "9" * 641 + "/7", "1/" + "9" * 641,
+                      "1e" + "9" * 641]:
+            with pytest.raises(RationalError):
+                parse_rational(value)
+    finally:
+        sys.set_int_max_str_digits(old)
+
+
+def test_large_format_restores_interpreter_limit():
+    import sys
+
+    if not hasattr(sys, "set_int_max_str_digits"):
+        pytest.skip("interpreter has no integer conversion limit")
+    old = sys.get_int_max_str_digits()
+    try:
+        sys.set_int_max_str_digits(640)
+        assert format_rational(Fraction(10**700, 3)) == "1" + "0" * 700 + "/3"
+        assert sys.get_int_max_str_digits() == 640
+    finally:
+        sys.set_int_max_str_digits(old)
