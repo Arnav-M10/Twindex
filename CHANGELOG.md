@@ -20,6 +20,10 @@ All notable changes to this project are documented here. The format follows
 - **`twindex audit`**: certify how well a parameter can be recovered from your
   own measurements (CSV), noise level, prior and model.
 - Model-aware solver, twin search and SIVIA.
+- Affine SIVIA: pavings use sensitivity families by default. On the full
+  `[0,1000]⁴` prior they now prove most leaves incompatible, but the compatible
+  set is too thin for axis-aligned boxes, so certified upper bounds remain the
+  prior width (see the study). A local example proves `L = U = 50` with one affine leaf.
 - `twindex.fit`: certify any callable (a PINN, a solver) as an exact candidate.
 - Inhomogeneous boundary values `u(0) = α`, `u(1) = β`.
 - A redesigned landing page with a hero figure, typeset equations and a results gallery.
