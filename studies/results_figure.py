@@ -20,7 +20,8 @@ INK, MUTED = "#1f2328", "#59636e"
 
 
 def main(out=ROOT / "docs" / "assets" / "results.png"):
-    rows = list(csv.DictReader(open(ROOT / "studies" / "results" / "summary.csv")))
+    with open(ROOT / "studies" / "results" / "summary.csv", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
     sensors = sorted({int(r["sensors"]) for r in rows})
     eps = sorted({Fraction(r["epsilon"]) for r in rows}, reverse=True)
     grid = [[0] * len(eps) for _ in sensors]
