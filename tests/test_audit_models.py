@@ -46,12 +46,12 @@ def test_search_and_paving_dimensions(degree):
 
 def test_csv_is_exact_and_rejects_incomplete_rows(tmp_path):
     path = tmp_path / 'data.csv'
-    path.write_text('x,y\n0.1234567890123456789,0.01\n')
+    path.write_text('x,y\n0.1234567890123456789,0.01\n', encoding='utf-8')
     xs, ys = read_data(path)
     assert xs == (Fraction('0.1234567890123456789'),)
     assert ys == (Fraction(1, 100),)
     for text in ('x,y\n0.5\n', 'x,y\n0.5,0.1,extra\n', 'x,z\n0.5,0.1\n', 'x,y\n'):
-        path.write_text(text)
+        path.write_text(text, encoding='utf-8')
         with pytest.raises(ValueError):
             read_data(path)
 
@@ -59,7 +59,7 @@ def test_csv_is_exact_and_rejects_incomplete_rows(tmp_path):
 def test_audit_cli_fits_replays_and_handles_failed_estimate(tmp_path, capsys):
     # f(u)=u, d=0, exact solution p=x(1-x), q=2, g=2+2x-2x^2.
     path = tmp_path / 'data.csv'
-    path.write_text('x,y\n1/4,3/16\n1/2,1/4\n3/4,3/16\n')
+    path.write_text('x,y\n1/4,3/16\n1/2,1/4\n3/4,3/16\n', encoding='utf-8')
     output = tmp_path / 'evidence'
     assert main(['audit', '--data', str(path), '--epsilon', '1/1000', '--prior', '0,10',
                  '--degree', '0', '--source', '2,2,-2', '--power', '1:1',
@@ -95,9 +95,9 @@ def test_audit_documented_shell_example(tmp_path, monkeypatch):
     import shlex
     from pathlib import Path
 
-    text = (Path(__file__).resolve().parents[1] / 'docs/audit.md').read_text()
+    text = (Path(__file__).resolve().parents[1] / 'docs/audit.md').read_text(encoding='utf-8')
     csv_text = re.search(r'```csv\n(.*?)```', text, re.S).group(1)
-    (tmp_path / 'measurements.csv').write_text(csv_text)
+    (tmp_path / 'measurements.csv').write_text(csv_text, encoding='utf-8')
     monkeypatch.chdir(tmp_path)
     for block in re.findall(r'```sh\n(.*?)```', text, re.S):
         for line in block.replace('\\\n', '').strip().splitlines():

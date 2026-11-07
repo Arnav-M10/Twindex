@@ -165,7 +165,7 @@ def test_certificate_roundtrip(tmp_path):
     prob = regression_problem()
     cert = make_pair_certificate(prob, ([0] * 4, W), ([4] * 4, W), F(4), {"generator": "test"})
     path = tmp_path / "pair.json"
-    path.write_text(json.dumps(cert))
+    path.write_text(json.dumps(cert), encoding="utf-8")
     parsed = load_certificate(path)
     assert parsed.kind == "pair"
     assert check_certificate(parsed).verdict is Verdict.VALID
@@ -215,7 +215,7 @@ def test_json_floats_rejected(tmp_path):
     d = _pair_dict()
     text = json.dumps(d).replace('"epsilon": "1/1000"', '"epsilon": 0.001')
     path = tmp_path / "f.json"
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     with pytest.raises(CertificateError):
         load_certificate(path)
 

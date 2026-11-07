@@ -38,8 +38,8 @@ standard-library Python with no floating point, replays and verifies.
 > [!IMPORTANT]
 > The figure above is a real certificate (`examples/theta500_pair.json`). Two
 > coefficient fields that differ by up to 1000 produce solutions that agree at all
-> five sensors to within the noise level $\varepsilon = 10^{-3}$. Therefore **no
-> method** can recover $\theta_0$ from those data with worst-case error below 500.
+> five sensors to within the noise level $`\varepsilon = 10^{-3}`$. Therefore **no
+> method** can recover $`\theta_0`$ from those data with worst-case error below 500.
 > Anyone can re-check the claim with `twindex check`.
 
 **Contents:**
@@ -62,9 +62,9 @@ question, *could any estimate be trusted?*, and it answers with a proof.
 
 | | returns | uncertainty | proves that the data cannot pin the parameter down |
 |---|---|---|---|
-| least squares, PINNs | one estimate $\hat\theta$ | none | no |
+| least squares, PINNs | one estimate $`\hat\theta`$ | none | no |
 | Bayesian inference | a posterior | probabilistic, depends on the prior and likelihood | no |
-| **Twindex** | **certified twins** $\theta, \theta'$ | **worst case, under bounded noise** | **yes, by an exact certificate** |
+| **Twindex** | **certified twins** $`\theta, \theta'`$ | **worst case, under bounded noise** | **yes, by an exact certificate** |
 
 Twindex complements estimators rather than replacing them: run your solver, then
 ask Twindex whether a very different answer fits the data just as well.
@@ -82,9 +82,9 @@ q(x;\theta) = \sum_{j=0}^{d} \theta_j \binom{d}{j} x^j (1-x)^{d-j}, \qquad
 f(u) = \sum_{m \text{ odd}} a_m u^m \quad (a_m \ge 0), \qquad \theta \in \Theta \subseteq [0,\infty)^{d+1}.
 $$
 
-Here $g$ is any polynomial, and the coefficient degree $d$, the nonlinearity
-and the boundary values are yours to choose. Given sensors $x_i$, measurements
-$y_i$ and a noise bound $\varepsilon$, the **data-compatible set** is
+Here $`g`$ is any polynomial, and the coefficient degree $`d`$, the nonlinearity
+and the boundary values are yours to choose. Given sensors $`x_i`$, measurements
+$`y_i`$ and a noise bound $`\varepsilon`$, the **data-compatible set** is
 
 $$
 \mathcal{C}_y = \Big\lbrace\, \theta \in \Theta \;:\; \max_i \big\vert u_\theta(x_i) - y_i \big\vert \le \varepsilon \,\Big\rbrace.
@@ -92,22 +92,22 @@ $$
 
 | certificate | proves |
 |---|---|
-| `witness` | one parameter $\theta \in \mathcal{C}_y$ |
-| `pair` | twins $\theta, \theta' \in \mathcal{C}_y$, so every estimator $T$ satisfies $\sup_{\vartheta \in \mathcal{C}_y} \lvert T(y) - \vartheta_k \rvert \ge \tfrac12 \lvert \theta_k - \theta'_k \rvert$ |
-| `box` | a whole box of parameters lies inside $\mathcal{C}_y$, or misses it entirely |
-| `paving` | a covering of $\Theta$ with certified two-sided bounds $L \le \mathrm{diam}_k \mathcal{C}_y \le U$ |
+| `witness` | one parameter $`\theta \in \mathcal{C}_y`$ |
+| `pair` | twins $`\theta, \theta' \in \mathcal{C}_y`$, so every estimator $`T`$ satisfies $`\sup_{\vartheta \in \mathcal{C}_y} \lvert T(y) - \vartheta_k \rvert \ge \tfrac12 \lvert \theta_k - \theta'_k \rvert`$ |
+| `box` | a whole box of parameters lies inside $`\mathcal{C}_y`$, or misses it entirely |
+| `paving` | a covering of $`\Theta`$ with certified two-sided bounds $`L \le \mathrm{diam}_k \mathcal{C}_y \le U`$ |
 
 ## Why you can trust a VALID
 
 Every verdict follows from one theorem, proved in [docs/THEORY.md](docs/THEORY.md).
-If a polynomial $p$ matches the boundary values exactly and its residual is
+If a polynomial $`p`$ matches the boundary values exactly and its residual is
 bounded,
 
 $$
 \rho \;\ge\; \max_{x \in [0,1]} \Big\vert -p''(x) + q(x;\theta)\, f\big(p(x)\big) - g(x) \Big\vert,
 $$
 
-then the **true** solution satisfies, for every $x \in [0,1]$,
+then the **true** solution satisfies, for every $`x \in [0,1]`$,
 
 $$
 \big\vert u_\theta(x) - p(x) \big\vert \;\le\; \rho \, \frac{x(1-x)}{2}.
@@ -118,21 +118,21 @@ $$
 
 <br>
 
-Let $e = u_\theta - p$ and $r = -p'' + q f(p) - g$. Because $f$ is a sum of odd
-powers with nonnegative coefficients, $f(u) - f(p) = (u - p)\,H(u, p)$ with
-$H \ge 0$. Hence
+Let $`e = u_\theta - p`$ and $`r = -p'' + q f(p) - g`$. Because $`f`$ is a sum of odd
+powers with nonnegative coefficients, $`f(u) - f(p) = (u - p)\,H(u, p)`$ with
+$`H \ge 0`$. Hence
 
 $$
 -e'' + c\,e = -r, \qquad c = q\,H(u_\theta, p) \ge 0, \qquad e(0) = e(1) = 0.
 $$
 
-The barrier $b(x) = \rho\,x(1-x)/2$ satisfies $-b'' + c\,b \ge \rho \ge \lvert r \rvert$, so
-$w_\pm = b \mp e$ satisfy $-w_\pm'' + c\,w_\pm \ge 0$ with zero boundary values.
-A one-dimensional maximum principle gives $w_\pm \ge 0$, that is, $\lvert e \rvert \le b$.
+The barrier $`b(x) = \rho\,x(1-x)/2`$ satisfies $`-b'' + c\,b \ge \rho \ge \lvert r \rvert`$, so
+$`w_\pm = b \mp e`$ satisfy $`-w_\pm'' + c\,w_\pm \ge 0`$ with zero boundary values.
+A one-dimensional maximum principle gives $`w_\pm \ge 0`$, that is, $`\lvert e \rvert \le b`$.
 
 </details>
 
-There is no convergence assumption and no floating point. $\rho$ is computed
+There is no convergence assumption and no floating point. $`\rho`$ is computed
 from Bernstein coefficients with exact rational subdivision, and every sensor
 inequality is decided in exact arithmetic. The checker, about 2,000 lines of
 standard-library Python and type-checked with `mypy --strict`, gives one of
@@ -180,7 +180,7 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 * **Exact, replayable certificates.** Plain JSON that anyone can re-check with
   `twindex check`. Floats are rejected everywhere, even inside JSON.
 * **Your model.** Bernstein coefficients of any degree, polynomial sources,
-  odd-power nonlinearities $f(u) = \sum_m a_m u^m$, and inhomogeneous boundary
+  odd-power nonlinearities $`f(u) = \sum_m a_m u^m`$, and inhomogeneous boundary
   values.
 * **Audits.** `twindex audit` turns measurements, a noise level and a prior into
   a certified statement about how well a parameter can be recovered.
@@ -198,17 +198,17 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 </p>
 
 How much do more sensors and less noise buy? Certified lower bounds on the
-ambiguity of $\theta_0$, for data generated at $\bar\theta = (500, 500, 500, 500)$
-with prior $[0, 1000]^4$, rounded down ([full study](https://arnav-m10.github.io/Twindex/study/)):
+ambiguity of $`\theta_0`$, for data generated at $`\bar\theta = (500, 500, 500, 500)`$
+with prior $`[0, 1000]^4`$, rounded down ([full study](https://arnav-m10.github.io/Twindex/study/)):
 
-| sensors | $\varepsilon = 10^{-2}$ | $\varepsilon = 10^{-3}$ | $\varepsilon = 10^{-4}$ | $\varepsilon = 10^{-5}$ |
+| sensors | $`\varepsilon = 10^{-2}`$ | $`\varepsilon = 10^{-3}`$ | $`\varepsilon = 10^{-4}`$ | $`\varepsilon = 10^{-5}`$ |
 |---:|---:|---:|---:|---:|
 | 3  | 1000 | 1000 | 749 | 718 |
 | 5  | 1000 | 1000 | 763 | 85 |
 | 9  | 1000 | 1000 | 766 | 97 |
 | 17 | 1000 | 1000 | 761 | 85 |
 
-Even 17 sensors at noise $10^{-3}$ cannot narrow $\theta_0$ below its entire
+Even 17 sensors at noise $`10^{-3}`$ cannot narrow $`\theta_0`$ below its entire
 prior range. These are certified lower bounds from a local search; they are
 not optimal.
 
@@ -217,13 +217,13 @@ not optimal.
 1. **Search** (untrusted, floating point). A Chebyshev–Newton solver and a
    local search propose twins. Each solution is rounded to an exact rational
    polynomial that matches the boundary values exactly.
-2. **Bound** (trusted, exact). The residual $\rho$ is bounded from Bernstein
+2. **Bound** (trusted, exact). The residual $`\rho`$ is bounded from Bernstein
    coefficients with exact de Casteljau subdivision.
 3. **Transfer.** The barrier theorem moves the bound from the candidate to the
    true PDE solution.
 4. **Decide.** At each sensor,
-   $\lvert p(x_i) - y_i \rvert + \rho\, x_i(1-x_i)/2 \le \varepsilon$ proves
-   compatibility, and $\lvert p(x_i) - y_i \rvert - \rho\, x_i(1-x_i)/2 > \varepsilon$
+   $`\lvert p(x_i) - y_i \rvert + \rho\, x_i(1-x_i)/2 \le \varepsilon`$ proves
+   compatibility, and $`\lvert p(x_i) - y_i \rvert - \rho\, x_i(1-x_i)/2 > \varepsilon`$
    proves incompatibility.
 
 ## Documentation
@@ -240,9 +240,9 @@ not optimal.
 ## Scope
 
 * One space dimension and steady problems with a monotone nonlinearity. The
-  barrier argument needs $q \ge 0$ and a nondecreasing $f$.
+  barrier argument needs $`q \ge 0`$ and a nondecreasing $`f`$.
 * Bounded (worst-case) noise, not a statistical model. A certificate speaks
-  about the data $y$ it declares.
+  about the data $`y`$ it declares.
 * The search is a heuristic. A VALID result is a proof; failing to find twins
   proves nothing.
 

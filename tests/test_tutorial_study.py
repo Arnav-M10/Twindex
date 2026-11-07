@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_tutorial_python_blocks(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    text = (ROOT / "docs/tutorial.md").read_text()
+    text = (ROOT / "docs/tutorial.md").read_text(encoding="utf-8")
     blocks = re.findall(r"^```python\n(.*?)^```", text, re.M | re.S)
     assert len(blocks) == 3
     namespace = {"__name__": "__tutorial__"}
@@ -21,7 +21,7 @@ def test_tutorial_python_blocks(tmp_path, monkeypatch):
 
 
 def test_study_corners_cover_full_prior_and_match_table():
-    with (ROOT / "studies/results/summary.csv").open() as stream:
+    with (ROOT / "studies/results/summary.csv").open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     assert len(rows) == 16
     assert {(int(r["sensors"]), Fraction(r["epsilon"])) for r in rows} == {
@@ -60,7 +60,7 @@ def test_local_paving_is_explicitly_a_smaller_prior():
 def test_interior_target_sweeps_replay_all_evidence():
     for target in (1, 2):
         directory = ROOT / f'studies/results/target{target}'
-        with (directory / 'summary.csv').open() as stream:
+        with (directory / 'summary.csv').open(encoding='utf-8') as stream:
             rows = list(csv.DictReader(stream))
         assert len(rows) == 16
         assert {(int(r['sensors']), Fraction(r['epsilon'])) for r in rows} == {
