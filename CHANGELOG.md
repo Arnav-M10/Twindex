@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **General models.** `Model(degree, source, nonlinearity)`: Bernstein
+  coefficients of any degree up to 20, a polynomial source term, and
+  nonlinearities `Σ a_m u^m` with odd `m` and `a_m ≥ 0`. The original problem is
+  `V1_MODEL`. The theory is generalised accordingly (THEORY §1, §3–§5).
+- **Certificate format v2** with an explicit `problem.model` block. Version 1
+  certificates are still read and checked unchanged.
+- **Affine candidate families** (THEORY Theorem 3′): a box certificate can carry
+  sensitivity polynomials, so that one certificate covers a whole parameter box
+  with residual bound `Σ_α h^α ‖R_α‖`. Around `θ̄ = 500` this certifies boxes with
+  5× the half-width (625× the volume) of the plain bound.
+- **`twindex audit`**: certify how well a parameter can be recovered from your
+  own measurements (CSV), noise level, prior and model.
+- Model-aware solver, twin search and SIVIA.
+- Sensor/noise studies for targets θ₀, θ₁ and θ₂ with certified results, and an
+  executable tutorial.
+- `mypy --strict` on the trusted core, a 90% coverage gate, and CI on Linux
+  (Python 3.10–3.13), macOS and Windows.
+
 ## [0.1.0] - 2026-11-07
 
 First public release.
