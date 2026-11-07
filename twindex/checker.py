@@ -85,11 +85,15 @@ def _bad_inputs(problem: object, p: object) -> str | None:
     return None
 
 
-def _boundary_ok(p: Poly) -> str | None:
-    if p(0) != 0:
-        return f"p(0) = {_fmt(p(0))} must be exactly 0"
-    if p(1) != 0:
-        return f"p(1) = {_fmt(p(1))} must be exactly 0"
+_ZERO_BC = (Fraction(0), Fraction(0))
+
+
+def _boundary_ok(p: Poly, bc: tuple[Fraction, Fraction] = _ZERO_BC) -> str | None:
+    """Candidates must match the model's boundary values exactly (sensitivities: zero)."""
+    if p(0) != bc[0]:
+        return f"p(0) = {_fmt(p(0))} must be exactly {_fmt(bc[0])}"
+    if p(1) != bc[1]:
+        return f"p(1) = {_fmt(p(1))} must be exactly {_fmt(bc[1])}"
     return None
 
 
@@ -143,7 +147,7 @@ def check_witness(
         return _invalid(f"theta must have {problem.num_params} entries")
     if not problem.contains(t):
         return _invalid("theta lies outside the prior box", theta=[_fmt(v) for v in t])
-    bc = _boundary_ok(p)
+    bc = _boundary_ok(p, problem.model.boundary)
     if bc:
         return _invalid(bc)
     rho = sup_abs_bound(problem.model.residual(p, t), depth)
@@ -319,7 +323,7 @@ def check_box(
     for j, ((lo, hi), cj, hj) in enumerate(zip(problem.box, c, h, strict=True)):
         if cj - hj < lo or cj + hj > hi:
             return _invalid(f"box exceeds the prior box in coordinate {j}")
-    bc = _boundary_ok(p)
+    bc = _boundary_ok(p, problem.model.boundary)
     if bc:
         return _invalid(bc)
     sens = tuple(sensitivities)
@@ -362,10 +366,6 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
     if not isinstance(paving, Paving):
         return _invalid("paving must be a twindex.certificate.Paving")
     k = problem.target
-    for i, cand in enumerate(paving.candidates):
-        bc = _boundary_ok(cand)
-        if bc:
-            return _invalid(f"candidates[{i}]: {bc}")
     caches: dict[int, _CandidateCache] = {}
     counts = {"inside": 0, "outside": 0, "unresolved": 0}
     inside_lo: Fraction | None = None
@@ -403,6 +403,9 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
         if node.status == "unresolved":
             continue
         assert node.p is not None
+        bc = _boundary_ok(paving.candidates[node.p], problem.model.boundary)
+        if bc:
+            return _invalid(f"{where}: candidates[{node.p}]: {bc}")
         cache = caches.get(node.p)
         if cache is None:
             cache = caches[node.p] = _CandidateCache(

@@ -146,3 +146,28 @@ def test_box_extension_with_general_nonlinearity():
     prob, _ = manufactured(kwargs, centre, p, eps=F(1, 100))
     rep = check_certificate(make_box_certificate(prob, centre, [F(1, 2)] * 2, p, "inside"))
     assert rep.verdict is Verdict.VALID
+
+
+def test_inhomogeneous_boundary_values():
+    alpha, beta = F(1, 3), F(-2, 5)
+    lift = Poly([alpha, beta - alpha])  # alpha (1 - x) + beta x
+    p = lift + BUMP * Poly([1, 1])
+    theta = [2, 1]
+    base = Model(degree=1, nonlinearity=((1, 1), (3, 2)), boundary=(alpha, beta))
+    g = -p.deriv(2) + base.q(theta) * base.f_of(p)
+    model = Model(degree=1, nonlinearity=((1, 1), (3, 2)), boundary=(alpha, beta), source=g)
+    sensors = [F(1, 5), F(3, 5)]
+    prob = Problem.build(sensors, [p(s) for s in sensors], F(1, 1000), [[0, 5]] * 2, 0, model)
+    rep = check_witness(prob, theta, p)
+    assert rep.verdict is Verdict.VALID and rep.details["rho"] == "0"
+    # a candidate with homogeneous boundary values is now a hypothesis violation
+    assert check_witness(prob, theta, BUMP).verdict is Verdict.INVALID
+    cert = make_witness_certificate(prob, theta, p)
+    assert cert["problem"]["model"]["boundary"] == ["1/3", "-2/5"]
+    assert parse_certificate(cert).problem.model.boundary == (alpha, beta)
+    assert check_certificate(cert).verdict is Verdict.VALID
+    # boundary is optional in v2 and defaults to (0, 0)
+    del cert["problem"]["model"]["boundary"]
+    assert parse_certificate(cert).problem.model.boundary == (F(0), F(0))
+    with pytest.raises(ProblemError):
+        Model(boundary=(0.5, 0))
