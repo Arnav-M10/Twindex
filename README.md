@@ -47,19 +47,12 @@ certified gap.
 
 ## Installation
 
-Until the first PyPI release is published, install from source:
-
-```console
-$ pip install "git+https://github.com/Arnav-M10/Twindex.git"
-$ pip install "twindex[search] @ git+https://github.com/Arnav-M10/Twindex.git"
-```
-
-After publication:
-
 ```console
 $ pip install twindex             # checker + CLI, no dependencies
 $ pip install "twindex[search]"   # + numerical search (numpy)
 ```
+
+Latest development version: `pip install "git+https://github.com/Arnav-M10/Twindex.git"`.
 
 ## Quick start
 
