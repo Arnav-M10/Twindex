@@ -128,17 +128,22 @@ def test_nonzero_boundary_generation_search_paving_and_audit(terms, tmp_path):
         p = Poly(witness['p'])
         assert (p(0), p(1)) == model.boundary
 
-    paving = sivia(problem, max_leaves=1, n=16)
+    paving = sivia(problem, max_leaves=1, n=16, mode="affine")
     assert check_certificate(paving).verdict is Verdict.VALID
     assert paving['paving']['status'] == 'inside'  # unresolved would hide the bug
     assert paving['claim'] == {'lower': '1/5', 'upper': '1/5'}
     if terms:
         assert sivia(problem, max_leaves=1, n=16, affine=False)['paving'] == {
             'status': 'unresolved'}
-        assert paving['paving']['s']  # ensure the default affine probes ran
+        assert paving['paving']['s']  # ensure the requested affine probes ran
         for index in paving['paving']['s']:
             sensitivity = Poly(paving['candidates'][index])
             assert sensitivity(0) == sensitivity(1) == 0
+
+    monotone = sivia(problem, max_leaves=1, n=16, mode='monotone')
+    assert monotone['paving']['status'] == 'inside'
+    assert monotone['paving']['corners']
+    assert check_certificate(monotone).verdict is Verdict.VALID
 
     for estimate in (None, [1]):
         output = tmp_path / ('fit' if estimate is None else 'estimate')

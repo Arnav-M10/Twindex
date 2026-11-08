@@ -28,6 +28,7 @@ def main(argv=None):
     paving.add_argument("--min-width", default="1/100")
     paving.add_argument("--n", type=int, default=32)
     paving.add_argument("--depth", type=int, default=6)
+    paving.add_argument("--mode", choices=("auto", "monotone", "affine", "plain"), default="auto")
     audit_parser = commands.add_parser("audit", help="certify ambiguity from measured x,y CSV")
     audit_parser.add_argument("--data", required=True, help="CSV with exact x,y columns")
     audit_parser.add_argument("--epsilon", required=True)
@@ -106,7 +107,8 @@ def main(argv=None):
 
         if args.command == "sivia":
             problem = load_certificate(args.problem).problem
-            cert = sivia(problem, args.max_leaves, args.min_width, n=args.n, depth=args.depth)
+            cert = sivia(problem, args.max_leaves, args.min_width, n=args.n, depth=args.depth,
+                         mode=args.mode)
             dump_certificate(cert, args.output)
             print(f"wrote VALID paving to {args.output}; bounds = {cert['claim']}")
             return 0

@@ -108,7 +108,7 @@ Use [audit](audit.md) to perform the corresponding search on your own CSV data.
 
 ## Affine candidate families
 
-SIVIA now tries `p(θ) = p(c) + Σ_j (θ_j − c_j) s_j` after an undecided plain
+With `mode="affine"`, SIVIA tries `p(θ) = p(c) + Σ_j (θ_j − c_j) s_j` after an undecided plain
 box. Each `s_j` is a centred difference of exact candidate polynomials, with
 step min(0.1, box half-width). Fixed coordinates use zero polynomials. Probes
 stay in the prior. The checker expands the residual exactly; numerical
@@ -162,3 +162,10 @@ Wall times include generation and SIVIA's internal exact replay. The two targets
 partly ran concurrently on the development machine; timings are observations
 under shared load, not portable benchmarks. Every reported paving additionally
 passed a separate exact check before being written.
+
+See [the degree/noise phase diagram](phase_diagram.md) for the constant-coefficient
+recoverability baseline and the degree 0–3 comparison. SIVIA now defaults to
+`mode="auto"`: it uses monotone corner bounds when nonnegative source and
+boundary values certify, otherwise affine bounds. Use `mode="plain"` or the
+legacy `affine=False` for plain bounds, and `mode="affine"` to reproduce the
+affine experiment. The CLI exposes the same choices as `twindex sivia --mode`.
