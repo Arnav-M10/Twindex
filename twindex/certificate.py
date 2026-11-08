@@ -52,7 +52,7 @@ _PROBLEM_KEYS = {"sensors", "data", "epsilon", "box", "target"}
 _MODEL_KEYS = {"coefficient_degree", "source", "nonlinearity", "boundary"}
 _TERM_KEYS = {"power", "coefficient"}
 _WITNESS_KEYS = {"theta", "p"}
-_BOX_KEYS = {"center", "half_width", "p", "sensitivities"}
+_BOX_KEYS = {"center", "half_width", "p", "sensitivities", "corners"}
 _MAX_DEGREE = 400
 MAX_PAVING_NODES = 200_000
 MAX_PAVING_DEPTH = 200
@@ -95,11 +95,23 @@ class Witness:
 class BoxClaim:
     center: tuple[Fraction, ...]
     half_width: tuple[Fraction, ...]
-    p: Poly
+    p: Poly | None
     status: str  # "inside" | "outside"
     sensitivities: tuple[Poly, ...] = ()  # optional affine family p + sum_j D_j s_j
+    corners: tuple[Poly, Poly] | None = None  # monotone two-corner box (Theorem 6)
 
     def __post_init__(self) -> None:
+        if (self.p is None) == (self.corners is None):
+            raise CertificateError("a box needs exactly one of p and corners")
+        if self.corners is not None:
+            if self.sensitivities:
+                raise CertificateError("a corners box takes no sensitivities")
+            try:
+                lo_p, hi_p = self.corners
+            except (TypeError, ValueError):
+                raise CertificateError("corners must be a pair of polynomials") from None
+            object.__setattr__(self, "corners", (_typed_poly(lo_p, "box.corners[0]"),
+                                                 _typed_poly(hi_p, "box.corners[1]")))
         sens = tuple(_typed_poly(s, f"box.sensitivities[{i}]")
                      for i, s in enumerate(self.sensitivities))
         object.__setattr__(self, "sensitivities", sens)
@@ -108,7 +120,8 @@ class BoxClaim:
         if any(h < 0 for h in hw):
             raise CertificateError("half_width entries must be nonnegative")
         object.__setattr__(self, "half_width", hw)
-        _typed_poly(self.p, "box.p")
+        if self.p is not None:
+            _typed_poly(self.p, "box.p")
         if self.status not in ("inside", "outside"):
             raise CertificateError("status must be 'inside' or 'outside'")
 
@@ -118,13 +131,24 @@ class PavingLeaf:
     status: str  # "inside" | "outside" | "unresolved"
     p: int | None  # index into Paving.candidates; None for unresolved
     s: tuple[int, ...] | None = None  # optional sensitivity candidate indices
+    corners: tuple[int, int] | None = None  # monotone leaf: (lower-corner, upper-corner)
 
     def __post_init__(self) -> None:
         if self.status not in _STATUSES:
             raise CertificateError(f"leaf status must be one of {_STATUSES}")
         if self.status == "unresolved":
-            if self.p is not None or self.s is not None:
+            if self.p is not None or self.s is not None or self.corners is not None:
                 raise CertificateError("an unresolved leaf takes no candidate")
+            return
+        if self.corners is not None:
+            if self.p is not None or self.s is not None:
+                raise CertificateError("a corners leaf takes no p or s")
+            cs = tuple(self.corners)
+            if len(cs) != 2 or any(
+                isinstance(i, bool) or not isinstance(i, int) or i < 0 for i in cs
+            ):
+                raise CertificateError("leaf corners must be two candidate indices")
+            object.__setattr__(self, "corners", cs)
             return
         if isinstance(self.p, bool) or not isinstance(self.p, int) or self.p < 0:
             raise CertificateError("leaf p must be a nonnegative candidate index")
@@ -191,7 +215,9 @@ class Paving:
                 stack.append((node.left, depth + 1))
                 stack.append((node.right, depth + 1))
             else:
-                refs = ([] if node.p is None else [node.p]) + list(node.s or ())
+                refs = ([] if node.p is None else [node.p]) + list(node.s or ()) + list(
+                    node.corners or ()
+                )
                 for idx in refs:
                     if idx >= len(cands):
                         raise CertificateError(f"leaf candidate index {idx} is out of range")
@@ -429,7 +455,17 @@ def parse_certificate(obj: Any) -> Certificate:
         return Certificate(kind, problem, (), None, None, provenance, paving)
 
     b = _require_mapping(m["box"], "box")
-    _check_keys(b, _BOX_KEYS, _BOX_KEYS - {"sensitivities"}, "box")
+    _check_keys(b, _BOX_KEYS, {"center", "half_width"}, "box")
+    if ("p" in b) == ("corners" in b):
+        raise CertificateError("box needs exactly one of 'p' and 'corners'")
+    corners = None
+    if "corners" in b:
+        if "sensitivities" in b:
+            raise CertificateError("a corners box takes no sensitivities")
+        cs = b["corners"]
+        if not isinstance(cs, list) or len(cs) != 2:
+            raise CertificateError("box.corners must be [p_lower_corner, p_upper_corner]")
+        corners = (_poly(cs[0], "box.corners[0]"), _poly(cs[1], "box.corners[1]"))
     claim = _require_mapping(m["claim"], "claim")
     _check_keys(claim, {"status"}, {"status"}, "claim")
     status = claim["status"]
@@ -438,11 +474,12 @@ def parse_certificate(obj: Any) -> Certificate:
     box = BoxClaim(
         center=_rational_list(b["center"], "box.center"),
         half_width=_rational_list(b["half_width"], "box.half_width"),
-        p=_poly(b["p"], "box.p"),
+        p=_poly(b["p"], "box.p") if "p" in b else None,
         status=status,
         sensitivities=tuple(
             _poly(s, f"box.sensitivities[{i}]") for i, s in enumerate(_list(b, "sensitivities"))
         ),
+        corners=corners,
     )
     if any(h < 0 for h in box.half_width):
         raise CertificateError("box.half_width entries must be nonnegative")
@@ -489,14 +526,25 @@ def _paving(cands_obj: Any, tree_obj: Any, claim_obj: Any) -> Paving:
                 stack.append((children[1], depth + 1, f"{where}.children[1]", False))
                 stack.append((children[0], depth + 1, f"{where}.children[0]", False))
                 continue
-            _check_keys(m, {"status", "p", "s"}, {"status"}, where)
+            _check_keys(m, {"status", "p", "s", "corners"}, {"status"}, where)
             status = m["status"]
             if status not in _STATUSES:
                 raise CertificateError(f"{where}.status must be one of {_STATUSES}")
             idx = m.get("p")
             if status == "unresolved":
-                if "p" in m or "s" in m:  # DESIGN.md section 6: forbidden, even as null
+                if "p" in m or "s" in m or "corners" in m:  # forbidden, even as null
                     raise CertificateError(f"{where}: an unresolved leaf takes no candidate")
+            elif "corners" in m:
+                if "p" in m or "s" in m:
+                    raise CertificateError(f"{where}: a corners leaf takes no p or s")
+                cs = m["corners"]
+                if not isinstance(cs, list) or len(cs) != 2 or any(
+                    isinstance(j, bool) or not isinstance(j, int) or not 0 <= j < len(candidates)
+                    for j in cs
+                ):
+                    raise CertificateError(f"{where}.corners must be two valid candidate indices")
+                results.append(PavingLeaf(status, None, None, (cs[0], cs[1])))
+                continue
             else:
                 if isinstance(idx, bool) or not isinstance(idx, int):
                     raise CertificateError(f"{where}.p must be a candidate index")
@@ -611,17 +659,23 @@ def make_box_certificate(
     problem: Problem,
     center: Sequence[Fraction],
     half_width: Sequence[Fraction],
-    p: Poly,
+    p: Poly | None,
     status: str,
     provenance: Mapping[str, Any] | None = None,
     sensitivities: Sequence[Poly] | None = None,
+    corners: tuple[Poly, Poly] | None = None,
 ) -> dict[str, Any]:
+    """Box certificate with a single candidate ``p`` (optionally an affine family via
+    ``sensitivities``) or, with ``p=None``, a monotone ``corners=(p_lo, p_hi)`` box."""
     d = _envelope("box", problem, provenance)
     d["box"] = {
         "center": _fmt_list(center),
         "half_width": _fmt_list(half_width),
-        "p": _fmt_list(p.coeffs or (Fraction(0),)),
     }
+    if p is not None:
+        d["box"]["p"] = _fmt_list(p.coeffs or (Fraction(0),))
+    if corners is not None:
+        d["box"]["corners"] = [_fmt_list(c.coeffs or (Fraction(0),)) for c in corners]
     if sensitivities:
         d["box"]["sensitivities"] = [_fmt_list(s.coeffs or (Fraction(0),)) for s in sensitivities]
     d["claim"] = {"status": status}
@@ -667,6 +721,8 @@ def _format_tree(tree: Mapping[str, Any]) -> dict[str, Any]:
                 dst["p"] = src["p"]
             if src.get("s") is not None:
                 dst["s"] = list(src["s"])
+            if src.get("corners") is not None:
+                dst["corners"] = list(src["corners"])
     return root
 
 

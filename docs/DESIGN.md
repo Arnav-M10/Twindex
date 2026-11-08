@@ -190,7 +190,11 @@ version 2, `problem.model` is required.
 * `kind: "box"`: `{"center": [...], "half_width": [...], "p": [...], "sensitivities"?: [[...], ...]}`
   and `claim.status` ∈ {`"inside"`, `"outside"`}. The optional `sensitivities`
   (one polynomial per parameter, each vanishing at 0 and 1) turn the candidate
-  into the affine family `p + Σ_j Δ_j s_j` of THEORY Theorem 3′.
+  into the affine family `p + Σ_j Δ_j s_j` of THEORY Theorem 3′. Instead of `p`, a
+  box may give `"corners": [p_lo, p_hi]`, candidates at the lower and upper corners.
+  The box is then decided by THEORY Corollary 7 (monotone two-corner bound). This
+  requires `α, β ≥ 0` and a source certified `g ≥ 0`: INVALID if disproved,
+  INCONCLUSIVE if undecided. A box has exactly one of `p` and `corners`.
 * `kind: "paving"` (SIVIA output): a bisection tree over the prior box `Θ`.
   Coverage holds by construction, because every split partitions its parent box.
 
@@ -210,7 +214,9 @@ version 2, `problem.model` is required.
     with `s ∈ {"inside", "outside", "unresolved"}`. `p` indexes `candidates`; it is
     required for inside/outside and forbidden for unresolved. The optional `s`
     lists one candidate index per parameter: the leaf's affine-family
-    sensitivities (Theorem 3′), centred at the leaf's centre.
+    sensitivities (Theorem 3′), centred at the leaf's centre. Alternatively a
+    classified leaf may give `"corners": [i_lo, i_hi]` (and no `p`/`s`): the
+    monotone two-corner bound (Corollary 7) at the leaf's lower and upper corners.
   * The checker re-verifies every inside and outside leaf with `check_box`.
     Let `In` be the inside leaves and `Out⁺` the inside plus unresolved leaves.
     Certified bounds on the target coordinate `k` are
