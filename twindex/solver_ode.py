@@ -157,7 +157,8 @@ def find_pair_ode(problem, *, estimate=None, starts=2, max_iter=60, seed=0,
     forward = ode_forward(problem)
     audit = _audit if _audit is not None else audit_model(
         forward, [y for _, _, y in problem.measurements], problem.box,
-                        problem.epsilon, estimate=estimate, starts=starts,
+                        [problem.bound(i) for i in range(len(problem.measurements))],
+                        estimate=estimate, starts=starts,
                         max_iter=max_iter, seed=seed)
     proposals = [audit.local['reference']]
     # Include both endpoints of the target search and exploratory near-null directions.

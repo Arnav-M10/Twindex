@@ -96,10 +96,11 @@ def main(argv=None):
             if set(bounds) != set(model.params):
                 raise ValueError('--box must specify each model parameter exactly once')
             estimate = None if args.estimate is None else args.estimate.split(',')
+            measurements, noise = read_ode_data(args.data, with_noise=True)
             result = identify_ode(
-                model, read_ode_data(args.data), args.eps,
+                model, measurements, args.eps,
                 [bounds[name] for name in model.params], args.target,
-                estimate=estimate, output=args.output, starts=args.starts,
+                estimate=estimate, output=args.output, starts=args.starts, noise=noise,
                 max_iter=args.max_iter, seed=args.seed, fit_options={'depth': args.depth})
         except (ValueError, RuntimeError, OSError, ImportError) as error:
             print(f'ODE workflow failed (nothing proved): {error}')
