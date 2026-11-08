@@ -1,0 +1,3 @@
+case,degree,sensors,epsilon,lower,upper,verdict,max_leaves,depth,inside,outside,unresolved,generation_seconds,replay_seconds,failures,candidates,pair,paving
+d2_m17_eps1000000,2,17,1/1000000,52613/20000,77614338485823625/25809782972899328,VALID,512,4,0,417,95,87.28986179200001,61.62118904199451,0,1668,studies/results/phase/lp_seeded/d2_m17_eps1000000.json,studies/results/oriented/phase/priority_degree2/d2_m17_eps1000000_oriented_512.json
+d2_m9_eps1000000,2,9,1/1000000,520937/200000,1107919521625229375/371651881975611392,VALID,512,4,0,419,93,87.70597191597335,61.81381062499713,0,1676,studies/results/phase/lp_seeded/d2_m9_eps1000000.json,studies/results/oriented/phase/priority_degree2/d2_m9_eps1000000_oriented_512.json
