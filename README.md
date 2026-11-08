@@ -243,6 +243,15 @@ $$
 
 on the full prior $`[0, 1000]^4`$. Both certificates replay VALID in about two minutes.
 
+### Certified sensor design
+
+Two-sided bounds can rank experiments with a proof. With nine sensors at
+$`\varepsilon = 10^{-5}`$, a centre-clustered layout gives $`883.67 \le D \le 1000`$
+while an equispaced layout gives $`109.51 \le D \le 718.75`$. The intervals are
+disjoint, so the equispaced design is **provably** better for recovering
+$`\theta_0`$. For a linear coefficient the diameter is pinned to within 0.6%:
+$`54.2907 \le D \le 54.5960`$.
+
 ### An identifiability phase diagram
 
 <p align="center">
