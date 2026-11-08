@@ -3,7 +3,12 @@ import argparse
 import json
 from importlib.resources import files
 
-from .certificate import CertificateError, dump_certificate, load_certificate
+from .certificate import (
+    CertificateError,
+    dump_certificate,
+    load_certificate,
+    read_certificate_json,
+)
 from .checker import Report, Verdict, check_certificate
 
 
@@ -53,7 +58,7 @@ def main(argv=None):
         rows = []
         for path in args.files:
             try:
-                report = check_certificate(load_certificate(path), args.depth)
+                report = check_certificate(read_certificate_json(path), args.depth)
             except (OSError, CertificateError) as exc:
                 report = Report(Verdict.INVALID, (str(exc),))
             rows.append({"file": path, **report.to_dict()})

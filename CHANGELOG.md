@@ -17,6 +17,14 @@ All notable changes to this project are documented here. The format follows
   `10.16 ≤ D ≤ 34.97` for `d = 3` and `2.63 ≤ D ≤ 3.01` for `d = 2` at
   `ε = 10⁻⁶` with 17 sensors.
 
+### Added (two dimensions)
+- **2-D certified checks** on the unit square (THEORY Theorem 9):
+  `twindex.elliptic2d` (`Model2`, `Problem2`, `check_witness2`, `check_pair2`,
+  2-D JSON certificates `witness2`/`pair2`), exact bivariate polynomials with
+  certified sup bounds (`twindex.poly2`), and an untrusted 2-D Chebyshev solver
+  with exact candidates (`twindex.solver2`). Certified 2-D twin pairs work end
+  to end. Sources must vanish at the corners (documented).
+
 ## [0.4.0] - 2026-11-08
 
 ### Added

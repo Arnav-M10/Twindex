@@ -242,6 +242,28 @@ version 2, `problem.model` is required.
     candidate-free outside leaf in an ordinary paving is INVALID.
 * Unknown top-level keys → INVALID (catch typos). `provenance` is free-form.
 
+## 6.1 Two-dimensional certificates (`witness2`, `pair2`)
+
+The problem `−Δu + q f(u) = g` on `(0,1)²` with `u = 0` on the boundary
+(THEORY §7.1) uses its own kinds, parsed by `twindex.elliptic2d`.
+`twindex.checker.check_certificate` and `twindex check` dispatch on the kind:
+
+```json
+{"format": "twindex-certificate", "version": 2, "kind": "pair2",
+ "problem": {"sensors": [["1/4","1/4"], ...], "data": [...], "epsilon": "1/100",
+             "box": [["0","1000"], ...], "target": 0,
+             "model": {"degree_x": 1, "degree_y": 1,
+                       "source": [["0","0",...], ...],
+                       "nonlinearity": [{"power": 3, "coefficient": "1"}]}},
+ "witnesses": [{"theta": [...], "p": [[...], ...]}, {...}],
+ "claim": {"gap": "60"}}
+```
+
+Polynomials are coefficient grids: `grid[i][j]` multiplies `xⁱ yʲ`, with degree
+at most 120 per variable. The coefficient `q` uses the tensor Bernstein basis,
+with `θ` in row-major order over `(j, k)`. Each candidate must vanish exactly on
+the boundary. The verdict rules are those of §5.
+
 ## 7. Engineering rules
 
 * Python ≥ 3.10. Trusted core: standard library only. `numpy` only in

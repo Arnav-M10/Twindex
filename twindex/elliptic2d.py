@@ -30,7 +30,10 @@ from .poly import Poly
 from .poly2 import Poly2, sup_abs_bound2
 from .rational import format_rational, parse_rational
 
-__all__ = ["Model2", "Problem2", "barrier2", "check_witness2", "check_pair2"]
+__all__ = [
+    "Model2", "Problem2", "barrier2", "check_witness2", "check_pair2",
+    "Certificate2Error", "parse_certificate2", "check_certificate2", "make_certificate2",
+]
 
 _X = Poly.x()
 _ONE_MINUS_X = Poly([1, -1])
@@ -207,3 +210,138 @@ def check_pair2(problem: Problem2, w1: tuple[Sequence[Fraction], Poly2],
                                        for m in r.reasons), details)
     return Report(Verdict.VALID, (f"twins certified; D_Q(y) >= {_fmt(abs(t1[k] - t2[k]))}",),
                   details)
+
+
+# ---- certificates (JSON) -------------------------------------------------------------
+
+FORMAT2 = "twindex-certificate"
+KINDS2 = ("witness2", "pair2")
+_PROBLEM2_KEYS = {"sensors", "data", "epsilon", "box", "target", "model"}
+_MODEL2_KEYS = {"degree_x", "degree_y", "source", "nonlinearity"}
+
+
+class Certificate2Error(ValueError):
+    """Malformed 2-D certificate."""
+
+
+def _rat(v: Any, where: str) -> Fraction:
+    if not isinstance(v, str):
+        raise Certificate2Error(f"{where} must be a string rational")
+    try:
+        return parse_rational(v)
+    except (TypeError, ValueError) as e:
+        raise Certificate2Error(f"{where}: {e}") from None
+
+
+def _grid(v: Any, where: str) -> Poly2:
+    if not isinstance(v, list) or not v or not all(isinstance(r, list) and r for r in v):
+        raise Certificate2Error(f"{where} must be a nonempty array of nonempty rows")
+    if len(v) > 121 or any(len(r) > 121 for r in v):
+        raise Certificate2Error(f"{where} exceeds the degree limit 120")
+    return Poly2([[_rat(c, f"{where}[{i}][{j}]") for j, c in enumerate(r)]
+                  for i, r in enumerate(v)])
+
+
+def _keys(m: Any, allowed: set[str], required: set[str], where: str) -> dict[str, Any]:
+    if not isinstance(m, dict):
+        raise Certificate2Error(f"{where} must be an object")
+    if set(m) - allowed:
+        raise Certificate2Error(f"unknown key(s) in {where}: {sorted(set(m) - allowed)}")
+    if required - set(m):
+        raise Certificate2Error(f"missing key(s) in {where}: {sorted(required - set(m))}")
+    return m
+
+
+def parse_certificate2(obj: Any) -> tuple[str, Problem2, list[tuple[tuple[Fraction, ...], Poly2]],
+                                          Fraction | None]:
+    """Validate a 2-D certificate dict; return (kind, problem, witnesses, gap)."""
+    m = _keys(obj, {"format", "version", "kind", "problem", "witnesses", "claim", "provenance"},
+              {"format", "version", "kind", "problem", "witnesses"}, "certificate")
+    if m["format"] != FORMAT2 or m["version"] != 2 or isinstance(m["version"], bool):
+        raise Certificate2Error("format/version must be twindex-certificate / 2")
+    kind = m["kind"]
+    if kind not in KINDS2:
+        raise Certificate2Error(f"kind must be one of {KINDS2}")
+    pr = _keys(m["problem"], _PROBLEM2_KEYS, _PROBLEM2_KEYS - {"target"}, "problem")
+    md = _keys(pr["model"], _MODEL2_KEYS, _MODEL2_KEYS, "problem.model")
+    terms = []
+    if not isinstance(md["nonlinearity"], list):
+        raise Certificate2Error("problem.model.nonlinearity must be an array")
+    for i, t in enumerate(md["nonlinearity"]):
+        tm = _keys(t, {"power", "coefficient"}, {"power", "coefficient"}, f"nonlinearity[{i}]")
+        if isinstance(tm["power"], bool) or not isinstance(tm["power"], int):
+            raise Certificate2Error("nonlinearity power must be an integer")
+        terms.append((tm["power"], _rat(tm["coefficient"], f"nonlinearity[{i}].coefficient")))
+    for name in ("degree_x", "degree_y"):
+        if isinstance(md[name], bool) or not isinstance(md[name], int):
+            raise Certificate2Error(f"problem.model.{name} must be an integer")
+    try:
+        model = Model2(md["degree_x"], md["degree_y"], _grid(md["source"], "source"),
+                       tuple(terms))
+        sensors = tuple((_rat(s[0], "sensor x"), _rat(s[1], "sensor y")) for s in pr["sensors"])
+        problem = Problem2(sensors, tuple(_rat(v, "data") for v in pr["data"]),
+                           _rat(pr["epsilon"], "epsilon"),
+                           tuple((_rat(a, "box"), _rat(b, "box")) for a, b in pr["box"]),
+                           pr.get("target", 0), model)
+    except (ProblemError, TypeError, ValueError, IndexError) as e:
+        raise Certificate2Error(f"problem: {e}") from None
+    ws = m["witnesses"]
+    need = 1 if kind == "witness2" else 2
+    if not isinstance(ws, list) or len(ws) != need:
+        raise Certificate2Error(f"kind {kind} needs exactly {need} witness(es)")
+    witnesses = []
+    for i, w in enumerate(ws):
+        wm = _keys(w, {"theta", "p"}, {"theta", "p"}, f"witnesses[{i}]")
+        if not isinstance(wm["theta"], list):
+            raise Certificate2Error("theta must be an array")
+        witnesses.append((tuple(_rat(v, "theta") for v in wm["theta"]), _grid(wm["p"], "p")))
+    gap = None
+    if kind == "pair2":
+        cl = _keys(m.get("claim"), {"gap"}, {"gap"}, "claim")
+        gap = _rat(cl["gap"], "claim.gap")
+    elif "claim" in m:
+        raise Certificate2Error("witness2 takes no claim")
+    return kind, problem, witnesses, gap
+
+
+def check_certificate2(obj: Any, depth: int = 3) -> Report:
+    try:
+        kind, problem, ws, gap = parse_certificate2(obj)
+    except Certificate2Error as e:
+        return Report(Verdict.INVALID, (f"malformed certificate: {e}",))
+    if kind == "witness2":
+        return check_witness2(problem, *ws[0], depth=depth)
+    assert gap is not None
+    return check_pair2(problem, ws[0], ws[1], gap, depth=depth)
+
+
+def _grid_out(p: Poly2) -> list[list[str]]:
+    return [[_fmt(v) for v in row] for row in p.coeffs] or [["0"]]
+
+
+def make_certificate2(problem: Problem2, witnesses: Sequence[tuple[Sequence[Fraction], Poly2]],
+                      gap: Fraction | None = None,
+                      provenance: dict[str, Any] | None = None) -> dict[str, Any]:
+    kind = "pair2" if gap is not None else "witness2"
+    md = problem.model
+    d: dict[str, Any] = {
+        "format": FORMAT2, "version": 2, "kind": kind,
+        "problem": {
+            "sensors": [[_fmt(x), _fmt(y)] for x, y in problem.sensors],
+            "data": [_fmt(v) for v in problem.data],
+            "epsilon": _fmt(problem.epsilon),
+            "box": [[_fmt(a), _fmt(b)] for a, b in problem.box],
+            "target": problem.target,
+            "model": {"degree_x": md.degree_x, "degree_y": md.degree_y,
+                      "source": _grid_out(md.source),
+                      "nonlinearity": [{"power": m, "coefficient": _fmt(a)}
+                                       for m, a in md.nonlinearity]},
+        },
+        "witnesses": [{"theta": [_fmt(parse_rational(v)) for v in t], "p": _grid_out(p)}
+                      for t, p in witnesses],
+    }
+    if gap is not None:
+        d["claim"] = {"gap": _fmt(parse_rational(gap))}
+    if provenance:
+        d["provenance"] = dict(provenance)
+    return d

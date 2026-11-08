@@ -30,6 +30,7 @@ __all__ = [
     "Certificate",
     "parse_certificate",
     "load_certificate",
+    "read_certificate_json",
     "problem_to_dict",
     "witness_to_dict",
     "make_witness_certificate",
@@ -636,18 +637,22 @@ def _paving(cands_obj: Any, tree_obj: Any, claim_obj: Any) -> Paving:
     return Paving(candidates, root, lower, upper)
 
 
-def load_certificate(path: str | Path) -> Certificate:
-    """Read and parse a certificate file. JSON numbers that are floats are rejected."""
+def read_certificate_json(path: str | Path) -> Any:
+    """Decode a certificate file; JSON floats, NaN and Infinity are rejected."""
 
     def no_floats(s: str) -> Any:
         raise CertificateError(f"JSON float {s} rejected: write rationals as strings")
 
     try:
         with open(path, encoding="utf-8") as f:
-            obj = json.load(f, parse_float=no_floats, parse_constant=no_floats)
+            return json.load(f, parse_float=no_floats, parse_constant=no_floats)
     except json.JSONDecodeError as e:
         raise CertificateError(f"invalid JSON: {e}") from None
-    return parse_certificate(obj)
+
+
+def load_certificate(path: str | Path) -> Certificate:
+    """Read and parse a (1-D) certificate file. JSON numbers that are floats are rejected."""
+    return parse_certificate(read_certificate_json(path))
 
 
 # ----------------------------------------------------------- construction
