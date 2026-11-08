@@ -325,6 +325,7 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 | [Audit](https://arnav-m10.github.io/Twindex/audit/) | your data, your model, a certified answer |
 | [Any model](https://arnav-m10.github.io/Twindex/general/) | numerical audits of arbitrary simulators |
 | [Two dimensions](https://arnav-m10.github.io/Twindex/two-dimensions/) | certified twins for 2-D elliptic problems |
+| [Time-dependent](https://arnav-m10.github.io/Twindex/time-dependent/) | certified twins for the heat equation |
 | [Theory](docs/THEORY.md) | complete proofs of every step |
 | [Certificate format](docs/DESIGN.md) | JSON schema and verdict rules |
 | [API reference](https://arnav-m10.github.io/Twindex/api/) | every public function |
