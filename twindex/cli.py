@@ -106,8 +106,9 @@ def main(argv=None):
             return 2
         lower = ('none' if result.lower is None else
                  f'{result.lower} (about {float(result.lower):.6g})')
+        written = os.path.join(args.output, 'report.md')
         print(f'{result.report.verdict.value}: {result.status}; '
-              f'certified L = {lower}; No U claimed. Wrote {os.path.join(args.output, "report.md")}')
+              f'certified L = {lower}; No U claimed. Wrote {written}')
         return (0 if result.report.verdict is Verdict.VALID else
                 1 if result.report.verdict is Verdict.INVALID else 2)
     if args.command == 'report':
