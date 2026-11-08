@@ -331,7 +331,8 @@ def test_docs_example_runs():
     from pathlib import Path
 
     doc = (Path(__file__).resolve().parents[1] / "docs/ode.md").read_text(encoding="utf-8")
-    code = re.search(r"```python\n(.*?)```", doc, re.S)[1]
+    code = next(block for block in re.findall(r"```python\n(.*?)```", doc, re.S)
+                if "report = check_pair_ode" in block)
     ns: dict = {}
     exec(compile(code, "docs/ode.md", "exec"), ns)
     assert ns["report"].verdict is Verdict.VALID

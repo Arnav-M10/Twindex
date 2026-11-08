@@ -1,0 +1,142 @@
+"""Public one-call workflow, exact CSV input and honest failure semantics."""
+import json
+from fractions import Fraction as Q
+from pathlib import Path
+
+import pytest
+
+from twindex import identify_ode
+from twindex.checker import Verdict, check_certificate
+from twindex.cli import main
+from twindex.identify import read_ode_data, read_ode_model
+from twindex.ode import ODEModel
+
+FAST = dict(segments=1, degree=3, max_segments=1, max_degree=3)
+
+
+def linear(**kwargs):
+    options = dict(starts=1, max_iter=15, fit_options=FAST)
+    options.update(kwargs)
+    return identify_ode(ODEModel(['u'], ['a', 'b'], ['a+b'], ['0']),
+                        [('1', 'u', '1')], '1/100', [(0, 1), (0, 1)], 'a',
+                        **options)
+
+
+def test_one_call_pair_report_and_replay(tmp_path):
+    r = linear(estimate=['1/2', '1/2'], output=tmp_path)
+    assert r.status == 'certified_pair' and r.lower > Q(9, 10)
+    assert r.numerical_audit.certified is False
+    replay = check_certificate(json.loads(r.paths['certificate'].read_text()))
+    assert replay.verdict is Verdict.VALID
+    assert 'No U claimed' in r.paths['report'].read_text()
+    assert r.paths['figure'].exists()
+    assert json.loads(r.paths['result'].read_text())['lower'] == str(r.lower)
+
+
+@pytest.mark.parametrize('value,status,verdict', [
+    ('1', 'witness_only', Verdict.VALID),
+    ('3', 'incompatible', Verdict.INVALID),
+])
+def test_fixed_prior_never_proves_uniqueness(value, status, verdict):
+    r = identify_ode(ODEModel(['u'], ['a'], ['a'], ['0']),
+                     [('1', 'u', value)], '1/100', [(1, 1)], 0,
+                     starts=1, max_iter=2, fit_options=FAST)
+    assert r.status == status and r.report.verdict is verdict
+    assert r.lower is None
+    assert 'never the whole prior' in ' '.join(r.notes)
+
+
+def test_failed_generation_clears_stale_proofs(tmp_path, monkeypatch):
+    import twindex.solver_ode as solver
+    for name in ('certificate.json', 'observations.png', 'numerical-audit.json'):
+        (tmp_path / name).write_text('stale')
+
+    def fail(*args, **kwargs):
+        raise RuntimeError('integration failed')
+    monkeypatch.setattr(solver, 'simulate', fail)
+    r = linear(estimate=[0, 1], output=tmp_path)
+    assert r.status == 'inconclusive' and r.certificate is None and r.lower is None
+    assert not (tmp_path / 'certificate.json').exists()
+    assert not (tmp_path / 'observations.png').exists()
+    assert 'INCONCLUSIVE' in r.paths['report'].read_text()
+
+
+def test_exact_csv_and_rejection(tmp_path):
+    path = tmp_path / 'data.csv'
+    path.write_text('t,observable,y\n0.1,u,0.123456789012345678901\n')
+    assert read_ode_data(path) == ((Q(1, 10), 'u', Q('0.123456789012345678901')),)
+    for text in ('t,y\n1,1\n', 't,observable,y\n', 't,observable,y\n1,u,\n',
+                 't,observable,y\n1,u,2,3\n', 't,observable,y\nNaN,u,2\n'):
+        path.write_text(text)
+        with pytest.raises(ValueError):
+            read_ode_data(path)
+
+
+def test_model_schema_reused(tmp_path):
+    md = ODEModel(['u'], ['a'], ['a'], ['0']).to_dict()
+    path = tmp_path / 'model.json'
+    path.write_text(json.dumps(md))
+    assert read_ode_model(path).to_dict() == md
+    for mutation in ({**md, 'typo': []}, {**md, 'initial': [0]},
+                     {**md, 'observables': {'u': 'sin(u)'}}):
+        path.write_text(json.dumps(mutation))
+        with pytest.raises(ValueError):
+            read_ode_model(path)
+
+
+def test_cli_pk_quickstart(tmp_path):
+    folder = Path('examples/ode_quickstart')
+    assert main(['ode', str(folder / 'model.json'), str(folder / 'data.csv'),
+                 '--eps', '1/100', '--box', 'k10=0,1', '--box', 'k12=0,1',
+                 '--box', 'k21=0,1', '--target', 'k10', '--output', str(tmp_path),
+                 '--starts', '1', '--max-iter', '20']) == 0
+    assert check_certificate(json.loads((tmp_path / 'certificate.json').read_text())
+                             ).verdict is Verdict.VALID
+
+
+@pytest.mark.parametrize('data,expected', [('1', 0), ('3', 1)])
+def test_cli_exit_codes(tmp_path, data, expected):
+    md = ODEModel(['u'], ['a'], ['a'], ['0']).to_dict()
+    (tmp_path / 'model.json').write_text(json.dumps(md))
+    (tmp_path / 'data.csv').write_text(f't,observable,y\n1,u,{data}\n')
+    assert main(['ode', str(tmp_path / 'model.json'), str(tmp_path / 'data.csv'),
+                 '--eps', '1/100', '--box', 'a=1,1', '--target', 'a',
+                 '--output', str(tmp_path / 'out')]) == expected
+
+
+@pytest.mark.parametrize('kwargs', [dict(estimate=[0]), dict(estimate=[2, 0]),
+                                    dict(target='missing'), dict(starts=0)])
+def test_invalid_inputs_raise(kwargs):
+    if 'target' in kwargs:
+        with pytest.raises(ValueError):
+            identify_ode(ODEModel(['u'], ['a'], ['a'], ['0']),
+                         [(1, 'u', 1)], '1/100', [(0, 1)], **kwargs)
+    else:
+        with pytest.raises(ValueError):
+            linear(**kwargs)
+
+
+def test_cli_integration_failure_is_inconclusive(tmp_path, monkeypatch):
+    import twindex.solver_ode as solver
+
+    def fail(*args, **kwargs):
+        raise RuntimeError('integration failed')
+    monkeypatch.setattr(solver, 'simulate', fail)
+    (tmp_path / 'model.json').write_text(json.dumps(
+        ODEModel(['u'], ['a'], ['a'], ['0']).to_dict()))
+    (tmp_path / 'data.csv').write_text('t,observable,y\n1,u,1\n')
+    assert main(['ode', str(tmp_path / 'model.json'), str(tmp_path / 'data.csv'),
+                 '--eps', '1/100', '--box', 'a=0,2', '--target', 'a',
+                 '--output', str(tmp_path / 'out')]) == 2
+
+
+def test_exact_seed_survives_numerical_audit_failure(monkeypatch):
+    import twindex.general as general
+
+    def fail(*args, **kwargs):
+        raise RuntimeError('optimizer failed')
+    monkeypatch.setattr(general, 'audit_model', fail)
+    r = linear(estimate=['1/2', '1/2'])
+    assert r.status == 'witness_only' and r.lower is None
+    assert r.report.verdict is Verdict.VALID
+    assert r.numerical_audit is None

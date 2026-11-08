@@ -162,3 +162,24 @@ For example `x**40*y**40` was accepted at total degree 80. This batch enforces
 the documented total-degree cap at construction and tests both direct and
 parsed inputs, including acceptance of the exact degree-64 boundary. This is
 resource/schema hardening, not a mathematical counterexample to the tube bound.
+
+## One-call ODE workflow review (2026-11-08)
+
+`identify_ode` and `twindex ode` reuse the polynomial model and exact checker;
+there is no new trusted arithmetic or certificate schema. The optional audit
+is reused for twin proposals, and every successful result receives a fresh
+certificate replay. Numerical proposal integration failures are skipped so an
+already certified witness is retained. Imports at the package root are lazy,
+so replay still needs only the standard library.
+
+Status `incompatible` excludes only the attempted witness, never all parameters
+in the prior. Failed numerical search proves neither emptiness nor uniqueness.
+Failure before a candidate exists yields INCONCLUSIVE and no certificate.
+Output directories replace prior workflow artifacts to prevent stale proof or
+figure reuse. The PK quickstart and exact-decimal CSV ingestion have executable
+regressions; CLI tests cover all three verdict exit codes. The legacy SIR docs
+test now locates its code block by content rather than by position.
+
+The untrusted JSON model reader currently reuses the schema's private validation
+helpers. A future shared public model parser would remove this maintenance
+coupling; no design-contract change is needed for the current workflow.

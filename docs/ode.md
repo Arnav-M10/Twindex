@@ -1,5 +1,59 @@
 # ODE systems
 
+
+## Your ODE model in 3 steps
+
+1. Install the numerical and reporting extras: `pip install 'twindex[general,report]'`.
+2. Save `model.json` using the certificate model schema below (states, params,
+   rhs, initial, observables), and `data.csv` with columns `t,observable,y`.
+   CSV decimal strings are parsed directly as exact `Fraction` values, with no
+   floating-point conversion. Rational strings such as `1/8` also work. Noise
+   is an absolute deterministic bound shared by all observations.
+3. Run the PK example from the repository root:
+
+```bash
+twindex ode examples/ode_quickstart/model.json examples/ode_quickstart/data.csv \
+  --eps 1/100 --box k10=0,1 --box k12=0,1 --box k21=0,1 \
+  --target k10 --output out/ --starts 1 --max-iter 20
+```
+
+The checked-in CSV observes the central compartment of a two-compartment
+pharmacokinetic model over the first unit of time. `--box` is required exactly
+once for each named parameter; order does not matter. An optional `--estimate`
+is a comma-separated vector of exact values in model parameter order.
+
+The output contains `certificate.json`, `replay.json`, `report.md`,
+`observations.png`, `numerical-audit.json` when available, and `result.json`.
+Replay independently with `twindex check out/certificate.json`. If integration
+fails before any candidate is generated, the output contains a result and
+explanatory report, without a certificate. Reusing an output directory replaces
+its previous workflow artifacts.
+
+The same workflow is available in Python:
+
+```python
+from twindex import identify_ode
+from twindex.identify import read_ode_model, read_ode_data
+
+result = identify_ode(
+    read_ode_model('examples/ode_quickstart/model.json'),
+    read_ode_data('examples/ode_quickstart/data.csv'),
+    epsilon='1/100', box=[('0', '1')] * 3, target='k10',
+    output='out', starts=1, max_iter=20,
+)
+print(result.status, result.lower)
+```
+
+`result.lower` is an exact checked pair gap, or `None`. Status is
+`certified_pair`, `witness_only`, `incompatible`, or `inconclusive`.
+**Incompatible refers only to the attempted witness, never the whole prior.**
+A supplied estimate is tried first; numerical best-fit and twin proposals are
+then checked independently. `numerical_audit` is explicitly numerical evidence,
+not proof. The CLI returns 0 for VALID (including witness-only), 1 for INVALID
+or malformed input, and 2 for INCONCLUSIVE. A failed search, small lower bound,
+or a single certified witness proves no identifiability or global upper bound.
+
+
 Twindex certifies parameter ambiguity for any polynomial ODE system
 
 $$
