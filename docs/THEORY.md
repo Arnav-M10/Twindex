@@ -389,6 +389,61 @@ the corners. Otherwise the solution itself is not `C²` up to the corners, and
 the coefficient grid: the first row and column vanish, and the row and column
 sums vanish.
 
+## 7.2 Time-dependent problems (heat equation)
+
+Let `Q = (0, 1) × (0, 1]` (time scaled to `[0, 1]`), `q(x; θ) = Σ_j θ_j B_j(x)` with
+`θ ≥ 0`, `f` as in §1, `g(x, t)` and `u₀(x)` polynomials with `u₀(0) = u₀(1) = 0`, and
+consider
+
+```
+(H_θ)   u_t − u_xx + q f(u) = g in Q,   u(0, t) = u(1, t) = 0,   u(x, 0) = u₀(x).
+```
+
+*Well-posedness.* `f` is nondecreasing with `f(0) = 0` and `q ≥ 0`, so the
+comparison principle gives uniqueness and an a-priori `L^∞` bound. Standard theory
+for semilinear parabolic equations with monotone lower-order terms gives a solution
+that is `C^{2,1}` in `Q` and continuous on `Q̄`. With the compatibility below it is
+smooth up to the corners to the order used. See Lieberman, *Second Order Parabolic
+Differential Equations*, Ch. 2 and 5.
+
+**Theorem 10 (parabolic barrier).** Let `p(x, t)` be a polynomial that matches the
+data exactly: `p(0, t) = p(1, t) = 0` and `p(x, 0) = u₀(x)`. Suppose
+`|p_t − p_xx + q f(p) − g| ≤ ρ` on `Q̄`. Then
+
+```
+|u − p| ≤ ρ · min(t, x(1 − x)/2)   in Q.
+```
+
+*Proof.* `e = u − p` vanishes on the parabolic boundary. It satisfies
+`e_t − e_xx + c e = −r`, where `r` is the residual of `p` and
+`c = q H(u, p) ≥ 0` is bounded (§1). Let `w` be either `t` or `x(1 − x)/2`. Both
+satisfy `w_t − w_xx = 1` and `w ≥ 0` on `Q̄`. The functions `v± = ρw ∓ e` then
+satisfy `v±_t − v±_xx + c v± = ρ(1 + c w) ± r ≥ 0` and `v± ≥ 0` on the parabolic
+boundary. The weak maximum principle for `∂_t − ∂_xx + c` with bounded `c ≥ 0`
+gives `v± ≥ 0`, so `|e| ≤ ρw`. Taking the smaller barrier pointwise finishes the
+proof. ∎
+
+The checker verifies the data conditions exactly on the coefficient grid
+`c[i][j]` of `x^i t^j`:
+
+- row 0 vanishes (`p(0, t) = 0`);
+- every column sum vanishes (`p(1, t) = 0`);
+- column 0 equals the coefficients of `u₀` (`p(x, 0) = u₀`).
+
+The residual bound uses the tensor Bernstein enclosure of §7.1. Sensors must have
+`0 < x < 1` and `0 < t ≤ 1`.
+
+*Corner compatibility.* At a corner `(c, 0)` with `c ∈ {0, 1}`, `p(c, t) = 0`
+forces `p_t(c, 0) = 0`, so the residual there is `−u₀″(c) − g(c, 0)`. Any data with
+`u₀″(c) + g(c, 0) ≠ 0` therefore force `ρ` to be at least that value. Polynomial
+candidates converge quickly only when the next order also holds. For `g = 0` this
+needs `u₀⁗(c) = 0`, because `u_t = 0` on the lateral boundary gives
+`u_xxt = 0` there, and hence `u_xxxx = 0` by the equation. The default
+`u₀ = x − (5/3)x³ + x⁵ − (1/3)x⁶` satisfies both orders. In this setting,
+space-time Chebyshev candidates with `n = 16` reach `ρ ≈ 6.5·10⁻³`, and
+`n = 24` reaches `ρ ≈ 4·10⁻⁴`. The certified twins in `tests/test_parabolic.py`
+are `θ₀ = 5` and `θ₀ = 10` at noise level `ε = 10⁻³`.
+
 ## 8. What a certificate does not say
 
 * It concerns the declared data `y` and the bounded-noise model `max_i |noise_i| ≤ ε`.
