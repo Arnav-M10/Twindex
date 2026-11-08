@@ -264,6 +264,35 @@ at most 120 per variable. The coefficient `q` uses the tensor Bernstein basis,
 with `θ` in row-major order over `(j, k)`. Each candidate must vanish exactly on
 the boundary. The verdict rules are those of §5.
 
+## 6.2 Heat certificates (`witness_heat`, `pair_heat`)
+
+The semilinear heat problem of THEORY §7.2 is parsed by `twindex.parabolic`.
+`check_certificate` and `twindex check` dispatch on these kinds. The envelope is
+`format: "twindex-certificate"`, integer `version: 2`, `kind`, `problem`,
+`witnesses`, optional object `provenance`, and (only for pairs) `claim: {"gap": "..."}`.
+Unknown keys are rejected at each schema object. `problem` contains `sensors`
+(arrays of exactly `[x, t]`), `data`, `epsilon`, `box` (exactly `[lo, hi]` per
+parameter), optional integer `target` (default 0), and required `model`:
+
+```json
+{"coefficient_degree": 3,
+ "source": [["0"]],
+ "initial": ["0", "1", "0", "-5/3", "0", "1", "-1/3"],
+ "nonlinearity": [{"power": 3, "coefficient": "1"}]}
+```
+
+`coefficient_degree` is an integer in 0..20. `source[i][j]` and witness `p[i][j]`
+multiply `x^i t^j` (degree at most 120 per variable). `initial` lists constant-first
+coefficients in x, degree at most 120, and must vanish at both ends.
+Every rational is a string; floats and booleans are rejected. Nonlinearity powers
+are odd integers in 1..15 with distinct powers and nonnegative coefficients.
+Sensors satisfy `0 < x < 1`, `0 < t <= 1`. Other problem constraints match §1.
+A witness is `{"theta": [...], "p": [[...], ...]}`, with exactly `degree + 1`
+parameters. `witness_heat` has exactly one witness and no claim; `pair_heat` has
+exactly two witnesses and a nonnegative rational gap. The candidate must match
+both lateral boundary values and the initial polynomial exactly. Verdicts follow
+§5; pairs prove only lower bounds. No heat boxes or pavings are supported.
+
 ## 7. Engineering rules
 
 * Python ≥ 3.10. Trusted core: standard library only. `numpy` only in

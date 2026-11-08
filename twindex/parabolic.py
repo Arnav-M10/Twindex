@@ -11,8 +11,8 @@ p(x, t) satisfies the boundary and initial data EXACTLY and
 Corner compatibility: p(0, t) = 0 forces p_t(0, 0) = 0, so the residual at (0, 0)
 is -u0''(0) + q f(0) - g(0, 0) = -(u0''(0) + g(0, 0)); likewise at (1, 0). Data
 with u0''(c) + g(c, 0) != 0 at c = 0 or 1 force rho >= that value.
-Higher-order conditions (for g = 0, the fourth derivative of u0 must vanish at the
-ends, since u_xxt = 0 there) control how fast polynomial candidates converge; the
+Higher-order conditions (for g = 0 and f'(0) = 0, the fourth derivative of u0
+must vanish at the ends, since u_xxt = 0 there) control how fast polynomial candidates converge; the
 default initial data satisfy both orders.
 """
 
@@ -30,7 +30,8 @@ from .poly2 import Poly2, sup_abs_bound2
 from .rational import format_rational, parse_rational
 
 __all__ = ["HeatModel", "HeatProblem", "barrier_heat", "check_witness_heat",
-           "check_pair_heat"]
+           "check_pair_heat", "CertificateHeatError", "parse_certificate_heat",
+           "check_certificate_heat", "make_certificate_heat"]
 
 
 @dataclass(frozen=True)
@@ -174,6 +175,10 @@ def check_witness_heat(problem: HeatProblem, theta: Sequence[Fraction | int | st
 def check_pair_heat(problem: HeatProblem, w1: tuple[Sequence[Fraction], Poly2],
                     w2: tuple[Sequence[Fraction], Poly2], claimed_gap: Fraction | int | str,
                     depth: int = 3) -> Report:
+    if not isinstance(problem, HeatProblem):
+        return Report(Verdict.INVALID, ("problem must be a HeatProblem",))
+    if any(not isinstance(w, (tuple, list)) or len(w) != 2 for w in (w1, w2)):
+        return Report(Verdict.INVALID, ("each witness must be a (theta, p) pair",))
     try:
         gap = parse_rational(claimed_gap)
         t1 = tuple(parse_rational(v) for v in w1[0])
@@ -192,3 +197,160 @@ def check_pair_heat(problem: HeatProblem, w1: tuple[Sequence[Fraction], Poly2],
                                        for m in r.reasons), details)
     return Report(Verdict.VALID, (f"twins certified; D_Q(y) >= {_fmt(abs(t1[k] - t2[k]))}",),
                   details)
+
+
+FORMAT_HEAT = "twindex-certificate"
+KINDS_HEAT = ("witness_heat", "pair_heat")
+_PROBLEM_HEAT_KEYS = {"sensors", "data", "epsilon", "box", "target", "model"}
+_MODEL_HEAT_KEYS = {"coefficient_degree", "source", "initial", "nonlinearity"}
+
+
+def _initial(v: Any) -> Poly:
+    if not isinstance(v, list) or not v or len(v) > 121:
+        raise CertificateHeatError("initial must be a nonempty coefficient array of degree <= 120")
+    return Poly([_rat(c, "initial") for c in v])
+
+
+class CertificateHeatError(ValueError):
+    """Malformed heat certificate."""
+
+
+def _rat(v: Any, where: str) -> Fraction:
+    if not isinstance(v, str):
+        raise CertificateHeatError(f"{where} must be a string rational")
+    try:
+        return parse_rational(v)
+    except (TypeError, ValueError) as e:
+        raise CertificateHeatError(f"{where}: {e}") from None
+
+
+def _grid(v: Any, where: str) -> Poly2:
+    if not isinstance(v, list) or not v or not all(isinstance(r, list) and r for r in v):
+        raise CertificateHeatError(f"{where} must be a nonempty array of nonempty rows")
+    if len(v) > 121 or any(len(r) > 121 for r in v):
+        raise CertificateHeatError(f"{where} exceeds the degree limit 120")
+    return Poly2([[_rat(c, f"{where}[{i}][{j}]") for j, c in enumerate(r)]
+                  for i, r in enumerate(v)])
+
+
+def _keys(m: Any, allowed: set[str], required: set[str], where: str) -> dict[str, Any]:
+    if not isinstance(m, dict):
+        raise CertificateHeatError(f"{where} must be an object")
+    if set(m) - allowed:
+        raise CertificateHeatError(f"unknown key(s) in {where}: {sorted(set(m) - allowed)}")
+    if required - set(m):
+        raise CertificateHeatError(f"missing key(s) in {where}: {sorted(required - set(m))}")
+    return m
+
+
+def parse_certificate_heat(
+    obj: Any,
+) -> tuple[str, HeatProblem, list[tuple[tuple[Fraction, ...], Poly2]], Fraction | None]:
+    """Validate a heat certificate dict; return (kind, problem, witnesses, gap)."""
+    m = _keys(obj, {"format", "version", "kind", "problem", "witnesses", "claim", "provenance"},
+              {"format", "version", "kind", "problem", "witnesses"}, "certificate")
+    if m["format"] != FORMAT_HEAT or m["version"] != 2 or type(m["version"]) is not int:
+        raise CertificateHeatError("format/version must be twindex-certificate / 2")
+    kind = m["kind"]
+    if kind not in KINDS_HEAT:
+        raise CertificateHeatError(f"kind must be one of {KINDS_HEAT}")
+    pr = _keys(m["problem"], _PROBLEM_HEAT_KEYS, _PROBLEM_HEAT_KEYS - {"target"}, "problem")
+    md = _keys(pr["model"], _MODEL_HEAT_KEYS, _MODEL_HEAT_KEYS, "problem.model")
+    terms = []
+    if not isinstance(md["nonlinearity"], list):
+        raise CertificateHeatError("problem.model.nonlinearity must be an array")
+    for i, t in enumerate(md["nonlinearity"]):
+        tm = _keys(t, {"power", "coefficient"}, {"power", "coefficient"}, f"nonlinearity[{i}]")
+        if isinstance(tm["power"], bool) or not isinstance(tm["power"], int):
+            raise CertificateHeatError("nonlinearity power must be an integer")
+        terms.append((tm["power"], _rat(tm["coefficient"], f"nonlinearity[{i}].coefficient")))
+    for name in ("coefficient_degree",):
+        if isinstance(md[name], bool) or not isinstance(md[name], int):
+            raise CertificateHeatError(f"problem.model.{name} must be an integer")
+    try:
+        model = HeatModel(md["coefficient_degree"], _grid(md["source"], "source"),
+                          _initial(md["initial"]), tuple(terms))
+        if (not isinstance(pr["sensors"], list) or
+                any(not isinstance(s, list) or len(s) != 2 for s in pr["sensors"])):
+            raise CertificateHeatError("sensors must be arrays of exactly two coordinates")
+        sensors = tuple((_rat(s[0], "sensor x"), _rat(s[1], "sensor t")) for s in pr["sensors"])
+        if not isinstance(pr["data"], list):
+            raise CertificateHeatError("data must be an array")
+        if (not isinstance(pr["box"], list) or
+                any(not isinstance(b, list) or len(b) != 2 for b in pr["box"])):
+            raise CertificateHeatError("box must be arrays of exactly two endpoints")
+        problem = HeatProblem(sensors, tuple(_rat(v, "data") for v in pr["data"]),
+                           _rat(pr["epsilon"], "epsilon"),
+                           tuple((_rat(a, "box"), _rat(b, "box")) for a, b in pr["box"]),
+                           pr.get("target", 0), model)
+    except (ProblemError, TypeError, ValueError, IndexError) as e:
+        raise CertificateHeatError(f"problem: {e}") from None
+    if "provenance" in m and not isinstance(m["provenance"], dict):
+        raise CertificateHeatError("provenance must be an object")
+    ws = m["witnesses"]
+    need = 1 if kind == "witness_heat" else 2
+    if not isinstance(ws, list) or len(ws) != need:
+        raise CertificateHeatError(f"kind {kind} needs exactly {need} witness(es)")
+    witnesses = []
+    for i, w in enumerate(ws):
+        wm = _keys(w, {"theta", "p"}, {"theta", "p"}, f"witnesses[{i}]")
+        if not isinstance(wm["theta"], list):
+            raise CertificateHeatError("theta must be an array")
+        if len(wm["theta"]) != model.num_params:
+            raise CertificateHeatError("theta must have one entry per parameter")
+        witnesses.append((tuple(_rat(v, "theta") for v in wm["theta"]), _grid(wm["p"], "p")))
+    gap = None
+    if kind == "pair_heat":
+        cl = _keys(m.get("claim"), {"gap"}, {"gap"}, "claim")
+        gap = _rat(cl["gap"], "claim.gap")
+        if gap < 0:
+            raise CertificateHeatError("claim.gap must be nonnegative")
+    elif "claim" in m:
+        raise CertificateHeatError("witness_heat takes no claim")
+    return kind, problem, witnesses, gap
+
+
+def check_certificate_heat(obj: Any, depth: int = 3) -> Report:
+    try:
+        kind, problem, ws, gap = parse_certificate_heat(obj)
+    except CertificateHeatError as e:
+        return Report(Verdict.INVALID, (f"malformed certificate: {e}",))
+    if kind == "witness_heat":
+        return check_witness_heat(problem, *ws[0], depth=depth)
+    assert gap is not None
+    return check_pair_heat(problem, ws[0], ws[1], gap, depth=depth)
+
+
+def _grid_out(p: Poly2) -> list[list[str]]:
+    return [[_fmt(v) for v in row] for row in p.coeffs] or [["0"]]
+
+
+def make_certificate_heat(
+    problem: HeatProblem, witnesses: Sequence[tuple[Sequence[Fraction], Poly2]],
+    gap: Fraction | None = None, provenance: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    kind = "pair_heat" if gap is not None else "witness_heat"
+    md = problem.model
+    d: dict[str, Any] = {
+        "format": FORMAT_HEAT, "version": 2, "kind": kind,
+        "problem": {
+            "sensors": [[_fmt(x), _fmt(y)] for x, y in problem.sensors],
+            "data": [_fmt(v) for v in problem.data],
+            "epsilon": _fmt(problem.epsilon),
+            "box": [[_fmt(a), _fmt(b)] for a, b in problem.box],
+            "target": problem.target,
+            "model": {"coefficient_degree": md.degree,
+                      "initial": [_fmt(v) for v in md.initial.coeffs] or ["0"],
+                      "source": _grid_out(md.source),
+                      "nonlinearity": [{"power": m, "coefficient": _fmt(a)}
+                                       for m, a in md.nonlinearity]},
+        },
+        "witnesses": [{"theta": [_fmt(parse_rational(v)) for v in t], "p": _grid_out(p)}
+                      for t, p in witnesses],
+    }
+    if gap is not None:
+        d["claim"] = {"gap": _fmt(parse_rational(gap))}
+    if provenance:
+        d["provenance"] = dict(provenance)
+    parse_certificate_heat(d)
+    return d
