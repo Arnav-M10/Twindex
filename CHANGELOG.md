@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.1] - 2026-11-07
 
 ### Added
 - **"Does your PINN have a twin?"** An executed, Colab-ready notebook
@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows
 - README: Open in Colab badge, comparison table, results heatmap, proof sketch.
 
 ### Fixed
+- Nonzero boundary values now flow through the numerical side as well: the
+  solver, exact candidates, synthetic data, twin search, audit and affine SIVIA.
+  The checker always handled them.
 - The source distribution now includes everything its tests need: the notebook
   and its evidence, study inputs and figures.
 - The notebook test checks the certified claim, independent of floating-point
@@ -68,5 +71,6 @@ First public release.
   CI on Python 3.10–3.13.
 - Full proofs in `docs/THEORY.md`; interface contract in `docs/DESIGN.md`.
 
+[0.2.1]: https://github.com/Arnav-M10/Twindex/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Arnav-M10/Twindex/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Arnav-M10/Twindex/releases/tag/v0.1.0
