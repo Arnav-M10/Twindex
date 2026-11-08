@@ -7,7 +7,10 @@ $ pip install twindex            # checker and CLI only: no dependencies at all
 $ pip install "twindex[search]"  # also the numerical search (adds numpy)
 ```
 
-Twindex supports Python 3.10 to 3.13.
+Twindex supports Python 3.10 to 3.13. If `pip install twindex` reports
+"from versions: none", your `pip` belongs to an older Python. Create an
+environment with a newer one, for example
+`python3.11 -m venv .venv && .venv/bin/pip install twindex`.
 
 ## Check a certificate
 
