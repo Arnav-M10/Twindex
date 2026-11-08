@@ -57,6 +57,8 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# tests also import the study scripts (studies/*.py) from the repository root
+pythonpath = ["."]
 
 [tool.setuptools.package-data]
 twindex = ["data/*.json"]
