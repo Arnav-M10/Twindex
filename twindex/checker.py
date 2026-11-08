@@ -788,6 +788,10 @@ def _check_oriented_paving(problem: Problem, paving: Paving, depth: int) -> Repo
 
 def check_certificate(cert: Certificate | dict[str, Any], depth: int = DEFAULT_DEPTH) -> Report:
     """Check a parsed Certificate or a raw decoded-JSON dict."""
+    if isinstance(cert, dict) and cert.get("kind") in ("witness_heat", "pair_heat"):
+        from .parabolic import check_certificate_heat
+
+        return check_certificate_heat(cert, min(depth, 4))
     if isinstance(cert, dict) and cert.get("kind") in ("witness2", "pair2"):
         from .elliptic2d import check_certificate2  # 2-D certificates (THEORY 7.1)
 
