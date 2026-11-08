@@ -192,3 +192,79 @@ def test_cli_bad_callable(tmp_path, forward):
         main(["audit-model", forward, "--data", str(tmp_path / "absent"),
               "--prior", "0,1", "--epsilon", "0.1", "--output", str(tmp_path / "out")])
     assert error.value.code == 2
+
+
+def test_poisson_fd_rank_uses_derivative_accuracy():
+    from examples.general_models import poisson_2d
+
+    report = audit_model(poisson_2d, poisson_2d([1, 2]), [[0.1, 10]] * 2,
+                         1e-3, estimate=[1, 2], starts=1, max_iter=50)
+    local = report.local
+    assert local["rank"] == 1
+    direction, = local["null_directions_scaled"]
+    reference = np.array(local["reference"])
+    # The invariant ray has direction (a, s), hence (1, 2) at this reference.
+    assert abs(np.dot(direction, reference / np.linalg.norm(reference))) > 0.999999
+    assert local["singular_value_ratios"][1] < local["rank_rtol"]
+    assert local["derivative_source"] == "finite_difference"
+    analytic = audit_model(lambda t: t, [0.5, 0.5], [[0, 1]] * 2, 0.1,
+                           jacobian=lambda t: np.diag([1, 1e-8]), starts=1)
+    assert analytic.local["rank"] == 2
+    loose = audit_model(lambda t: t, [0.5, 0.5], [[0, 1]] * 2, 0.1,
+                        jacobian=lambda t: np.diag([1, 1e-8]), rank_rtol=1e-6, starts=1)
+    assert loose.local["rank"] == 1
+    for bad in (0, -1, 1, float("nan")):
+        with pytest.raises(ValueError, match="rank_rtol"):
+            audit_model(lambda t: t, [0], [[0, 1]], 1, rank_rtol=bad)
+
+
+def test_certified_bridge_replays_without_mutating_report():
+    from dataclasses import replace
+    from fractions import Fraction as F
+
+    from numpy.polynomial.chebyshev import chebval
+
+    from twindex.checker import Verdict, check_certificate
+    from twindex.general import certify_audit
+    from twindex.model import Model, Problem
+    from twindex.solver import solve_bvp
+
+    model = Model(degree=0, nonlinearity=((1, F(1)),), boundary=(F(1, 10), F(1, 5)))
+    sensors = (F(1, 4), F(1, 2), F(3, 4))
+
+    def forward(t):
+        return chebval(2 * np.array(sensors, dtype=float) - 1,
+                       solve_bvp(t, model=model, n=12))
+
+    data = forward([1])
+    problem = Problem(sensors, tuple(F(str(v)) for v in data), F(1, 100),
+                      ((F(0), F(2)),), model=model)
+    report = audit_model(forward, data, [[0, 2]], 0.01, estimate=[1], starts=1)
+    before = report.to_dict()
+    result = certify_audit(report, problem, n=12)
+    assert report.to_dict() == before
+    assert not report.certified
+    assert result.certified[0]["status"] == "certified_pair"
+    attempts = result.certified[0]["attempts"]
+    cert = attempts[-1]["certificate"]
+    assert check_certificate(cert).verdict is Verdict.VALID
+    assert F(cert["claim"]["gap"]) > 0
+    assert cert["problem"]["model"]["boundary"] == ["1/10", "1/5"]
+    json.dumps(result.to_dict(), allow_nan=False)
+    from copy import deepcopy
+
+    outside = deepcopy(report)
+    outside.parameters[0]["high"]["theta"] = [3]
+    retried = certify_audit(outside, problem, n=12, shrink_factors=("1", "1/100"))
+    assert len(retried.certified[0]["attempts"]) == 2
+    assert retried.certified[0]["status"] == "certified_pair"
+    bad = certify_audit(report, replace(problem, data=(F(10),) * 3), n=12)
+    assert all(a.get("replay", {}).get("verdict") != "VALID"
+               for a in bad.certified[0]["attempts"])
+    assert bad.certified[0]["status"] == "not_certified"
+    with pytest.raises(ValueError, match="target_map"):
+        certify_audit(report, problem, theta_map=lambda t: t)
+    mapped = certify_audit(report, problem, theta_map=lambda t: t, target_map=[0], n=12)
+    assert mapped.certified[0]["status"] == "certified_pair"
+    empty = audit_model(lambda t: [0], [1], [[0, 2]], 0.01, starts=1)
+    assert certify_audit(empty, problem).certified[0]["status"] == "no_endpoints"
