@@ -56,7 +56,9 @@ def _audit_evidence(audit, problem, data):
         raise ValueError('numerical_audit must be a numerical audit report')
     metadata = a['problem']
     for key, expected in [('data', data), ('prior', problem.box),
-                          ('epsilon', [problem.epsilon] * len(data))]:
+                          ('epsilon', [problem.bound(i) if hasattr(problem, 'bound')
+                                       else problem.epsilon
+                                       for i in range(len(data))])]:
         actual = np.asarray(metadata[key], dtype=float)
         expected = np.asarray(expected, dtype=float)
         if actual.shape != expected.shape or not np.array_equal(actual, expected):
@@ -109,7 +111,9 @@ def write_report(source, output, *, forward=None, numerical_audit=None, depth=6)
                       for a, b in problem.box)
     lines += ['## Assumptions', '', assumptions,
               'Noise is deterministic and bounded componentwise, not a statistical interval.',
-              f'Exact absolute noise bound: {problem.epsilon}.', '',
+              f'Fallback absolute noise bound epsilon: {problem.epsilon}.'
+              + (f' Per-measurement overrides: {problem.noise}.'
+                 if getattr(problem, 'noise', None) is not None else ''), '',
               f'Target: {target} (index {problem.target}). Prior: `{prior}`.', '',
               'Model and initial/boundary data (exact input):', '', '```json',
               json.dumps(cert['problem'].get('model', {'model': 'V1_MODEL'}), indent=2),
@@ -123,7 +127,8 @@ def write_report(source, output, *, forward=None, numerical_audit=None, depth=6)
     lines += [f'| {loc.replace("|", " / ")} | {format_rational(y)} |'
               for loc, y in zip(locations, data, strict=True)]
     lines += ['', '![Observations and candidate samples](observations.png)', '',
-              'Curves and samples are candidate polynomial values. Data bars show ±epsilon. '
+              'Curves and samples are candidate polynomial values. '
+              'Data bars show the applicable absolute noise bounds. '
               'Candidate error bands or bars are certified only '
               'for witnesses whose own replay is VALID; consult replay.json for bounds.', '',
               '## Numerical evidence', '']
@@ -232,7 +237,8 @@ def _plot_ode(path, problem, witnesses, replay, overlays, target, audit):
         indices = [i for i, (_, n, _) in enumerate(problem.measurements) if n == name]
         times = [float(problem.measurements[i][0]) for i in indices]
         ax.errorbar(times, [float(problem.measurements[i][2]) for i in indices],
-                    yerr=float(problem.epsilon), fmt='ko', capsize=3, label='Data ± noise bound')
+                    yerr=[float(problem.bound(i)) for i in indices],
+                    fmt='ko', capsize=3, label='Data ± noise bound')
         for j, ((theta, cand), detail) in enumerate(zip(witnesses, reports, strict=True)):
             # Include every break and sample each polynomial separately. No integration.
             grid = [a + (b-a) * Fraction(k, 40)
