@@ -1,6 +1,7 @@
 """Command line replay and untrusted certificate generation."""
 import argparse
 import json
+import os
 from importlib.resources import files
 
 from .certificate import (
@@ -106,7 +107,7 @@ def main(argv=None):
         lower = ('none' if result.lower is None else
                  f'{result.lower} (about {float(result.lower):.6g})')
         print(f'{result.report.verdict.value}: {result.status}; '
-              f'certified L = {lower}; No U claimed. Wrote {args.output}/report.md')
+              f'certified L = {lower}; No U claimed. Wrote {os.path.join(args.output, "report.md")}')
         return (0 if result.report.verdict is Verdict.VALID else
                 1 if result.report.verdict is Verdict.INVALID else 2)
     if args.command == 'report':
