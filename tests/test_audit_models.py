@@ -104,3 +104,49 @@ def test_audit_documented_shell_example(tmp_path, monkeypatch):
             command = shlex.split(line)
             assert command[0] == 'twindex'
             assert main(command[1:]) == 0
+
+
+@pytest.mark.parametrize('terms', [(), ((3, 1),)])
+def test_nonzero_boundary_generation_search_paving_and_audit(terms, tmp_path):
+    # Manufactured u=1+x, q=theta, theta=1, g=f(1+x). For f=0 the
+    # entire prior is compatible; the cubic case also exercises affine SIVIA.
+    exact = Poly([1, 1])
+    base = Model(0, nonlinearity=terms, boundary=(1, 2))
+    model = Model(0, base.f_of(exact), terms, boundary=(1, 2))
+    problem = make_problem([1], ['1/4', '1/2', '3/4'], '1/30',
+                           [['9/10', '11/10']], model=model, n=16)
+    assert problem.data == tuple(exact(x) for x in problem.sensors)
+    coeffs = solve_bvp([1], n=16, model=model)
+    xs = np.linspace(0, 1, 51)
+    np.testing.assert_allclose(chebval(2 * xs - 1, coeffs), 1 + xs, atol=1e-13)
+    assert np.max(np.abs(residual(coeffs, [1], xs, model))) < 1e-10
+
+    pair = find_pair(problem, n=16, rounds=1)
+    assert Fraction(pair['claim']['gap']) > 0
+    assert check_certificate(pair).verdict is Verdict.VALID
+    for witness in pair['witnesses']:
+        p = Poly(witness['p'])
+        assert (p(0), p(1)) == model.boundary
+
+    paving = sivia(problem, max_leaves=1, n=16)
+    assert check_certificate(paving).verdict is Verdict.VALID
+    assert paving['paving']['status'] == 'inside'  # unresolved would hide the bug
+    assert paving['claim'] == {'lower': '1/5', 'upper': '1/5'}
+    if terms:
+        assert sivia(problem, max_leaves=1, n=16, affine=False)['paving'] == {
+            'status': 'unresolved'}
+        assert paving['paving']['s']  # ensure the default affine probes ran
+        for index in paving['paving']['s']:
+            sensitivity = Poly(paving['candidates'][index])
+            assert sensitivity(0) == sensitivity(1) == 0
+
+    for estimate in (None, [1]):
+        output = tmp_path / ('fit' if estimate is None else 'estimate')
+        code, summary = audit(problem, output, estimate=estimate, n=16, rounds=1)
+        assert code == 0 and 'certified' in summary
+        for name in ('seed', 'pair'):
+            cert = load_certificate(output / f'{name}.json')
+            assert cert.problem.model == model
+            assert check_certificate(cert).verdict is Verdict.VALID
+            for witness in cert.witnesses:
+                assert (witness.p(0), witness.p(1)) == model.boundary

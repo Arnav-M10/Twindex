@@ -1,10 +1,12 @@
-"""Untrusted conversion to exact monomial candidates with exact zero BCs."""
+"""Untrusted conversion to exact monomial candidates with exact prescribed BCs."""
 
 import operator
 from fractions import Fraction
 
 import numpy as np
 from numpy.polynomial import chebyshev as cheb
+
+from .rational import parse_rational
 
 
 def _add(a, b):
@@ -25,14 +27,16 @@ def _shifted_t_times(a):
     return out
 
 
-def to_candidate(coeffs, bits=60, degree=None):
+def to_candidate(coeffs, bits=60, degree=None, *, boundary=(0, 0)):
     """Return exact monomial coefficients, constant first.
 
-    Divide the floating Chebyshev polynomial by x(1-x), discard its boundary
+    Subtract the linear lift for the exact rational ``boundary=(alpha, beta)``.
+    Divide the remaining floating Chebyshev polynomial by x(1-x), discard its boundary
     remainder, and round the quotient's Chebyshev coefficients to dyadics.
     Convert the quotient EXACTLY using T_(k+1)=2(2x-1)T_k-T_(k-1), then
     multiply by x(1-x). No floating monomial conversion is performed.
     ``degree`` optionally truncates the quotient before exact conversion.
+    Add the lift back exactly, so endpoint values never depend on rounding.
     """
     bits = operator.index(bits)
     if bits < 0 or bits > 1024:
@@ -40,6 +44,8 @@ def to_candidate(coeffs, bits=60, degree=None):
     c = np.asarray(coeffs, dtype=float)
     if c.ndim != 1 or c.size == 0 or not np.all(np.isfinite(c)):
         raise ValueError("coeffs must be a nonempty finite one-dimensional array")
+    alpha, beta = (parse_rational(v) for v in boundary)
+    c = cheb.chebsub(c, [float((alpha + beta) / 2), float((beta - alpha) / 2)])
     quotient, _ = cheb.chebdiv(c, [1 / 8, 0, -1 / 8])
     if degree is not None:
         degree = operator.index(degree)
@@ -61,6 +67,8 @@ def to_candidate(coeffs, bits=60, degree=None):
     for i, a in enumerate(s):
         out[i + 1] += a
         out[i + 2] -= a
+    out[0] += alpha
+    out[1] += beta - alpha
     while len(out) > 1 and out[-1] == 0:
         out.pop()
     return out
