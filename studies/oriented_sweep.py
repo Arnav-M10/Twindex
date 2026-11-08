@@ -29,13 +29,19 @@ def cases():
                 yield ROOT / f'studies/results/phase/d3_m{m}_eps{eps}_pair.json'
 
 
-def phase_cases():
+def phase_cases(final=False):
     """Priority phase cells, using the strongest saved pair on the same problem."""
     folder = ROOT / 'studies/results/phase'
     order = [(3, 17, 1000000)]
     order += [(3, m, eps) for m in (5, 9) for eps in (100000, 1000000)]
     order += [(d, m, eps) for d in (1, 2) for eps in (1000000, 100000, 10000)
               for m in (17, 9, 5, 3)]
+    if final:
+        # Continue the approved final round without repeating the first sweep.
+        order = [(2, 5, 1000000), (2, 3, 1000000), (1, 3, 100000)]
+        order += [(2, m, eps) for eps in (100000, 10000) for m in (9, 5, 3)]
+        order += [(3, 3, eps) for eps in (1000000, 100000, 10000)]
+        order += [(3, m, 10000) for m in (17, 9, 5)]
     for d, m, eps in order:
         stem = f'd{d}_m{m}_eps{eps}'
         original = folder / f'{stem}_pair.json'
@@ -88,9 +94,14 @@ def main(argv=None):
     parser.add_argument('--cases', nargs='+', help='input filename stems to include')
     parser.add_argument('--phase', action='store_true',
                         help='prioritise remaining phase-grid cells')
+    parser.add_argument('--phase-final', action='store_true',
+                        help='continue with the final phase-grid priorities (implies --phase)')
     args = parser.parse_args(argv)
+    if args.phase_final:
+        args.phase = True
     if args.output is None:
-        args.output = ROOT / 'studies/results/oriented' / ('phase' if args.phase else 'sweep')
+        subdir = 'phase2' if args.phase_final else 'phase' if args.phase else 'sweep'
+        args.output = ROOT / 'studies/results/oriented' / subdir
     args.output.mkdir(parents=True, exist_ok=True)
     start, rows = time.monotonic(), []
     summary = args.output / 'summary.csv'
@@ -98,7 +109,7 @@ def main(argv=None):
         with summary.open(encoding='utf-8') as stream:
             rows = list(csv.DictReader(stream))
     completed = {(r['pair'], int(r['max_leaves'])) for r in rows}
-    for pair_path in phase_cases() if args.phase else cases():
+    for pair_path in phase_cases(args.phase_final) if args.phase else cases():
         if args.cases and pair_path.stem not in args.cases:
             continue
         if (evidence_path(pair_path), args.leaves) in completed:
