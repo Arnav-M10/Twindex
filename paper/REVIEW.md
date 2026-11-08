@@ -196,3 +196,27 @@ required Codex co-author trailer.
   `0.0552 / 0.0763 / 0.0614`.
 - The headline pair `lp_seeded/d3_m17_eps100000.json` was regenerated and is
   still VALID, with gap `2542327/25000`, on the problem of the headline paving.
+
+
+## Final check of the new sections (Codex, base d1e23c3)
+
+Scope: revised baseline, certified sensor design, intermediate degrees and
+box ablation only. SHIP-OK for the draft with the accompanying wording fixes;
+the existing bibliography, specialist review and venue submission gates remain.
+
+- Sensor-design numbers match the two robustness summaries, with outward
+  rounding and disjoint intervals at both noise levels. Intermediate-degree
+  bounds and off-centre limitations match the artifacts. Both d1 pavings freshly
+  replay VALID at depth 4; their exact inside-leaf lower bounds are 222375/4096
+  and 43625/8192, stronger than the separate pair bounds in the summary CSV.
+- Ablation table agrees with its CSV. Qualified the 3.6-times tightness claim
+  to small boxes, and the five-times width claim to tested widths. Replaced
+  “no box around the generator can be certified inside” with the observed
+  failure of these methods on the tested half-widths 1/2 through 100; the
+  experiment cannot rule out smaller inside boxes.
+- LP maximum recorded relative violation is 1e-12. Comparing exact best
+  original/seeded pair gaps with recorded LP widths gives a minimum ratio
+  0.899999435106039. Restored “approximately” in the 90% claim; a strict
+  inequality is not supported by those artifacts.
+- Validation: 241 tests pass; Ruff clean; Tectonic builds the paper; diff check
+  clean. No new core changes or full certificate sweep in this short review.
