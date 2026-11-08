@@ -36,6 +36,7 @@ nav:
   - Sensor/noise study: study.md
   - Identifiability phase diagram: phase_diagram.md
   - Two dimensions: two-dimensions.md
+  - Time-dependent problems: time-dependent.md
   - Examples: examples.md
   - Theory: THEORY.md
   - Certificate format and design: DESIGN.md

@@ -437,10 +437,14 @@ The residual bound uses the tensor Bernstein enclosure of §7.1. Sensors must ha
 *Corner compatibility.* At a corner `(c, 0)` with `c ∈ {0, 1}`, `p(c, t) = 0`
 forces `p_t(c, 0) = 0`, so the residual there is `−u₀″(c) − g(c, 0)`. Any data with
 `u₀″(c) + g(c, 0) ≠ 0` therefore force `ρ` to be at least that value. Polynomial
-candidates converge quickly only when the next order also holds. For `g = 0` this
-needs `u₀⁗(c) = 0`, because `u_t = 0` on the lateral boundary gives
-`u_xxt = 0` there, and hence `u_xxxx = 0` by the equation. The default
-`u₀ = x − (5/3)x³ + x⁵ − (1/3)x⁶` satisfies both orders. In this setting,
+candidates converge quickly only when the next order also holds. For `g = 0`,
+differentiating the equation in time at the lateral boundary gives `u_xxt = 0`.
+Consequently the equation differentiated twice in space requires
+`u₀⁗(c) = (q f(u₀))″(c)`. When `f′(0) = 0`, this reduces to `u₀⁗(c) = 0`
+(using `u₀(c) = 0` and the odd-power form of `f`). A linear reaction term can
+make the right-hand side nonzero, so vanishing fourth derivatives alone need
+not suffice. The default cubic nonlinearity and
+`u₀ = x − (5/3)x³ + x⁵ − (1/3)x⁶` satisfy both orders. In this setting,
 space-time Chebyshev candidates with `n = 16` reach `ρ ≈ 6.5·10⁻³`, and
 `n = 24` reaches `ρ ≈ 4·10⁻⁴`. The certified twins in `tests/test_parabolic.py`
 are `θ₀ = 5` and `θ₀ = 10` at noise level `ε = 10⁻³`.
