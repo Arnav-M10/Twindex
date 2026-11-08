@@ -220,3 +220,44 @@ the existing bibliography, specialist review and venue submission gates remain.
   inequality is not supported by those artifacts.
 - Validation: 241 tests pass; Ruff clean; Tectonic builds the paper; diff check
   clean. No new core changes or full certificate sweep in this short review.
+
+## Oriented-section referee check (Codex, base 7c97864)
+
+The oriented residual argument is sound: expansion in the rational directions
+does not require a nonnegative centre. The barrier is applied only to the
+portion of each parallelotope in the original nonnegative prior. Inverting the
+transform exactly and enclosing the transformed prior in the root box gives
+coverage. Inside-leaf coordinate extrema are attained at vertices; intersected
+interval hulls conservatively enclose the outer set.
+
+Fixed one missing qualification: an oriented lower bound requires a nonempty
+set of inside leaves. With no inside leaves only the upper bound is asserted;
+an empty outer cover certifies emptiness. Clarified the clipping argument in
+the proof and replaced the categorical statement that axis-aligned leaves
+cannot follow a slanted set with a statement about subdivision cost.
+
+The saved headline summary supports U = 125.01257105954805, 834 outside and
+190 unresolved leaves. Independently traversing the rational tree confirms
+depth 46 and outer target endpoints approximately 437.3399285144537 and
+562.3524995740017; [437.33, 562.36] is an outward enclosure. The paper's
+101.69308 / 125.01258 and Table 1's 101.69 / 125.02 round outwards.
+Relative to the recorded linearised width 112.9923113, both ends lie within
+11%; this is comparison with an uncertified prediction, not an 11% guarantee
+relative to the true diameter. The limitations paragraph makes no unsupported
+generality claim. Tectonic builds the edited paper successfully.
+
+SHIP-OK for this section with these qualifications. This short referee check
+does not replace the earlier fresh-process replay by Claude Code or the
+previous trusted-core audit, and does not remove the submission gates above.
+
+Follow-up validation: 268 tests pass, Ruff passes, strict MkDocs and Tectonic
+builds succeed. The unpacked sdist passes all three new replay tests, including
+the 32- and 64-leaf CI samples. Ten new matched pair/paving combinations replay
+VALID in fresh processes; their CSV and the updated sensor figure are under
+`studies/results/oriented/sweep/` and `docs/assets/robustness.png`. The new
+experiments are documented in `docs/phase_diagram.md`; updating the manuscript's
+experimental tables is left to Claude Code as requested in the handoff.
+
+No new commit could be created: git staging was denied creation of the shared
+worktree `index.lock` with `Operation not permitted`. All edits and evidence
+remain in the Codex checkout for review and commit with the required trailer.
