@@ -1,0 +1,22 @@
+{
+  "verdict": "VALID",
+  "identical_problem": true,
+  "checker_depth": 4,
+  "upper": "20806694402569926170901680991525/166436816923467140470122554624",
+  "lower_pair": "2542327/25000",
+  "replay_seconds": 264.72050658403896,
+  "details": {
+    "leaves": {
+      "inside": 0,
+      "outside": 834,
+      "unresolved": 190
+    },
+    "target_index": 0,
+    "oriented": true,
+    "certified_lower": null,
+    "certified_upper": "20806694402569926170901680991525/166436816923467140470122554624",
+    "claimed_lower": null,
+    "claimed_upper": "20806694402569926170901680991525/166436816923467140470122554624",
+    "compatible_set_empty": false
+  }
+}
