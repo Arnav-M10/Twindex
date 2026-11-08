@@ -39,8 +39,9 @@ admit pairs spanning the full prior width, so the diameter is exactly 1000.
 At only 3 sensors, the cubic model still has certified diameter at least
 **715.244548** at noise `10⁻⁶`. This is a finite-noise result, not an exact-data
 nonuniqueness theorem. Smaller lower bounds found with more sensors do not
-prove identifiability. For degrees 1–3, the recorded upper bound is only the prior
-width 1000; no tighter outer enclosure was computed in this sweep.
+prove identifiability. In the original sweep, degrees 1–3 had only the
+prior-width upper bound 1000. The figure now incorporates tighter follow-up
+certificates below.
 
 ## Reproduce and interpret
 
@@ -67,9 +68,19 @@ complete grid.
 Exact CSV values and all 100 certificates are in `studies/results/phase/`.
 Six representative certificates are copied to `examples/study/phase/` and
 replayed in CI, including both degree-zero noise extremes and the corresponding
-cubic pairs at 17 sensors. The figure shows pair lower bounds for all degrees
-and computed upper bounds only for degree zero; its dotted line is the prior
-width.
+cubic pairs at 17 sensors. The figure shows the strongest saved certified lower
+bound (pairs or inside-paving claims) and the smallest saved upper claim as
+solid and dashed curves, respectively, for every degree. Its dotted line is
+the prior width. It reads exact claims from certificate files, using CSVs only
+to locate completed evidence, and matches the entire Problem before combining
+bounds. This includes affine, monotone and oriented pavings, the original and
+LP-seeded pairs, and the matching intermediate-degree robustness problems.
+Rendering uses previously replayed evidence; it does not repeat the expensive
+exact study replays. An oriented JSON without a checkpointed CSV row is ignored.
+Finite-budget upper curves can be nonmonotone in noise: a loose result at small
+noise does not contradict a tighter result on a different, larger-noise problem.
+Segments connect sampled cells; no bounds between sampled noise levels are
+asserted.
 
 ## Monotone full-prior follow-up
 
@@ -334,3 +345,68 @@ The centre layout at `ε = 10⁻⁴` was skipped because its pair already proves
 `D = 1000`. The remaining cubic phase cells were not attempted within this
 budget; the table is not a completed phase-grid sweep. Stronger bounds at
 larger budgets or with other orientations remain possible.
+
+## Oriented phase-grid follow-up
+
+This budgeted follow-up starts with the five requested cubic cells, then
+considers degree-one and degree-two cells at noise levels 10⁻⁶, 10⁻⁵ and 10⁻⁴.
+It skips pairs spanning the prior width. Each input is the stronger saved pair
+(original or LP-seeded), after requiring exact equality of the full Problem.
+Every row is checkpointed only after a fresh interpreter replays its paving
+and pair VALID and checks their exact Problem equality and L ≤ U.
+
+All rows use 512 leaves, solver order 32, candidate degree 14 and exact replay
+depth 4. The following are the completed rows in
+`studies/results/oriented/phase/summary.csv`; this is a partial phase-grid sweep.
+The table reports the pair lower bound rounded down and oriented upper bound
+rounded up to six decimals. Exact rational claims, leaf counts, evidence paths
+and timings are in the CSV. The figure takes the best of these and earlier
+saved certificates, including stronger inside-paving lower claims where present.
+
+| Degree | Sensors | ε | Pair lower | Oriented upper |
+|---|---:|---:|---:|---:|
+| 3 | 17 | 1/1000000 | 10.169308 | 34.961378 |
+| 3 | 5 | 1/100000 | 111.555584 | 205.793378 |
+| 3 | 5 | 1/1000000 | 11.155558 | 51.172039 |
+| 3 | 9 | 1/100000 | 109.515713 | 204.463569 |
+| 3 | 9 | 1/1000000 | 10.951571 | 44.143691 |
+| 1 | 17 | 1/1000000 | 0.490170 | 0.557429 |
+| 1 | 9 | 1/1000000 | 0.499796 | 0.568988 |
+| 1 | 5 | 1/1000000 | 0.538124 | 0.613491 |
+| 1 | 3 | 1/1000000 | 0.493356 | 0.560212 |
+| 1 | 17 | 1/100000 | 4.901700 | 5.460337 |
+| 1 | 9 | 1/100000 | 4.997952 | 5.568253 |
+| 1 | 5 | 1/100000 | 5.381232 | 5.996331 |
+| 2 | 17 | 1/1000000 | 2.630650 | 3.007168 |
+| 2 | 9 | 1/1000000 | 2.604685 | 2.981068 |
+
+Thirteen rows strictly improve the previously best saved upper bound. The
+cubic nine-sensor result at 10⁻⁵ reproduces the existing robustness bound on
+the identical Problem. All 80 combined phase-grid enclosures satisfy L ≤ U.
+
+Completed: 14 pair/paving combinations (28 fresh exact certificate
+replays), about 45.1 minutes of measured generation plus replay.
+Numerical failures: 0. These are local timing
+observations, not portable performance guarantees. The time limit is checked
+between complete cases and may overrun on the final case. Remaining cells are
+not inferred from missing rows; an uncheckpointed JSON is not a completed result.
+All unresolved leaves remain in the upper enclosure. No optimality or
+convergence-rate claim follows from the tighter bounds.
+
+The two degree-two priority cells ran in parallel with the tail of the main
+sweep, in `phase/priority_degree2/`. Their subset CSV is retained and their
+rows are consolidated into the main phase CSV. The summed timings above count
+overlapping work; they are not elapsed wall time or a controlled benchmark.
+
+```bash
+PYTHONPATH=. python studies/oriented_sweep.py --phase --leaves 512 --minutes 40 \
+  --output studies/results/oriented/phase
+PYTHONPATH=. python studies/oriented_sweep.py --phase --leaves 512 --minutes 6 \
+  --cases d2_m17_eps1000000 d2_m9_eps1000000 \
+  --output studies/results/oriented/phase/priority_degree2
+MPLCONFIGDIR=/tmp/twindex-mpl PYTHONPATH=. python studies/phase_figure.py
+```
+
+The runner preserves existing CSV rows and skips completed pair/budget entries
+when resumed. Larger budgets produce separate certificates and rows. Large
+JSON artifacts stay in the repository; only the summary CSV enters the sdist.

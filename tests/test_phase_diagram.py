@@ -1,5 +1,6 @@
 """Replay selected degree/noise phase-diagram cells from the full prior."""
 import csv
+import shutil
 from fractions import Fraction
 from pathlib import Path
 
@@ -7,6 +8,39 @@ from twindex.certificate import load_certificate
 from twindex.checker import Verdict, check_certificate
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_figure_uses_exact_checkpointed_claims_and_full_problem(tmp_path):
+    from studies.phase_figure import certified_bounds
+
+    folder = tmp_path / 'studies/results/phase'
+    folder.mkdir(parents=True)
+    stem = 'd0_m17_eps1000000'
+    for kind in ('pair', 'paving'):
+        shutil.copy(ROOT / f'examples/study/phase/{stem}_{kind}.json', folder)
+    row = dict(pair=f'{stem}_pair.json', paving=f'{stem}_paving.json',
+               lower='999.9', upper='0.00000001')  # deliberately misleading CSV bounds
+    with (folder / 'summary.csv').open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(row))
+        writer.writeheader()
+        writer.writerow(row)
+    pair = load_certificate(folder / row['pair'])
+    paving = load_certificate(folder / row['paving'])
+    expected = [[max(pair.gap, paving.paving.lower or 0), paving.paving.upper]]
+    assert certified_bounds(tmp_path, [row]) == expected
+
+    # Even a truncated JSON from an interrupted run is ignored without a row.
+    (folder / 'orphan.json').write_text('{')
+    # Same degree/sensor count/noise, different data: never borrow its bounds.
+    import json
+    foreign = json.loads((folder / row['paving']).read_text())
+    foreign['problem']['data'][0] = '0'
+    foreign['claim']['upper'] = '0'
+    (folder / 'foreign.json').write_text(json.dumps(foreign))
+    with (folder / 'summary.csv').open('a', newline='') as stream:
+        csv.DictWriter(stream, fieldnames=list(row)).writerow(
+            dict(row, paving='foreign.json'))
+    assert certified_bounds(tmp_path, [row]) == expected
 
 
 def test_phase_diagram_grid_and_selected_certificates():
