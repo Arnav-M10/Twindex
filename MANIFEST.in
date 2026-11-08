@@ -14,6 +14,7 @@ include studies/results/*.csv studies/results/*.json
 include studies/results/phase/*.csv
 include studies/results/robustness/*.csv
 include studies/results/robustness/budget128/*.csv
+recursive-include studies/results/oriented *.csv
 recursive-include studies/results/target1 *.csv *.json
 recursive-include studies/results/target2 *.csv *.json
 # The large full-prior affine artifacts stay repository-only (studies/results/affine).

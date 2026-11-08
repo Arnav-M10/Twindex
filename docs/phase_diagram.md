@@ -255,3 +255,82 @@ stays in the repository. The study README records numerical versions and
 rounding conventions. The overall run stayed within the requested 45-minute
 compute budget; the 10,000-leaf uniform runs took about 398 and 373 seconds
 including generation, its internal replay, and an additional exact replay.
+
+## Oriented full-prior follow-up
+
+Oriented pavings use `θ = o + Aφ` with a rational, invertible matrix. The
+untrusted generator proposes directions using a numerical sensitivity SVD;
+the checker inverts the rounded matrix exactly and verifies that the root
+covers the transformed **entire prior**. Leaves use affine polynomial families
+in `φ`. Only the intersection with the original prior needs nonnegative
+coefficients; a leaf centre may lie outside it. No compatible point is removed
+by a numerical screen or an undecided leaf.
+
+For the headline cubic problem (17 uniform sensors, `ε = 10⁻⁵`), a 1,024-leaf
+paving proves **`101.69308 ≤ D ≤ 125.01258`**, rounding outwards. Its 834 outside
+and 190 unresolved leaves enclose `θ₀` inside `[437.33, 562.36]`. This uses the
+identical full Problem as the LP-seeded pair, improving the monotone upper
+bound 718.75. Generation took about 335 seconds and exact replay about 269
+seconds. Smaller budgets or other splitting metrics can give much looser
+bounds; orientation does not guarantee a tight result for a fixed budget.
+
+Reproduce the headline and the budgeted multi-instance follow-up with:
+
+```bash
+PYTHONPATH=. python studies/oriented_sivia.py --leaves 1024
+PYTHONPATH=. python studies/oriented_sweep.py --leaves 512 --minutes 40
+```
+
+The sweep loads existing pair certificates, preserving their exact data,
+sensors, model, prior and target. It saves a complete covering tree, then starts
+a fresh Python process to replay both certificates and require full Problem
+equality before recording the CSV row. Cases with a certified pair spanning
+the entire prior are skipped because their diameter is already exactly 1000.
+The time limit is checked between complete cases, so the final case can
+overrun it. A partial sweep is reported as partial. Numerical order is 32,
+candidate degree 14 and exact replay depth 4; split axes use whitened units.
+Large certificates remain repository-only under `studies/results/oriented/`.
+
+The degree-two robustness problems are exactly identical to the corresponding
+17-sensor phase problems (including rounded data). Their oriented upper bounds
+therefore apply to both studies. The sensor-layout figure above takes the
+smallest saved upper bound per instance across monotone and oriented runs.
+For example, at `ε = 10⁻⁴` the 512-leaf oriented uniform run leaves `U = 1000`,
+so the existing monotone `U = 937.5` remains the reported upper bound. At
+`ε = 10⁻⁵`, oriented `U < 204.464` versus centre-cluster `L > 883.674` proves a
+diameter separation exceeding a factor of 4.32 for these synthetic designs.
+
+The new boundary-cluster upper bound establishes a stronger conclusion at
+`ε = 10⁻⁵`: **uniform < boundary cluster < centre cluster** in true target
+diameter. The certified intervals are disjoint:
+`[109.515713, 204.463569]`, `[667.107811, 804.857168]`, and
+`[883.674355, 1000]`, respectively (upper endpoints rounded outwards).
+This compares separately generated, controlled synthetic data for each layout,
+not three interpretations of one shared measured dataset.
+
+### Completed oriented sweep rows
+
+Each row below passed fresh-process exact replay with its matching pair.
+Upper endpoints are rounded **up** to six decimal places; the CSV stores
+the exact rationals. A bound of 1000 is a valid but uninformative upper bound,
+and does not replace a stronger existing monotone result.
+
+| Case | ε | Pair lower | Oriented upper (512 leaves) |
+|---|---:|---:|---:|
+| uniform9 | 0.00001 | 109.515713 | 204.463569 |
+| uniform9 | 0.0001 | 819.821345 | 1000 |
+| centre | 0.00001 | 883.674355 | 1000 |
+| degree2 | 0.00001 | 26.306498 | 29.458665 |
+| degree2 | 0.0001 | 263.064973 | 292.894912 |
+| alternating | 0.00001 | 102.763490 | 174.434815 |
+| reversed | 0.00001 | 100.584831 | 173.329700 |
+| random | 0.00001 | 99.111121 | 167.172144 |
+| boundary | 0.00001 | 667.107811 | 804.857168 |
+| boundary | 0.0001 | 927.710191 | 1000 |
+
+This budget-limited follow-up completed 10 pair/paving replays in about 43.6 minutes
+of generation plus replay. There were no numerical failures or inside leaves.
+The centre layout at `ε = 10⁻⁴` was skipped because its pair already proves
+`D = 1000`. The remaining cubic phase cells were not attempted within this
+budget; the table is not a completed phase-grid sweep. Stronger bounds at
+larger budgets or with other orientations remain possible.

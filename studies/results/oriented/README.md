@@ -100,3 +100,50 @@ A fresh process loaded the saved winning certificate and the existing witness
 pair, asserted exact equality of both problems with the original phase problem,
 and replayed both VALID at depth 4. The paving replay took 264.7 seconds. The
 machine-readable record is `independent_replay.json`.
+
+## Multi-instance follow-up
+
+`sweep/summary.csv` checkpoints completed follow-up cases. Paths in that CSV
+are relative to the repository root. Rational bounds are authoritative;
+floating timing fields are observations, not portable guarantees. Each CSV row
+requires a fresh-process exact VALID replay of both its paving and pair, exact
+equality of their full Problem objects, and lower <= upper. Unfinished cases
+are absent from the CSV. A JSON written before an interrupted replay is not a
+completed result until it has a CSV row.
+
+```sh
+PYTHONPATH=. python studies/oriented_sivia.py --leaves 1024
+PYTHONPATH=. python studies/oriented_sweep.py --leaves 512 --minutes 40
+```
+
+The sweep reads saved problems rather than regenerating numerical data. It
+uses a sensitivity SVD at the prior midpoint, rationalises the transform with
+denominator 2^24, and verifies transformed-prior coverage exactly. Numerical
+order is 32, candidate degree 14, depth 4; unresolved leaves always remain in
+the outer enclosure. The proposed directions and screening are untrusted.
+Full-width pairs need no further upper-bound search and are skipped.
+The budget is checked between cases, and can overrun by the final case.
+
+These large JSON files stay in the repository. Only summary CSVs and the
+compact pair/pavings in `examples/study/oriented/` enter the source distribution.
+The 32-leaf CI sample deliberately records U=1000: it tests replay and coverage,
+and demonstrates that a small leaf budget need not give a useful upper bound.
+The 64-leaf sample improves U to less than 591.217488, still much weaker than
+the 512-leaf U below 29.458665. Both samples replay in fresh processes in CI.
+
+Environment for this follow-up: Python 3.11.17, NumPy 2.4.6, macOS 26.7 arm64.
+See `docs/phase_diagram.md` for results and finite-budget limitations.
+
+The saved sweep completed ten cases at 512 leaves, about 43.6 minutes of
+generation plus fresh replay (the last case began before the 40-minute
+between-case deadline). All ten pavings and pairs were VALID, with exact
+Problem equality, no numerical failures, and no inside leaves. Seven upper
+bounds improve the previous saved bounds. The three U=1000 results remain
+honest negative budget results. The centre/high-noise pair already proves
+D=1000 and was skipped. Additional cubic phase cells were not attempted.
+
+At epsilon=1e-5 the new disjoint layout enclosures prove the strict order
+uniform < boundary cluster < centre cluster. The degree-two problems exactly
+match their 17-sensor phase counterparts at both tested noise levels. All
+three off-centre generators now have upper bounds below 175. Exact values,
+paths, leaf counts and timings are in `sweep/summary.csv`.
