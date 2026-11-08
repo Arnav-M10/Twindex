@@ -22,6 +22,12 @@ All notable changes to this project are documented here. The format follows
   nearly matching two-sided bounds.
 - Paper draft (`paper/`), compiled with tectonic.
 
+### Added after 0.3.0 (unreleased)
+- Linearised (Jacobian) baseline across all 80 phase cells: the prediction lies
+  inside the certified `[L, U]` in every cell.
+- LP-seeded twin search: every certified lower bound reaches at least 90% of the
+  linearised width. The headline becomes `101.69308 ≤ D(θ₀) ≤ 718.75`.
+
 ## [0.2.1] - 2026-11-07
 
 ### Added
