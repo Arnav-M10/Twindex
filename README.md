@@ -186,6 +186,7 @@ notebook runs in seconds on a CPU.
 ```console
 $ pip install twindex              # exact checker + CLI, zero dependencies
 $ pip install "twindex[search]"    # + numerical search, audits and fitting (numpy)
+$ pip install "twindex[report]"    # + Markdown and PNG evidence reports
 ```
 
 Twindex requires **Python 3.10 or newer**. If `pip install twindex` reports
@@ -201,6 +202,16 @@ $ twindex example theta500_pair > pair.json
 $ twindex check pair.json
 pair.json: VALID: both witnesses are data-compatible; D_Q(y) >= 1000, so every estimator of theta_0 has worst-case error >= 500 on these data
 ```
+
+**Share an evidence report.**
+
+```console
+$ twindex report pair.json --output evidence/
+```
+
+The [report](docs/report.md) includes fresh exact replay, assumptions, prior,
+target, observations, a PNG and the certified lower bound. It explicitly states
+that no upper bound is claimed. Reports support 1-D, 2-D, heat and ODE pairs.
 
 **Audit your own measurements** (a CSV file with columns `x,y`):
 

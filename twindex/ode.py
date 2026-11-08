@@ -410,6 +410,8 @@ def check_pair_ode(problem: ODEProblem, w1: tuple[Sequence[Fraction], ODECandida
     """Claim: two data-compatible parameters whose target coordinates differ by >= gap."""
     if not isinstance(problem, ODEProblem):
         return Report(Verdict.INVALID, ("problem must be an ODEProblem",))
+    if any(not isinstance(w, (tuple, list)) or len(w) != 2 for w in (w1, w2)):
+        return Report(Verdict.INVALID, ("each witness must contain theta and a candidate",))
     try:
         gap = parse_rational(claimed_gap)
         t1 = tuple(parse_rational(v) for v in w1[0])

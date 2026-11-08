@@ -1,0 +1,35 @@
+[
+  {
+    "case": "sir",
+    "horizon": 4,
+    "degree": 10,
+    "segments_per_witness": [
+      4,
+      4
+    ],
+    "seconds_generation_and_replay": 0.2962968338979408,
+    "verdict": "VALID",
+    "gap": "11/50"
+  },
+  {
+    "case": "pk",
+    "horizon": 1,
+    "degree": 10,
+    "segments_per_witness": [
+      4,
+      4
+    ],
+    "seconds_generation_and_replay": 0.020552167086862028,
+    "verdict": "VALID",
+    "gap": "1/10"
+  },
+  {
+    "case": "pk_later_observations",
+    "horizon": 4,
+    "degree": 10,
+    "segments_per_witness": [
+      4
+    ],
+    "verdict": "INVALID"
+  }
+]

@@ -75,7 +75,7 @@ switches to the weighted norm $\max_i |e_i|/w_i$.
 
 Prior art covers related ground. Guaranteed bounded-error estimation with
 validated integration and set inversion
-([Automatica, 2004](https://www.sciencedirect.com/science/article/pii/S0005109804001529)) and structural
+(T. Raïssi, N. Ramdani and Y. Candau, [Automatica, 2004](https://www.sciencedirect.com/science/article/pii/S0005109804001529)) and structural
 identifiability tools (DAISY, SIAN, StructuralIdentifiability.jl) both address
 this area. Twindex's contribution is a portable, exact certificate of ambiguity
 together with a small, independent checker that anyone can replay.
