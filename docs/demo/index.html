@@ -381,7 +381,7 @@ $("verifyBtn").onclick = async () => {
     if (+$("days").value !== days) return;              // slider moved: never show a stale badge
     setPill($("freshPill"), r.verdict);
     $("freshText").textContent = `fresh replay in this browser · ${r.ms} ms · sha256 ${r.sha256.slice(0, 12)}…`;
-    $("loadNote").textContent = "Checked with exact rational arithmetic by the same standard-library checker as `twindex check`.";
+    $("loadNote").textContent = "Checked with exact rational arithmetic by the same standard-library checker as the twindex check command.";
   } catch (e) {
     $("freshPill").textContent = "error"; $("freshText").textContent = e.message;
   } finally { btn.disabled = false; }

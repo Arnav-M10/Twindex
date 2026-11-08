@@ -19,6 +19,7 @@
 <p align="center">
   <b>Your inverse solver returned a parameter. Twindex proves whether the data could have determined it.</b><br>
   <a href="https://arnav-m10.github.io/Twindex/demo/"><b>Live demo</b></a> ·
+  <a href="https://arnav-m10.github.io/Twindex/judges/">2-minute tour</a> ·
   <a href="https://arnav-m10.github.io/Twindex/">Documentation</a> ·
   <a href="https://arnav-m10.github.io/Twindex/tutorial/">Tutorial</a> ·
   <a href="https://arnav-m10.github.io/Twindex/ode/">ODE models</a> ·
@@ -319,6 +320,10 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 ## Results
 
 ### Real data: could anyone have known R₀ in 1978?
+
+<p align="center">
+  <a href="https://arnav-m10.github.io/Twindex/demo/"><img src="docs/assets/demo.png" alt="Live demo: after five days of counts, R0 = 2.52 and R0 = 20 both fit; the proof replays VALID in the browser" width="95%"></a>
+</p>
 
 In January 1978 influenza swept through an English boarding school with 763
 pupils. The nurses' daily counts of boys confined to bed are a classic dataset
