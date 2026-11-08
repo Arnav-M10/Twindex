@@ -17,6 +17,14 @@ def main():
         larger = list(csv.DictReader(stream))
     if len(baseline) != 16 or len(larger) != 2:
         raise ValueError('render only completed runs')
+    oriented = []
+    sweep = root / 'studies/results/oriented/sweep/summary.csv'
+    if sweep.exists():
+        with sweep.open(encoding='utf-8') as stream:
+            for row in csv.DictReader(stream):
+                if row['verdict'] != 'VALID':
+                    raise ValueError('oriented CSV contains an unverified row')
+                oriented.append(dict(row, case=row['case'].split('_eps')[0]))
     colors = ('#0072B2', '#E69F00', '#009E73')
     layouts = ('centre', 'boundary', 'uniform9')
     labels = ('Centre cluster', 'Boundary cluster', 'Uniform')
@@ -30,7 +38,8 @@ def main():
                 yticks=range(3), yticklabels=labels)
     for ax, eps in zip(axes[1:], ('1/10000', '1/100000'), strict=True):
         for y, (layout, color) in enumerate(zip(layouts, colors, strict=True)):
-            matches = [r for r in baseline + larger if r['case'] == layout and r['epsilon'] == eps]
+            matches = [r for r in baseline + larger + oriented
+                       if r['case'] == layout and r['epsilon'] == eps]
             lo = max(Fraction(r['lower']) for r in matches)
             hi = min(Fraction(r['upper']) for r in matches)
             if lo > hi:
