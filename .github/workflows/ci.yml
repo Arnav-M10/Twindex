@@ -28,7 +28,7 @@ jobs:
       - run: pytest -q --cov=twindex --cov-report=term --cov-fail-under=90
       - name: Replay valid examples
         shell: bash
-        run: twindex check examples/regression_pair.json examples/theta500_pair.json examples/box_inside.json examples/box_outside.json examples/paving_regression.json examples/paving_theta500.json examples/witness_theta500.json examples/study/2d/twins_2d_pair.json
+        run: twindex check examples/regression_pair.json examples/theta500_pair.json examples/box_inside.json examples/box_outside.json examples/paving_regression.json examples/paving_theta500.json examples/witness_theta500.json examples/study/2d/twins_2d_pair.json examples/study/heat/twins_heat_pair.json
       - name: Replay negative examples and check exit codes
         shell: bash
         run: |
