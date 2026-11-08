@@ -32,3 +32,20 @@ This runs every cell except the Colab dependency installation cell, which is
 explicitly marked as skipped in its output. It writes fresh JSON and a PNG
 under `pinn_twin_evidence/` in the working directory. The test suite executes
 the actual data-generation and proof cells without requiring Torch.
+
+## ODE discovery loop
+
+Open [ode_discovery.ipynb](ode_discovery.ipynb) in Colab and run all cells.
+It installs `twindex[general,report]==0.6.0`, generates explicitly synthetic PK
+observations, searches for twins, independently replays the certificate, and
+ranks measurements within both proved horizons. It needs no local template
+files. The future datum bound is epsilon; scores are heuristic and exact
+separation concerns these two fixed twins only. No ODE global upper bound or
+uniqueness is claimed. The editable repository templates and newer design
+wrapper are documented in `docs/applicability.md`.
+
+The recorded local run found a freshly VALID PK pair with
+`L = 162728408397/1000000000000` for k10. The pip installation and Colab image
+display were skipped locally; all numerical and proof cells were executed.
+Saved JSON is in `ode_discovery_evidence/`; replay independently with
+`twindex check notebooks/ode_discovery_evidence/certificate.json`.

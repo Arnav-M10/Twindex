@@ -140,3 +140,34 @@ def test_exact_seed_survives_numerical_audit_failure(monkeypatch):
     assert r.status == 'witness_only' and r.lower is None
     assert r.report.verdict is Verdict.VALID
     assert r.numerical_audit is None
+
+
+def test_per_row_noise_workflow_csv_report(tmp_path):
+    path = tmp_path / 'noise.csv'
+    path.write_text('t,observable,y,noise\n0,u,0,0.02\n1,u,1,0.2\n')
+    measurements, noise = read_ode_data(path, with_noise=True)
+    assert noise == (Q(1, 50), Q(1, 5))
+    with pytest.raises(ValueError, match='with_noise'):
+        read_ode_data(path)
+    r = identify_ode(ODEModel(['u'], ['a'], ['a'], ['0']), measurements,
+                     '1/1000', [(1, 1)], noise=noise, output=tmp_path / 'out',
+                     starts=1, max_iter=2, fit_options=FAST)
+    assert r.report.verdict is Verdict.VALID
+    assert r.certificate['problem']['noise'] == ['1/50', '1/5']
+    assert r.numerical_audit.problem['epsilon'] == [0.02, 0.2]
+    assert 'Per-measurement overrides' in r.paths['report'].read_text()
+    for bound in ('0', '-1', '', 'NaN'):
+        path.write_text(f't,observable,y,noise\n1,u,1,{bound}\n')
+        with pytest.raises(ValueError):
+            read_ode_data(path, with_noise=True)
+
+
+def test_cli_accepts_noise_column(tmp_path):
+    (tmp_path / 'model.json').write_text(json.dumps(
+        ODEModel(['u'], ['a'], ['a'], ['0']).to_dict()))
+    (tmp_path / 'data.csv').write_text('t,observable,y,noise\n1,u,1.1,0.2\n')
+    assert main(['ode', str(tmp_path / 'model.json'), str(tmp_path / 'data.csv'),
+                 '--eps', '1/1000', '--box', 'a=1,1', '--target', 'a',
+                 '--output', str(tmp_path / 'out')]) == 0
+    cert = json.loads((tmp_path / 'out/certificate.json').read_text())
+    assert cert['problem']['noise'] == ['1/5']

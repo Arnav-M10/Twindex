@@ -33,7 +33,8 @@ def observable_error(model, candidate, name, t, report):
     return weight * bound
 
 
-def rank_measurement_times(problem, pair, candidate_times, *, observables=None, depth=6):
+def rank_measurement_times(problem, pair, candidate_times, *, observables=None, depth=6,
+                           future_noise=None):
     """Rank (time, observable) by polynomial separation / epsilon, highest first.
 
     ``pair`` is two ``(theta, ODECandidate)`` witnesses; fresh replay must be VALID.
@@ -41,7 +42,8 @@ def rank_measurement_times(problem, pair, candidate_times, *, observables=None, 
     every model observable. Returned scores/differences/error bounds are Fractions.
     ``separates_twins`` proves only: every future datum with this same absolute
     noise bound is incompatible with at least one of these two fixed parameters.
-    It uses the strict inequality difference > 2*epsilon + error1 + error2.
+    The future bound defaults to epsilon, independently of historical noise.
+    It uses difference > 2*future_noise + error1 + error2 (strict).
     """
     if not isinstance(pair, (tuple, list)) or len(pair) != 2:
         raise ValueError('pair must contain two witnesses')
@@ -51,6 +53,9 @@ def rank_measurement_times(problem, pair, candidate_times, *, observables=None, 
     names = [n for n, _ in problem.model.observables] if observables is None else list(observables)
     for name in names:
         problem.model.observable(name)
+    noise = problem.epsilon if future_noise is None else parse_rational(future_noise)
+    if noise <= 0:
+        raise ValueError("future_noise must be positive")
     rows = []
     for t in candidate_times:
         t = parse_rational(t)
@@ -61,7 +66,7 @@ def rank_measurement_times(problem, pair, candidate_times, *, observables=None, 
             errors = [observable_error(problem.model, c, name, t, r)
                       for (_, c), r in zip(pair, replay.details['witnesses'], strict=True)]
             diff = abs(values[0] - values[1])
-            rows.append({'time': t, 'observable': name, 'score': diff / problem.epsilon,
+            rows.append({'time': t, 'observable': name, 'score': diff / noise,
                          'difference': diff, 'error_bounds': tuple(errors),
-                         'separates_twins': diff > 2 * problem.epsilon + sum(errors)})
+                         'separates_twins': diff > 2 * noise + sum(errors)})
     return sorted(rows, key=lambda r: r['score'], reverse=True)
