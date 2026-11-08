@@ -126,13 +126,19 @@ def test_direct_problem_sensor_domain(sensor):
 def test_doc_example_and_checked_in_replay():
     import re
 
-    code = re.search(r'```python\n(.*?)```', (ROOT / 'docs/time-dependent.md').read_text(), re.S)[1]
+    code = re.search(r'```python\n(.*?)```', (ROOT / 'docs/time-dependent.md').read_text(encoding='utf-8'), re.S)[1]
     ns = {}
     exec(compile(code, 'docs/time-dependent.md', 'exec'), ns)
     assert ns['report'].verdict is Verdict.VALID
     path = ROOT / 'examples/study/heat/twins_heat_pair.json'
     saved = read_certificate_json(path)
-    assert saved == ns['certificate']
+    # The solver is floating point (BLAS-dependent), so a fresh run need not be
+    # byte-identical to the saved artifact; both must replay VALID on their own.
+    fresh = ns['certificate']
+    for key in ('model', 'sensors', 'epsilon', 'box'):
+        assert saved['problem'][key] == fresh['problem'][key]
+    assert saved['claim'] == fresh['claim']
+    assert check_certificate(ns['certificate']).verdict is Verdict.VALID
     assert check_certificate(saved).verdict is Verdict.VALID
 
 

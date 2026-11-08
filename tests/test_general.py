@@ -60,7 +60,8 @@ def test_full_local_rank_does_not_conceal_disconnected_twins():
         return np.array([t[0] ** 2])
     report = audit_model(forward, [1], [[-2, 2]], 0.02, estimate=[1], starts=6, seed=4)
     assert report.local["rank"] == 1
-    assert report.parameters[0]["observed_gap"] > 2
+    # the compatible set is two disjoint arcs near -1 and +1, so the gap is about 2
+    assert report.parameters[0]["observed_gap"] >= 1.9
     assert "identifiable" not in report.parameters[0]["status"]
     assert_endpoints(report, forward)
 
