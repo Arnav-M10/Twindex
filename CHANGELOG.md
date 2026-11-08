@@ -13,6 +13,14 @@ All notable changes to this project are documented here. The format follows
   solutions. Around `θ̄ = 500` this is about 15× faster than affine families at
   the same box size. Available as box `corners` and paving-leaf `corners`.
 - `poly.nonneg_status`: exact tri-state test of `p ≥ 0` on `[0, 1]`.
+- **Monotone SIVIA** (`mode="auto"|"monotone"|"affine"|"plain"`, boundary
+  priority, exact corner caching). It gives the first informative full-prior
+  enclosure: `85.588919 ≤ D(θ₀) ≤ 718.75` (17 sensors, `ε = 10⁻⁵`, prior
+  `[0,1000]⁴`).
+- **Certified identifiability phase diagram** over coefficient degree, sensors
+  and noise (80 cells). A constant coefficient is certified identifiable with
+  nearly matching two-sided bounds.
+- Paper draft (`paper/`), compiled with tectonic.
 
 ## [0.2.1] - 2026-11-07
 

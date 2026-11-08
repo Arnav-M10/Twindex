@@ -52,7 +52,11 @@ The checker is a small standard-library Python program that rejects floating
 point at every entry point. In experiments, a trained PINN reports a plausible
 coefficient from five noisy sensors, while Twindex certifies that two
 coefficients differing by the full prior width fit the same data, so no
-estimator can have worst-case error below half that width.
+estimator can have worst-case error below half that width. With monotone boxes,
+we obtain the first certified two-sided enclosure on the full prior,
+$85.6\le D\le718.75$, and a certified identifiability phase diagram showing a
+transition from identifiable (constant coefficient) to strongly ambiguous
+(cubic coefficient).
 \end{abstract}
 
 \section{Introduction}
@@ -300,12 +304,44 @@ $\theta_0=1000$ on the same data. The PINN is not shown to be wrong. It is
 shown to be \emph{unverifiable}: no method can certify $\theta_0$ more
 precisely than $\pm500$ from these measurements.
 
-\paragraph{Pavings and upper bounds.} With affine families, full-prior pavings
-at $M=17$, $\varepsilon=10^{-5}$ prove 64\% of the prior incompatible at 1024
-leaves. The compatible set is too thin for axis-aligned boxes, however, and
-$U$ stays at the prior width.
-\todo{monotone two-corner pavings: report leaves, time, and $L\le D\le U$}
-\todo{identifiability phase diagram over coefficient degree $d=0,\dots,3$}
+\paragraph{Two-sided bounds on the full prior.} With affine families,
+full-prior pavings at $M=17$, $\varepsilon=10^{-5}$ prove 64\% of the prior
+incompatible at 1024 leaves. The compatible set is too thin for axis-aligned
+boxes, however, and $U$ stays at the prior width. Monotone two-corner boxes
+(\cref{cor:corners}) change this. A 10{,}000-leaf paving that refines boxes
+touching the extremes of the target first proves 9{,}401 leaves incompatible
+and leaves 599 unresolved. Together with a certified twin pair on the same
+problem, this gives
+\[
+  85.588919 \;\le\; D_0(y) \;\le\; 718.75
+\]
+on the full prior $[0,1000]^4$. To our knowledge, this is the first certified
+two-sided enclosure of the diameter in this setting. Generation took 267\,s;
+an independent exact replay of the paving took 120\,s on a laptop. Width-first
+refinement at the same budget leaves $U=1000$, so the ordering matters.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{phase_diagram.png}
+\caption{Certified identifiability phase diagram: bounds on the $\theta_0$
+diameter against noise, for coefficient degree $d=0,\dots,3$ and four sensor
+counts (prior width $1000$). Solid lines: certified lower bounds (best of three
+deterministic search starts). Dashed: certified upper bounds from full-prior
+pavings, shown for $d=0$, where they nearly coincide with the lower bounds.}
+\label{fig:phase}
+\end{figure}
+
+\paragraph{An identifiability phase diagram.} \Cref{fig:phase} covers
+$4\times4\times5=80$ cells ($d\in\{0,1,2,3\}$, $M\in\{3,5,9,17\}$,
+$\varepsilon\in\{10^{-2},\dots,10^{-6}\}$), computed in about three minutes.
+For a constant coefficient ($d=0$) the parameter is certified
+\emph{identifiable}: full-prior pavings give $0.055272\le D\le0.076294$ at
+$\varepsilon=10^{-6}$, and both bounds scale linearly with $\varepsilon$. Each
+additional degree of freedom in the coefficient raises the certified ambiguity
+by orders of magnitude. For $d=3$ with three sensors, twins remain at least
+$715$ apart even at $\varepsilon=10^{-6}$. The method therefore certifies both
+regimes: identifiability, with matching two-sided bounds, and
+non-identifiability, with twins.
 
 \section{Limitations}
 The method applies to one-dimensional, steady problems with $q\ge0$ and a
