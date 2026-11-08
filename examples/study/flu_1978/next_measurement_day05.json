@@ -1,0 +1,180 @@
+{
+ "days_of_data": 5,
+ "r0_twins": [
+  2.51578532,
+  20.0
+ ],
+ "rows": [
+  {
+   "day": 5,
+   "date": "27 Jan",
+   "twin_counts": [
+    117.19149189495329,
+    465.4168704747302
+   ],
+   "proved_errors_boys": [
+    0.0024204187381518002,
+    1.2040154274079585e-05
+   ],
+   "assumed_noise_boys": 69.720569,
+   "separates": true,
+   "real_count": 298,
+   "twins_after_real_count": [
+    "INVALID",
+    "INVALID"
+   ]
+  },
+  {
+   "day": 6,
+   "date": "28 Jan",
+   "twin_counts": [
+    50.08451397114494,
+    592.8873899133031
+   ],
+   "proved_errors_boys": [
+    0.0030179810061751926,
+    6.658553892761931e-05
+   ],
+   "assumed_noise_boys": 78.04784,
+   "separates": true,
+   "real_count": 258,
+   "twins_after_real_count": [
+    "INVALID",
+    "INVALID"
+   ]
+  },
+  {
+   "day": 7,
+   "date": "29 Jan",
+   "twin_counts": [
+    18.91150740071172,
+    608.2989113634665
+   ],
+   "proved_errors_boys": [
+    0.004085834753928579,
+    0.0002982781561814193
+   ],
+   "assumed_noise_boys": 78.991151,
+   "separates": true,
+   "real_count": 233,
+   "twins_after_real_count": [
+    "INVALID",
+    "INVALID"
+   ]
+  },
+  {
+   "day": 8,
+   "date": "30 Jan",
+   "twin_counts": [
+    6.864294849013944,
+    581.4800300754573
+   ],
+   "proved_errors_boys": [
+    0.005804650577349819,
+    0.001158855704588252
+   ],
+   "assumed_noise_boys": 77.341694,
+   "separates": true,
+   "real_count": 189,
+   "twins_after_real_count": [
+    "INVALID",
+    "INVALID"
+   ]
+  },
+  {
+   "day": 9,
+   "date": "31 Jan",
+   "twin_counts": [
+    2.458267816813189,
+    544.351551510202
+   ],
+   "proved_errors_boys": [
+    0.008410302918006301,
+    0.003988897145357648
+   ],
+   "assumed_noise_boys": 74.994029,
+   "separates": true,
+   "real_count": 128,
+   "twins_after_real_count": [
+    "INVALID",
+    "INVALID"
+   ]
+  },
+  {
+   "day": 10,
+   "date": "1 Feb",
+   "twin_counts": [
+    0.8762355075447359,
+    506.3691272945553
+   ],
+   "proved_errors_boys": [
+    0.012275096236086944,
+    0.012294688727652686
+   ],
+   "assumed_noise_boys": 72.507944,
+   "separates": true,
+   "real_count": 68,
+   "twins_after_real_count": [
+    "INVALID",
+    "INVALID"
+   ]
+  },
+  {
+   "day": 11,
+   "date": "2 Feb",
+   "twin_counts": [
+    0.3118106093014874,
+    470.06781339120147
+   ],
+   "proved_errors_boys": [
+    0.017963291361984556,
+    0.034283961109583476
+   ],
+   "assumed_noise_boys": 70.043144,
+   "separates": true,
+   "real_count": 29,
+   "twins_after_real_count": [
+    "INVALID",
+    "INVALID"
+   ]
+  },
+  {
+   "day": 12,
+   "date": "3 Feb",
+   "twin_counts": [
+    0.11089319867215086,
+    436.05564212052656
+   ],
+   "proved_errors_boys": [
+    0.026312205469517964,
+    0.0873036468118846
+   ],
+   "assumed_noise_boys": 67.645838,
+   "separates": true,
+   "real_count": 14,
+   "twins_after_real_count": [
+    "VALID",
+    "INVALID"
+   ]
+  },
+  {
+   "day": 13,
+   "date": "4 Feb",
+   "twin_counts": [
+    0.039430109233652644,
+    404.39579800309986
+   ],
+   "proved_errors_boys": [
+    0.038554472024809,
+    0.2047270312869189
+   ],
+   "assumed_noise_boys": 65.328785,
+   "separates": true,
+   "real_count": 4,
+   "twins_after_real_count": [
+    "VALID",
+    "INVALID"
+   ]
+  }
+ ]
+}

@@ -339,6 +339,18 @@ def _segment_bounds(f: tuple[MPoly, ...], jac: list[list[MPoly]], b0: Fraction, 
     return rho, mu
 
 
+_ROUND_BITS = 96
+
+
+def _up(q: Fraction) -> Fraction:
+    """Round an upper bound UP to a multiple of 2**-96 (sound: bounds only get weaker).
+
+    Keeps exact bounds short across many segments, so certificates stay fast to check.
+    """
+    scale = 1 << _ROUND_BITS
+    return Fraction(-((-q.numerator * scale) // q.denominator), scale)
+
+
 def _propagate(e0: Fraction, rho: Fraction, mu: Fraction, s: Fraction) -> Fraction:
     """Rational upper bound on E e^{mu s} + rho (e^{mu s}-1)/mu; needs max(mu,0) s < 1."""
     mup = max(mu, Fraction(0))
@@ -372,12 +384,14 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
     seg_rows: list[dict[str, str]] = []
     starts: list[Fraction] = []
     params: list[tuple[Fraction, Fraction]] = []
-    e = max(abs(cand.pieces[0][i](0) - u0[i]) / w[i] for i in range(n))
+    e = _up(max(abs(cand.pieces[0][i](0) - u0[i]) / w[i] for i in range(n)))
     for k, ps in enumerate(cand.pieces):
         if k:
-            e += max(abs(ps[i](0) - cand.pieces[k - 1][i](1)) / w[i] for i in range(n))
+            e = _up(e + max(abs(ps[i](0) - cand.pieces[k - 1][i](1)) / w[i]
+                            for i in range(n)))
         b0, h = cand.breaks[k], cand.breaks[k + 1] - cand.breaks[k]
         rho, mu = _segment_bounds(f, jac, b0, h, ps, delta, w, depth)
+        rho, mu = _up(rho), _up(mu)
         row = {"start": _fmt(b0), "end": _fmt(b0 + h), "rho": _fmt(rho), "mu": _fmt(mu),
                "entry_error": _fmt(e)}
         seg_rows.append(row)
@@ -393,7 +407,7 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
                           {"segments": seg_rows, "delta": _fmt(delta)})
         starts.append(e)
         params.append((rho, mu))
-        e = _propagate(e, rho, mu, h)
+        e = _up(_propagate(e, rho, mu, h))
     all_inside, outside, rows = True, [], []
     for idx, (t, name, y) in enumerate(problem.measurements):
         k = _segment(cand.breaks, t)
