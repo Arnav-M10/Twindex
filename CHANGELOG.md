@@ -17,6 +17,12 @@ All notable changes to this project are documented here. The format follows
   `10.16 ≤ D ≤ 34.97` for `d = 3` and `2.63 ≤ D ≤ 3.01` for `d = 2` at
   `ε = 10⁻⁶` with 17 sensors.
 
+- Final oriented phase round (Codex): 11 more tightened upper bounds (for example
+  `d = 2`, `M = 3`, `ε = 10⁻⁶`: `2.908 ≤ D ≤ 3.349`), plus honest
+  non-improvements at `ε = 10⁻⁴` for `d = 3`. Certified finding: for a constant
+  coefficient at large noise the linearised analysis *underestimates* the
+  ambiguity (`646.36 ≤ D ≤ 646.38` vs `D_lin = 614.15`).
+
 ### Added (two dimensions)
 - **2-D certified checks** on the unit square (THEORY Theorem 9):
   `twindex.elliptic2d` (`Model2`, `Problem2`, `check_witness2`, `check_pair2`,
