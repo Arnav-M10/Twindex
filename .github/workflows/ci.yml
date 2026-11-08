@@ -38,3 +38,29 @@ jobs:
           twindex check examples/inconclusive.json
           inconclusive=$?
           test "$invalid" -eq 1 && test "$inconclusive" -eq 2
+
+  demo:
+    name: Built demo / Pyodide replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: python -m pip install 'setuptools>=77' wheel -e '.[general,docs]'
+      - name: Build the demo using the current source wheel
+        run: python scripts/build_demo.py
+      - run: mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: '1'
+      - run: npm install --prefix "$RUNNER_TEMP/demo-runtime" --no-audit --no-fund pyodide@0.26.4
+      - name: Test worker failure recovery
+        run: node --test scripts/test_demo_worker.mjs
+      - name: Replay every shipped demo certificate in WebAssembly
+        run: node scripts/verify_demo.mjs site/demo
+        env:
+          PYODIDE_MODULE: ${{ runner.temp }}/demo-runtime/node_modules/pyodide/pyodide.mjs

@@ -77,3 +77,19 @@ not set future noise: pass `future_noise` explicitly, or epsilon is used.
 A timeout, failed search or INCONCLUSIVE replay proves no global exclusion.
 
 The editable Colab walkthrough is `notebooks/ode_discovery.ipynb` in the repository.
+
+## Try the browser demo
+
+[Replay the real-data discovery loop](demo/index.html) locally in your browser.
+The 1978 flu example treats bed confinement as SIR prevalence and states its
+discrepancy allowance explicitly. Each slider position proves that two named
+parameter vectors fit a prefix; it gives no global R₀ interval. The later-day
+separation calculation and the hindsight incompatibility checks use separately
+stated future and historical allowances. This is a retrospective demonstration.
+
+Start from `sir.json` to edit epidemic dynamics, or `pk2.json` for the
+two-compartment model shown in the demo gallery. `enzyme.json` illustrates
+another polynomial mass-action model to explore in the notebook. Generate a
+certificate with the template workflow above, then drop it into the demo for
+fresh exact replay. The browser verifies certificates; searching for twins
+runs in Python. Saved verdicts and fresh browser verdicts have separate labels.

@@ -11,6 +11,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -122,11 +123,16 @@ def main():
     for name in certs:
         shutil.copy(FLU / name, DEMO / "certs" / name)
     gal = gallery(certs)
-    for old in (DEMO / "wheels").glob("*.whl"):
-        old.unlink()
-    subprocess.run([sys.executable, "-m", "pip", "wheel", "-q", "--no-deps", str(ROOT), "-w",
-                    str(DEMO / "wheels")], check=True)
-    wheel = next((DEMO / "wheels").glob("twindex-*.whl")).name
+    # Build before replacing the shipped wheel, so a failed build preserves it.
+    # Use the installed build backend; the demo does not need a network build env.
+    with tempfile.TemporaryDirectory() as temp:
+        subprocess.run([sys.executable, "-m", "pip", "wheel", "-q", "--no-deps",
+                        "--no-build-isolation", str(ROOT), "-w", temp], check=True)
+        built = next(Path(temp).glob("twindex-*.whl"))
+        wheel = built.name
+        for old in (DEMO / "wheels").glob("*.whl"):
+            old.unlink()
+        shutil.copy(built, DEMO / "wheels" / wheel)
     data = {"wheel": wheel, "pyodide": "0.26.4", "flu": flu, "gallery": gal}
     (DEMO / "demo-data.json").write_text(json.dumps(data, separators=(",", ":")),
                                          encoding="utf-8")
