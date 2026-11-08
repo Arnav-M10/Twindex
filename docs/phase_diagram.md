@@ -1,0 +1,127 @@
+# Coefficient complexity, sensors and noise
+
+This experiment compares coefficient degrees 0–3 for
+`−u″ + q(x; θ) u³ = 1`, with zero boundary values, the **full prior**
+`[0,1000]^(d+1)`, and target `θ₀`. Data are generated at `θ = 500·1` and
+rounded to twelve decimal places. The generating parameter is certified against
+those rounded data before searching. Sensors are uniformly spaced in `(0,1)`.
+
+![Certified diameter bounds across coefficient degrees, sensors and noise](assets/phase_diagram.png)
+
+All 80 cells were completed: 4 degrees × 4 sensor counts (3, 5, 9, 17) ×
+5 noise levels (`10⁻²` through `10⁻⁶`). Every saved pair and paving was replayed
+with the exact checker. Measured generation and replay time was about 195 seconds
+on the development machine; this is a timing observation, not a portable bound.
+
+## Results at 17 sensors
+
+The entries below are certified **lower bounds** on the target diameter, with
+six decimal places retained exactly. Degree-zero upper bounds follow separately.
+
+| Degree | ε = 10⁻² | ε = 10⁻³ | ε = 10⁻⁴ | ε = 10⁻⁵ | ε = 10⁻⁶ |
+|---|---:|---:|---:|---:|---:|
+| 0 | 576.108163 | 55.296296 | 5.527362 | 0.552732 | 0.055272 |
+| 1 | 1000 | 458.982538 | 45.769866 | 4.576858 | 0.457686 |
+| 2 | 1000 | 1000 | 239.822415 | 23.980313 | 2.398029 |
+| 3 | 1000 | 1000 | 761.827345 | 85.588919 | 8.558871 |
+
+For degree zero, full-prior affine SIVIA proves upper bounds
+`5295125/8192`, `1006875/16384`, `50375/8192`, `5125/8192`, and `625/8192`,
+respectively. Thus at `ε = 10⁻⁶`, the diameter lies between **0.055272** and
+**0.076294** (upper rounded outward). The same degree-zero bounds occur at all
+four sensor counts: each layout includes the central sensor, which dominates
+this scalar experiment. This supplies a quantitative recoverability baseline
+under the constant-coefficient model.
+
+At degree three and the same 17 sensors and noise, the certified diameter is
+at least **8.558871**. At noise `10⁻³` or larger, degrees two and three already
+admit pairs spanning the full prior width, so the diameter is exactly 1000.
+At only 3 sensors, the cubic model still has certified diameter at least
+**715.244548** at noise `10⁻⁶`. This is a finite-noise result, not an exact-data
+nonuniqueness theorem. Smaller lower bounds found with more sensors do not
+prove identifiability. For degrees 1–3, the recorded upper bound is only the prior
+width 1000; no tighter outer enclosure was computed in this sweep.
+
+## Reproduce and interpret
+
+```bash
+PYTHONPATH=. python studies/phase_diagram.py
+MPLCONFIGDIR=/tmp/twindex-mpl PYTHONPATH=. python studies/phase_figure.py
+```
+
+The search uses three deterministic starts per cell: the generating parameter
+and two pseudorandom perturbations (seed `20261107 + degree`). Of 240 attempted
+starts, 180 produced certified pairs. Rejected starts include numerical
+infeasibility and failure to certify the endpoints; `certified_starts` records
+successes rather than treating a failed search as evidence. The largest
+exact-certified gap is retained. Every endpoint also meets `ρ/8 ≤ ε/10`.
+The local search has no global optimality guarantee.
+
+The solver order is 24, the exact replay depth is 4, and degree-zero pavings
+use at most 128 leaves with minimum split width `1/100`. The plain/affine
+checker retains every undecided leaf in the outer enclosure. No local prior
+restriction is used. The runner checkpoints `summary.csv` after each cell and
+stops between cells after a default 28-minute budget; a partial run is not the
+complete grid.
+
+Exact CSV values and all 100 certificates are in `studies/results/phase/`.
+Six representative certificates are copied to `examples/study/phase/` and
+replayed in CI, including both degree-zero noise extremes and the corresponding
+cubic pairs at 17 sensors. The figure shows pair lower bounds for all degrees
+and computed upper bounds only for degree zero; its dotted line is the prior
+width.
+
+## Monotone full-prior follow-up
+
+The monotone theorem encloses each box using its lower and upper corner
+solutions. `sivia(..., mode="monotone")` caches candidates by their exact corner
+parameter vector and shares identical polynomials in the certificate table.
+`mode="auto"` selects this method when the source and boundary hypotheses are
+proved, falling back to affine bounds otherwise. Explicit monotone mode raises
+an error when its hypotheses are not proved. Candidate errors retain unresolved
+boxes. A numerical screen can skip expensive work, but every inside or outside
+label still requires a `VALID` exact check, and the final paving is replayed.
+
+With degree three, 17 sensors, and the full prior `[0,1000]^4`, the first runs
+(n = 16, depth = 4) gave:
+
+| ε | Leaf budget | Outside | Unresolved | Certified upper |
+|---|---:|---:|---:|---:|
+| 10⁻⁴ | 1024 | 461 | 563 | 1000 |
+| 10⁻⁵ | 1024 | 497 | 527 | 1000 |
+| 10⁻⁶ | 1024 | 504 | 520 | 1000 |
+| 10⁻⁵ | 10000 (width priority) | 5606 | 4394 | 1000 |
+| 10⁻⁵ | 10000 (boundary priority) | 9401 | 599 | 718.75 |
+
+There were no inside leaves. The strong lower bounds in the previous table
+come from separate pair certificates for the identical problem instances.
+The boundary-priority run proves the first tighter cubic full-prior upper bound:
+**`85.588919 ≤ D ≤ 718.75`** at 17 sensors and `ε = 10⁻⁵`.
+The lower and upper certificates contain exactly identical `Problem` objects;
+no local-prior restriction or change to the measured data is involved.
+
+At 10,000 leaves, width-priority generation took about 166 seconds (including
+its internal exact replay); an additional independent replay took about
+69 seconds. Boundary priority took about 267 seconds for generation and
+119 seconds for independent replay. Thus the tighter upper bound is achieved
+by changing the allocation of subdivisions, at a higher verification cost.
+The upper bound still exceeds the certified pair gap substantially. No claim
+of a tight diameter, global search optimality, or exact-data identifiability
+follows.
+
+Reproduce the small runs and the larger width-priority run with:
+
+```bash
+PYTHONPATH=. python studies/monotone_sweep.py --budgets 1024
+PYTHONPATH=. python studies/monotone_sweep.py --budgets 10000 --noise 1/100000 \
+  --output studies/results/monotone/large
+PYTHONPATH=. python studies/monotone_sweep.py --budgets 10000 --noise 1/100000 \
+  --priority boundary --output studies/results/monotone/boundary
+```
+
+The large certificates are repository artifacts under `studies/results/monotone/`,
+excluded from the sdist and routine CI replay. The `--priority boundary` variant
+processes boxes nearest the prior's target endpoints first; the default
+`--priority width` processes the widest target projections first. Both retain
+complete coverage and recheck every labelled leaf. Neither guarantees that a
+fixed budget will find tight diameter bounds.

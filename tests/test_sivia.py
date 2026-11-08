@@ -68,7 +68,7 @@ def test_numerical_generation_and_cli(tmp_path, capsys):
 def test_local_theta500_box():
     from twindex.search import make_problem
     p = make_problem([500] * 4, ["1/2"], "1/1000", [[499, 501]] * 4, n=24)
-    cert = sivia(p, max_leaves=1, n=24)
+    cert = sivia(p, max_leaves=1, n=24, mode="affine")
     assert Fraction(cert["claim"]["lower"]) == 2
     assert check_certificate(cert).verdict is Verdict.VALID
 
@@ -87,7 +87,7 @@ def test_affine_enlarges_certified_box_and_serializes_sensitivities():
     from twindex.search import make_problem
     p = make_problem([500] * 4, ["1/2"], "1/1000", [[475, 525]] * 4, n=24)
     plain = sivia(p, max_leaves=1, n=24, affine=False)
-    cert = sivia(p, max_leaves=1, n=24)
+    cert = sivia(p, max_leaves=1, n=24, mode="affine")
     assert plain["paving"] == {"status": "unresolved"}
     assert cert["paving"]["status"] == "inside"
     assert len(cert["paving"]["s"]) == 4
@@ -106,7 +106,7 @@ def test_affine_probe_failure_and_expansion_failure_fall_back(monkeypatch):
             raise RuntimeError("probe failed")
         return Poly()
 
-    cert = sivia(problem(), max_leaves=1, candidate_factory=factory)
+    cert = sivia(problem(), max_leaves=1, candidate_factory=factory, mode="affine")
     assert len(calls) == 2
     assert cert["paving"] == {"status": "unresolved"}
 
@@ -114,7 +114,7 @@ def test_affine_probe_failure_and_expansion_failure_fall_back(monkeypatch):
         raise ExpansionTooLarge("test resource limit")
 
     monkeypatch.setattr(checker, "affine_residual_bound", limited)
-    cert = sivia(problem(), max_leaves=1, candidate_factory=lambda c: Poly())
+    cert = sivia(problem(), max_leaves=1, candidate_factory=lambda c: Poly(), mode="affine")
     assert cert["paving"] == {"status": "unresolved"}
     assert check_certificate(cert).verdict is Verdict.VALID
 
@@ -128,7 +128,7 @@ def test_affine_probes_stay_in_prior_and_fixed_axes_are_zero():
         centers.append(c)
         return Poly()
 
-    cert = sivia(p, max_leaves=1, candidate_factory=factory)
+    cert = sivia(p, max_leaves=1, candidate_factory=factory, mode="affine")
     assert len(centers) == 3  # centre and two probes on the sole free axis
     assert all(c[1:] == (500, 500, 500) for c in centers)
     assert cert["paving"] == {"status": "unresolved"}
@@ -142,7 +142,7 @@ def test_affine_outside_leaf_replays_and_invalid_candidates_never_exclude():
     p = make_problem([500] * 4, ["1/2"], "1/1000", [[475, 525]] * 4, n=24)
     p = replace(p, data=(p.data[0] + Fraction(1, 500),))
     assert sivia(p, max_leaves=1, n=24, affine=False)["paving"] == {"status": "unresolved"}
-    cert = sivia(p, max_leaves=1, n=24)
+    cert = sivia(p, max_leaves=1, n=24, mode="affine")
     assert cert["paving"]["status"] == "outside"
     assert len(cert["paving"]["s"]) == 4
     assert cert["claim"] == {"upper": "0"}
@@ -162,7 +162,7 @@ def test_affine_sensor_prefilter_only_retains_unresolved_boxes(monkeypatch):
         return original(*args, **kwargs)
 
     monkeypatch.setattr(checker, "check_box", forbid_expansion)
-    cert = sivia(p, max_leaves=1, candidate_factory=lambda c: P.scale(c[0]))
+    cert = sivia(p, max_leaves=1, candidate_factory=lambda c: P.scale(c[0]), mode="affine")
     assert cert["paving"] == {"status": "unresolved"}
     assert check_certificate(cert).verdict is Verdict.VALID
 
