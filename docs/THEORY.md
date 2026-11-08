@@ -383,9 +383,10 @@ vanishes or is nonnegative on `∂Ω`, so each bound holds separately. The resid
 bound is certified by the tensor-product Bernstein enclosure (`twindex/poly2.py`),
 whose Facts A–C hold coordinatewise. *Corner compatibility:* a
 polynomial vanishing on `∂Ω` has `Δp = 0` at the corners, so its residual there is
-`−g(corner)`. Polynomial candidates are therefore useful only when `g` vanishes at
-the corners. Otherwise the solution itself is not `C²` up to the corners, and
-`ρ ≥ |g(corner)|`. "`p` vanishes on `∂Ω`" is checked exactly on
+`−g(corner)`. If `g` is nonzero at a corner, the solution is not `C²` up to that
+corner and `ρ ≥ |g(corner)|`. This floor can block certification at small `ε`,
+though a large enough `ε` can still close. For small residuals, use sources that
+vanish at the corners. "`p` vanishes on `∂Ω`" is checked exactly on
 the coefficient grid: the first row and column vanish, and the row and column
 sums vanish.
 
