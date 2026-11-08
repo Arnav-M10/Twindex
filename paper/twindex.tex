@@ -409,6 +409,38 @@ $d$ & $M$ & $\varepsilon$ & certified $L$ & certified $U$ & $D_{\mathrm{lin}}$\\
 \end{tabular}
 \end{table}
 
+\paragraph{Certified sensor design.} Two-sided bounds can rank experimental
+designs with a proof. For the cubic model at $\bar\theta=500\cdot\mathbf 1$ on
+the full prior, we compare nine equispaced sensors with nine sensors clustered
+around the centre of the domain. Each layout yields its own synthetic data set
+at the same generator, noise bound and prior. Pair and paving certificates
+for each layout use identical problems and give:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+layout & $\varepsilon=10^{-4}$ & $\varepsilon=10^{-5}$\\
+\midrule
+centre-clustered & $D=1000$ & $883.67\le D\le1000$\\
+equispaced & $819.82\le D\le937.5$ & $109.51\le D\le718.75$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At both noise levels the certified intervals are disjoint: the equispaced
+layout provably admits a smaller $\theta_0$-diameter than the clustered one.
+(A layout clustered near the boundary gives overlapping intervals, so we make
+no claim about it.) A statement of this kind needs a certified \emph{upper}
+bound for one design and a certified \emph{lower} bound for the other. Neither
+point estimates nor a local analysis supply both.
+
+\paragraph{Intermediate degrees.} For a linear coefficient ($d=1$, 17 sensors)
+a 1024-leaf monotone paving alone certifies
+$54.2907\le D\le54.5960$ at $\varepsilon=10^{-4}$ (40 inside leaves) and
+$5.3253\le D\le5.5695$ at $\varepsilon=10^{-5}$: the diameter is pinned to
+within 0.6\% and 4.6\%. For $d=2$ the bounds are $263.06\le D\le500$ and
+$26.30\le D\le218.75$. For off-centre generators the lower bounds remain
+large (about $700$ at $10^{-4}$ and $100$ at $10^{-5}$), but at 1024 leaves the
+upper bounds stay at the prior width.
+
 \paragraph{Ablation of the box certificates.} \Cref{tab:ablation} decides the
 same boxes $\bar\theta\pm h\mathbf 1$ with all three certificates on the
 five-sensor, $\varepsilon=10^{-3}$ problem of \cref{fig:hero}. The enclosure
