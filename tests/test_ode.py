@@ -252,7 +252,7 @@ def _load_sir():
     import json
     from pathlib import Path
 
-    path = Path(__file__).resolve().parents[1] / "examples/study/ode/sir_early_pair.json"
+    path = Path(__file__).resolve().parents[1] / "examples/study/ode/sir_pair.json"
     return path, copy.deepcopy(json.loads(path.read_text(encoding="utf-8")))
 
 
