@@ -74,7 +74,9 @@ def audit(problem: Problem, output, *, estimate=None, n=32, rounds=3, depth=6):
         try:
             theta = (tuple(parse_rational(v) for v in attempt) if attempt is not None
                      else fit_seed(problem, n=n))
-            p = Poly(to_candidate(solve_bvp(theta, n=n, model=problem.model)))
+            p = Poly(to_candidate(
+                solve_bvp(theta, n=n, model=problem.model), boundary=problem.model.boundary
+            ))
             if check_witness(problem, theta, p, depth).verdict is Verdict.VALID:
                 seed = (theta, p)
                 break

@@ -69,12 +69,17 @@ def solve_bvp(theta, n=48, tol=1e-13, max_iter=50, *, model=V1_MODEL):
     q = _q(theta, x, model)
     g = _source(x, model)
     c = np.zeros(n + 1)
-    c[0], c[2] = 1 / 16, -1 / 16
+    alpha, beta = map(float, model.boundary)
+    # Linear boundary lift plus the Poisson solution for the midpoint source.
+    midpoint_source = float(_source(np.array(0.5), model))
+    c[0] = (alpha + beta) / 2 + midpoint_source / 16
+    c[1] = (beta - alpha) / 2
+    c[2] = -midpoint_source / 16
 
     def equations(c):
         u = v @ c
         r = -d2 @ c + q * _f(u, model) - g
-        r[0], r[-1] = u[0], u[-1]
+        r[0], r[-1] = u[0] - beta, u[-1] - alpha
         return r
 
     for _ in range(max_iter):
