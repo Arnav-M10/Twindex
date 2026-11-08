@@ -71,12 +71,12 @@ question, *could any estimate be trusted?*, and it answers with a proof.
 Twindex complements estimators rather than replacing them: run your solver, then
 ask Twindex whether a very different answer fits the data just as well.
 
-### Two tiers: any model, and certified PDE backends
+### Two tiers: any model, and certified backends
 
 | tier | models | evidence |
 |---|---|---|
 | **Audit any model** | any Python callable: an ODE, FEM, finite differences, a surrogate | sensitivity, rank and numerical twins via [`audit_model`](docs/general.md), labeled **numerical evidence, not a proof** |
-| **Certify** | 1-D steady BVPs; 2-D elliptic on the unit square; 1-D heat equation | exact rational certificates that anyone can replay |
+| **Certify** | polynomial ODE systems (epidemics, pharmacokinetics, chemical kinetics, ecology, neuron models); 1-D steady BVPs; 2-D elliptic on the unit square; 1-D heat equation | exact rational certificates that anyone can replay |
 
 `certify_audit` connects the two tiers. It takes the twins found by a numerical
 audit, replays them against an exact problem you declare, and records separately
@@ -251,6 +251,23 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 
 ## Results
 
+### Early-epidemic data cannot determine R₀ (certified)
+
+<p align="center">
+  <img src="docs/assets/sir_twins.png" alt="Two SIR parameter sets with R0 = 2.5 and about 1.72 both fit every infection measurement within the noise bound" width="90%">
+</p>
+
+In an SIR model the infected fraction $`I`$ is observed at $`t = 0.5, 1, \dots, 4`$
+with noise $`\varepsilon = 10^{-3}`$. Twindex proves that both
+$`(\beta, \gamma) = (0.5, 0.2)`$ and $`(0.72, 0.4178)`$ fit every measurement.
+Their reproduction numbers are $`R_0 = 2.5`$ and $`\approx 1.72`$, so no method
+can recover $`R_0`$ from these data. The 9 KB certificate
+[`sir_pair.json`](examples/study/ode/sir_pair.json) replays with `twindex check`.
+The same machinery certifies pharmacokinetic, FitzHugh–Nagumo and badly
+scaled models; see the [ODE gallery](docs/ode-gallery.md).
+
+### 1-D coefficient inverse problem
+
 <p align="center">
   <img src="docs/assets/results.png" alt="Certified ambiguity of theta_0 against sensor count and noise level" width="80%">
 </p>
@@ -335,6 +352,7 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 | [Tutorial](https://arnav-m10.github.io/Twindex/tutorial/) | certify your own twins in five minutes |
 | [Audit](https://arnav-m10.github.io/Twindex/audit/) | your data, your model, a certified answer |
 | [Any model](https://arnav-m10.github.io/Twindex/general/) | numerical audits of arbitrary simulators |
+| [ODE systems](https://arnav-m10.github.io/Twindex/ode/) | certified twins for polynomial ODE models |
 | [Two dimensions](https://arnav-m10.github.io/Twindex/two-dimensions/) | certified twins for 2-D elliptic problems |
 | [Time-dependent](https://arnav-m10.github.io/Twindex/time-dependent/) | certified twins for the heat equation |
 | [Theory](docs/THEORY.md) | complete proofs of every step |
@@ -343,8 +361,8 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 
 ## Scope
 
-* Exact certificates cover 1-D steady problems, 2-D elliptic problems on the unit
-  square and the 1-D heat equation, all with a monotone nonlinearity. The barrier
+* Exact certificates cover polynomial ODE systems, 1-D steady problems, 2-D
+  elliptic problems on the unit square and the 1-D heat equation, all with a monotone nonlinearity. The barrier
   argument needs $`q \ge 0`$ and a nondecreasing $`f`$. Boxes and pavings are 1-D
   only. Other models get numerical audits, not proofs.
 * Bounded (worst-case) noise, not a statistical model. A certificate speaks
