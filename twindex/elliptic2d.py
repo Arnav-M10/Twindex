@@ -8,6 +8,12 @@ Barrier bound (THEORY Theorem 9): if p vanishes on the boundary and
 |-Laplace(p) + q f(p) - g| <= rho on the square, then for every barrier w with
 -Laplace(w) >= 1 and w >= 0 on the boundary, |u - p| <= rho w. We use the minimum
 of three such barriers, x(1-x)/2, y(1-y)/2 and (x(1-x) + y(1-y))/4, pointwise.
+
+Corner compatibility: any polynomial vanishing on the boundary has Laplace(p) = 0 at
+the four corners, so the residual there equals -g(corner). Sources with g != 0 at a
+corner therefore force rho >= |g(corner)| (the true solution is not smooth there),
+which makes certificates inconclusive. Use sources that vanish at the corners; the
+default g = 16 x(1-x) y(1-y) vanishes on the whole boundary.
 """
 
 from __future__ import annotations
@@ -40,7 +46,9 @@ class Model2:
 
     degree_x: int = 1
     degree_y: int = 1
-    source: Poly2 = field(default_factory=lambda: Poly2.const(1))
+    # Default source vanishes on the boundary: corner compatibility (see module docstring)
+    source: Poly2 = field(default_factory=lambda: (
+        (Poly2.x() - Poly2.x() ** 2) * (Poly2.y() - Poly2.y() ** 2)).scale(16))
     nonlinearity: tuple[tuple[int, Fraction], ...] = ((3, Fraction(1)),)
 
     def __post_init__(self) -> None:

@@ -381,7 +381,11 @@ The checker uses, pointwise at each sensor, the minimum of the three barriers
 `x(1−x)/2`, `y(1−y)/2` and `(x(1−x) + y(1−y))/4`. Each satisfies `−Δw = 1` and
 vanishes or is nonnegative on `∂Ω`, so each bound holds separately. The residual
 bound is certified by the tensor-product Bernstein enclosure (`twindex/poly2.py`),
-whose Facts A–C hold coordinatewise. "`p` vanishes on `∂Ω`" is checked exactly on
+whose Facts A–C hold coordinatewise. *Corner compatibility:* a
+polynomial vanishing on `∂Ω` has `Δp = 0` at the corners, so its residual there is
+`−g(corner)`. Polynomial candidates are therefore useful only when `g` vanishes at
+the corners. Otherwise the solution itself is not `C²` up to the corners, and
+`ρ ≥ |g(corner)|`. "`p` vanishes on `∂Ω`" is checked exactly on
 the coefficient grid: the first row and column vanish, and the row and column
 sums vanish.
 
