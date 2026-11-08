@@ -6,6 +6,33 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-08
+
+### Added
+- **Live browser demo** (`docs/demo/`, published at /demo/). It covers the
+  1978 boarding-school influenza outbreak, a certified twin for every prefix
+  of the data, and the discovery loop. A "check this proof" button runs the
+  exact checker in Pyodide inside a Web Worker. There is a gallery of
+  certificates and drag-and-drop verification. CI replays every shipped
+  certificate in WebAssembly against an expected-verdict manifest (Codex).
+- **Real-data study** (`studies/flu_1978.py`, `studies/flu_1978_next.py`): SIR
+  with R0 as a parameter on the BMJ 1978 counts. It uses prospective prefix
+  searches and a compatibility witness for all 14 days. From five counts it
+  certifies the separation of R0 = 2.52 and R0 = 20, and the recorded
+  27 January count proves both incompatible.
+- **Per-measurement noise bounds** for ODE problems (`ODEProblem(noise=...)`,
+  JSON `problem.noise`, a CSV `noise` column). These suit heteroscedastic data
+  such as counts.
+- ODE templates (SIR, two-compartment PK, enzyme-complex mass action) with
+  manifests, the `twindex.design.design_ode` experiment-design wrapper,
+  `notebooks/ode_discovery.ipynb`, and a field-applicability page (Codex).
+- A judge and newcomer tour (`docs/judges.md`).
+
+### Changed
+- The ODE checker rounds every per-segment upper bound up to a multiple of
+  2^-96. This is sound, and it keeps certificates with many segments short and
+  fast to check.
+
 ## [0.6.0] - 2026-11-08
 
 ### Added (ODE systems and evidence reports)
