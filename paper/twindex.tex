@@ -394,8 +394,9 @@ instead of whitened units, $U$ stays at $1000$.
 \caption{Certified identifiability phase diagram: bounds on the $\theta_0$
 diameter against noise, for coefficient degree $d=0,\dots,3$ and four sensor
 counts (prior width $1000$). Solid lines: best certified lower bounds (multi-start
-local search or LP-seeded twins, whichever is larger). Dashed: certified upper bounds from full-prior
-pavings, shown for $d=0$, where they nearly coincide with the lower bounds.}
+local search or LP-seeded twins, whichever is larger). Dashed: best certified
+upper bounds from full-prior pavings (axis-aligned, monotone or oriented). A dashed
+value at $1000$ means no informative paving was computed for that cell.}
 \label{fig:phase}
 \end{figure}
 
@@ -410,8 +411,12 @@ resolution. Across the tested degrees the certified ambiguity increases by
 orders of magnitude. For $d=3$ with three sensors, twins remain at least
 $715$ apart even at $\varepsilon=10^{-6}$. The method therefore certifies both
 regimes: small bounded-noise uncertainty, with two-sided bounds of similar
-size, and large data-compatible ambiguity, with twins. These finite-noise
-experiments do not establish structural identifiability or its failure.
+size, and large data-compatible ambiguity, with twins. Oriented pavings
+(512 leaves per cell) extend the two-sided picture to higher degrees. At
+$\varepsilon=10^{-6}$ and $17$ sensors they certify $2.63\le D\le3.01$ for $d=2$
+and $10.16\le D\le34.97$ for $d=3$, and every $d=1$ cell at $10^{-6}$ has
+$D<0.614$. These finite-noise experiments do not establish structural
+identifiability or its failure.
 
 \paragraph{A linearised baseline.} The standard cheap alternative is a local
 (Jacobian or Fisher) analysis. We linearise the forward map at $\bar\theta$ and
