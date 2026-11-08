@@ -170,6 +170,53 @@ is compatible if `max(|lo_i − y_i|, |hi_i − y_i|) + s_i ≤ ε` at every sen
 No `θ` is compatible if `lo_i − y_i > ε + s_i` or `y_i − hi_i > ε + s_i` at some
 sensor. Here `s_i = ρ_D x_i(1−x_i)/2`.
 
+### 5.1 Monotone two-corner boxes
+
+**Lemma 2 (positivity).** If `q ≥ 0`, `g ≥ 0` on `I` and `α, β ≥ 0`, then the
+solution of `(P_θ)` satisfies `u ≥ 0`.
+
+*Proof.* Write `f(u) = u φ(u)` with `φ(u) = Σ_m a_m u^{m−1}`. Every `m − 1` is
+even and every `a_m ≥ 0`, so `φ ≥ 0`, and `φ(u(x))` is continuous. Then
+`−u'' + c u = g ≥ 0` with `c = q φ(u) ≥ 0`, and `u(0) = α ≥ 0`, `u(1) = β ≥ 0`.
+Lemma 1 gives `u ≥ 0`. ∎
+
+**Theorem 6 (monotone dependence on θ).** Under the hypotheses of Lemma 2, if
+`0 ≤ θ ≤ θ'` componentwise, then `u_θ ≥ u_θ'` on `I`.
+
+*Proof.* Let `w = u_θ − u_θ'` and write `q = q(·; θ)`, `q' = q(·; θ')`.
+Subtracting the two equations,
+
+```
+−w'' + q (f(u_θ) − f(u_θ')) = (q' − q) f(u_θ').
+```
+
+By §1, `f(u_θ) − f(u_θ') = H(u_θ, u_θ') w` with `H ≥ 0`, so the left side is
+`−w'' + c w` with `c = q H ≥ 0`. On the right, `q' − q = Σ_j (θ'_j − θ_j) B_j ≥ 0`,
+and `f(u_θ') ≥ 0` because `u_θ' ≥ 0` (Lemma 2) and `f` is nondecreasing with
+`f(0) = 0`. Since `w(0) = w(1) = 0`, Lemma 1 gives `w ≥ 0`. ∎
+
+**Corollary 7 (two-corner box).** Let `B = Π_j [lo_j, hi_j] ⊆ [0, ∞)^{d+1}` and
+assume the hypotheses of Lemma 2. Let `p_lo` and `p_hi` be candidates for
+`θ = lo` and `θ = hi` with residual bounds `ρ_lo`, `ρ_hi` (Theorem 2). Then for
+every `θ ∈ B` and every `x ∈ I`,
+
+```
+p_hi(x) − ρ_hi x(1−x)/2  ≤  u_hi(x)  ≤  u_θ(x)  ≤  u_lo(x)  ≤  p_lo(x) + ρ_lo x(1−x)/2.
+```
+
+So `B ⊆ C_y` if every sensor interval lies in `[y_i − ε, y_i + ε]`, and
+`B ∩ C_y = ∅` if some sensor interval misses it entirely.
+
+*Proof.* `lo ≤ θ ≤ hi`, so Theorem 6 gives the two middle inequalities. Theorem 2
+gives the outer ones. ∎
+
+Corollary 7 needs only two ordinary residual bounds per box, independent of the
+box width. Its sensor intervals enclose the true range `[u_hi(x), u_lo(x)]` up to
+the two corner errors, so they are nearly sharp. The checker certifies `g ≥ 0`
+exactly: every Bernstein coefficient of every piece of a dyadic subdivision is
+`≥ 0`, which implies `g ≥ 0` (§6, Fact A). It reports INVALID if some attained
+value is negative, and INCONCLUSIVE if neither is decided.
+
 ## 6. Certified sup norms of polynomials
 
 Let `p` have degree at most `n`, and write it in the Bernstein basis of degree

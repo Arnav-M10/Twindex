@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Monotone two-corner boxes** (THEORY Lemma 2, Theorem 6, Corollary 7). When
+  `g ≥ 0` and the boundary values are nonnegative, the solution is
+  nonincreasing in every parameter, so a whole box is decided by two corner
+  solutions. Around `θ̄ = 500` this is about 15× faster than affine families at
+  the same box size. Available as box `corners` and paving-leaf `corners`.
+- `poly.nonneg_status`: exact tri-state test of `p ≥ 0` on `[0, 1]`.
+
 ## [0.2.1] - 2026-11-07
 
 ### Added

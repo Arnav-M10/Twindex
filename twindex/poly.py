@@ -22,7 +22,7 @@ from math import comb
 
 from .rational import parse_rational
 
-__all__ = ["Poly", "bernstein_coeffs", "sup_abs_bound"]
+__all__ = ["Poly", "bernstein_coeffs", "sup_abs_bound", "nonneg_status"]
 
 
 def _to_fraction(c: Fraction | int | str) -> Fraction:
@@ -253,3 +253,34 @@ def sup_abs_bound(p: Poly, depth: int = 6) -> Fraction:
         push(left, scale, level + 1)
         push(right, scale, level + 1)
     return max([best_lower, *final_uppers])
+
+
+def nonneg_status(p: Poly, depth: int = 8) -> bool | None:
+    """Decide ``p >= 0`` on [0, 1] exactly, where possible.
+
+    Returns True when proved (every Bernstein coefficient of every leaf piece is
+    >= 0, so each piece is a convex combination of nonnegative numbers), False
+    when disproved (some attained value b_0 or b_n of a piece is negative), and
+    None when ``depth`` bisection levels decide neither.
+    """
+    if depth < 0:
+        raise ValueError("depth must be nonnegative")
+    if p.degree() <= 0:
+        const = p.coeffs[0] if p.coeffs else Fraction(0)
+        return const >= 0
+    nums, _den = _common_denominator(bernstein_coeffs(p))
+    stack: list[tuple[list[int], int]] = [(nums, 0)]
+    undecided = False
+    while stack:
+        c, level = stack.pop()
+        if c[0] < 0 or c[-1] < 0:  # attained values p(left end), p(right end) of the piece
+            return False
+        if min(c) >= 0:
+            continue
+        if level >= depth:
+            undecided = True
+            continue
+        left, right = _split_half(c)
+        stack.append((left, level + 1))
+        stack.append((right, level + 1))
+    return None if undecided else True

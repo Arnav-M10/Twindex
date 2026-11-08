@@ -31,7 +31,7 @@ from .certificate import (
     parse_certificate,
 )
 from .model import V1_MODEL, Model, Problem, barrier
-from .poly import Poly, sup_abs_bound
+from .poly import Poly, nonneg_status, sup_abs_bound
 from .rational import format_rational, parse_rational
 
 __all__ = [
@@ -292,22 +292,72 @@ def _family_bound(
     return box_residual_bound(c, h, p, depth, cache, model)
 
 
+def monotone_hypotheses(problem: Problem, depth: int = 12) -> tuple[Verdict, str]:
+    """Check the hypotheses of THEORY Theorem 6: alpha, beta >= 0 and g >= 0 on [0, 1].
+
+    VALID: proved. INVALID: disproved. INCONCLUSIVE: g >= 0 not decided at ``depth``.
+    """
+    alpha, beta = problem.model.boundary
+    if alpha < 0 or beta < 0:
+        return Verdict.INVALID, "monotone boxes need boundary values >= 0"
+    status = nonneg_status(problem.model.source, depth)
+    if status is False:
+        return Verdict.INVALID, "monotone boxes need a source g >= 0; g is negative somewhere"
+    if status is None:
+        return Verdict.INCONCLUSIVE, "could not certify g >= 0 for monotone boxes"
+    return Verdict.VALID, "monotone hypotheses hold"
+
+
+def _monotone_decision(
+    problem: Problem,
+    lo: Sequence[Fraction],
+    hi: Sequence[Fraction],
+    p_lo: Poly,
+    p_hi: Poly,
+    depth: int,
+) -> tuple[bool, list[int], list[dict[str, Any]], Fraction, Fraction]:
+    """Theorem 6: for theta in [lo, hi], u_hi <= u_theta <= u_lo, so each sensor value
+    lies in [p_hi(x) - rho_hi b(x), p_lo(x) + rho_lo b(x)]."""
+    rho_lo = sup_abs_bound(problem.model.residual(p_lo, lo), depth)
+    rho_hi = sup_abs_bound(problem.model.residual(p_hi, hi), depth)
+    eps = problem.epsilon
+    all_inside = True
+    outside: list[int] = []
+    rows = []
+    for i, (x, y) in enumerate(zip(problem.sensors, problem.data, strict=True)):
+        low = p_hi(x) - rho_hi * barrier(x)
+        high = p_lo(x) + rho_lo * barrier(x)
+        if low < y - eps or high > y + eps:
+            all_inside = False
+        if low > y + eps or high < y - eps:
+            outside.append(i)
+        rows.append({"x": _fmt(x), "range": [_fmt(low), _fmt(high)], "data": _fmt(y)})
+    return all_inside, outside, rows, rho_lo, rho_hi
+
+
 def check_box(
     problem: Problem,
     center: Sequence[Fraction | int | str],
     half_width: Sequence[Fraction | int | str],
-    p: Poly,
+    p: Poly | None,
     status: str,
     depth: int = DEFAULT_DEPTH,
     sensitivities: Sequence[Poly] = (),
+    corners: tuple[Poly, Poly] | None = None,
 ) -> Report:
     """Claim: B = center +- half_width lies inside C_y ('inside') or misses it ('outside').
 
     With ``sensitivities`` the candidate is the affine family p + sum_j D_j s_j.
+    With ``corners = (p_lo, p_hi)`` (and ``p=None``) the box is decided by the
+    monotone two-corner bound of THEORY Theorem 6.
     """
+    if corners is not None:
+        return _check_monotone_box(problem, center, half_width, p, status, depth,
+                                   sensitivities, corners)
     bad = _bad_inputs(problem, p)
     if bad:
         return _invalid(bad)
+    assert p is not None
     try:
         c = tuple(parse_rational(v) for v in center)
         h = tuple(parse_rational(v) for v in half_width)
@@ -359,6 +409,92 @@ def check_box(
     return undecided
 
 
+def _box_bounds(
+    problem: Problem, center: Sequence[object], half_width: Sequence[object]
+) -> tuple[tuple[Fraction, ...], tuple[Fraction, ...]] | str:
+    try:
+        c = tuple(parse_rational(v) for v in center)  # type: ignore[arg-type]
+        h = tuple(parse_rational(v) for v in half_width)  # type: ignore[arg-type]
+    except (TypeError, ValueError) as e:
+        return f"box: {e}"
+    n = problem.num_params
+    if len(c) != n or len(h) != n:
+        return f"center and half_width must have {n} entries"
+    if any(v < 0 for v in h):
+        return "half_width entries must be nonnegative"
+    for j, ((lo, hi), cj, hj) in enumerate(zip(problem.box, c, h, strict=True)):
+        if cj - hj < lo or cj + hj > hi:
+            return f"box exceeds the prior box in coordinate {j}"
+    return c, h
+
+
+def _verdict_for(status: str, all_inside: bool, outside: list[int],
+                 details: dict[str, Any]) -> Report:
+    all_msg = "every theta in the box is data-compatible"
+    none_msg = "no theta in the box is data-compatible"
+    if status == "inside":
+        if all_inside:
+            return Report(Verdict.VALID, (all_msg,), details)
+        if outside:
+            return Report(Verdict.INVALID, (f"proved: {none_msg}",), details)
+    else:
+        if outside:
+            return Report(Verdict.VALID, (none_msg,), details)
+        if all_inside:
+            return Report(Verdict.INVALID, (f"proved: {all_msg}",), details)
+    return Report(
+        Verdict.INCONCLUSIVE, ("could not decide the box; split it or refine p",), details
+    )
+
+
+def _check_monotone_box(
+    problem: Problem,
+    center: Sequence[Fraction | int | str],
+    half_width: Sequence[Fraction | int | str],
+    p: Poly | None,
+    status: str,
+    depth: int,
+    sensitivities: Sequence[Poly],
+    corners: tuple[Poly, Poly],
+) -> Report:
+    if not isinstance(problem, Problem):
+        return _invalid("problem must be a twindex.model.Problem")
+    if p is not None or tuple(sensitivities):
+        return _invalid("a monotone box takes corners only (no p, no sensitivities)")
+    if status not in ("inside", "outside"):
+        return _invalid("status must be 'inside' or 'outside'")
+    try:
+        p_lo, p_hi = corners
+    except (TypeError, ValueError):
+        return _invalid("corners must be a pair (p_lo, p_hi)")
+    for name, cand in (("corners[0]", p_lo), ("corners[1]", p_hi)):
+        if not isinstance(cand, Poly):
+            return _invalid(f"{name} must be a twindex.poly.Poly")
+        bc = _boundary_ok(cand, problem.model.boundary)
+        if bc:
+            return _invalid(f"{name}: {bc}")
+    bounds = _box_bounds(problem, center, half_width)
+    if isinstance(bounds, str):
+        return _invalid(bounds)
+    c, h = bounds
+    hyp, msg = monotone_hypotheses(problem)
+    if hyp is not Verdict.VALID:
+        return Report(hyp, (msg,), {})
+    lo = tuple(cj - hj for cj, hj in zip(c, h, strict=True))
+    hi = tuple(cj + hj for cj, hj in zip(c, h, strict=True))
+    all_inside, outside, rows, rho_lo, rho_hi = _monotone_decision(
+        problem, lo, hi, p_lo, p_hi, depth
+    )
+    details = {
+        "center": [_fmt(v) for v in c],
+        "half_width": [_fmt(v) for v in h],
+        "rho_lower_corner": _fmt(rho_lo),
+        "rho_upper_corner": _fmt(rho_hi),
+        "sensors": rows,
+    }
+    return _verdict_for(status, all_inside, outside, details)
+
+
 def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -> Report:
     """Verify a SIVIA paving and its claim lower <= D_Q(y) <= upper (DESIGN.md section 6)."""
     if not isinstance(problem, Problem):
@@ -367,6 +503,8 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
         return _invalid("paving must be a twindex.certificate.Paving")
     k = problem.target
     caches: dict[int, _CandidateCache] = {}
+    monotone_ok: tuple[Verdict, str] | None = None
+    corner_rho: dict[tuple[int, tuple[Fraction, ...]], Fraction] = {}
     counts = {"inside": 0, "outside": 0, "unresolved": 0}
     inside_lo: Fraction | None = None
     inside_hi: Fraction | None = None
@@ -401,6 +539,51 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
             inside_lo = lo_k if inside_lo is None else min(inside_lo, lo_k)
             inside_hi = hi_k if inside_hi is None else max(inside_hi, hi_k)
         if node.status == "unresolved":
+            continue
+        if node.corners is not None:
+            if monotone_ok is None:
+                monotone_ok = monotone_hypotheses(problem)
+            if monotone_ok[0] is not Verdict.VALID:
+                if monotone_ok[0] is Verdict.INVALID:
+                    return _invalid(f"{where}: {monotone_ok[1]}")
+                undecided.append(where)
+                continue
+            lo_c = tuple(a for a, _ in box)
+            hi_c = tuple(b for _, b in box)
+            ends: list[tuple[Fraction, Fraction]] = []
+            for idx, theta, sign in ((node.corners[0], lo_c, 1), (node.corners[1], hi_c, -1)):
+                cand = paving.candidates[idx]
+                bc = _boundary_ok(cand, problem.model.boundary)
+                if bc:
+                    return _invalid(f"{where}: candidates[{idx}]: {bc}")
+                key = (idx, theta)
+                rho = corner_rho.get(key)
+                if rho is None:
+                    rho = corner_rho[key] = sup_abs_bound(
+                        problem.model.residual(cand, theta), depth
+                    )
+                ends.append((rho, Fraction(sign)))
+            (rho_lo, _), (rho_hi, _) = ends
+            p_lo = paving.candidates[node.corners[0]]
+            p_hi = paving.candidates[node.corners[1]]
+            m_inside, m_outside = True, False
+            for x, y in zip(problem.sensors, problem.data, strict=True):
+                low = p_hi(x) - rho_hi * barrier(x)
+                high = p_lo(x) + rho_lo * barrier(x)
+                if low < y - problem.epsilon or high > y + problem.epsilon:
+                    m_inside = False
+                if low > y + problem.epsilon or high < y - problem.epsilon:
+                    m_outside = True
+            if node.status == "inside":
+                if m_outside:
+                    return _invalid(f"{where}: labelled inside but proved disjoint from C_y")
+                if not m_inside:
+                    undecided.append(where)
+            else:
+                if m_inside:
+                    return _invalid(f"{where}: labelled outside but proved inside C_y")
+                if not m_outside:
+                    undecided.append(where)
             continue
         assert node.p is not None
         bc = _boundary_ok(paving.candidates[node.p], problem.model.boundary)
@@ -498,5 +681,6 @@ def check_certificate(cert: Certificate | dict[str, Any], depth: int = DEFAULT_D
     assert cert.box is not None
     bx = cert.box
     return check_box(
-        cert.problem, bx.center, bx.half_width, bx.p, bx.status, depth, bx.sensitivities
+        cert.problem, bx.center, bx.half_width, bx.p, bx.status, depth, bx.sensitivities,
+        bx.corners,
     )
