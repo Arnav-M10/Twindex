@@ -58,7 +58,7 @@ def main(out=ROOT / "docs" / "assets" / "hero.png"):
     b.plot(xs, u2, color=ORANGE, lw=2, ls=(0, (4, 3)))
     b.errorbar(sx, sy, yerr=eps, fmt="o", color=INK, ms=6, capsize=4, lw=1.5,
                label=r"sensor data $\pm\,\varepsilon$")
-    b.set_title("2. ...give the same measurements u(x)", loc="left", color=INK, fontsize=13)
+    b.set_title("2. ...both fit the same measurements", loc="left", color=INK, fontsize=13)
     b.set_xlabel("x", color=MUTED)
     b.legend(frameon=False, loc="lower center")
 

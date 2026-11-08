@@ -27,19 +27,20 @@
 ---
 
 <p align="center">
-  <img src="docs/assets/hero.png" alt="Two very different coefficients q(x) give solutions that agree at every sensor to within the noise" width="100%">
+  <img src="docs/assets/hero.png" alt="Two very different coefficients q(x) give solutions that both fit the same sensor measurements within the noise" width="100%">
 </p>
 
 Least squares, Bayesian inference and physics-informed neural networks will
-always *return* a parameter. None of them can tell you whether a **completely
-different** parameter fits your measurements just as well. Twindex finds such
-*twins* and proves it: it writes an exact certificate that a small checker,
-standard-library Python with no floating point, replays and verifies.
+always *return* a parameter. On their own, they do not hand you an independently
+checkable proof of whether a **very different** parameter fits your measurements
+just as well. Twindex finds such *twins* and proves it: it writes an exact
+certificate that a small checker, standard-library Python with no floating
+point, replays and verifies.
 
 > [!IMPORTANT]
 > The figure above is a real certificate (`examples/theta500_pair.json`). Two
-> coefficient fields that differ by up to 1000 produce solutions that agree at all
-> five sensors to within the noise level $`\varepsilon = 10^{-3}`$. Therefore **no
+> coefficient fields that differ by up to 1000 produce solutions that **both fit the
+> same measurements** at all five sensors within the noise level $`\varepsilon = 10^{-3}`$. Therefore **no
 > method** can recover $`\theta_0`$ from those data with worst-case error below 500.
 > Anyone can re-check the claim with `twindex check`.
 
@@ -61,11 +62,11 @@ PINN libraries such as DeepXDE and PhysicsNeMo, Bayesian samplers and classical
 least squares are built to **estimate** parameters. Twindex answers a different
 question, *could any estimate be trusted?*, and it answers with a proof.
 
-| | returns | uncertainty | proves that the data cannot pin the parameter down |
+| | returns | uncertainty | exact, replayable certificate of ambiguity |
 |---|---|---|---|
-| least squares, PINNs | one estimate $`\hat\theta`$ | none | no |
-| Bayesian inference | a posterior | probabilistic, depends on the prior and likelihood | no |
-| **Twindex** | **certified twins** $`\theta, \theta'`$ | **worst case, under bounded noise** | **yes, by an exact certificate** |
+| least squares, PINNs | one estimate $`\hat\theta`$ | optional add-ons (linearised covariances, ensembles, bootstrap) | no |
+| Bayesian inference | a posterior | probabilistic, depends on the prior, likelihood and sampler | no |
+| **Twindex** | **certified twins** $`\theta, \theta'`$ | **worst case, under bounded noise** | **yes** |
 
 Twindex complements estimators rather than replacing them: run your solver, then
 ask Twindex whether a very different answer fits the data just as well.
