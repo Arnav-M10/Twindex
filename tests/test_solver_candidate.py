@@ -98,3 +98,29 @@ def test_invalid_solver_options(kwargs):
 def test_invalid_conversion(coeffs, kwargs):
     with pytest.raises(ValueError):
         to_candidate(coeffs, **kwargs)
+
+
+@pytest.mark.parametrize('boundary', [('1/3', '-2/7'), ('-5/2', '7/3'), (1, 2)])
+@pytest.mark.parametrize('bits,degree', [(0, 0), (60, None)])
+def test_candidate_preserves_exact_boundary_lift(boundary, bits, degree):
+    alpha, beta = map(Fraction, boundary)
+    # Deliberately inconsistent endpoint samples must not override the BCs.
+    p = to_candidate([3.2, -1.7, 0.125, 0.01], bits=bits, degree=degree,
+                     boundary=boundary)
+    assert exact_eval(p, Fraction(0)) == alpha
+    assert exact_eval(p, Fraction(1)) == beta
+
+
+@pytest.mark.parametrize('boundary', [('1/3', '-2/7'), (1, 2)])
+def test_solver_nonzero_poisson_boundary_orientation(boundary):
+    from twindex.model import Model
+    from twindex.poly import Poly
+
+    alpha, beta = map(Fraction, boundary)
+    model = Model(0, Poly(), (), boundary=(alpha, beta))
+    coeffs = solve_bvp([7], n=8, model=model)
+    xs = np.linspace(0, 1, 51)
+    np.testing.assert_allclose(cheb.chebval(2 * xs - 1, coeffs),
+                               float(alpha) * (1 - xs) + float(beta) * xs, atol=1e-14)
+    p = to_candidate(coeffs, boundary=model.boundary)
+    assert p == [alpha, beta - alpha]

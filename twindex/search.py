@@ -32,7 +32,7 @@ def make_problem(theta_bar, sensors, eps, box, *, target=0, model=V1_MODEL, n=48
     coeffs = solve_bvp(theta, n=n, model=model)
     data = _rounded(chebval(2 * np.array(xs, dtype=float) - 1, coeffs), digits)
     problem = Problem.build(xs, data, eps, box, target, model)
-    report = check_witness(problem, theta, Poly(to_candidate(coeffs)))
+    report = check_witness(problem, theta, Poly(to_candidate(coeffs, boundary=model.boundary)))
     if report.verdict is not Verdict.VALID:
         raise RuntimeError(f"synthetic-data seed did not certify: {report.reasons}")
     return problem
@@ -98,7 +98,9 @@ def find_pair(problem, *, seed=None, n=48, rounds=3, digits=6, depth=6):
                         right = step
                 t += left * direction
         theta = _rounded(t, digits)
-        p = Poly(to_candidate(solve_bvp(theta, n=n, model=problem.model)))
+        p = Poly(to_candidate(
+            solve_bvp(theta, n=n, model=problem.model), boundary=problem.model.boundary
+        ))
         report = check_witness(problem, theta, p, depth)
         if (report.verdict is not Verdict.VALID
                 or Fraction(report.details['rho']) / 8 > problem.epsilon / 10):
@@ -146,7 +148,9 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
         raise ValueError("min_width must be positive and depth nonnegative")
     if candidate_factory is None:
         def candidate_factory(center):
-            return Poly(to_candidate(solve_bvp(center, n=n, model=problem.model)))
+            return Poly(to_candidate(
+                solve_bvp(center, n=n, model=problem.model), boundary=problem.model.boundary
+            ))
 
     tree = {}
     queue = []
