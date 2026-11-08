@@ -8,6 +8,10 @@
 ![Two very different coefficients give the same measurements](assets/hero.png)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Arnav-M10/Twindex/blob/main/notebooks/pinn_twin.ipynb)
+**[Live demo: could anyone have known R₀ in 1978?](demo/)** Real outbreak
+data, certified twins, and a "check this proof" button that runs the exact
+checker in your browser.
+
 **Does your PINN have a twin?** Train a small PINN, then let Twindex prove that
 a very different parameter fits the same data. Runs in seconds.
 
