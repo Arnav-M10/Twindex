@@ -144,8 +144,13 @@ fixed budget will find tight diameter bounds.
 
 `studies/linearized_baseline.py` linearises the forward map at the generating
 parameter and solves two linear programs for the range of `θ₀`. The resulting
-width `D_lin` is an uncertified prediction. It lies inside the certified
-`[L, U]` in all 80 cells (`studies/results/phase/linearized_baseline.csv`).
+width `D_lin` is an uncertified prediction. It lies inside the original
+pair-lower/paving-upper intervals in all 80 cells
+(`studies/results/phase/linearized_baseline.csv`). This comparison uses the
+pair lower bounds recorded in that baseline table. It does not hold for every
+stronger lower claim now plotted: the degree-zero inside-paving lower bounds
+at ε = 10⁻² and 10⁻³ exceed `D_lin` at all four sensor counts. A local
+linearisation need not predict the nonlinear diameter exactly.
 
 `studies/lp_seeded_pairs.py` seeds the exact twin search with the LP optimisers,
 shrunk by a factor of 0.9 and rounded to rationals, then certifies each twin
@@ -410,3 +415,59 @@ MPLCONFIGDIR=/tmp/twindex-mpl PYTHONPATH=. python studies/phase_figure.py
 The runner preserves existing CSV rows and skips completed pair/budget entries
 when resumed. Larger budgets produce separate certificates and rows. Large
 JSON artifacts stay in the repository; only the summary CSV enters the sdist.
+
+### Final compute round
+
+The final round uses the same resumable runner and exact replay procedure in a
+separate `studies/results/oriented/phase2/` directory. It prioritises degree two
+with 5 and 3 sensors at ε = 10⁻⁶, then degree one with 3 sensors at ε = 10⁻⁵,
+before the remaining degree-two and cubic cells. Each input retains the full
+original Problem, choosing the stronger original or LP-seeded pair. Pairs that
+already span the full prior width are skipped.
+
+```bash
+PYTHONPATH=. python studies/oriented_sweep.py --phase-final --leaves 512 --minutes 45 \
+  --output studies/results/oriented/phase2
+MPLCONFIGDIR=/tmp/twindex-mpl PYTHONPATH=. python studies/phase_figure.py
+```
+
+Resuming this command keeps existing rows and skips their completed pair/budget
+entries. The figure reads exact certificate claims across both rounds, matched
+by the entire Problem, and retains an earlier upper bound whenever it is
+stronger. An uncheckpointed JSON does not contribute a plotted bound.
+
+Completed: **15 cells / 30 fresh VALID certificate replays**, with **11
+improved upper bounds** relative to the earlier best saved claims. The round
+took about **48.4 minutes** of measured generation plus replay. The last
+cell began before the 45-minute cutoff and completed after it; the limit is
+checked between complete cells. Numerical failures: 0. Every paving has 512
+leaves and no inside leaves. All unresolved leaves are retained. Lower bounds
+below come from the matching pair, rounded down; upper bounds are rounded up
+to six decimal places.
+
+| Degree | Sensors | ε | Pair lower | Oriented upper |
+|---|---:|---:|---:|---:|
+| 2 | 5 | 1/1000000 | 2.630650 | 3.007133 |
+| 2 | 3 | 1/1000000 | 2.908070 | 3.348415 |
+| 1 | 3 | 1/100000 | 4.933564 | 5.494919 |
+| 2 | 9 | 1/100000 | 26.046847 | 29.169188 |
+| 2 | 5 | 1/100000 | 26.306498 | 29.463499 |
+| 2 | 3 | 1/100000 | 29.080705 | 32.510182 |
+| 2 | 9 | 1/10000 | 260.468472 | 290.405422 |
+| 2 | 5 | 1/10000 | 263.064973 | 293.151431 |
+| 2 | 3 | 1/10000 | 290.807050 | 323.740148 |
+| 3 | 3 | 1/1000000 | 715.244548 | 832.385177 |
+| 3 | 3 | 1/100000 | 734.308365 | 850.134935 |
+| 3 | 3 | 1/10000 | 908.228493 | 1000.000000 |
+| 3 | 17 | 1/10000 | 799.017994 | 1000.000000 |
+| 3 | 9 | 1/10000 | 819.821345 | 1000.000000 |
+| 3 | 5 | 1/10000 | 839.524336 | 1000.000000 |
+
+The four cubic cells at ε = 10⁻⁴ are honest non-improvements: oriented
+`U = 1000` remains uninformative. For nine sensors, the earlier monotone upper
+bound **937.5** remains the best claim and is retained in the figure. The other
+three cells retain the prior-width upper bound. The two cubic three-sensor
+cells at smaller noise improve the upper side, while still certifying
+substantial ambiguity. All 80 combined exact phase enclosures satisfy L ≤ U.
+No tighter bounds are inferred at unsampled noise levels, and no optimality
+claim follows.
