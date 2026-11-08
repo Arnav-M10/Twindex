@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-08
+
 ### Added
 - Oriented sweep (`studies/oriented_sweep.py`, Codex). It tightens seven upper
   bounds: the equispaced sensor layout to `D ≤ 204.47` (was 718.75), which proves
@@ -29,7 +31,29 @@ All notable changes to this project are documented here. The format follows
   2-D JSON certificates `witness2`/`pair2`), exact bivariate polynomials with
   certified sup bounds (`twindex.poly2`), and an untrusted 2-D Chebyshev solver
   with exact candidates (`twindex.solver2`). Certified 2-D twin pairs work end
-  to end. Sources must vanish at the corners (documented).
+  to end. Sources that are nonzero at a corner put a floor on the residual
+  bound ρ (documented).
+
+### Added (any forward model, Codex)
+- **Numerical audit of arbitrary simulators:** `twindex.general.audit_model`
+  and `twindex audit-model module:function`. Reports carry a scaled Jacobian,
+  the SVD rank (FD tolerance `max(1e-7, diff_step)`) and numerically evaluated
+  twins, and are always labeled `numerical_only`.
+- **`certify_audit`:** replays audit endpoints against an explicit exact 1-D
+  `Problem` and keeps a separate certified section. Only a fresh VALID replay
+  counts, and the numerical report is never upgraded.
+
+### Added (time-dependent)
+- **Certified heat-equation checks** (THEORY Theorem 10):
+  `u_t − u_xx + q(x;θ) f(u) = g` with exact boundary and initial data and the
+  barrier `ρ·min(t, x(1−x)/2)`. Adds `twindex.parabolic`, JSON certificates
+  `witness_heat`/`pair_heat`, an untrusted space-time solver
+  (`twindex.solver_heat`), `docs/time-dependent.md`, and a replayable certified
+  pair `examples/study/heat/twins_heat_pair.json` (gap 5, `ε = 10⁻³`).
+
+### Fixed
+- 2-D certificate schema: exact sensor and box arity, data must be an array, and
+  the version must be the integer 2.
 
 ## [0.4.0] - 2026-11-08
 
