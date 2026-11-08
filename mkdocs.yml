@@ -74,6 +74,7 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 
 not_in_nav: |
+  /ADOPTION_REVIEW.md
   /pypi.md
   /ODE_REVIEW.md
   /REPORT_DESIGN.md
