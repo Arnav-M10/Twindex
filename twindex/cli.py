@@ -63,7 +63,24 @@ def main(argv=None):
     general.add_argument("--max-iter", type=int, default=200)
     general.add_argument("--output", required=True,
                          help="numerical report JSON (not a certificate)")
+    report_parser = commands.add_parser('report', help='replay a certificate into Markdown + PNG')
+    report_parser.add_argument('certificate')
+    report_parser.add_argument('--output', required=True)
+    report_parser.add_argument('--depth', type=int, default=6)
     args = parser.parse_args(argv)
+    if args.command == 'report':
+        if args.depth < 0:
+            parser.error('--depth must be nonnegative')
+        from .report import write_report
+        try:
+            result = write_report(args.certificate, args.output, depth=args.depth)
+        except (OSError, ValueError, ImportError) as error:
+            print(f'Report failed: {error}')
+            return 1
+        print(f'{result.verdict.value}: wrote {args.output}/report.md')
+        return (0 if result.verdict is Verdict.VALID else
+                1 if result.verdict is Verdict.INVALID else 2)
+
     if args.command == "check":
         if args.depth < 0:
             parser.error("--depth must be nonnegative")

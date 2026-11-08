@@ -54,6 +54,8 @@ class MPoly:
                 type(k) is not int or k < 0 or k > _MAX_DEGREE for k in e
             ):
                 raise ValueError(f"exponents must be ints in 0..{_MAX_DEGREE}, one per variable")
+            if sum(e) > _MAX_DEGREE:
+                raise ValueError(f"total degree must be at most {_MAX_DEGREE}")
             c = _exact(c)
             if c:
                 clean[e] = clean.get(e, Fraction(0)) + c

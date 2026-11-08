@@ -37,6 +37,8 @@ nav:
   - Identifiability phase diagram: phase_diagram.md
   - Two dimensions: two-dimensions.md
   - Time-dependent problems: time-dependent.md
+  - ODE twin gallery: ode-gallery.md
+  - Evidence reports: report.md
   - ODE systems: ode.md
   - Examples: examples.md
   - Theory: THEORY.md
@@ -67,3 +69,5 @@ markdown_extensions:
 
 not_in_nav: |
   /pypi.md
+  /ODE_REVIEW.md
+  /REPORT_DESIGN.md
