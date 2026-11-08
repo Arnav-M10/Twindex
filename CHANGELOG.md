@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (ODE systems and evidence reports)
+- **Certified polynomial ODE systems** (THEORY Theorem 11). Tube validation
+  with exact residual and logarithmic-norm bounds, optional state scales for
+  mixed units, `witness_ode`/`pair_ode` JSON certificates, and an exact, closed
+  model-string grammar (`twindex.mpoly`). This covers mass-action kinetics,
+  SIR/SEIR, pharmacokinetics, Lotka–Volterra, FitzHugh–Nagumo and others.
+- Certified example: early-epidemic SIR data at `ε = 10⁻³` cannot determine
+  `R₀` (twins with `R₀ = 2.5` and about `1.72`). A pharmacokinetic pair with an
+  elimination-rate gap of `1/10`, plus an honest incompatible witness.
+- Adaptive untrusted ODE solver with checker-guided refinement, automatic
+  scales and audit-driven pair search (Codex).
+- `twindex report certificate.json --output dir/` (Codex): a Markdown + PNG
+  evidence report for every backend, with an exact replay, a certificate hash,
+  a certified lower bound, and an explicit "no U claimed".
+
 ## [0.5.0] - 2026-11-08
 
 ### Added

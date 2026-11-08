@@ -52,7 +52,7 @@ about $1.72$. Both reproduce every measurement within $10^{-3}$, so no method ca
 recover $R_0$ from these data. The certificate proves this as an exact statement
 under the bounded-noise model; it does not rely on a profile likelihood or a
 linearisation. The saved certificate,
-`examples/study/ode/sir_early_pair.json` (9 KB), replays with
+`examples/study/ode/sir_pair.json` (9 KB), replays with
 `twindex check` and needs no numpy.
 
 ## How the proof works
