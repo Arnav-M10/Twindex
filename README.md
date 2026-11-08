@@ -71,12 +71,16 @@ question, *could any estimate be trusted?*, and it answers with a proof.
 Twindex complements estimators rather than replacing them: run your solver, then
 ask Twindex whether a very different answer fits the data just as well.
 
-**Other forward models:** the new optional
-[`twindex.general.audit_model`](docs/general.md) accepts a Python callable for
-an ODE, FEM, finite-difference model, or parameter-dependent surrogate. It reports
-local sensitivity diagnostics and numerically evaluated twins, explicitly
-labeled **numerical evidence, not a proof**. Install `twindex[general]` to use it.
-Exact certification below applies to the supported PDE model.
+### Two tiers: any model, and certified PDE backends
+
+| tier | models | evidence |
+|---|---|---|
+| **Audit any model** | any Python callable: an ODE, FEM, finite differences, a surrogate | sensitivity, rank and numerical twins via [`audit_model`](docs/general.md), labeled **numerical evidence, not a proof** |
+| **Certify** | 1-D steady BVPs; 2-D elliptic on the unit square; 1-D heat equation | exact rational certificates that anyone can replay |
+
+`certify_audit` connects the two tiers. It takes the twins found by a numerical
+audit, replays them against an exact problem you declare, and records separately
+whatever the checker proves. A numerical report is never upgraded silently.
 
 ## What Twindex certifies
 
@@ -105,6 +109,16 @@ $$
 | `pair` | twins $`\theta, \theta' \in \mathcal{C}_y`$, so every estimator $`T`$ satisfies $`\sup_{\vartheta \in \mathcal{C}_y} \lvert T(y) - \vartheta_k \rvert \ge \tfrac12 \lvert \theta_k - \theta'_k \rvert`$ |
 | `box` | a whole box of parameters lies inside $`\mathcal{C}_y`$, or misses it entirely |
 | `paving` | a covering of $`\Theta`$ with certified two-sided bounds $`L \le \mathrm{diam}_k \mathcal{C}_y \le U`$ |
+
+The same witness and pair certificates exist for two further problems:
+
+$$
+-\Delta u + q(x,y;\theta)\, f(u) = g \ \text{ on } (0,1)^2,
+\qquad
+u_t - u_{xx} + q(x;\theta)\, f(u) = g \ \text{ on } (0,1)\times(0,1],
+$$
+
+each with exact boundary (and initial) data. Their proofs are Theorems 9 and 10 in [THEORY](docs/THEORY.md).
 
 ## Why you can trust a VALID
 
@@ -211,6 +225,10 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 * **Your model.** Bernstein coefficients of any degree, polynomial sources,
   odd-power nonlinearities $`f(u) = \sum_m a_m u^m`$, and inhomogeneous boundary
   values.
+* **Any forward model.** `audit_model` and `twindex audit-model module:function`
+  run numerical identifiability audits on arbitrary simulators.
+* **Beyond 1-D.** Certified twins for 2-D elliptic and time-dependent (heat)
+  problems.
 * **Audits.** `twindex audit` turns measurements, a noise level and a prior into
   a certified statement about how well a parameter can be recovered.
 * **Bring your own solver.** `twindex.fit` turns any callable (a PINN, scipy,
@@ -305,14 +323,18 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 | [Getting started](https://arnav-m10.github.io/Twindex/getting-started/) | install, check, search |
 | [Tutorial](https://arnav-m10.github.io/Twindex/tutorial/) | certify your own twins in five minutes |
 | [Audit](https://arnav-m10.github.io/Twindex/audit/) | your data, your model, a certified answer |
+| [Any model](https://arnav-m10.github.io/Twindex/general/) | numerical audits of arbitrary simulators |
+| [Two dimensions](https://arnav-m10.github.io/Twindex/two-dimensions/) | certified twins for 2-D elliptic problems |
 | [Theory](docs/THEORY.md) | complete proofs of every step |
 | [Certificate format](docs/DESIGN.md) | JSON schema and verdict rules |
 | [API reference](https://arnav-m10.github.io/Twindex/api/) | every public function |
 
 ## Scope
 
-* One space dimension and steady problems with a monotone nonlinearity. The
-  barrier argument needs $`q \ge 0`$ and a nondecreasing $`f`$.
+* Exact certificates cover 1-D steady problems, 2-D elliptic problems on the unit
+  square and the 1-D heat equation, all with a monotone nonlinearity. The barrier
+  argument needs $`q \ge 0`$ and a nondecreasing $`f`$. Boxes and pavings are 1-D
+  only. Other models get numerical audits, not proofs.
 * Bounded (worst-case) noise, not a statistical model. A certificate speaks
   about the data $`y`$ it declares.
 * The search is a heuristic. A VALID result is a proof; failing to find twins
