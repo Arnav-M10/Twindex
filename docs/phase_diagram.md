@@ -139,7 +139,7 @@ width `D_lin` is an uncertified prediction. It lies inside the certified
 `studies/lp_seeded_pairs.py` seeds the exact twin search with the LP optimisers,
 shrunk by a factor of 0.9 and rounded to rationals, then certifies each twin
 exactly. It improves 47 of the 80 cells, and every certified lower bound reaches
-at least 90% of `D_lin` (`studies/results/phase/lp_seeded.csv`, certificates in
+at least `0.8999 D_lin` (the 0.9 target less rational rounding) (`studies/results/phase/lp_seeded.csv`, certificates in
 `studies/results/phase/lp_seeded/`). Nothing in either script is trusted: every
 bound reported comes from an exact VALID check.
 
