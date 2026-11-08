@@ -379,3 +379,34 @@ def test_noise_round_trips_through_json_and_is_validated():
         cert["problem"]["noise"] = bad
         rep = check_certificate(cert)
         assert rep.verdict is Verdict.INVALID and "malformed" in rep.reasons[0]
+
+
+def test_outward_rounding_signed_and_subgrid_bounds():
+    from twindex.ode import _up
+
+    step = F(1, 2**96)
+    for q in (F(0), step, -step, F(1, 3), -F(1, 3), step / 3, -step / 3,
+              F(10**100, 7), -F(10**100, 7)):
+        rounded = _up(q)
+        assert q <= rounded < q + step
+        assert (rounded / step).denominator == 1
+        assert _up(rounded) == rounded
+
+
+def test_rounded_propagation_is_monotone_even_for_negative_mu():
+    from twindex.ode import _propagate, _up
+
+    for mu in (F(-7, 3), F(-1, 10**40), F(0), F(1, 3)):
+        e, rho = F(1, 1001), F(1, 3001)
+        for s in (F(0), F(1, 3), F(1)):
+            exact = _propagate(e, rho, mu, s)
+            rounded = _propagate(_up(e), _up(rho), _up(mu), s)
+            assert rounded >= exact >= 0
+
+
+def test_tube_is_checked_beyond_last_measurement():
+    # A prefix-compatible witness must still validate every supplied segment.
+    m = ODEModel(['u'], ['a'], ['a'], [0])
+    prob = ODEProblem(m, ((F(0), 'u', F(0)),), F(1, 10), ((0, 1),))
+    cand = ODECandidate((F(0), F(1), F(2)), ((Poly([0]),), (Poly([100]),)), F(1))
+    assert check_witness_ode(prob, [0], cand).verdict is Verdict.INCONCLUSIVE
