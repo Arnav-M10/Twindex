@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "twindex"
 version = "0.6.0"
-description = "Exact, replayable certificates that noisy PDE data cannot tell two parameter sets apart."
+description = "Exact, replayable certificates that noisy data cannot tell two parameter sets apart, for ODE and PDE models."
 readme = "docs/pypi.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,7 +14,9 @@ requires-python = ">=3.10"
 dependencies = []
 keywords = [
     "inverse problems", "identifiability", "certified computation", "computer-assisted proof",
-    "exact arithmetic", "PDE", "PINN", "set inversion", "optimal recovery",
+    "exact arithmetic", "PDE", "ODE", "PINN", "set inversion", "optimal recovery",
+    "parameter estimation", "practical identifiability", "epidemiology", "pharmacokinetics",
+    "systems biology", "chemical kinetics",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",

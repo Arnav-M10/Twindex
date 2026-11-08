@@ -19,6 +19,7 @@
   <b>Your inverse solver returned a parameter. Twindex proves whether the data could have determined it.</b><br>
   <a href="https://arnav-m10.github.io/Twindex/">Documentation</a> ·
   <a href="https://arnav-m10.github.io/Twindex/tutorial/">Tutorial</a> ·
+  <a href="https://arnav-m10.github.io/Twindex/ode/">ODE models</a> ·
   <a href="https://arnav-m10.github.io/Twindex/audit/">Audit your data</a> ·
   <a href="docs/THEORY.md">Theory</a> ·
   <a href="examples/">Examples</a>
@@ -37,6 +38,12 @@ just as well. Twindex finds such *twins* and proves it: it writes an exact
 certificate that a small checker, standard-library Python with no floating
 point, replays and verifies.
 
+It works on ODE models (epidemics, pharmacokinetics, chemical kinetics, ecology,
+neuron models), on PDEs in one and two dimensions and in time, and, as a clearly
+labelled numerical audit, on any simulator you can call from Python. One command
+turns a model file and a CSV of measurements into a certificate and a shareable
+evidence report.
+
 > [!IMPORTANT]
 > The figure above is a real certificate (`examples/theta500_pair.json`). Two
 > coefficient fields that differ by up to 1000 produce solutions that **both fit the
@@ -47,6 +54,7 @@ point, replays and verifies.
 **Contents:**
 [Why Twindex](#why-twindex) ·
 [What it certifies](#what-twindex-certifies) ·
+[Your ODE model](#quick-start) ·
 [Why you can trust a VALID](#why-you-can-trust-a-valid) ·
 [Installation](#installation) ·
 [Quick start](#quick-start) ·
@@ -84,7 +92,39 @@ whatever the checker proves. A numerical report is never upgraded silently.
 
 ## What Twindex certifies
 
-Twindex works with the boundary value problem
+Given measurements $`y_i`$, a noise bound $`\varepsilon`$ and a prior $`\Theta`$,
+the **data-compatible set** is
+
+$$
+\mathcal{C}_y = \Big\lbrace\, \theta \in \Theta \;:\; \max_i \big\vert \mathrm{obs}_i(u_\theta) - y_i \big\vert \le \varepsilon \,\Big\rbrace,
+$$
+
+where $`u_\theta`$ is the **true** solution and $`\mathrm{obs}_i`$ reads it at the
+$`i`$-th sensor: a point, a time, or an affine combination of states. Twindex
+proves statements about $`\mathcal{C}_y`$ for four problem classes:
+
+| problem | equation | proof |
+|---|---|---|
+| ODE systems | $`u' = F(t, u; \theta)`$, $`u(0) = u_0(\theta)`$, any polynomial $`F`$ and $`u_0`$ | [Theorem 11](docs/THEORY.md#73-polynomial-ode-systems) |
+| 1-D boundary value problem | $`-u'' + q(x;\theta) f(u) = g`$ on $`(0,1)`$ | [Theorems 1–8](docs/THEORY.md) |
+| 2-D elliptic | $`-\Delta u + q(x,y;\theta) f(u) = g`$ on $`(0,1)^2`$ | [Theorem 9](docs/THEORY.md#71-two-space-dimensions-unit-square) |
+| heat equation | $`u_t - u_{xx} + q(x;\theta) f(u) = g`$ on $`(0,1)\times(0,1]`$ | [Theorem 10](docs/THEORY.md#72-time-dependent-problems-heat-equation) |
+
+| certificate | proves | problems |
+|---|---|---|
+| `witness` | one parameter $`\theta \in \mathcal{C}_y`$ | all |
+| `pair` | twins $`\theta, \theta' \in \mathcal{C}_y`$, so every estimator $`T`$ satisfies $`\sup_{\vartheta \in \mathcal{C}_y} \lvert T(y) - \vartheta_k \rvert \ge \tfrac12 \lvert \theta_k - \theta'_k \rvert`$ | all |
+| `box` | a whole box of parameters lies inside $`\mathcal{C}_y`$, or misses it entirely | 1-D |
+| `paving` | a covering of $`\Theta`$ with certified two-sided bounds $`L \le \mathrm{diam}_k \mathcal{C}_y \le U`$ | 1-D |
+
+**ODE systems.** $`F`$ and $`u_0`$ are polynomials with any signs and any number
+of states, so mass-action kinetics, SIR/SEIR, compartment pharmacokinetics,
+Lotka–Volterra, FitzHugh–Nagumo and the Lorenz system are all in scope. Models are
+plain strings such as `"beta*S*I - gamma*I"`, parsed by a closed grammar in
+exact arithmetic, so `0.1` means $`1/10`$. An unknown initial value is just
+another parameter.
+
+**The 1-D boundary value problem** is the most fully developed backend:
 
 $$
 -u''(x) + q(x;\theta)\, f\big(u(x)\big) = g(x), \qquad x \in (0,1), \qquad u(0)=\alpha,\quad u(1)=\beta,
@@ -96,35 +136,14 @@ f(u) = \sum_{m \text{ odd}} a_m u^m \quad (a_m \ge 0), \qquad \theta \in \Theta 
 $$
 
 Here $`g`$ is any polynomial, and the coefficient degree $`d`$, the nonlinearity
-and the boundary values are yours to choose. Given sensors $`x_i`$, measurements
-$`y_i`$ and a noise bound $`\varepsilon`$, the **data-compatible set** is
-
-$$
-\mathcal{C}_y = \Big\lbrace\, \theta \in \Theta \;:\; \max_i \big\vert u_\theta(x_i) - y_i \big\vert \le \varepsilon \,\Big\rbrace.
-$$
-
-| certificate | proves |
-|---|---|
-| `witness` | one parameter $`\theta \in \mathcal{C}_y`$ |
-| `pair` | twins $`\theta, \theta' \in \mathcal{C}_y`$, so every estimator $`T`$ satisfies $`\sup_{\vartheta \in \mathcal{C}_y} \lvert T(y) - \vartheta_k \rvert \ge \tfrac12 \lvert \theta_k - \theta'_k \rvert`$ |
-| `box` | a whole box of parameters lies inside $`\mathcal{C}_y`$, or misses it entirely |
-| `paving` | a covering of $`\Theta`$ with certified two-sided bounds $`L \le \mathrm{diam}_k \mathcal{C}_y \le U`$ |
-
-The same witness and pair certificates exist for two further problems:
-
-$$
--\Delta u + q(x,y;\theta)\, f(u) = g \ \text{ on } (0,1)^2,
-\qquad
-u_t - u_{xx} + q(x;\theta)\, f(u) = g \ \text{ on } (0,1)\times(0,1],
-$$
-
-each with exact boundary (and initial) data. Their proofs are Theorems 9 and 10 in [THEORY](docs/THEORY.md).
+and the boundary values are yours to choose. The 2-D and heat backends use the
+same coefficient and nonlinearity classes, with exact boundary and initial data.
 
 ## Why you can trust a VALID
 
-Every verdict follows from one theorem, proved in [docs/THEORY.md](docs/THEORY.md).
-If a polynomial $`p`$ matches the boundary values exactly and its residual is
-bounded,
+Every verdict follows from a theorem proved in [docs/THEORY.md](docs/THEORY.md).
+For the 1-D problem it reads: if a polynomial $`p`$ matches the boundary values
+exactly and its residual is bounded,
 
 $$
 \rho \;\ge\; \max_{x \in [0,1]} \Big\vert -p''(x) + q(x;\theta)\, f\big(p(x)\big) - g(x) \Big\vert,
@@ -155,9 +174,21 @@ A one-dimensional maximum principle gives $`w_\pm \ge 0`$, that is, $`\lvert e \
 
 </details>
 
-There is no convergence assumption and no floating point. $`\rho`$ is computed
+The 2-D and heat backends use the same barrier argument with the maximum
+principle (Theorems 9 and 10). For ODEs, a piecewise polynomial $`p`$ comes with a
+tube of radius $`\delta`$. Exact bounds on the residual $`\rho`$ and on the
+logarithmic norm $`\mu`$ of $`\partial F/\partial u`$ over the tube give
+
+$$
+\lvert u_\theta(t) - p(t) \rvert \;\le\; \frac{E}{1 - \mu s} + \frac{\rho\, s}{1 - \mu^+ s}
+$$
+
+on each segment. If this stays inside the tube, the true solution exists and obeys
+it (Theorem 11), so blow-up can never be certified away.
+
+There is no convergence assumption and no floating point. Residuals are bounded
 from Bernstein coefficients with exact rational subdivision, and every sensor
-inequality is decided in exact arithmetic. The checker, about 2,500 lines of
+inequality is decided in exact arithmetic. The checker, about 4,400 lines of
 standard-library Python and type-checked with `mypy --strict`, gives one of
 three verdicts:
 
@@ -186,6 +217,7 @@ notebook runs in seconds on a CPU.
 ```console
 $ pip install twindex              # exact checker + CLI, zero dependencies
 $ pip install "twindex[search]"    # + numerical search, audits and fitting (numpy)
+$ pip install "twindex[general]"   # + any-model audits and the ODE workflow (numpy, scipy)
 $ pip install "twindex[report]"    # + Markdown and PNG evidence reports
 ```
 
@@ -203,6 +235,30 @@ $ twindex check pair.json
 pair.json: VALID: both witnesses are data-compatible; D_Q(y) >= 1000, so every estimator of theta_0 has worst-case error >= 500 on these data
 ```
 
+**Your ODE model, one command.** Write the model as JSON and the data as a
+CSV with columns `t,observable,y`
+([example files](examples/ode_quickstart/)):
+
+```json
+{
+  "states": ["central", "peripheral"],
+  "params": ["k10", "k12", "k21"],
+  "rhs": ["k21*peripheral - (k10 + k12)*central", "k12*central - k21*peripheral"],
+  "initial": ["1", "0"],
+  "observables": {"central": "central"}
+}
+```
+
+```console
+$ twindex ode model.json data.csv --eps 1/100 --box k10=0,1 --box k12=0,1 --box k21=0,1 --target k10 --output out/
+VALID: certified_pair; certified L = 287760532313/1000000000000 (about 0.287761); No U claimed. Wrote out/report.md
+```
+
+The elimination rate of this two-compartment pharmacokinetic model cannot be
+pinned down to better than about $`\pm 0.14`$ from early samples, and the
+folder holds the certificate that proves it. The same workflow is available in
+Python as `twindex.identify_ode`. See [ODE systems](https://arnav-m10.github.io/Twindex/ode/).
+
 **Share an evidence report.**
 
 ```console
@@ -210,8 +266,10 @@ $ twindex report pair.json --output evidence/
 ```
 
 The [report](docs/report.md) includes fresh exact replay, assumptions, prior,
-target, observations, a PNG and the certified lower bound. It explicitly states
-that no upper bound is claimed. Reports support 1-D, 2-D, heat and ODE pairs.
+target, observations, a figure and the certified lower bound. It explicitly
+states that no upper bound is claimed. For ODEs the figure shows both twins'
+trajectories against time with their proved error tubes. Reports support 1-D,
+2-D, heat and ODE certificates.
 
 **Audit your own measurements** (a CSV file with columns `x,y`):
 
@@ -233,19 +291,26 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 
 * **Exact, replayable certificates.** Plain JSON that anyone can re-check with
   `twindex check`. Floats are rejected everywhere, even inside JSON.
-* **Your model.** Bernstein coefficients of any degree, polynomial sources,
-  odd-power nonlinearities $`f(u) = \sum_m a_m u^m`$, and inhomogeneous boundary
-  values.
+* **ODE models.** Any polynomial vector field, any number of states, affine
+  observables, exact model strings, and state scaling for models with very
+  different units. `twindex ode` and `identify_ode` run the whole workflow.
+* **PDE models.** 1-D boundary value problems with Bernstein coefficients of any
+  degree, polynomial sources, odd-power nonlinearities
+  $`f(u) = \sum_m a_m u^m`$ and inhomogeneous boundary values, plus 2-D elliptic
+  and time-dependent (heat) problems.
 * **Any forward model.** `audit_model` and `twindex audit-model module:function`
-  run numerical identifiability audits on arbitrary simulators.
-* **Beyond 1-D.** Certified twins for 2-D elliptic and time-dependent (heat)
-  problems.
+  run numerical identifiability audits on arbitrary simulators. `certify_audit`
+  hands their twins to the exact checker.
+* **Evidence reports.** `twindex report` writes Markdown and a figure around a
+  fresh exact replay, ready to attach to a paper or a pull request.
 * **Audits.** `twindex audit` turns measurements, a noise level and a prior into
   a certified statement about how well a parameter can be recovered.
 * **Bring your own solver.** `twindex.fit` turns any callable (a PINN, scipy,
   FEM) into an exact candidate.
-* **Two-sided bounds.** SIVIA-style pavings, with affine candidate families that
-  certify whole parameter boxes at once.
+* **Two-sided bounds.** SIVIA-style and oriented pavings, with affine candidate
+  families that certify whole parameter boxes at once.
+* **Experiment design.** Certified sensor-layout rankings, and for ODEs a
+  ranking of measurement times that would separate a certified twin pair.
 * **Honest by construction.** The search is a heuristic; the checker is the
   judge. INCONCLUSIVE is never reported as a disproof.
 
@@ -263,8 +328,10 @@ $`(\beta, \gamma) = (0.5, 0.2)`$ and $`(0.72, 0.4178)`$ fit every measurement.
 Their reproduction numbers are $`R_0 = 2.5`$ and $`\approx 1.72`$, so no method
 can recover $`R_0`$ from these data. The 9 KB certificate
 [`sir_pair.json`](examples/study/ode/sir_pair.json) replays with `twindex check`.
-The same machinery certifies pharmacokinetic, FitzHugh–Nagumo and badly
-scaled models; see the [ODE gallery](docs/ode-gallery.md).
+The same machinery certifies a two-compartment pharmacokinetic pair, a
+FitzHugh–Nagumo neuron pair and a badly scaled reaction cascade, and it proves
+an incompatible pharmacokinetic witness INVALID. See the
+[ODE gallery](docs/ode-gallery.md).
 
 ### 1-D coefficient inverse problem
 
@@ -332,16 +399,17 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 
 ## How it works
 
-1. **Search** (untrusted, floating point). A Chebyshev–Newton solver and a
-   local search propose twins. Each solution is rounded to an exact rational
-   polynomial that matches the boundary values exactly.
-2. **Bound** (trusted, exact). The residual $`\rho`$ is bounded from Bernstein
-   coefficients with exact de Casteljau subdivision.
-3. **Transfer.** The barrier theorem moves the bound from the candidate to the
-   true PDE solution.
-4. **Decide.** At each sensor,
-   $`\lvert p(x_i) - y_i \rvert + \rho\, x_i(1-x_i)/2 \le \varepsilon`$ proves
-   compatibility, and $`\lvert p(x_i) - y_i \rvert - \rho\, x_i(1-x_i)/2 > \varepsilon`$
+1. **Search** (untrusted, floating point). A Chebyshev–Newton solver (PDEs) or
+   a high-order Runge–Kutta integrator (ODEs), guided by a numerical audit,
+   proposes twins. Each solution is rounded to an exact rational polynomial that
+   matches the boundary or initial values exactly.
+2. **Bound** (trusted, exact). Residuals, and for ODEs logarithmic norms, are
+   bounded from Bernstein coefficients with exact de Casteljau subdivision.
+3. **Transfer.** A barrier theorem (PDEs) or a tube theorem (ODEs) moves the
+   bound from the candidate to the true solution.
+4. **Decide.** With $`e_i`$ the transferred error bound at sensor $`i`$,
+   $`\lvert \mathrm{obs}_i(p) - y_i \rvert + e_i \le \varepsilon`$ proves
+   compatibility, and $`\lvert \mathrm{obs}_i(p) - y_i \rvert - e_i > \varepsilon`$
    proves incompatibility.
 
 ## Documentation
@@ -350,9 +418,11 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 |---|---|
 | [Getting started](https://arnav-m10.github.io/Twindex/getting-started/) | install, check, search |
 | [Tutorial](https://arnav-m10.github.io/Twindex/tutorial/) | certify your own twins in five minutes |
+| [ODE systems](https://arnav-m10.github.io/Twindex/ode/) | your ODE model and data in one command |
+| [ODE gallery](https://arnav-m10.github.io/Twindex/ode-gallery/) | SIR, pharmacokinetics, FitzHugh–Nagumo, scaling |
+| [Evidence reports](https://arnav-m10.github.io/Twindex/report/) | shareable Markdown and figures |
 | [Audit](https://arnav-m10.github.io/Twindex/audit/) | your data, your model, a certified answer |
 | [Any model](https://arnav-m10.github.io/Twindex/general/) | numerical audits of arbitrary simulators |
-| [ODE systems](https://arnav-m10.github.io/Twindex/ode/) | certified twins for polynomial ODE models |
 | [Two dimensions](https://arnav-m10.github.io/Twindex/two-dimensions/) | certified twins for 2-D elliptic problems |
 | [Time-dependent](https://arnav-m10.github.io/Twindex/time-dependent/) | certified twins for the heat equation |
 | [Theory](docs/THEORY.md) | complete proofs of every step |
@@ -362,9 +432,12 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 ## Scope
 
 * Exact certificates cover polynomial ODE systems, 1-D steady problems, 2-D
-  elliptic problems on the unit square and the 1-D heat equation, all with a monotone nonlinearity. The barrier
-  argument needs $`q \ge 0`$ and a nondecreasing $`f`$. Boxes and pavings are 1-D
-  only. Other models get numerical audits, not proofs.
+  elliptic problems on the unit square and the 1-D heat equation. The PDE
+  barrier argument needs $`q \ge 0`$ and a nondecreasing $`f`$; ODE right-hand
+  sides may be any polynomial. Boxes and pavings are 1-D only. Other models get
+  numerical audits, not proofs.
+* ODE certificates are proved on a finite horizon. Stiff systems are not yet
+  benchmarked, and long horizons need many segments.
 * Bounded (worst-case) noise, not a statistical model. A certificate speaks
   about the data $`y`$ it declares.
 * The search is a heuristic. A VALID result is a proof; failing to find twins
@@ -376,8 +449,12 @@ Twindex combines known ideas: optimal recovery (Micchelli–Rivlin; Foucart–Li
 state and parameter estimation for parametric PDEs (Cohen, Dahmen, Mula,
 Nichols), set inversion by interval analysis (Jaulin–Walter), certified
 reduced-basis possibility regions (Patera and coauthors), and maximum-principle
-a posteriori bounds (Nochetto et al.). What it adds is an exact, independently
-replayable checker. See [THEORY §9](docs/THEORY.md#9-related-work).
+a posteriori bounds (Nochetto et al.). For ODEs, guaranteed bounded-error
+estimation with validated integration (Raïssi, Ramdani and Candau, Automatica
+2004) and structural identifiability tools (DAISY, SIAN,
+StructuralIdentifiability.jl) cover related ground. What Twindex adds is a
+portable, exact certificate of ambiguity and a small checker that anyone can
+replay independently. See [THEORY §9](docs/THEORY.md#9-related-work).
 
 ## Contributing
 
@@ -390,7 +467,7 @@ treated as a security issue; please report it privately ([SECURITY.md](SECURITY.
 ```bibtex
 @software{twindex,
   author  = {Mittal, Arnav},
-  title   = {Twindex: exact, replayable certificates of data-compatible ambiguity for a PDE inverse problem},
+  title   = {Twindex: exact, replayable certificates of parameter ambiguity for ODE and PDE inverse problems},
   year    = {2026},
   url     = {https://github.com/Arnav-M10/Twindex}
 }

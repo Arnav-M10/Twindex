@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use Twindex in your research, please cite it as below."
-title: "Twindex: exact, replayable certificates of data-compatible ambiguity for a PDE inverse problem"
+title: "Twindex: exact, replayable certificates of parameter ambiguity for ODE and PDE inverse problems"
 type: software
 authors:
   - family-names: Mittal
