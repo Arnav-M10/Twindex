@@ -32,6 +32,7 @@ nav:
   - Getting started: getting-started.md
   - Tutorial: tutorial.md
   - Audit measured data: audit.md
+  - Audit any forward model: general.md
   - Sensor/noise study: study.md
   - Identifiability phase diagram: phase_diagram.md
   - Examples: examples.md
