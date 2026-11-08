@@ -123,7 +123,8 @@ def write_report(source, output, *, forward=None, numerical_audit=None, depth=6)
     lines += [f'| {loc.replace("|", " / ")} | {format_rational(y)} |'
               for loc, y in zip(locations, data, strict=True)]
     lines += ['', '![Observations and candidate samples](observations.png)', '',
-              'Candidate samples are polynomial values. Error bars are certified only '
+              'Curves and samples are candidate polynomial values. Data bars show ±epsilon. '
+              'Candidate error bands or bars are certified only '
               'for witnesses whose own replay is VALID; consult replay.json for bounds.', '',
               '## Numerical evidence', '']
     if audit is not None:
@@ -146,22 +147,56 @@ def write_report(source, output, *, forward=None, numerical_audit=None, depth=6)
                 lines += [f'Numerical forward evaluation unavailable: {error}']
                 overlays.append(None)
         lines += ['Optional forward overlays are numerical only and do not change the verdict.']
-    _plot(output / 'observations.png', data, problem.epsilon, values, replay, overlays)
+    _plot(output / 'observations.png', data, problem.epsilon, values, replay, overlays,
+          problem=problem, witnesses=ws, kind=cert['kind'], target=target, audit=audit)
     (output / 'report.md').write_text('\n'.join(lines) + '\n')
     return replay
 
 
-def _plot(path, data, epsilon, values, replay, overlays):
+def _plot(path, data, epsilon, values, replay, overlays, *,
+          problem, witnesses, kind, target, audit):
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
 
+    if kind.endswith('_ode'):
+        return _plot_ode(path, problem, witnesses, replay, overlays, target, audit)
     fig = Figure(figsize=(9, 4.5), layout='constrained')
     FigureCanvasAgg(fig)
     ax = fig.subplots()
-    x = list(range(1, len(data) + 1))
+    # Heat observations are grouped by spatial position, with physical time on x.
+    if kind.endswith('_heat'):
+        groups = {}
+        for i, (x, _t) in enumerate(problem.sensors):
+            groups.setdefault(x, []).append(i)
+        fig.clear()
+        axes = fig.subplots(len(groups), 1, squeeze=False)[:, 0]
+        for ax, (position, indices) in zip(axes, groups.items(), strict=True):
+            indices.sort(key=lambda i: problem.sensors[i][1])
+            times = [float(problem.sensors[i][1]) for i in indices]
+            ax.errorbar(times, [float(data[i]) for i in indices], yerr=float(epsilon),
+                        fmt='ko', capsize=3, label='Data ± noise bound')
+            reports = replay.details.get('witnesses', [replay.to_dict()] * len(witnesses))
+            for j, row in enumerate(values):
+                ax.plot(times, [float(row[i]) for i in indices], 'x', label=f'Candidate {j+1}')
+                detail = reports[j]
+                errors = detail.get('details', {}).get('sensors', [])
+                if detail.get('verdict') == 'VALID' and len(errors) == len(data):
+                    bounds = [float(parse_rational(errors[i]['error_bound'])) for i in indices]
+                    ax.errorbar(times, [float(row[i]) for i in indices], yerr=bounds, fmt='none')
+                if j < len(overlays) and overlays[j] is not None:
+                    ax.plot(times, [overlays[j][i] for i in indices], '.',
+                            label=f'Numerical forward {j+1}')
+            ax.set(xlabel='Time t', ylabel=f'u(x={position}, t)')
+            ax.legend(fontsize=7)
+        fig.set_size_inches(9, max(4.5, 2.8 * len(groups)))
+        fig.suptitle(f'Twindex exact replay: {replay.verdict.value}; No U claimed')
+        fig.savefig(path, dpi=150)
+        return
+    x = ([float(v) for v in problem.sensors] if kind in ('witness', 'pair')
+         else list(range(1, len(data) + 1)))
     ax.errorbar(x, [float(y) for y in data], yerr=float(epsilon), fmt='ko',
                 capsize=3, label='Data ± noise bound')
-    reports = replay.details.get('witnesses', [replay.to_dict()])
+    reports = replay.details.get('witnesses', [replay.to_dict()] * len(witnesses))
     for i, row in enumerate(values):
         detail = reports[i] if i < len(reports) else {}
         errors = detail.get('details', {}).get('measurements',
@@ -172,7 +207,77 @@ def _plot(path, data, epsilon, values, replay, overlays):
                     label=f'Candidate {i + 1}' + (' ± proved error' if bounds else ''))
         if i < len(overlays) and overlays[i] is not None:
             ax.plot(x, overlays[i], '.', label=f'Numerical forward {i + 1}')
-    ax.set(xlabel='Observation index (locations in report)', ylabel='Observable value',
+    ax.set(xlabel=('Position x' if kind in ('witness', 'pair')
+                   else 'Observation index (locations in report)'), ylabel='Observable value',
            title=f'Twindex exact replay: {replay.verdict.value}; no U claimed')
     ax.legend(fontsize=8)
+    fig.savefig(path, dpi=150)
+
+
+def _plot_ode(path, problem, witnesses, replay, overlays, target, audit):
+    from fractions import Fraction
+
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    from .measurement import observable_error, observable_value
+
+    names = list(dict.fromkeys(name for _, name, _ in problem.measurements))
+    fig = Figure(figsize=(10, max(4.8, 3 * len(names))), layout='constrained')
+    FigureCanvasAgg(fig)
+    plane = len(problem.box) >= 2
+    axes = fig.subplots(len(names) + int(plane), 1, squeeze=False)[:, 0]
+    reports = replay.details.get('witnesses', [replay.to_dict()] * len(witnesses))
+    for ax, name in zip(axes[:len(names)], names, strict=True):
+        indices = [i for i, (_, n, _) in enumerate(problem.measurements) if n == name]
+        times = [float(problem.measurements[i][0]) for i in indices]
+        ax.errorbar(times, [float(problem.measurements[i][2]) for i in indices],
+                    yerr=float(problem.epsilon), fmt='ko', capsize=3, label='Data ± noise bound')
+        for j, ((theta, cand), detail) in enumerate(zip(witnesses, reports, strict=True)):
+            # Include every break and sample each polynomial separately. No integration.
+            grid = [a + (b-a) * Fraction(k, 40)
+                    for a, b in zip(cand.breaks[:-1], cand.breaks[1:], strict=True)
+                    for k in range(41)]
+            vals = [float(observable_value(problem.model, cand, name, t)) for t in grid]
+            color = f'C{j}'
+            ax.plot([float(t) for t in grid], vals, color=color,
+                    label=f'{target} = {float(theta[problem.target]):.6g} (candidate)')
+            if detail['verdict'] == 'VALID':
+                bounds = [float(observable_error(problem.model, cand, name, t, detail))
+                          for t in grid]
+                ax.fill_between([float(t) for t in grid],
+                                [v-e for v, e in zip(vals, bounds, strict=True)],
+                                [v+e for v, e in zip(vals, bounds, strict=True)],
+                                color=color, alpha=.18, label=f'Twin {j+1} proved error tube')
+            if j < len(overlays) and overlays[j] is not None:
+                ax.plot(times, [overlays[j][i] for i in indices], '.', color=color,
+                        label=f'Numerical forward {j+1}')
+        ax.set(xlabel='Time t', ylabel=name)
+        ax.legend(fontsize=7)
+    if plane:
+        ax = axes[-1]
+        k = problem.target
+        j = next(j for j in range(len(problem.box)) if j != k)
+        for i, (theta, _) in enumerate(witnesses):
+            ax.plot(float(theta[k]), float(theta[j]), 'o', color=f'C{i}', label=f'Twin {i+1}')
+        if len(witnesses) == 2:
+            a, b = [th for th, _ in witnesses]
+            ax.plot([float(a[k]), float(b[k])], [float(a[j]), float(b[j])], 'k:')
+            gap = format_rational(abs(a[k] - b[k]))
+            ax.set_title(f'Target gap = {gap} (candidate parameters)', fontsize=9)
+        if audit is not None:
+            points = [audit['local']['reference']]
+            for row in audit.get('parameters', []):
+                points += [row[end]['theta'] for end in ('low', 'high') if row.get(end)]
+            ax.scatter([p[k] for p in points], [p[j] for p in points], marker='x',
+                       color='gray', label='Numerical audit points')
+        ax.set(xlabel=problem.model.params[k], ylabel=problem.model.params[j])
+        ax.legend(fontsize=7)
+        fig.set_size_inches(10, max(4.8, 3 * (len(names) + 1)))
+    if replay.verdict is Verdict.VALID:
+        params = ' and '.join(f'{target} = {float(th[problem.target]):.6g}' for th, _ in witnesses)
+        title = f'{params} fit every measurement (certified)'
+    else:
+        title = f'Candidate replay: {replay.verdict.value}'
+    fig.suptitle(title + '\nNo U claimed', fontsize=11)
     fig.savefig(path, dpi=150)

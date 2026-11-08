@@ -7,7 +7,7 @@
       4,
       4
     ],
-    "seconds_generation_and_replay": 0.2962968338979408,
+    "seconds_generation_and_replay": 0.33833845891058445,
     "verdict": "VALID",
     "gap": "11/50"
   },
@@ -19,7 +19,7 @@
       4,
       4
     ],
-    "seconds_generation_and_replay": 0.020552167086862028,
+    "seconds_generation_and_replay": 0.019493291969411075,
     "verdict": "VALID",
     "gap": "1/10"
   },
@@ -31,5 +31,75 @@
       4
     ],
     "verdict": "INVALID"
+  },
+  {
+    "case": "scaled_cascade_unit",
+    "horizon": 1,
+    "degree": 10,
+    "segments_per_witness": [
+      4
+    ],
+    "seconds_reference_and_data": 0.0036233749706298113,
+    "seconds_generation_and_replay": 0.009528166032396257,
+    "scales": [
+      [
+        "1",
+        "1",
+        "1"
+      ]
+    ],
+    "verdict": "INCONCLUSIVE",
+    "reasons": [
+      "segment 0 too long for its log-norm bound (mu*h >= 1)"
+    ],
+    "gap": null
+  },
+  {
+    "case": "scaled_cascade_auto",
+    "horizon": 1,
+    "degree": 10,
+    "segments_per_witness": [
+      4
+    ],
+    "seconds_reference_and_data": 0.0036233749706298113,
+    "seconds_generation_and_replay": 0.015075917006470263,
+    "scales": [
+      [
+        "1/1000",
+        "1",
+        "1/1000"
+      ]
+    ],
+    "verdict": "VALID",
+    "reasons": [
+      "theta is data-compatible"
+    ],
+    "gap": null
+  },
+  {
+    "case": "fitzhugh_nagumo_pair",
+    "horizon": 1,
+    "degree": 10,
+    "segments_per_witness": [
+      4,
+      4
+    ],
+    "seconds_reference_and_data": 0.004018916981294751,
+    "seconds_generation_and_replay": 0.05012554198037833,
+    "scales": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "verdict": "VALID",
+    "reasons": [
+      "twins certified; drive differs by 1/100 across data-compatible parameters"
+    ],
+    "gap": "1/100"
   }
 ]

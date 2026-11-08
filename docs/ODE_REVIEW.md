@@ -148,8 +148,13 @@ The acceptance gallery uses partially observed SIR and central-only linear
 2-compartment PK. It includes exact JSON pair evidence, a later-observation PK
 witness proved incompatible, and replay tests that forbid numpy/scipy imports.
 The small benchmark reports mesh size, degree and wall time; it establishes no
-stiff-system or broad application performance claim. The report UX and heuristic
-measurement-time ranking remain subsequent milestones.
+stiff-system or broad application performance claim. The certificate-first
+report is implemented in `twindex/report.py`, with its interface and acceptance
+checks recorded in `docs/REPORT_DESIGN.md`. Physical trajectory plots and
+heuristic measurement-time ranking now have tests, including strict disjoint
+noise-interval separation with no diameter claim. The stress gallery records
+a unit/automatic-scale contrast and a short-horizon FitzHugh–Nagumo pair;
+these establish no stiff-system performance claim.
 
 A second contract mismatch was found after the schema landed: DESIGN §6.3 caps
 **total** polynomial degree at 64, but MPoly checked only individual exponents.

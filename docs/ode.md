@@ -79,3 +79,32 @@ validated integration and set inversion
 identifiability tools (DAISY, SIAN, StructuralIdentifiability.jl) both address
 this area. Twindex's contribution is a portable, exact certificate of ambiguity
 together with a small, independent checker that anyone can replay.
+
+## Suggesting an additional measurement time
+
+```python
+from fractions import Fraction as Q
+from twindex.ode import parse_certificate_ode
+from twindex.certificate import read_certificate_json
+from twindex.measurement import rank_measurement_times
+
+_, problem, pair, _ = parse_certificate_ode(
+    read_certificate_json('examples/study/ode/sir_pair.json'))
+ranked = rank_measurement_times(problem, pair, [Q(k, 10) for k in range(41)])
+```
+
+This is a **heuristic ranking** of time/observable pairs by the absolute
+candidate-polynomial difference divided by epsilon. It replays both witnesses
+first and accepts exact times only within both candidate horizons; it does not
+extrapolate or optimize over the compatible set. By default all model observables
+are ranked; `observables=['I']` restricts the list. Rows contain exact Fraction
+`time`, `score`, `difference`, the two `error_bounds`, and `separates_twins`.
+
+The optional exact statement is deliberately narrow. If `separates_twins` is
+true, the difference exceeds `2*epsilon + error1 + error2` strictly, using exact
+observable bounds from fresh VALID witness replays. The two closed intervals of
+possible noisy observations are disjoint. **Every future datum at that time,
+for that observable and the same absolute noise bound, is incompatible with at
+least one of these two fixed parameter vectors.** Equality does not suffice.
+There is no conclusion about diameters, uniqueness, other parameters, or the
+best experimental design. A high heuristic score alone proves no separation.

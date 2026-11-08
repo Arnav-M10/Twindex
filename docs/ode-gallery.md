@@ -79,3 +79,34 @@ A local sample run (four segments per witness, degree 10):
 Both proposed pairs succeeded (2/2); the intentionally incompatible witness was
 rejected (1/1). This table measures only these fixed proposals, not pair-search
 success probability. Regeneration records fresh timings in the JSON table.
+
+## Scaling and nonlinear stress cases
+
+The same four-segment, degree-10 candidate for a three-state scaled cascade
+is **INCONCLUSIVE** with unit weights and **VALID** with automatic weights
+`(1/1000, 1, 1/1000)`:
+
+```text
+x' = -k x
+y' = 1000 k x - k y
+z' = k y/1000 - k z
+(x,y,z)(0) = (0.001, 1, 0.001), k = 1
+```
+
+This is a change of state units in a linear cascade, not a stiff kinetic model.
+At the fixed mesh the unit-weight log norm fails `mu*h < 1`; diagonal scaling
+closes the sufficient bound without changing the polynomial pieces or data.
+Both certificate files are saved, including the honest INCONCLUSIVE result.
+
+A FitzHugh–Nagumo example uses
+`v' = v-v^3/3-w+drive`, `w' = 0.08*(v+0.7-0.8*w)` with initial `(-1,1)`.
+Four synthetic v observations through t=1 and epsilon=0.05 accept drive=0.5
+and 0.51, proving **L=1/100**. This short horizon and loose noise do not establish
+performance on long trajectories, oscillations or stiff systems.
+
+A local run measured 0.010 s for the unit-scale failure, 0.015 s for automatic
+scaling, and 0.050 s for the FHN pair, including candidate fitting and fresh
+replay. Reference/data generation separately took 0.004 s per model. Automatic
+scaling includes the failed unit-weight trials. See `benchmark.json` for the
+exact timings and fixed budgets; replay tests forbid numerical imports for all
+six gallery certificates.

@@ -29,7 +29,10 @@ for path, expected in zip(sys.argv[1::2], sys.argv[2::2]):
     subprocess.run([sys.executable, '-c', script,
                     str(GALLERY / 'sir_pair.json'), 'VALID',
                     str(GALLERY / 'pk_pair.json'), 'VALID',
-                    str(GALLERY / 'pk_incompatible.json'), 'INVALID'],
+                    str(GALLERY / 'pk_incompatible.json'), 'INVALID',
+                    str(GALLERY / 'scaled_cascade_unit.json'), 'INCONCLUSIVE',
+                    str(GALLERY / 'scaled_cascade_auto.json'), 'VALID',
+                    str(GALLERY / 'fitzhugh_nagumo_pair.json'), 'VALID'],
                    cwd=ROOT, check=True, capture_output=True, text=True)
 
 
@@ -59,3 +62,18 @@ def test_total_degree_limit_matches_design_contract():
     with pytest.raises(ExpressionError, match='total degree'):
         parse_expression('x**40*y**40', ('x', 'y'))
     assert parse_expression('x**32*y**32', ('x', 'y')).degree() == 64
+
+
+def test_auto_scales_resolve_fixed_mesh_without_changing_candidate():
+    from twindex.ode import parse_certificate_ode
+
+    unit = json.loads((GALLERY / 'scaled_cascade_unit.json').read_text())
+    auto = json.loads((GALLERY / 'scaled_cascade_auto.json').read_text())
+    from fractions import Fraction as Q
+
+    _, _, ws, _ = parse_certificate_ode(auto)
+    assert unit['problem'] == auto['problem']
+    assert unit['witnesses'][0]['pieces'] == auto['witnesses'][0]['pieces']
+    assert ws[0][1].scales == (Q(1, 1000), 1, Q(1, 1000))
+    assert check_certificate(unit).verdict is Verdict.INCONCLUSIVE
+    assert check_certificate(auto).verdict is Verdict.VALID

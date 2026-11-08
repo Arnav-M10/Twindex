@@ -36,9 +36,16 @@ conversion. Both remain clearly labelled numerical evidence and cannot change
 the exact replay verdict. Generation and search are explicit preceding steps;
 the report never runs them implicitly.
 
-The plot shows observations with bounded-noise intervals and candidate polynomial
-samples. Proved error bars appear only for individually VALID witnesses. Sensor
-locations, time and observable names are listed in the Markdown observation
-table. Plotting converts exact rationals to floats for display; exact numerical
-claims live in the replay JSON and copied certificate. The independent checker
-still requires only Python's standard library.
+ODE plots use physical time, dense piecewise-polynomial trajectories and one
+subplot per observed quantity. Shaded error tubes appear only for individually
+VALID witnesses, with exact bounds evaluated from their replay; they may be too
+thin to see at plot resolution. Titles state compatibility only after VALID
+replay. A parameter-plane panel shows the twins and target gap when two or more
+parameters exist; supplied audit points are labelled numerical.
+
+Heat plots use time and group observations by spatial position. The 1-D BVP uses
+physical x; the 2-D backend retains the observation-index fallback. All plots
+show data with ±epsilon bars. Candidate samples, numerical forward overlays and
+audit points remain distinct. Plotting converts exact rationals to floats for
+display; exact claims live in the replay JSON and copied certificate. The
+independent checker still requires only Python's standard library.

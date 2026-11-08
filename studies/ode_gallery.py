@@ -29,6 +29,58 @@ def models():
     )
 
 
+def stress_models():
+    scaled = ODEModel(['x', 'y', 'z'], ['k'],
+                      ['-k*x', '1000*k*x-k*y', 'k*y/1000-k*z'],
+                      ['.001', '1', '.001'])
+    fhn = ODEModel(['v', 'w'], ['drive'],
+                   ['v-v**3/3-w+drive', '0.08*(v+0.7-0.8*w)'],
+                   [-1, 1], {'v': 'v'})
+    return scaled, fhn
+
+
+def build_stress():
+    """Fixed-budget scaling contrast and short-horizon FHN pair; no stiffness claim."""
+    scaled, fhn = stress_models()
+    table = []
+    for name, model, proposals, epsilon in (
+        ('scaled_cascade', scaled, [(Q(1),)], Q('.01')),
+        ('fitzhugh_nagumo', fhn, [(Q('.5'),), (Q('.51'),)], Q('.05')),
+    ):
+        start = perf_counter()
+        ref = candidate_ode(model, proposals[0], 1, segments=4, degree=10)
+        obs = model.observables[0][0]
+        problem = ODEProblem(model, tuple(
+            (Q(i, 4), obs, Q(round(ref(Q(i, 4))[0] * 10**10), 10**10))
+            for i in range(1, 5)), epsilon, ((Q(0), Q(2)),))
+        setup = perf_counter() - start
+        witnesses = []
+        for scales in ([None, 'auto'] if name == 'scaled_cascade' else [None]):
+            start = perf_counter()
+            witnesses = []
+            for theta in proposals:
+                cand, rep = fit_witness_ode(problem, theta, segments=4, degree=10,
+                                            max_segments=4, max_degree=10, scales=scales)
+                witnesses.append((theta, cand))
+            gap = abs(proposals[0][0] - proposals[-1][0]) if len(proposals) == 2 else None
+            cert = make_certificate_ode(problem, witnesses, gap, {
+                'generator': 'studies/ode_gallery.py', 'notes': 'Fixed budget; no stiffness claim'})
+            replay = check_certificate(cert)
+            elapsed = perf_counter() - start
+            expected = 'INCONCLUSIVE' if name == 'scaled_cascade' and scales is None else 'VALID'
+            assert replay.verdict.value == expected, replay
+            suffix = ('auto' if scales else 'unit') if name == 'scaled_cascade' else 'pair'
+            (OUTPUT / f'{name}_{suffix}.json').write_text(json.dumps(cert, indent=2) + '\n')
+            table.append({'case': f'{name}_{suffix}', 'horizon': 1, 'degree': 10,
+                          'segments_per_witness': [len(c.pieces) for _, c in witnesses],
+                          'seconds_reference_and_data': setup,
+                          'seconds_generation_and_replay': elapsed,
+                          'scales': [[str(s) for s in c.scales] for _, c in witnesses],
+                          'verdict': replay.verdict.value, 'reasons': replay.reasons,
+                          'gap': str(gap) if gap is not None else None})
+    return table
+
+
 def build():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     table = []
@@ -73,6 +125,7 @@ def build():
             (OUTPUT / 'pk_incompatible.json').write_text(json.dumps(failed, indent=2) + '\n')
             table.append({'case': 'pk_later_observations', 'horizon': 4, 'degree': 10,
                           'segments_per_witness': [len(c.pieces)], 'verdict': 'INVALID'})
+    table.extend(build_stress())
     (OUTPUT / 'benchmark.json').write_text(json.dumps(table, indent=2) + '\n')
     print(json.dumps(table, indent=2))
 
