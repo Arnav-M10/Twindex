@@ -14,8 +14,10 @@ Figures come from `docs/assets/`, which is generated from checked-in certificate
 
 ## Before submission
 
-- [ ] Fill the experiment TODOs: monotone two-corner pavings with `L ≤ D ≤ U`,
-      and the identifiability phase diagram over the coefficient degree.
+- [x] Add monotone two-corner pavings with `L ≤ D ≤ U` and the
+      degree/sensor/noise phase diagram.
+- [ ] Address [the adversarial referee review](REVIEW.md), especially LP
+      feasibility scaling, baseline regeneration and matched box-test ablations.
 - [ ] Verify every bibliography entry marked `VERIFY` in `references.bib`
       against the publisher's page.
 - [ ] Have a PDE specialist read §3 (Lemma 1 to Corollary 7).
