@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format follows
   the ordering equispaced < boundary-clustered < centre-clustered at
   `ε = 10⁻⁵`; `d = 2` to `26.30 ≤ D ≤ 29.46`; and three off-centre generators to
   `U < 175` (was 1000).
+- Oriented upper bounds for 14 phase-diagram cells (Codex). The phase figure now
+  shows certified two-sided bounds for every degree, for example
+  `10.16 ≤ D ≤ 34.97` for `d = 3` and `2.63 ≤ D ≤ 3.01` for `d = 2` at
+  `ε = 10⁻⁶` with 17 sensors.
 
 ## [0.4.0] - 2026-11-08
 
