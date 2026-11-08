@@ -14,6 +14,10 @@ under this assumption (a VALID witness). Then, for every prefix of N days, it se
 for the lowest and highest R0 that still fit and certifies the pair: a certified lower
 bound on how uncertain R0 was on day N. No upper bound is claimed.
 
+Prospective protocol: the twins for N days are searched from generic initial
+guesses fitted to the first N counts only (prefix_start), so they could have been
+found on day N. Only the full-data compatibility witness uses all 14 days.
+
 Run: PYTHONPATH=. python studies/flu_1978.py  (writes examples/study/flu_1978/)
 """
 
@@ -87,6 +91,28 @@ def extreme_r0(days, start, sign, slack=0.9):
     return best if _ratio(best, days) <= slack and _inside(best) else None
 
 
+GENERIC_GUESSES = ([2.0, 0.5, 0.005], [4.0, 0.5, 0.001], [8.0, 0.5, 0.0005])
+
+
+def prefix_start(days):
+    """Prospective start: best minimax fit to the first `days` counts only.
+
+    Uses generic initial guesses and nothing from later days, so each prefix's
+    twins could have been found on that day.
+    """
+    best, best_val = None, np.inf
+    for guess in GENERIC_GUESSES:
+        x = np.array(guess)
+        for _ in range(2):
+            x = minimize(lambda th: _ratio(th, days) if _inside(th) else 9.0, x,
+                         method="Nelder-Mead",
+                         options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 6000}).x
+        val = _ratio(x, days) if _inside(x) else 9.0
+        if val < best_val:
+            best, best_val = x, val
+    return best
+
+
 def rational(theta):
     return [F(str(round(float(v), 8))) for v in theta]
 
@@ -116,8 +142,9 @@ def main():
     rows = []
     for days in range(3, 15):
         prob = problem(days)
-        lo = extreme_r0(days, start, +1)
-        hi = extreme_r0(days, start, -1)
+        seed = prefix_start(days)          # prospective: no later counts used
+        lo = extreme_r0(days, seed, +1)
+        hi = extreme_r0(days, seed, -1)
         row = {"days": days, "through": DATES[days - 1]}
         if lo is None or hi is None:
             row["status"] = "search failed"
