@@ -293,6 +293,62 @@ exactly two witnesses and a nonnegative rational gap. The candidate must match
 both lateral boundary values and the initial polynomial exactly. Verdicts follow
 §5; pairs prove only lower bounds. No heat boxes or pavings are supported.
 
+## 6.3 ODE certificates (`witness_ode`, `pair_ode`)
+
+These certificates use the same envelope as above (`format`, integer `version` 2,
+`kind`, `problem`, `witnesses`, plus `claim` for pairs and an optional `provenance`
+object). They are checked by Theorem 11 (THEORY §7.3).
+
+```json
+"problem": {
+  "model": {
+    "states": ["S", "I"], "params": ["beta", "gamma"],
+    "rhs": ["-beta*S*I", "beta*S*I - gamma*I"],
+    "initial": ["99/100", "1/100"],
+    "observables": {"I": "I"}
+  },
+  "measurements": [["1/2", "I", "<y>"], ...],
+  "epsilon": "1/1000",
+  "box": [["0", "2"], ["0", "1"]],
+  "target": 0
+},
+"witnesses": [{
+  "theta": ["1/2", "1/5"],
+  "breaks": ["0", "1", "2", "3", "4"],
+  "pieces": [[["<tau^0>", "<tau^1>", ...], [...]], ...],
+  "delta": "1/100000",
+  "scales": ["1", "1"]
+}]
+```
+
+* **Model strings.** These use the closed grammar of `twindex/mpoly.py`: numbers,
+  names, `+ - *`, division by a nonzero constant, and integer powers `0..64`.
+  Decimal literals are exact, and the name `t` is reserved for time.
+  - `rhs[i]` may use `t`, the states and the parameters.
+  - `initial[i]` may use only the parameters. An unknown initial value is
+    modelled as a parameter; there is no separate initial-value noise.
+  - Observables must be affine in the states.
+* **Measurements** are `[t, observable, y]` with `t ≥ 0`. The horizon is the
+  largest `t`, and `breaks` must start at `0`, increase strictly and reach at
+  least the horizon.
+* **Pieces.** `pieces[k][i]` holds the monomial coefficients of state `i` on
+  segment `k` in the local variable `τ = (t − b_k)/h_k ∈ [0, 1]`. A measurement
+  at a break uses the left segment.
+* **Tube radius and scales.** `delta > 0` is the tube radius in the weighted max
+  norm `max_i |e_i|/scales_i`. `scales` is optional, defaults to all ones, and
+  every entry must be positive.
+* **Limits:** at most 50 states, 200 parameters, 2000 segments, piece degree 120,
+  10⁵ measurements, and expression length 20000. A polynomial may have at most
+  20000 terms, and total degree is capped at 64.
+
+Verdicts follow §5:
+
+- INVALID for any schema violation, theta outside the box, a wrong arity, a
+  candidate that is too short, or a measurement proved incompatible.
+- INCONCLUSIVE when `μ⁺h ≥ 1` on some segment, when the error bound fails to stay
+  strictly inside the tube, or when a measurement cannot be decided.
+- VALID otherwise.
+
 ## 7. Engineering rules
 
 * Python ≥ 3.10. Trusted core: standard library only. `numpy` only in

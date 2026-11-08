@@ -39,7 +39,8 @@ from .poly import Poly, bernstein_coeffs, sup_abs_bound
 from .rational import format_rational, parse_rational
 
 __all__ = ["ODEModel", "ODEProblem", "ODECandidate", "check_witness_ode", "check_pair_ode",
-           "sup_upper_bound"]
+           "sup_upper_bound", "parse_certificate_ode", "make_certificate_ode",
+           "check_certificate_ode", "CertificateODEError"]
 
 Exps = tuple[int, ...]
 _RESERVED = {"t"}
@@ -191,11 +192,13 @@ class ODECandidate:
     breaks: tuple[Fraction, ...]
     pieces: tuple[tuple[Poly, ...], ...]
     delta: Fraction
+    scales: tuple[Fraction, ...] | None = None
 
     def __post_init__(self) -> None:
         try:
             b = tuple(parse_rational(v) for v in self.breaks)
             d = parse_rational(self.delta)
+            w = None if self.scales is None else tuple(parse_rational(v) for v in self.scales)
         except (TypeError, ValueError) as e:
             raise ProblemError(f"candidate: {e}") from None
         pieces = tuple(tuple(self.pieces[k]) for k in range(len(self.pieces)))
@@ -207,6 +210,12 @@ class ODECandidate:
             raise ProblemError("pieces must be Poly instances")
         if not d > 0:
             raise ProblemError("delta must be positive")
+        n = len(pieces[0])
+        if w is None:
+            w = (Fraction(1),) * n
+        if len(w) != n or any(not v > 0 for v in w):
+            raise ProblemError("scales need one positive entry per state")
+        object.__setattr__(self, "scales", w)
         object.__setattr__(self, "breaks", b)
         object.__setattr__(self, "pieces", pieces)
         object.__setattr__(self, "delta", d)
@@ -251,9 +260,9 @@ def sup_upper_bound(p: Poly, depth: int = 6) -> Fraction:
     return max(best, go(bernstein_coeffs(p), depth))
 
 
-def _tube_expand(f: MPoly, tpoly: Poly, ps: Sequence[Poly], delta: Fraction
+def _tube_expand(f: MPoly, tpoly: Poly, ps: Sequence[Poly], deltas: Sequence[Fraction]
                  ) -> dict[Exps, Poly]:
-    """f(t(tau), p(tau) + delta s) as {s-exponent: polynomial in tau}."""
+    """f(t(tau), p(tau) + deltas * s) as {s-exponent: polynomial in tau}, |s_j| <= 1."""
     n = len(ps)
     out: dict[Exps, Poly] = {}
     tpow = [Poly.const(1)]
@@ -272,7 +281,7 @@ def _tube_expand(f: MPoly, tpoly: Poly, ps: Sequence[Poly], delta: Fraction
                 continue
             nxt: dict[Exps, Poly] = {}
             for m in range(k + 1):
-                factor = pw(ppow[j], ps[j], k - m).scale(comb(k, m) * delta**m)
+                factor = pw(ppow[j], ps[j], k - m).scale(comb(k, m) * deltas[j] ** m)
                 for se, poly in partial.items():
                     ne = list(se)
                     ne[j] += m
@@ -289,25 +298,28 @@ def _fmt(q: Fraction) -> str:
 
 
 def _segment_bounds(f: tuple[MPoly, ...], jac: list[list[MPoly]], b0: Fraction, h: Fraction,
-                    ps: tuple[Poly, ...], delta: Fraction, depth: int
-                    ) -> tuple[Fraction, Fraction]:
+                    ps: tuple[Poly, ...], delta: Fraction, w: tuple[Fraction, ...],
+                    depth: int) -> tuple[Fraction, Fraction]:
+    """Residual and log-norm bounds in the weighted max norm |e|_w = max_i |e_i| / w_i."""
     n = len(ps)
+    deltas = [delta * wj for wj in w]
     tpoly = Poly([b0, h])
     rho = Fraction(0)
     for i in range(n):
         r = ps[i].deriv().scale(1 / h) - f[i].compose([tpoly, *ps])
-        rho = max(rho, sup_abs_bound(r, depth))
+        rho = max(rho, sup_abs_bound(r, depth) / w[i])
     mu: Fraction | None = None
     for i in range(n):
         row = Fraction(0)
         for j in range(n):
-            ex = _tube_expand(jac[i][j], tpoly, ps, delta)
+            ex = _tube_expand(jac[i][j], tpoly, ps, deltas)
             zero = (0,) * n
+            ratio = w[j] / w[i]
             for se, poly in ex.items():
                 if i == j and se == zero:
                     row += sup_upper_bound(poly, depth)
                 else:
-                    row += sup_abs_bound(poly, depth)
+                    row += ratio * sup_abs_bound(poly, depth)
         mu = row if mu is None else max(mu, row)
     assert mu is not None
     return rho, mu
@@ -341,15 +353,17 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
     f, u0 = m.specialise(th)
     jac = [[f[i].diff(s) for s in m.states] for i in range(n)]
     delta = cand.delta
+    w = cand.scales
+    assert w is not None
     seg_rows: list[dict[str, str]] = []
     starts: list[Fraction] = []
     params: list[tuple[Fraction, Fraction]] = []
-    e = max(abs(cand.pieces[0][i](0) - u0[i]) for i in range(n))
+    e = max(abs(cand.pieces[0][i](0) - u0[i]) / w[i] for i in range(n))
     for k, ps in enumerate(cand.pieces):
         if k:
-            e += max(abs(ps[i](0) - cand.pieces[k - 1][i](1)) for i in range(n))
+            e += max(abs(ps[i](0) - cand.pieces[k - 1][i](1)) / w[i] for i in range(n))
         b0, h = cand.breaks[k], cand.breaks[k + 1] - cand.breaks[k]
-        rho, mu = _segment_bounds(f, jac, b0, h, ps, delta, depth)
+        rho, mu = _segment_bounds(f, jac, b0, h, ps, delta, w, depth)
         row = {"start": _fmt(b0), "end": _fmt(b0 + h), "rho": _fmt(rho), "mu": _fmt(mu),
                "entry_error": _fmt(e)}
         seg_rows.append(row)
@@ -373,7 +387,8 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
         bound = _propagate(starts[k], *params[k], s)
         obs = m.observable(name)
         val = obs.compose([Poly.const(v) for v in cand(t)])(0)
-        weight = sum((abs(c) for ex, c in obs.terms.items() if any(ex)), Fraction(0))
+        weight = sum((abs(c) * w[ex.index(1)] for ex, c in obs.terms.items() if any(ex)),
+                     Fraction(0))
         dev, ebound = abs(val - y), weight * bound
         if dev + ebound > problem.epsilon:
             all_inside = False
@@ -414,3 +429,176 @@ def check_pair_ode(problem: ODEProblem, w1: tuple[Sequence[Fraction], ODECandida
     return Report(Verdict.VALID,
                   (f"twins certified; {problem.model.params[k]} differs by "
                    f"{_fmt(abs(t1[k] - t2[k]))} across data-compatible parameters",), details)
+
+
+# -- JSON certificates (DESIGN section 6.3) ------------------------------------------------
+FORMAT_ODE = "twindex-certificate"
+KINDS_ODE = ("witness_ode", "pair_ode")
+LIMITS_ODE = {"states": 50, "params": 200, "segments": 2000, "degree": 120,
+              "measurements": 100000}
+_PROBLEM_ODE_KEYS = {"model", "measurements", "epsilon", "box", "target"}
+_MODEL_ODE_KEYS = {"states", "params", "rhs", "initial", "observables"}
+_WITNESS_ODE_KEYS = {"theta", "breaks", "pieces", "delta", "scales"}
+
+
+class CertificateODEError(ValueError):
+    """Malformed ODE certificate."""
+
+
+def _okeys(m: Any, allowed: set[str], required: set[str], where: str) -> dict[str, Any]:
+    if not isinstance(m, dict):
+        raise CertificateODEError(f"{where} must be an object")
+    if set(m) - allowed:
+        raise CertificateODEError(f"unknown key(s) in {where}: {sorted(set(m) - allowed)}")
+    if required - set(m):
+        raise CertificateODEError(f"missing key(s) in {where}: {sorted(required - set(m))}")
+    return m
+
+
+def _orat(v: Any, where: str) -> Fraction:
+    if not isinstance(v, str):
+        raise CertificateODEError(f"{where} must be a string rational")
+    try:
+        return parse_rational(v)
+    except (TypeError, ValueError) as e:
+        raise CertificateODEError(f"{where}: {e}") from None
+
+
+def _olist(v: Any, where: str, limit: int, nonempty: bool = True) -> list[Any]:
+    if not isinstance(v, list) or (nonempty and not v) or len(v) > limit:
+        raise CertificateODEError(f"{where} must be an array of 1..{limit} entries")
+    return v
+
+
+def _ostrs(v: Any, where: str, limit: int) -> list[str]:
+    items = _olist(v, where, limit)
+    if not all(isinstance(s, str) for s in items):
+        raise CertificateODEError(f"{where} entries must be strings")
+    return items
+
+
+def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
+                                              list[tuple[tuple[Fraction, ...], ODECandidate]],
+                                              Fraction | None]:
+    """Validate an ODE certificate dict; return (kind, problem, witnesses, gap)."""
+    m = _okeys(obj, {"format", "version", "kind", "problem", "witnesses", "claim", "provenance"},
+               {"format", "version", "kind", "problem", "witnesses"}, "certificate")
+    if m["format"] != FORMAT_ODE or type(m["version"]) is not int or m["version"] != 2:
+        raise CertificateODEError("format/version must be twindex-certificate / 2")
+    kind = m["kind"]
+    if kind not in KINDS_ODE:
+        raise CertificateODEError(f"kind must be one of {KINDS_ODE}")
+    pr = _okeys(m["problem"], _PROBLEM_ODE_KEYS, _PROBLEM_ODE_KEYS - {"target"}, "problem")
+    md = _okeys(pr["model"], _MODEL_ODE_KEYS, _MODEL_ODE_KEYS, "problem.model")
+    lim = LIMITS_ODE
+    states = _ostrs(md["states"], "states", lim["states"])
+    params = _olist(md["params"], "params", lim["params"], nonempty=False)
+    if not all(isinstance(s, str) for s in params):
+        raise CertificateODEError("params entries must be strings")
+    rhs = _ostrs(md["rhs"], "rhs", lim["states"])
+    initial = _ostrs(md["initial"], "initial", lim["states"])
+    obs = md["observables"]
+    if not isinstance(obs, dict) or not obs or len(obs) > 1000 or not all(
+        isinstance(v, str) for v in obs.values()
+    ):
+        raise CertificateODEError("observables must be a nonempty object of strings")
+    meas = _olist(pr["measurements"], "measurements", lim["measurements"])
+    if any(not isinstance(r, list) or len(r) != 3 or not isinstance(r[1], str) for r in meas):
+        raise CertificateODEError("each measurement must be [t, observable, y]")
+    box = _olist(pr["box"], "box", lim["params"], nonempty=False)
+    if any(not isinstance(b, list) or len(b) != 2 for b in box):
+        raise CertificateODEError("box must be arrays of exactly two endpoints")
+    target = pr.get("target", 0)
+    try:
+        model = ODEModel(states, params, rhs, initial, dict(obs))
+        problem = ODEProblem(model,
+                             tuple((_orat(t, "measurement t"), o, _orat(y, "measurement y"))
+                                   for t, o, y in meas),
+                             _orat(pr["epsilon"], "epsilon"),
+                             tuple((_orat(a, "box"), _orat(b, "box")) for a, b in box),
+                             target)
+    except ProblemError as e:
+        raise CertificateODEError(f"problem: {e}") from None
+    if "provenance" in m and not isinstance(m["provenance"], dict):
+        raise CertificateODEError("provenance must be an object")
+    need = 1 if kind == "witness_ode" else 2
+    ws = m["witnesses"]
+    if not isinstance(ws, list) or len(ws) != need:
+        raise CertificateODEError(f"kind {kind} needs exactly {need} witness(es)")
+    witnesses = []
+    n = len(states)
+    for i, w in enumerate(ws):
+        wm = _okeys(w, _WITNESS_ODE_KEYS, _WITNESS_ODE_KEYS - {"scales"}, f"witnesses[{i}]")
+        theta = _olist(wm["theta"], "theta", lim["params"], nonempty=False)
+        if len(theta) != model.num_params:
+            raise CertificateODEError("theta must have one entry per parameter")
+        breaks = _olist(wm["breaks"], "breaks", lim["segments"] + 1)
+        pieces = _olist(wm["pieces"], "pieces", lim["segments"])
+        rows = []
+        for k, seg in enumerate(pieces):
+            if not isinstance(seg, list) or len(seg) != n:
+                raise CertificateODEError(f"pieces[{k}] must list one polynomial per state")
+            rows.append(tuple(
+                Poly([_orat(c, f"pieces[{k}][{j}]")
+                      for c in _olist(q, f"pieces[{k}][{j}]", lim["degree"] + 1)])
+                for j, q in enumerate(seg)))
+        scales = None
+        if "scales" in wm:
+            scales = tuple(_orat(v, "scales") for v in _olist(wm["scales"], "scales", n))
+        try:
+            cand = ODECandidate(tuple(_orat(b, "breaks") for b in breaks), tuple(rows),
+                                _orat(wm["delta"], "delta"), scales)
+        except ProblemError as e:
+            raise CertificateODEError(f"witnesses[{i}]: {e}") from None
+        witnesses.append((tuple(_orat(v, "theta") for v in theta), cand))
+    gap = None
+    if kind == "pair_ode":
+        cl = _okeys(m.get("claim"), {"gap"}, {"gap"}, "claim")
+        gap = _orat(cl["gap"], "claim.gap")
+        if gap < 0:
+            raise CertificateODEError("claim.gap must be nonnegative")
+    elif "claim" in m:
+        raise CertificateODEError("witness_ode takes no claim")
+    return kind, problem, witnesses, gap
+
+
+def check_certificate_ode(obj: Any, depth: int = 6) -> Report:
+    try:
+        kind, problem, ws, gap = parse_certificate_ode(obj)
+    except CertificateODEError as e:
+        return Report(Verdict.INVALID, (f"malformed certificate: {e}",))
+    if kind == "witness_ode":
+        return check_witness_ode(problem, *ws[0], depth=depth)
+    assert gap is not None
+    return check_pair_ode(problem, ws[0], ws[1], gap, depth=depth)
+
+
+def make_certificate_ode(problem: ODEProblem,
+                         witnesses: Sequence[tuple[Sequence[Fraction | int | str], ODECandidate]],
+                         gap: Fraction | int | str | None = None,
+                         provenance: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Build (and re-validate) an ODE certificate dict with exact string rationals."""
+    kind = "pair_ode" if gap is not None else "witness_ode"
+    d: dict[str, Any] = {
+        "format": FORMAT_ODE, "version": 2, "kind": kind,
+        "problem": {
+            "model": problem.model.to_dict(),
+            "measurements": [[_fmt(t), o, _fmt(y)] for t, o, y in problem.measurements],
+            "epsilon": _fmt(problem.epsilon),
+            "box": [[_fmt(a), _fmt(b)] for a, b in problem.box],
+            "target": problem.target,
+        },
+        "witnesses": [{
+            "theta": [_fmt(parse_rational(v)) for v in th],
+            "breaks": [_fmt(b) for b in c.breaks],
+            "pieces": [[[_fmt(v) for v in q.coeffs] or ["0"] for q in seg] for seg in c.pieces],
+            "delta": _fmt(c.delta),
+            "scales": [_fmt(v) for v in (c.scales or ())],
+        } for th, c in witnesses],
+    }
+    if gap is not None:
+        d["claim"] = {"gap": _fmt(parse_rational(gap))}
+    if provenance:
+        d["provenance"] = dict(provenance)
+    parse_certificate_ode(d)
+    return d

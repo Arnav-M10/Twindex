@@ -37,6 +37,7 @@ nav:
   - Identifiability phase diagram: phase_diagram.md
   - Two dimensions: two-dimensions.md
   - Time-dependent problems: time-dependent.md
+  - ODE systems: ode.md
   - Examples: examples.md
   - Theory: THEORY.md
   - Certificate format and design: DESIGN.md
