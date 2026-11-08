@@ -136,7 +136,7 @@ A one-dimensional maximum principle gives $`w_\pm \ge 0`$, that is, $`\lvert e \
 
 There is no convergence assumption and no floating point. $`\rho`$ is computed
 from Bernstein coefficients with exact rational subdivision, and every sensor
-inequality is decided in exact arithmetic. The checker, about 2,200 lines of
+inequality is decided in exact arithmetic. The checker, about 2,500 lines of
 standard-library Python and type-checked with `mypy --strict`, gives one of
 three verdicts:
 
