@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from fractions import Fraction
 
+from .rational import parse_rational
+
 __all__ = ["SingularMatrixError", "exact_inverse", "interval_image"]
 
 
@@ -17,7 +19,7 @@ def exact_inverse(matrix: Sequence[Sequence[Fraction]]) -> tuple[tuple[Fraction,
     n = len(matrix)
     if any(len(row) != n for row in matrix):
         raise SingularMatrixError("matrix must be square")
-    aug = [[Fraction(v) for v in row] + [Fraction(int(i == j)) for j in range(n)]
+    aug = [[parse_rational(v) for v in row] + [Fraction(int(i == j)) for j in range(n)]
            for i, row in enumerate(matrix)]
     for col in range(n):
         pivot = next((r for r in range(col, n) if aug[r][col] != 0), None)
@@ -43,6 +45,17 @@ def interval_image(
     For an affine map of a box, row i ranges exactly over
     origin_i + sum_k [min(M_ik a_k, M_ik b_k), max(M_ik a_k, M_ik b_k)].
     """
+    origin = tuple(parse_rational(v) for v in origin)
+    matrix = tuple(tuple(parse_rational(v) for v in row) for row in matrix)
+    parsed_box = []
+    for interval in box:
+        if len(interval) != 2:
+            raise ValueError("box intervals must have two endpoints")
+        a, b = (parse_rational(v) for v in interval)
+        if a > b:
+            raise ValueError("box intervals must satisfy lo <= hi")
+        parsed_box.append((a, b))
+    box = tuple(parsed_box)
     out = []
     for o, row in zip(origin, matrix, strict=True):
         lo = hi = Fraction(o)
