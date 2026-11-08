@@ -40,3 +40,29 @@ def test_incompatible_source_is_inconclusive_not_wrong():
     prob = Problem2(SENSORS, tuple(p(a, b) for a, b in SENSORS), F(1, 10**5),
                     ((0, 1000),) * 4, 0, m)
     assert check_witness2(prob, [200] * 4, p).verdict is Verdict.INCONCLUSIVE
+
+
+def test_2d_certificates_roundtrip_and_cli(tmp_path):
+    import json
+
+    from twindex.checker import check_certificate
+    from twindex.cli import main
+    from twindex.elliptic2d import make_certificate2, parse_certificate2
+
+    prob, p = _problem([200, 200, 200, 200], F(1, 100))
+    other = [260, 200, 200, 200]
+    q = candidate2(other, Model2(), n=16)
+    cert = make_certificate2(prob, [([200] * 4, p), (other, q)], F(60))
+    kind, prob2, ws, gap = parse_certificate2(cert)
+    assert kind == "pair2" and prob2 == prob and gap == 60
+    assert check_certificate(cert).verdict is Verdict.VALID
+    path = tmp_path / "pair2.json"
+    path.write_text(json.dumps(cert), encoding="utf-8")
+    assert main(["check", str(path)]) == 0
+    cert["claim"]["gap"] = "61"
+    path.write_text(json.dumps(cert), encoding="utf-8")
+    assert main(["check", str(path)]) == 1
+    cert["problem"]["epsilon"] = 0.01
+    assert check_certificate(cert).verdict is Verdict.INVALID
+    wit = make_certificate2(prob, [([200] * 4, p)])
+    assert check_certificate(wit).verdict is Verdict.VALID
