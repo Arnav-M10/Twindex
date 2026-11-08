@@ -14,6 +14,22 @@ def main():
         rows = list(csv.DictReader(stream))
     if len(rows) != 80:
         raise ValueError('render only the completed 80-cell grid')
+    # Best certified lower bound per cell: the original pair or, if better, the
+    # LP-seeded pair (exact gap read from its certificate, never from the CSV).
+    best = {}
+    seeded = root / 'studies/results/phase/lp_seeded.csv'
+    if seeded.exists():
+        from twindex.certificate import load_certificate
+        with seeded.open(encoding='utf-8') as stream:
+            for r in csv.DictReader(stream):
+                if r.get('certificate'):
+                    folder = root / 'studies/results/phase/lp_seeded'
+                    cert = load_certificate(folder / r['certificate'])
+                    best[(r['degree'], r['sensors'], r['epsilon'])] = cert.gap
+
+    def lower(r):
+        base = Fraction(r['lower'])
+        return max(base, best.get((r['degree'], r['sensors'], r['epsilon']), base))
     fig, axes = plt.subplots(2, 2, figsize=(10, 7), sharex=True, sharey=True)
     colors = ('#0072B2', '#E69F00', '#009E73', '#CC79A7')
     for ax, count in zip(axes.flat, (3, 5, 9, 17), strict=True):
@@ -22,7 +38,7 @@ def main():
                      and int(r['degree']) == degree]
             group.sort(key=lambda r: Fraction(r['epsilon']))
             xs = [float(Fraction(r['epsilon'])) for r in group]
-            ax.plot(xs, [float(Fraction(r['lower'])) for r in group], 'o-',
+            ax.plot(xs, [float(lower(r)) for r in group], 'o-',
                     color=color, label=f'd = {degree}: lower')
             if degree == 0:
                 ax.plot(xs, [float(Fraction(r['upper'])) for r in group], '--',
