@@ -76,9 +76,18 @@ def _unit(n: int, j: int) -> Exponent:
 
 
 def residual_expansion(model: Model, center: Sequence[Fraction], p0: Poly,
-                       sens: Sequence[Poly]) -> MPoly:
-    """Exact coefficients R_alpha(x) of r(x; D) = sum_alpha D^alpha R_alpha(x)."""
+                       sens: Sequence[Poly],
+                       directions: Sequence[Poly] | None = None) -> MPoly:
+    """Exact coefficients R_alpha(x) of r(x; D) = sum_alpha D^alpha R_alpha(x).
+
+    By default theta = center + D, so q(theta) = q(center) + sum_j D_j B_j. With
+    ``directions`` (polynomials E_k) the family is oriented: theta = center + A D
+    and q(theta) = q(center) + sum_k D_k E_k with E_k = sum_j A_jk B_j.
+    """
     n = model.num_params
+    basis = model.basis if directions is None else tuple(directions)
+    if len(basis) != n:
+        raise ValueError(f"need {n} directions")
     zero: Exponent = (0,) * n
     p_family: MPoly = {zero: p0}
     for j, s in enumerate(sens):
@@ -89,8 +98,9 @@ def residual_expansion(model: Model, center: Sequence[Fraction], p0: Poly,
         term = _pow(p_family, m, n)
         _add_into(f_family, {k: v.scale(a) for k, v in term.items()})
     q_family: MPoly = {zero: model.q(center)}
-    for j, bj in enumerate(model.basis):
-        q_family[_unit(n, j)] = bj
+    for j, bj in enumerate(basis):
+        if bj.coeffs:
+            q_family[_unit(n, j)] = bj
     out = _mul(q_family, f_family) if f_family else {}
     lin: MPoly = {k: -v.deriv(2) for k, v in p_family.items()}
     lin[zero] = lin.get(zero, Poly()) - model.source
@@ -106,13 +116,14 @@ def affine_residual_bound(
     sens: Sequence[Poly],
     depth: int,
     high_order_depth: int = 2,
+    directions: Sequence[Poly] | None = None,
 ) -> Fraction:
     """Certified bound of sup over x in [0,1] and D in the box of |r(x; D)|.
 
     Terms of total degree <= 1 in D use ``depth`` subdivision levels, higher-order
     terms use ``min(depth, high_order_depth)``; every choice is sound.
     """
-    expansion = residual_expansion(model, center, p0, sens)
+    expansion = residual_expansion(model, center, p0, sens, directions)
     rho = Fraction(0)
     for alpha, coeff in expansion.items():
         weight = Fraction(1)

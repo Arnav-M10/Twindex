@@ -231,6 +231,15 @@ version 2, `problem.model` is required.
     proved wrong, or a claim outside `[L, U]`, gives INVALID. A leaf the checker
     cannot decide gives INCONCLUSIVE.
   * Limits (to bound checking cost): at most 200 000 nodes, tree depth at most 200.
+  * **Oriented pavings** (THEORY Theorem 8): an optional top-level
+    `"transform": {"origin": [...], "matrix": [[...], ...], "root": [[lo, hi], ...]}`
+    with `θ = origin + matrix · φ`. The tree is then over the `φ` root box. The
+    checker verifies, exactly, that the root covers the interval hull of
+    `matrix⁻¹(Θ − origin)` (the matrix must be invertible). In this mode:
+    `outside` leaves may omit the candidate when their parallelotope's interval
+    hull misses `Θ`; candidate leaves use affine families in `φ`; `inside` leaves
+    must have a hull inside `Θ`; `corners` leaves are not allowed. A
+    candidate-free outside leaf in an ordinary paving is INVALID.
 * Unknown top-level keys → INVALID (catch typos). `provenance` is free-form.
 
 ## 7. Engineering rules
