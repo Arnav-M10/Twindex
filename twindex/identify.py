@@ -65,27 +65,39 @@ def read_ode_model(path):
     return ODEModel(states, params, rhs, initial, obs)
 
 
-def read_ode_data(path):
-    """Read t,observable,y; decimal strings become exact Fractions directly."""
+def read_ode_data(path, *, with_noise=False):
+    """Read t,observable,y[,noise] exactly. with_noise returns (rows, bounds).
+
+    A noise-bearing CSV requires with_noise=True to prevent silently dropping bounds."""
     with open(path, newline='', encoding='utf-8-sig') as stream:
         reader = csv.DictReader(stream)
-        if (reader.fieldnames is None or len(reader.fieldnames) != 3
-                or set(reader.fieldnames) != {'t', 'observable', 'y'}):
-            raise ValueError('CSV must have exactly the columns t,observable,y')
-        rows = []
+        fields = reader.fieldnames
+        if (fields is None or len(fields) != len(set(fields))
+                or set(fields) not in ({'t', 'observable', 'y'},
+                                       {'t', 'observable', 'y', 'noise'})):
+            raise ValueError('CSV must have columns t,observable,y[,noise]')
+        has_noise = "noise" in fields
+        if has_noise and not with_noise:
+            raise ValueError("noise column requires with_noise=True")
+        rows, noise = [], []
         for row in reader:
             if None in row or any(v is None or not v.strip() for v in row.values()):
                 raise ValueError('CSV must contain complete t,observable,y rows')
             rows.append((parse_rational(row['t']), row['observable'], parse_rational(row['y'])))
+            if has_noise:
+                bound = parse_rational(row['noise'])
+                if bound <= 0:
+                    raise ValueError('noise must be positive')
+                noise.append(bound)
             if len(rows) > LIMITS_ODE['measurements']:
                 raise ValueError('too many measurements')
     if not rows:
         raise ValueError('CSV must contain measurements')
-    return tuple(rows)
+    return (tuple(rows), tuple(noise) if has_noise else None) if with_noise else tuple(rows)
 
 
 def identify_ode(model, measurements, epsilon, box, target=0, *, estimate=None,
-                 output=None, starts=2, max_iter=60, seed=0, fit_options=None):
+                 output=None, starts=2, max_iter=60, seed=0, fit_options=None, noise=None):
     """Fit a witness, seek twins, and optionally write certificate + evidence report.
 
     Exact inputs follow ODEProblem; ``target`` may also name a model parameter.
@@ -100,7 +112,7 @@ def identify_ode(model, measurements, epsilon, box, target=0, *, estimate=None,
         if target not in model.params:
             raise ValueError(f'unknown target parameter {target!r}')
         target = model.params.index(target)
-    problem = ODEProblem(model, tuple(measurements), epsilon, tuple(box), target)
+    problem = ODEProblem(model, tuple(measurements), epsilon, tuple(box), target, noise)
     options = dict(fit_options or {})
     depth = options.get('depth', 6)
     if type(depth) is not int or depth < 0:
@@ -129,7 +141,9 @@ def identify_ode(model, measurements, epsilon, box, target=0, *, estimate=None,
             notes.append(f'Witness generation failed: {error}')
     try:
         audit = audit_model(ode_forward(problem), [y for _, _, y in problem.measurements],
-                            problem.box, problem.epsilon, estimate=theta,
+                            problem.box,
+                            [problem.bound(i) for i in range(len(problem.measurements))],
+                            estimate=theta,
                             starts=starts, max_iter=max_iter, seed=seed)
     except failures + (ValueError,) as error:
         notes.append(f'Numerical audit unavailable: {error}')

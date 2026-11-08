@@ -1,0 +1,28 @@
+{
+  "states": [
+    "S",
+    "E",
+    "C",
+    "P"
+  ],
+  "params": [
+    "kon",
+    "koff",
+    "kcat"
+  ],
+  "rhs": [
+    "-kon*S*E+koff*C",
+    "-kon*S*E+(koff+kcat)*C",
+    "kon*S*E-(koff+kcat)*C",
+    "kcat*C"
+  ],
+  "initial": [
+    "1",
+    "1/10",
+    "0",
+    "0"
+  ],
+  "observables": {
+    "product": "P"
+  }
+}
