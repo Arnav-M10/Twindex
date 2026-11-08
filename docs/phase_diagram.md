@@ -97,6 +97,8 @@ There were no inside leaves. The strong lower bounds in the previous table
 come from separate pair certificates for the identical problem instances.
 The boundary-priority run proves the first tighter cubic full-prior upper bound:
 **`85.588919 ≤ D ≤ 718.75`** at 17 sensors and `ε = 10⁻⁵`.
+A later LP-seeded twin search (below) raises the lower side, giving
+**`101.69308 ≤ D ≤ 718.75`** on the identical problem.
 The lower and upper certificates contain exactly identical `Problem` objects;
 no local-prior restriction or change to the measured data is involved.
 
@@ -125,3 +127,18 @@ processes boxes nearest the prior's target endpoints first; the default
 `--priority width` processes the widest target projections first. Both retain
 complete coverage and recheck every labelled leaf. Neither guarantees that a
 fixed budget will find tight diameter bounds.
+
+
+## Linearised baseline and LP-seeded twins
+
+`studies/linearized_baseline.py` linearises the forward map at the generating
+parameter and solves two linear programs for the range of `θ₀`. The resulting
+width `D_lin` is an uncertified prediction. It lies inside the certified
+`[L, U]` in all 80 cells (`studies/results/phase/linearized_baseline.csv`).
+
+`studies/lp_seeded_pairs.py` seeds the exact twin search with the LP optimisers,
+shrunk by a factor of 0.9 and rounded to rationals, then certifies each twin
+exactly. It improves 47 of the 80 cells, and every certified lower bound reaches
+at least 90% of `D_lin` (`studies/results/phase/lp_seeded.csv`, certificates in
+`studies/results/phase/lp_seeded/`). Nothing in either script is trusted: every
+bound reported comes from an exact VALID check.
