@@ -13,6 +13,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from .linalg import SingularMatrixError, exact_inverse
 from .model import MAX_COEFFICIENT_DEGREE, V1_MODEL, Model, Problem, ProblemError
 from .poly import Poly
 from .rational import RationalError, format_rational, parse_rational
@@ -150,6 +151,8 @@ class PavingLeaf:
                 raise CertificateError("leaf corners must be two candidate indices")
             object.__setattr__(self, "corners", cs)
             return
+        if self.p is None and self.s is None and self.status == "outside":
+            return  # candidate-free outside leaf: valid only if it misses the prior
         if isinstance(self.p, bool) or not isinstance(self.p, int) or self.p < 0:
             raise CertificateError("leaf p must be a nonnegative candidate index")
         if self.s is not None:
@@ -181,17 +184,59 @@ class PavingSplit:
 
 
 @dataclass(frozen=True)
+class Transform:
+    """Oriented paving coordinates: theta = origin + matrix @ phi, phi in the root box."""
+
+    origin: tuple[Fraction, ...]
+    matrix: tuple[tuple[Fraction, ...], ...]
+    root: tuple[tuple[Fraction, Fraction], ...]
+    inverse: tuple[tuple[Fraction, ...], ...] = ()
+
+    def __post_init__(self) -> None:
+        origin = _typed_rationals(self.origin, "transform.origin")
+        n = len(origin)
+        if n == 0:
+            raise CertificateError("transform.origin must be nonempty")
+        try:
+            matrix = tuple(_typed_rationals(row, f"transform.matrix[{i}]", n)
+                           for i, row in enumerate(self.matrix))
+        except TypeError:
+            raise CertificateError("transform.matrix must be a list of rows") from None
+        if len(matrix) != n:
+            raise CertificateError(f"transform.matrix must be {n} x {n}")
+        root = []
+        for i, iv in enumerate(self.root):
+            lo, hi = _typed_rationals(iv, f"transform.root[{i}]", 2)
+            if lo > hi:
+                raise CertificateError("transform.root intervals must satisfy lo <= hi")
+            root.append((lo, hi))
+        if len(root) != n:
+            raise CertificateError(f"transform.root must have {n} intervals")
+        try:
+            inverse = exact_inverse(matrix)
+        except SingularMatrixError as e:
+            raise CertificateError(f"transform.matrix: {e}") from None
+        object.__setattr__(self, "origin", origin)
+        object.__setattr__(self, "matrix", matrix)
+        object.__setattr__(self, "root", tuple(root))
+        object.__setattr__(self, "inverse", inverse)
+
+
+@dataclass(frozen=True)
 class Paving:
     candidates: tuple[Poly, ...]
     root: PavingLeaf | PavingSplit
     lower: Fraction | None
     upper: Fraction
+    transform: Transform | None = None
 
     def __post_init__(self) -> None:
         cands = tuple(_typed_poly(p, f"candidates[{i}]") for i, p in enumerate(self.candidates))
         object.__setattr__(self, "candidates", cands)
         if not isinstance(self.root, (PavingLeaf, PavingSplit)):
             raise CertificateError("paving root must be a PavingLeaf or PavingSplit")
+        if self.transform is not None and not isinstance(self.transform, Transform):
+            raise CertificateError("transform must be a Transform")
         try:
             upper = parse_rational(self.upper)
             lower = None if self.lower is None else parse_rational(self.lower)
@@ -428,7 +473,7 @@ def parse_certificate(obj: Any) -> Certificate:
         allowed = required | {"provenance"}
     else:  # paving
         required |= {"candidates", "paving", "claim"}
-        allowed = required | {"provenance"}
+        allowed = required | {"provenance", "transform"}
     _check_keys(m, allowed, required, "certificate")
     problem = _problem(m["problem"], version)
     provenance = m.get("provenance", {})
@@ -452,6 +497,9 @@ def parse_certificate(obj: Any) -> Certificate:
 
     if kind == "paving":
         paving = _paving(m["candidates"], m["paving"], m["claim"])
+        if "transform" in m:
+            paving = Paving(paving.candidates, paving.root, paving.lower, paving.upper,
+                            _transform(m["transform"]))
         return Certificate(kind, problem, (), None, None, provenance, paving)
 
     b = _require_mapping(m["box"], "box")
@@ -484,6 +532,20 @@ def parse_certificate(obj: Any) -> Certificate:
     if any(h < 0 for h in box.half_width):
         raise CertificateError("box.half_width entries must be nonnegative")
     return Certificate(kind, problem, (), None, box, provenance)
+
+
+def _transform(obj: Any) -> Transform:
+    t = _require_mapping(obj, "transform")
+    _check_keys(t, {"origin", "matrix", "root"}, {"origin", "matrix", "root"}, "transform")
+    origin = _rational_list(t["origin"], "transform.origin")
+    if not isinstance(t["matrix"], list):
+        raise CertificateError("transform.matrix must be an array of rows")
+    matrix = tuple(_rational_list(r, f"transform.matrix[{i}]", len(origin))
+                   for i, r in enumerate(t["matrix"]))
+    if not isinstance(t["root"], list):
+        raise CertificateError("transform.root must be an array of [lo, hi] pairs")
+    root = tuple(_rational_list(iv, f"transform.root[{i}]", 2) for i, iv in enumerate(t["root"]))
+    return Transform(origin, matrix, tuple((a, b) for a, b in root))
 
 
 def _paving(cands_obj: Any, tree_obj: Any, claim_obj: Any) -> Paving:
@@ -544,6 +606,9 @@ def _paving(cands_obj: Any, tree_obj: Any, claim_obj: Any) -> Paving:
                 ):
                     raise CertificateError(f"{where}.corners must be two valid candidate indices")
                 results.append(PavingLeaf(status, None, None, (cs[0], cs[1])))
+                continue
+            elif status == "outside" and "p" not in m and "s" not in m:
+                results.append(PavingLeaf(status, None))
                 continue
             else:
                 if isinstance(idx, bool) or not isinstance(idx, int):
@@ -689,9 +754,15 @@ def make_paving_certificate(
     upper: Fraction,
     lower: Fraction | None = None,
     provenance: Mapping[str, Any] | None = None,
+    transform: tuple[Sequence[Fraction], Sequence[Sequence[Fraction]],
+                     Sequence[Sequence[Fraction]]] | None = None,
 ) -> dict[str, Any]:
-    """Build a paving certificate. ``tree`` uses the JSON node shape of DESIGN.md section 6;
-    ``at`` values may be Fractions and are formatted here."""
+    """Build a paving certificate.
+
+    ``tree`` uses the JSON node shape of DESIGN.md section 6; ``at`` values may be
+    Fractions and are formatted here. ``transform=(origin, matrix, root)`` makes it
+    oriented (THEORY Theorem 8): leaves are boxes in phi, theta = origin + matrix @ phi.
+    """
     d = _envelope("paving", problem, provenance)
     d["candidates"] = [_fmt_list(p.coeffs or (Fraction(0),)) for p in candidates]
     d["paving"] = _format_tree(tree)
@@ -700,6 +771,13 @@ def make_paving_certificate(
         claim["lower"] = format_rational(lower)
     claim["upper"] = format_rational(upper)
     d["claim"] = claim
+    if transform is not None:
+        origin, matrix, root = transform
+        d["transform"] = {
+            "origin": _fmt_list(origin),
+            "matrix": [_fmt_list(row) for row in matrix],
+            "root": [_fmt_list(iv) for iv in root],
+        }
     return _reorder(d)
 
 
@@ -727,8 +805,8 @@ def _format_tree(tree: Mapping[str, Any]) -> dict[str, Any]:
 
 
 _ORDER = [
-    "format", "version", "kind", "problem", "witnesses", "box", "candidates", "paving",
-    "claim", "provenance",
+    "format", "version", "kind", "problem", "witnesses", "box", "transform", "candidates",
+    "paving", "claim", "provenance",
 ]
 
 

@@ -30,6 +30,7 @@ from .certificate import (
     PavingSplit,
     parse_certificate,
 )
+from .linalg import interval_image
 from .model import V1_MODEL, Model, Problem, barrier
 from .poly import Poly, nonneg_status, sup_abs_bound
 from .rational import format_rational, parse_rational
@@ -501,6 +502,8 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
         return _invalid("problem must be a twindex.model.Problem")
     if not isinstance(paving, Paving):
         return _invalid("paving must be a twindex.certificate.Paving")
+    if paving.transform is not None:
+        return _check_oriented_paving(problem, paving, depth)
     k = problem.target
     caches: dict[int, _CandidateCache] = {}
     monotone_ok: tuple[Verdict, str] | None = None
@@ -540,6 +543,9 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
             inside_hi = hi_k if inside_hi is None else max(inside_hi, hi_k)
         if node.status == "unresolved":
             continue
+        if node.p is None and node.corners is None:
+            return _invalid(f"{where}: a candidate-free leaf is only valid in an oriented "
+                            "paving whose leaf misses the prior")
         if node.corners is not None:
             if monotone_ok is None:
                 monotone_ok = monotone_hypotheses(problem)
@@ -659,6 +665,125 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
         lo_txt = "-" if lower_cert is None else _fmt(lower_cert)
         msg = f"certified {lo_txt} <= D_Q(y) <= {_fmt(upper_cert)} for theta_{k}"
     return Report(Verdict.VALID, (msg,), details)
+
+
+def _check_oriented_paving(problem: Problem, paving: Paving, depth: int) -> Report:
+    """Oriented paving (THEORY Theorem 8): leaves are phi-boxes, theta = origin + A phi."""
+    tr = paving.transform
+    assert tr is not None
+    n, k = problem.num_params, problem.target
+    if len(tr.origin) != n:
+        return _invalid(f"transform must have dimension {n}")
+    # Coverage: the exact interval hull of A^{-1}(Theta - origin) lies in the root box.
+    shifted = tuple((lo - o, hi - o) for (lo, hi), o in zip(problem.box, tr.origin, strict=True))
+    hull = interval_image((Fraction(0),) * n, tr.inverse, shifted)
+    for i, ((a, b), (lo, hi)) in enumerate(zip(hull, tr.root, strict=True)):
+        if a < lo or b > hi:
+            return _invalid(f"transform.root does not cover the prior in phi coordinate {i}")
+    directions = tuple(
+        sum((problem.model.basis[j].scale(tr.matrix[j][col]) for j in range(n)), Poly())
+        for col in range(n)
+    )
+    counts = {"inside": 0, "outside": 0, "unresolved": 0}
+    inside_lo = inside_hi = outer_lo = outer_hi = None
+    undecided: list[str] = []
+    stack: list[tuple[PavingLeaf | PavingSplit, tuple[tuple[Fraction, Fraction], ...], str]] = [
+        (paving.root, tr.root, "paving")
+    ]
+    while stack:
+        node, box, where = stack.pop()
+        if isinstance(node, PavingSplit):
+            if node.axis >= n:
+                return _invalid(f"{where}: split axis {node.axis} exceeds the dimension")
+            lo, hi = box[node.axis]
+            if not (lo < node.at < hi):
+                return _invalid(f"{where}: split point not strictly inside the phi box")
+            left = tuple((a, node.at) if j == node.axis else (a, b)
+                         for j, (a, b) in enumerate(box))
+            right = tuple((node.at, b) if j == node.axis else (a, b)
+                          for j, (a, b) in enumerate(box))
+            stack.append((node.right, right, f"{where}.children[1]"))
+            stack.append((node.left, left, f"{where}.children[0]"))
+            continue
+        counts[node.status] += 1
+        theta_hull = interval_image(tr.origin, tr.matrix, box)
+        misses = any(th < plo or tl > phi
+                     for (tl, th), (plo, phi) in zip(theta_hull, problem.box, strict=True))
+        if node.corners is not None:
+            return _invalid(f"{where}: monotone corners are not allowed in oriented pavings")
+        if misses:
+            continue  # contains no prior point: contributes nothing, whatever its label
+        tl_k, th_k = theta_hull[k]
+        plo_k, phi_k = problem.box[k]
+        if node.status in ("inside", "unresolved"):
+            a_k, b_k = max(tl_k, plo_k), min(th_k, phi_k)
+            outer_lo = a_k if outer_lo is None else min(outer_lo, a_k)
+            outer_hi = b_k if outer_hi is None else max(outer_hi, b_k)
+        if node.status == "unresolved":
+            continue
+        if node.p is None:
+            return _invalid(f"{where}: candidate-free outside leaf does not miss the prior")
+        p0 = paving.candidates[node.p]
+        bc = _boundary_ok(p0, problem.model.boundary)
+        if bc:
+            return _invalid(f"{where}: candidates[{node.p}]: {bc}")
+        sens = tuple(paving.candidates[j] for j in (node.s or ())) or (Poly(),) * n
+        bad_sens = _check_sensitivities(sens, n)
+        if bad_sens:
+            return _invalid(f"{where}: {bad_sens}")
+        c_phi = tuple((a + b) / 2 for a, b in box)
+        h_phi = tuple((b - a) / 2 for a, b in box)
+        center = tuple(o + sum((tr.matrix[j][col] * c_phi[col] for col in range(n)), Fraction(0))
+                       for j, o in enumerate(tr.origin))
+        try:
+            rho = affine_residual_bound(problem.model, center, h_phi, p0, sens, depth,
+                                        directions=directions)
+        except ExpansionTooLarge as e:
+            return _invalid(f"{where}: {e}")
+        all_inside, outside, _ = _sensor_analysis(problem, p0, rho, sens, h_phi)
+        if node.status == "inside":
+            if any(tl < plo or th > phi
+                   for (tl, th), (plo, phi) in zip(theta_hull, problem.box, strict=True)):
+                return _invalid(f"{where}: an inside leaf must lie in the prior")
+            if outside:
+                return _invalid(f"{where}: labelled inside but proved disjoint from C_y")
+            if not all_inside:
+                undecided.append(where)
+                continue
+            inside_lo = tl_k if inside_lo is None else min(inside_lo, tl_k)
+            inside_hi = th_k if inside_hi is None else max(inside_hi, th_k)
+        else:
+            if all_inside:
+                return _invalid(f"{where}: labelled outside but proved inside C_y")
+            if not outside:
+                undecided.append(where)
+
+    lower_cert = None
+    if inside_lo is not None and inside_hi is not None:
+        lower_cert = inside_hi - inside_lo
+    upper_cert = Fraction(0)
+    if outer_lo is not None and outer_hi is not None:
+        upper_cert = outer_hi - outer_lo
+    details: dict[str, Any] = {
+        "leaves": counts, "target_index": k, "oriented": True,
+        "certified_lower": None if lower_cert is None else _fmt(lower_cert),
+        "certified_upper": _fmt(upper_cert),
+        "claimed_lower": None if paving.lower is None else _fmt(paving.lower),
+        "claimed_upper": _fmt(paving.upper),
+        "compatible_set_empty": outer_lo is None,
+    }
+    if paving.lower is not None and (lower_cert is None or paving.lower > lower_cert):
+        return Report(Verdict.INVALID, ("claim.lower exceeds the certified lower bound",), details)
+    if paving.upper < upper_cert:
+        return Report(Verdict.INVALID, ("claim.upper is below the certified upper bound",), details)
+    if undecided:
+        details["undecided_leaves"] = undecided[:20]
+        return Report(Verdict.INCONCLUSIVE,
+                      (f"{len(undecided)} labelled leaf/leaves could not be verified",), details)
+    lo_txt = "-" if lower_cert is None else _fmt(lower_cert)
+    return Report(Verdict.VALID,
+                  (f"certified {lo_txt} <= D_Q(y) <= {_fmt(upper_cert)} for theta_{k} "
+                   "(oriented paving)",), details)
 
 
 def check_certificate(cert: Certificate | dict[str, Any], depth: int = DEFAULT_DEPTH) -> Report:

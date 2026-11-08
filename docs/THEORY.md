@@ -315,6 +315,41 @@ The checker verifies the split condition at every node, recomputes every leaf
 box exactly from the root and the splits, re-certifies every inside and outside
 leaf, and compares the claimed bounds with the two expressions above.
 
+**Theorem 8 (oriented paving).** Fix a rational origin `o`, an invertible
+rational matrix `A` and a root box `R` in coordinates `φ`, and set
+`θ = o + A φ`. Suppose `R` contains the interval hull of `A⁻¹(Θ − o)`, and take a
+bisection tree over `R` whose leaves are `φ`-boxes `P`. Write `θ(P)` for the
+parallelotope `o + A P` and `H(P)` for its exact interval hull. Suppose:
+
+* every leaf labelled *outside* either satisfies `H(P) ∩ Θ = ∅`, or carries a
+  candidate family `p_Δ = p₀ + Σ_k Δ_k s_k` (with `θ = o + A(c + Δ)`, `c` the centre
+  of `P`, `Δ ∈ P − c`) that the sensor tests of Theorem 3′ prove incompatible;
+* every leaf labelled *inside* satisfies `H(P) ⊆ Θ` and is proved compatible in
+  the same way.
+
+Let `In` be the inside leaves and `Out⁺` the inside and unresolved leaves with
+`H(P) ∩ Θ ≠ ∅`. Then
+
+```
+max_{In} hi_k(H(P)) − min_{In} lo_k(H(P))  ≤  D_Q(y)  ≤
+max_{Out⁺} min(hi_k(H(P)), hi_k(Θ)) − min_{Out⁺} max(lo_k(H(P)), lo_k(Θ)).
+```
+
+*Proof.* Every `θ ∈ Θ` has `φ = A⁻¹(θ − o) ∈ R`, hence lies in `θ(P)` for some
+leaf `P`. A leaf with `H(P) ∩ Θ = ∅` contains no point of `Θ`. For `θ ∈ θ(P) ∩ Θ`
+we have `θ ≥ 0`, so `q ≥ 0`. Since `q(c_θ + AΔ) = q(c_θ) + Σ_k Δ_k E_k` with
+`E_k = Σ_j A_{jk} B_j`, the expansion of Theorem 3′ with directions `E_k` bounds
+the residual of the family member at `Δ = φ − c`, and Theorem 2 applies. Hence
+outside leaves contain no point of `C_y`, and inside leaves (which lie in `Θ`)
+contain only points of `C_y`. The upper bound follows as in Theorem 5, using
+`H(P) ∩ Θ` as an enclosure of each remaining leaf. For the lower bound, `θ_k` over
+the parallelotope `θ(P)` attains both ends of `H(P)_k` at vertices. ∎
+
+Oriented pavings let the leaves follow a thin, slanted compatible set, for
+example by choosing the columns of `A` along the singular directions of the
+sensitivity matrix. Monotone corners (Corollary 7) are not used in oriented
+pavings, because the componentwise order is not preserved by `A`.
+
 ## 8. What a certificate does not say
 
 * It concerns the declared data `y` and the bounded-noise model `max_i |noise_i| ≤ ε`.
