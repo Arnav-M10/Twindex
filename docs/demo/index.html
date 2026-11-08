@@ -137,7 +137,7 @@ footer { color: var(--faint); font-size: 13px; padding: 26px 0 50px; }
 
   <section class="panel" id="loopPanel">
     <h2>The discovery loop</h2>
-    <p class="sub">Stop the clock on 26 January, after five days of counts. In a retrospective analysis, Twindex finds two explanations that both fit and a later measurement that would distinguish them under a stated future allowance. We then compare with the recorded count, using its separate historical allowance.</p>
+    <p class="sub">Stop the clock on 26 January, after five days of counts. Using only those counts (the search never sees later data), Twindex finds two explanations that both fit, and a next-day measurement that would distinguish them under a stated future allowance. Then we compare with the count that was actually recorded, using its own historical allowance. This is a replay of historical data, run as if on 26 January.</p>
     <div class="loop" style="margin-top:14px">
       <div class="step"><div class="n">1 · 26 Jan</div><h3 id="loop1h"></h3><p id="loop1p"></p></div>
       <div class="step"><div class="n">2 · before 27 Jan</div><h3 id="loop2h"></h3><p id="loop2p"></p></div>
@@ -340,7 +340,7 @@ function renderLoop() {
   $("loop1h").textContent = `R₀ = ${fmt(lo)} and R₀ = ${fmt(hi)} both fit`;
   $("loop1p").textContent = "Five days of counts. Both explanations stay within every error bar, so the data cannot yet tell them apart. Certified.";
   $("loop2h").textContent = `Count on ${row.date}: one of them must fail`;
-  $("loop2p").textContent = `The certified curves predict ${Math.round(row.twin_counts[0])} vs ${Math.round(row.twin_counts[1])} boys in bed, more than twice the assumed counting error (±${Math.round(row.assumed_noise_boys)}) apart, even after the proved approximation errors. So whatever the count turns out to be, it rules out at least one twin. This retrospective calculation uses the first five counts for compatibility and a prediction-based future allowance; it does not use the sixth count in the separation test.`;
+  $("loop2p").textContent = `The certified curves predict ${Math.round(row.twin_counts[0])} vs ${Math.round(row.twin_counts[1])} boys in bed, more than twice the assumed counting error (±${Math.round(row.assumed_noise_boys)}) apart, even after the proved approximation errors. So whatever the count turns out to be, it rules out at least one twin. The calculation uses only the first five counts and a prediction-based future allowance; it never sees the sixth count.`;
   const both = row.twins_after_real_count.every((v) => v === "INVALID");
   $("loop3h").textContent = `Real count: ${row.real_count} boys${both ? ". Both ruled out" : ""}`;
   $("loop3p").textContent = both

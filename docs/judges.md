@@ -22,11 +22,13 @@ Python starts in the page and runs Twindex's exact checker on the certificate:
 **VALID** in under half a second. It uses rational arithmetic with no
 floating-point rounding, and nothing is sent to a server.
 
-**1:05 The discovery loop.** Scroll to *The discovery loop*. Before 27 January,
-Twindex shows that the two explanations predict 117 vs 465 boys, so far apart
-that **any** count on 27 January must rule out at least one of them. The real
-count was 298. Click the two twin buttons: both are now proved **INVALID**.
-Drag the slider to six days, and R₀ narrows to 3.2–4.75.
+**1:05 The discovery loop.** Scroll to *The discovery loop*. Using only the
+first five counts, as if on 26 January, Twindex shows that the two explanations
+predict 142 vs 471 boys for the next day. They are so far apart that **any**
+count on 27 January, within the stated allowance, must rule out at least one of
+them. The recorded count was 298. Click the two twin buttons: both are now
+proved **INVALID**. With six counts, the most different pair it finds is
+R₀ = 3.19 vs 6.10.
 
 **1:30 It's general.** The cards below replay certificates for drug dosing
 (pharmacokinetics), neurons (FitzHugh–Nagumo), PDE inverse problems and a twin
@@ -44,6 +46,7 @@ would.
 | Two parameter sets both fit every measurement within the stated error allowance (a *pair* certificate). | That the model is the right model. |
 | Hence no method can estimate the parameter with worst-case error below half the certified gap. | That the true value lies between the two twins. |
 | A given future measurement would rule out at least one of two named twins. | That this measurement is the best possible one. |
+| Two specific values both fit, so the uncertainty is *at least* their gap. | The full range of values that fit. A pair is a lower bound, and a failed search proves nothing. |
 | A proposed explanation is incompatible with the data (INVALID). | Anything from a failed search: failing to find twins proves nothing. |
 
 **How the proof works.** A numerical solver proposes candidates. They are rounded

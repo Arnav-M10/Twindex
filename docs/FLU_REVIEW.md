@@ -25,8 +25,13 @@ bound. The latter is a stipulated future allowance, not a guaranteed upper
 bound on real counting error or a confidence interval. Certificates contain
 the actual exact rational historical bounds.
 
-Each prefix certificate includes only its prefix observations. However, the
-search is initialized from a fit to all 14 observations. This does not affect
+Each prefix certificate includes only its prefix observations. Update after
+review: the search was originally initialized from a fit to all 14
+observations. It now starts from generic guesses fitted to the prefix only
+(`prefix_start` in studies/flu_1978.py), so every prefix pair could have been
+found on that day. The note below records the original finding.
+
+Original finding: the search was initialized from a fit to all 14 observations. This does not affect
 the mathematical compatibility statements, but it is retrospective analysis,
 not a blinded prospective experiment. Its later-day candidate extensions
 use the model and the selected parameters, not later observed values.

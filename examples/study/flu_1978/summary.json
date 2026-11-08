@@ -56,9 +56,9 @@
   {
    "days": 3,
    "through": "24 Jan",
-   "r0_low": 1.90024407,
+   "r0_low": 1.0,
    "r0_high": 20.0,
-   "gap": 18.09975593,
+   "gap": 19.0,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -69,9 +69,9 @@
   {
    "days": 4,
    "through": "25 Jan",
-   "r0_low": 1.77894108,
+   "r0_low": 1.46606264,
    "r0_high": 20.0,
-   "gap": 18.22105892,
+   "gap": 18.53393736,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -82,9 +82,9 @@
   {
    "days": 5,
    "through": "26 Jan",
-   "r0_low": 2.51578532,
+   "r0_low": 2.52284855,
    "r0_high": 20.0,
-   "gap": 17.48421468,
+   "gap": 17.47715145,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -95,9 +95,9 @@
   {
    "days": 6,
    "through": "27 Jan",
-   "r0_low": 3.21200115,
-   "r0_high": 4.74973435,
-   "gap": 1.5377332,
+   "r0_low": 3.19218272,
+   "r0_high": 6.10106073,
+   "gap": 2.90887801,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -108,9 +108,9 @@
   {
    "days": 7,
    "through": "28 Jan",
-   "r0_low": 3.43943896,
-   "r0_high": 4.74973435,
-   "gap": 1.31029539,
+   "r0_low": 3.194249,
+   "r0_high": 4.69335416,
+   "gap": 1.49910516,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -121,9 +121,9 @@
   {
    "days": 8,
    "through": "29 Jan",
-   "r0_low": 3.96069545,
-   "r0_high": 4.73785951,
-   "gap": 0.77716406,
+   "r0_low": 3.24092952,
+   "r0_high": 4.70400104,
+   "gap": 1.46307152,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -134,9 +134,9 @@
   {
    "days": 9,
    "through": "30 Jan",
-   "r0_low": 4.00214573,
-   "r0_high": 4.7120464,
-   "gap": 0.70990067,
+   "r0_low": 3.23013782,
+   "r0_high": 4.69543251,
+   "gap": 1.46529469,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -147,9 +147,9 @@
   {
    "days": 10,
    "through": "31 Jan",
-   "r0_low": 4.00524483,
-   "r0_high": 4.7120464,
-   "gap": 0.70680157,
+   "r0_low": 3.22912197,
+   "r0_high": 4.69543251,
+   "gap": 1.46631054,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -160,9 +160,9 @@
   {
    "days": 11,
    "through": "1 Feb",
-   "r0_low": 4.00524483,
-   "r0_high": 4.7120464,
-   "gap": 0.70680157,
+   "r0_low": 3.22915069,
+   "r0_high": 4.69543251,
+   "gap": 1.46628182,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -173,9 +173,9 @@
   {
    "days": 12,
    "through": "2 Feb",
-   "r0_low": 4.00524483,
-   "r0_high": 4.7120464,
-   "gap": 0.70680157,
+   "r0_low": 3.25603808,
+   "r0_high": 4.70228484,
+   "gap": 1.44624676,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -186,9 +186,9 @@
   {
    "days": 13,
    "through": "3 Feb",
-   "r0_low": 4.0052438,
-   "r0_high": 4.7120464,
-   "gap": 0.7068026,
+   "r0_low": 3.83111919,
+   "r0_high": 4.70809111,
+   "gap": 0.87697192,
    "verdict": "VALID",
    "witness_verdicts": [
     "VALID",
@@ -202,5 +202,5 @@
    "status": "search failed"
   }
  ],
- "seconds": 144.2
+ "seconds": 283.6
 }

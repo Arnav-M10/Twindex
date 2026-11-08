@@ -329,20 +329,21 @@ In January 1978 influenza swept through an English boarding school with 763
 pupils. The nurses' daily counts of boys confined to bed are a classic dataset
 (BMJ 1978;1:578). Twindex treats R₀ as a model parameter and, for every prefix
 of the outbreak, certifies two SIR explanations that both fit every count seen
-so far. The counting-error allowance of $`3\sqrt{c} + 5`$ boys is a stated
-assumption.
+so far. Each pair is searched for using only the counts available that day.
+The counting-error allowance of $`3\sqrt{c} + 5`$ boys is a stated assumption.
 
-| counts seen | R₀ values certified to fit every count |
+| counts seen | two R₀ values certified to fit every count |
 |---|---|
-| 4 days (to 25 Jan) | 1.78 and 20 (20 is the prior's upper limit) |
-| 6 days (to 27 Jan) | 3.21 and 4.75 |
-| 10 days (to 31 Jan) | 4.01 and 4.71 |
+| 4 days (to 25 Jan) | 1.47 and 20 (20 is the prior's upper limit) |
+| 6 days (to 27 Jan) | 3.19 and 6.10 |
+| 10 days (to 31 Jan) | 3.23 and 4.70 |
 
-The discovery loop closes on real data. After five days, R₀ = 2.52 and
-R₀ = 20 both fit. The certified curves for the next day are so far apart that
-**any** count on 27 January must rule out at least one of them, and that was
-proved before the count existed. The real count was 298, and Twindex proves
-that it rules out both. Try it, and replay every certificate yourself, in the
+Each row is a lower bound on the ambiguity, not the full range. The discovery
+loop closes on real data. Using only the first five counts, R₀ = 2.52 and
+R₀ = 20 both fit. Their certified curves for the next day are so far apart that
+**any** count on 27 January, within a stated allowance, must rule out at least
+one of them. That calculation uses no later data. The recorded count was 298,
+and Twindex proves that it rules out both. Try it, and replay every certificate yourself, in the
 [live demo](https://arnav-m10.github.io/Twindex/demo/)
 ([study](studies/flu_1978.py), [certificates](examples/study/flu_1978/)).
 
