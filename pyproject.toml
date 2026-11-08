@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "twindex"
-version = "0.6.0"
+version = "0.7.0"
 description = "Exact, replayable certificates that noisy data cannot tell two parameter sets apart, for ODE and PDE models."
 readme = "docs/pypi.md"
 license = "MIT"
