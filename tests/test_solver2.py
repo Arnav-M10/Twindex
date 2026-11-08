@@ -66,3 +66,19 @@ def test_2d_certificates_roundtrip_and_cli(tmp_path):
     assert check_certificate(cert).verdict is Verdict.INVALID
     wit = make_certificate2(prob, [([200] * 4, p)])
     assert check_certificate(wit).verdict is Verdict.VALID
+
+
+def test_docs_example_and_checked_in_certificate():
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    code = re.search(r"```python\n(.*?)```", (root / "docs/two-dimensions.md").read_text(
+        encoding="utf-8"), re.S).group(1)
+    ns: dict = {}
+    exec(compile(code, "two-dimensions.md", "exec"), ns)
+    assert ns["report"].verdict is Verdict.VALID
+    from twindex.certificate import read_certificate_json
+    from twindex.checker import check_certificate
+    cert = read_certificate_json(root / "examples/study/2d/twins_2d_pair.json")
+    assert check_certificate(cert).verdict is Verdict.VALID

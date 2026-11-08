@@ -34,6 +34,7 @@ nav:
   - Audit measured data: audit.md
   - Sensor/noise study: study.md
   - Identifiability phase diagram: phase_diagram.md
+  - Two dimensions: two-dimensions.md
   - Examples: examples.md
   - Theory: THEORY.md
   - Certificate format and design: DESIGN.md
