@@ -1,0 +1,5 @@
+case,degree,sensors,epsilon,generator,lower,upper,lp_margin,max_leaves,n,depth,inside,outside,unresolved,pair_seconds,paving_seconds,replay_seconds,pair,paving
+degree1,1,17,1/10000,500;500,49017/1000,3875/64,0.9,128,16,4,0,111,17,0.451650,3.020481,1.210245,degree1_eps10000_pair.json,degree1_eps10000_paving.json
+degree1,1,17,1/100000,500;500,49017/10000,125/16,0.9,128,16,4,0,124,4,0.452245,3.142750,1.277551,degree1_eps100000_pair.json,degree1_eps100000_paving.json
+degree2,2,17,1/10000,500;500;500,263064973/1000000,875,0.9,128,16,4,0,96,32,0.502896,2.707605,1.212106,degree2_eps10000_pair.json,degree2_eps10000_paving.json
+degree2,2,17,1/100000,500;500;500,13153249/500000,750,0.9,128,16,4,0,102,26,0.482841,2.835886,1.272111,degree2_eps100000_pair.json,degree2_eps100000_paving.json
