@@ -3,8 +3,9 @@
 **Your inverse solver returned a parameter. Twindex proves whether the data could have determined it.**
 
 Least squares, Bayesian inference and physics-informed neural networks always
-*return* a parameter. None of them can tell you whether a completely different
-parameter fits your measurements just as well. Twindex finds such *twins* for
+*return* a parameter. On their own, they do not give an independently checkable
+proof of whether a very different parameter fits your measurements just as well.
+Twindex finds such *twins* for
 the boundary value problem
 
     -u''(x) + q(x; theta) f(u(x)) = g(x)  on (0, 1),   u(0) = alpha,  u(1) = beta,

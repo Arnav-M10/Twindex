@@ -23,24 +23,24 @@ def test_notebook_proof_cells(tmp_path, monkeypatch):
     assert pair.problem == truth.problem
     saved_pair = load_certificate(ROOT / 'notebooks/pinn_twin_evidence/pair.json')
     saved_truth = load_certificate(ROOT / 'notebooks/pinn_twin_evidence/truth.json')
-
-    # Candidate polynomials come from floating-point solves, so their low bits can
-    # differ across CPUs and BLAS builds. Compare what the proof is about (problem,
-    # certified parameters, gap) and require both versions to replay VALID.
-    def claim(cert):
-        return (cert.kind, cert.problem, tuple(w.theta for w in cert.witnesses), cert.gap)
-
-    assert claim(pair) == claim(saved_pair)
-    assert claim(truth) == claim(saved_truth)
-    for cert in (pair, truth, saved_pair, saved_truth):
-        assert check_certificate(cert).verdict is Verdict.VALID
+    # Floating solves and least-squares compensation can change both candidate
+    # coefficients and rounded nuisance parameters across BLAS implementations.
+    # Replay each proof independently and check the exact scientific claim.
+    for certificate in (pair, truth, saved_pair, saved_truth):
+        assert certificate.problem == pair.problem
+        assert check_certificate(certificate, depth=4).verdict is Verdict.VALID
+    for certificate in (pair, saved_pair):
+        assert certificate.kind == 'pair'
+        assert certificate.gap == 1000
+        assert {w.theta[0] for w in certificate.witnesses} == {Fraction(0), Fraction(1000)}
+    for certificate in (truth, saved_truth):
+        assert certificate.kind == 'witness'
+        assert certificate.witnesses[0].theta == (Fraction(500),) * 4
     assert pair.problem.box == ((Fraction(0), Fraction(1000)),) * 4
     assert pair.problem.target == 0
     assert pair.problem.epsilon == Fraction(1, 1000)
     assert len(pair.problem.sensors) == 5
     assert pair.gap == 1000
-    for certificate in (truth, pair):
-        assert check_certificate(certificate, depth=4).verdict is Verdict.VALID
     for witness in namespace['report'].details['witnesses']:
         assert Fraction(witness['details']['rho']) / 8 <= pair.problem.epsilon / 10
 

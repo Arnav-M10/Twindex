@@ -24,7 +24,7 @@ def test_sdist_contains_documentation_inputs(tmp_path):
     root = Path(__file__).resolve().parents[1]
     source = tmp_path / "source"
     source.mkdir()
-    for name in ("twindex", "docs", "examples", "scripts"):
+    for name in ("twindex", "docs", "examples", "scripts", "notebooks", "studies", "tests"):
         shutil.copytree(root / name, source / name, ignore=shutil.ignore_patterns("__pycache__"))
     for path in root.iterdir():
         if (path.is_file() and not path.name.startswith(".")
@@ -40,4 +40,11 @@ def test_sdist_contains_documentation_inputs(tmp_path):
         "mkdocs.yml", "CHANGELOG.md", "docs/changelog.md", "docs/DESIGN.md",
         "docs/THEORY.md", "docs/assets/icon.svg", "docs/assets/logo-light.svg",
         "docs/assets/logo-dark.svg", "scripts/verify_release.py",
+        # everything the distributed tests and README need
+        "docs/assets/hero.png", "docs/assets/results.png",
+        "notebooks/pinn_twin.ipynb", "notebooks/pinn_twin_evidence/pair.json",
+        "notebooks/pinn_twin_evidence/truth.json", "studies/results/summary.csv",
+        "studies/results/target1/summary.csv", "studies/results/target2/summary.csv",
+        "tests/test_pinn_notebook.py",
     } <= names
+    assert not any(n.startswith("studies/results/affine/") for n in names)
