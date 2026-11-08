@@ -47,8 +47,13 @@ labelled numerical audit, on any simulator you can call from Python. One command
 turns a model file and a CSV of measurements into a certificate and a shareable
 evidence report.
 
+<p align="center">
+  <a href="https://arnav-m10.github.io/Twindex/demo/"><img src="docs/assets/demo.gif" alt="Live demo: sliding through the 1978 flu outbreak, two R0 values fit the early counts, then the proof is checked VALID in the browser" width="90%"></a><br>
+  <sub><b><a href="https://arnav-m10.github.io/Twindex/demo/">Live demo</a>:</b> real 1978 outbreak data. Before the peak, R₀ = 2.52 and R₀ = 20 both fit every count, and the proof replays VALID in your browser.</sub>
+</p>
+
 > [!IMPORTANT]
-> The figure above is a real certificate (`examples/theta500_pair.json`). Two
+> The first figure above is a real certificate (`examples/theta500_pair.json`). Two
 > coefficient fields that differ by up to 1000 produce solutions that **both fit the
 > same measurements** at all five sensors within the noise level $`\varepsilon = 10^{-3}`$. Therefore **no
 > method** can recover $`\theta_0`$ from those data with worst-case error below 500.
