@@ -24,7 +24,7 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
       - name: Type-check the trusted core
-        run: mypy --strict twindex/rational.py twindex/poly.py twindex/model.py twindex/certificate.py twindex/checker.py twindex/affine.py twindex/linalg.py twindex/poly2.py twindex/elliptic2d.py twindex/parabolic.py
+        run: mypy --strict twindex/rational.py twindex/poly.py twindex/model.py twindex/certificate.py twindex/checker.py twindex/affine.py twindex/linalg.py twindex/poly2.py twindex/elliptic2d.py twindex/parabolic.py twindex/mpoly.py twindex/ode.py
       - run: pytest -q --cov=twindex --cov-report=term --cov-fail-under=90
       - name: Replay valid examples
         shell: bash

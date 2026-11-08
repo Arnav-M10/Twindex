@@ -449,6 +449,100 @@ space-time Chebyshev candidates with `n = 16` reach `ρ ≈ 6.5·10⁻³`, and
 `n = 24` reaches `ρ ≈ 4·10⁻⁴`. The certified twins in `tests/test_parabolic.py`
 are `θ₀ = 5` and `θ₀ = 10` at noise level `ε = 10⁻³`.
 
+## 7.3 Polynomial ODE systems
+
+Let `F(t, u; θ)` be a polynomial vector field on `ℝ × ℝⁿ` and `u₀(θ)` a polynomial
+initial value. Signs are unrestricted. Consider
+
+```
+(O_θ)   u′ = F(t, u; θ),   u(0) = u₀(θ),   t ∈ [0, T],
+```
+
+with observables `y = c·u + c₀` (affine in the state) measured at times `tᵢ`. `F` is
+smooth, so `(O_θ)` has a unique maximal solution, which may blow up. Write `|·|` for
+the max norm on `ℝⁿ`. Write `μ(A) = maxᵢ (Aᵢᵢ + Σ_{j≠i} |Aᵢⱼ|)` for its logarithmic
+norm, which is subadditive and positively homogeneous, hence convex.
+
+A candidate consists of:
+
+- breaks `0 = b₀ < … < b_K ≥ T`;
+- on each segment, polynomials `p_k(τ)` in `τ = (t − b_k)/h_k`;
+- a tube radius `δ > 0`.
+
+On segment `k`, let `ρ_k ≥ sup |p_k′ − F(t, p_k)|`, and let
+`μ_k ≥ sup { μ(∂F/∂u(t, v)) : t ∈ segment, |v − p_k(t)| ≤ δ }`.
+
+**Theorem 11 (tube validation).** Let `E₀ = |p₀(0) − u₀|`. For `k ≥ 1`, let
+`E_k = Ē_{k−1} + |p_k(0) − p_{k−1}(1)|`, where `Ē_{k−1}` is the end-of-segment
+bound below. Suppose that on every segment `μ_k⁺ h_k < 1`, where `x⁺ = max(x, 0)`,
+and
+
+```
+(E_k + ρ_k h_k) / (1 − μ_k⁺ h_k) < δ.
+```
+
+Then the solution exists on `[0, b_K]`, and for `t = b_k + s` in segment `k`
+
+```
+|u(t) − p_k(t)| ≤ E_k / (1 − μ_k s) + ρ_k s / (1 − μ_k⁺ s)  =: B_k(s),
+```
+
+with `Ē_k = B_k(h_k)`.
+
+*Proof.* Fix segment `k` and suppose `|e(b_k)| ≤ E_k` with `e = u − p_k`. As long as
+`|e| ≤ δ`, the segment from `p_k` to `u` lies in the tube. Hence
+`e′ = A(t) e − r` with `A = ∫₀¹ ∂F/∂u(t, p_k + σe) dσ`, and by convexity
+`μ(A) ≤ μ_k`. The upper Dini derivative then satisfies
+`D⁺|e| ≤ μ(A)|e| + |r| ≤ μ_k|e| + ρ_k` (Dahlquist 1958; see Söderlind, BIT 46 (2006) 631–652). Comparison
+with the scalar equation gives
+
+```
+|e(b_k + s)| ≤ E_k e^{μ_k s} + ρ_k (e^{μ_k s} − 1)/μ_k.
+```
+
+Two inequalities bound the right-hand side:
+
+- `e^x ≤ 1/(1 − x)` for every `x < 1`, including negative `x`.
+- `(e^{μs} − 1)/μ = ∫₀ˢ e^{μσ} dσ ≤ s · e^{μ⁺s} ≤ s/(1 − μ⁺s)`.
+
+Together they give `B_k`.
+
+The supremum of `B_k` over `[0, h_k]` is at most `(E_k + ρ_k h_k)/(1 − μ_k⁺ h_k) < δ`.
+So the first time `|e|` reached `δ` would contradict the bound. The solution therefore
+stays in the tube, which also rules out blow-up, and the estimate holds on the whole
+segment. Induction over the segments, together with the triangle inequality at each
+jump, finishes the proof. ∎
+
+**Corollary.** At a measurement `(tᵢ, y = c·u + c₀, yᵢ)` the checker compares
+`|c·p(tᵢ) + c₀ − yᵢ| ± ‖c‖₁ B(tᵢ)` with `ε`. The verdict rules are those of §7: a
+witness is VALID when every sum is `≤ ε`, and INVALID when some difference
+exceeds `ε`. INVALID is sound because `(O_θ)` has a unique solution, which the
+theorem places within `B` of `p`.
+
+*Certified enclosures.* Both `ρ_k` and the zero-order diagonal term of `μ_k` are
+univariate polynomials in `τ`, bounded by Bernstein enclosures with de Casteljau
+refinement (§6). The diagonal term uses a signed upper bound, so dissipative
+systems keep `μ_k < 0`.
+
+Every other contribution is bounded through the tube expansion. Write
+`v = p_k(τ) + δs` with `|s| ≤ 1` and expand
+`∂F/∂u(t, v) = Σ_α c_α(τ) s^α`. Then `|s^α| ≤ 1` gives
+
+```
+Jᵢᵢ + Σ_{j≠i} |Jᵢⱼ| ≤ sup c⁽ⁱⁱ⁾₀ + Σ_{α≠0} sup |c⁽ⁱⁱ⁾_α| + Σ_{j≠i} Σ_α sup |c⁽ⁱʲ⁾_α|.
+```
+
+Model strings are parsed by a closed grammar (`twindex/mpoly.py`): numbers, names,
+`+ − *`, division by nonzero constants, and integer powers. Decimal literals are
+read exactly, so `"0.1"` means `1/10`.
+
+*Example (tests/test_ode.py).* Consider SIR (`S′ = −βSI`, `I′ = βSI − γI`,
+`S₀ = 0.99`, `I₀ = 0.01`), with `I` observed at `t = 0.5, 1, …, 4` and `ε = 10⁻³`.
+Twindex certifies both `(β, γ) = (0.5, 0.2)` and `(0.72, 0.4178)` as data-compatible.
+These share the early growth rate `βS₀ − γ`, yet their reproduction numbers
+`β/γ` are 2.5 and about 1.72. Early-epidemic data of this kind provably cannot
+determine `R₀`.
+
 ## 8. What a certificate does not say
 
 * It concerns the declared data `y` and the bounded-noise model `max_i |noise_i| ≤ ε`.

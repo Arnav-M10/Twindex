@@ -1,0 +1,416 @@
+"""Certified checks for polynomial ODE systems (trusted core). THEORY Theorem 11.
+
+    u'(t) = F(t, u; theta),   u(0) = u0(theta),   t in [0, T],
+
+with F and u0 polynomial (any signs, any number of states), and linear observables
+y = c . u + c0 measured at times t_i with a noise bound epsilon. This covers mass-action
+chemical kinetics, compartment (SIR/SEIR) and pharmacokinetic models, Lotka-Volterra,
+FitzHugh-Nagumo, Lorenz and every other polynomial vector field.
+
+A witness is a piecewise polynomial candidate p (one polynomial per state on each
+segment [b_k, b_k+1], in the local variable tau = (t - b_k)/h_k in [0, 1]) and a tube
+radius delta. On segment k the checker certifies, in exact arithmetic,
+
+    rho_k >= max_i sup |p_i'(t) - F_i(t, p(t))|                       (residual)
+    mu_k  >= sup over the delta-tube of max_i (J_ii + sum_{j!=i} |J_ij|)  (log-norm)
+
+with J = dF/du. If |u - p| <= delta, then e = u - p satisfies
+D+|e|_inf <= mu_k |e|_inf + rho_k, so with E at the segment start and s = t - b_k
+
+    |e(t)|_inf <= E e^{mu s} + rho (e^{mu s} - 1)/mu
+               <= E / (1 - mu s) + rho s / (1 - mu+ s)        (needs mu+ h < 1),
+
+using e^x <= 1/(1-x) for x < 1. If this bound stays strictly below delta on every
+segment, the solution never leaves the tube, so it exists on [0, T] and the bound holds.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from fractions import Fraction
+from math import comb
+from typing import Any
+
+from .checker import Report, Verdict
+from .model import ProblemError
+from .mpoly import ExpressionError, MPoly, parse_expression
+from .poly import Poly, bernstein_coeffs, sup_abs_bound
+from .rational import format_rational, parse_rational
+
+__all__ = ["ODEModel", "ODEProblem", "ODECandidate", "check_witness_ode", "check_pair_ode",
+           "sup_upper_bound"]
+
+Exps = tuple[int, ...]
+_RESERVED = {"t"}
+
+
+def _ident(n: object, what: str) -> str:
+    if not isinstance(n, str) or not n.isidentifier() or n in _RESERVED:
+        raise ProblemError(f"{what} {n!r} must be an identifier other than 't'")
+    return n
+
+
+@dataclass(frozen=True, init=False)
+class ODEModel:
+    """States, parameters, right-hand sides, initial values and observables.
+
+    ``rhs[i]`` is a polynomial in ``t``, the states and the parameters; ``initial[i]`` a
+    polynomial in the parameters; each observable a polynomial of degree <= 1 in the
+    states (an affine combination). Strings are parsed exactly; ``MPoly`` is accepted.
+    """
+
+    states: tuple[str, ...]
+    params: tuple[str, ...]
+    rhs: tuple[MPoly, ...]
+    initial: tuple[MPoly, ...]
+    observables: tuple[tuple[str, MPoly], ...]
+
+    def __init__(self, states: Sequence[str], params: Sequence[str],
+                 rhs: Sequence[str | MPoly], initial: Sequence[str | MPoly | int],
+                 observables: Mapping[str, str | MPoly] | Sequence[tuple[str, str | MPoly]]
+                 | None = None):
+        st = tuple(_ident(s, "state") for s in states)
+        pa = tuple(_ident(p, "parameter") for p in params)
+        if not st or len(set(st + pa)) != len(st) + len(pa):
+            raise ProblemError("need at least one state and distinct names")
+        full = ("t", *st, *pa)
+
+        def parse(e: str | MPoly | int, names: tuple[str, ...], what: str) -> MPoly:
+            if isinstance(e, MPoly):
+                if e.names != names:
+                    raise ProblemError(f"{what}: MPoly variables must be {names}")
+                return e
+            if isinstance(e, int) and not isinstance(e, bool):
+                return MPoly.const(names, e)
+            try:
+                return parse_expression(e, names)  # type: ignore[arg-type]
+            except ExpressionError as err:
+                raise ProblemError(f"{what}: {err}") from None
+
+        if len(rhs) != len(st) or len(initial) != len(st):
+            raise ProblemError("need one right-hand side and one initial value per state")
+        f = tuple(parse(r, full, f"rhs[{s}]") for r, s in zip(rhs, st, strict=True))
+        u0 = tuple(parse(v, pa, f"initial[{s}]") for v, s in zip(initial, st, strict=True))
+        if observables is None:
+            obs_items: list[tuple[str, str | MPoly]] = [(s, s) for s in st]
+        elif isinstance(observables, Mapping):
+            obs_items = list(observables.items())
+        else:
+            obs_items = list(observables)
+        obs = []
+        for name, e in obs_items:
+            if not isinstance(name, str) or not name:
+                raise ProblemError("observable names must be nonempty strings")
+            mp = parse(e, st, f"observable {name}")
+            if mp.degree() > 1:
+                raise ProblemError(f"observable {name} must be affine in the states")
+            obs.append((name, mp))
+        if not obs or len({n for n, _ in obs}) != len(obs):
+            raise ProblemError("need distinct observable names")
+        object.__setattr__(self, "states", st)
+        object.__setattr__(self, "params", pa)
+        object.__setattr__(self, "rhs", f)
+        object.__setattr__(self, "initial", u0)
+        object.__setattr__(self, "observables", tuple(obs))
+
+    @property
+    def num_params(self) -> int:
+        return len(self.params)
+
+    def observable(self, name: str) -> MPoly:
+        for n, e in self.observables:
+            if n == name:
+                return e
+        raise ProblemError(f"unknown observable {name!r}")
+
+    def specialise(
+        self, theta: Sequence[Fraction]
+    ) -> tuple[tuple[MPoly, ...], tuple[Fraction, ...]]:
+        """Right-hand sides over (t, states) and exact initial values for fixed theta."""
+        vals = dict(zip(self.params, theta, strict=True))
+        keep = ("t", *self.states)
+        f = tuple(r.substitute(vals, keep) for r in self.rhs)
+        u0 = tuple(v(vals) for v in self.initial)
+        return f, u0
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"states": list(self.states), "params": list(self.params),
+                "rhs": [r.to_string() for r in self.rhs],
+                "initial": [v.to_string() for v in self.initial],
+                "observables": {n: e.to_string() for n, e in self.observables}}
+
+
+@dataclass(frozen=True)
+class ODEProblem:
+    """Measurements (t_i, observable_i, y_i) with |y_i - obs_i(u(t_i))| <= epsilon."""
+
+    model: ODEModel
+    measurements: tuple[tuple[Fraction, str, Fraction], ...]
+    epsilon: Fraction
+    box: tuple[tuple[Fraction, Fraction], ...]
+    target: int = 0
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.model, ODEModel):
+            raise ProblemError("model must be an ODEModel")
+        try:
+            ms = tuple((parse_rational(t), str(o), parse_rational(y))
+                       for t, o, y in self.measurements)
+            eps = parse_rational(self.epsilon)
+            box = tuple((parse_rational(a), parse_rational(b)) for a, b in self.box)
+        except (TypeError, ValueError) as e:
+            raise ProblemError(f"invalid problem field: {e}") from None
+        if not ms:
+            raise ProblemError("need at least one measurement")
+        for t, o, _ in ms:
+            self.model.observable(o)
+            if t < 0:
+                raise ProblemError("measurement times must be nonnegative")
+        if not eps > 0:
+            raise ProblemError("epsilon must be positive")
+        if len(box) != self.model.num_params or any(lo > hi for lo, hi in box):
+            raise ProblemError("box needs one interval [lo, hi] per parameter")
+        if isinstance(self.target, bool) or not isinstance(self.target, int) or not (
+            0 <= self.target < self.model.num_params
+        ):
+            raise ProblemError("invalid target index")
+        object.__setattr__(self, "measurements", ms)
+        object.__setattr__(self, "epsilon", eps)
+        object.__setattr__(self, "box", box)
+
+    @property
+    def horizon(self) -> Fraction:
+        return max(t for t, _, _ in self.measurements)
+
+
+@dataclass(frozen=True)
+class ODECandidate:
+    """Piecewise polynomial: pieces[k][i] is state i on [breaks[k], breaks[k+1]] in tau."""
+
+    breaks: tuple[Fraction, ...]
+    pieces: tuple[tuple[Poly, ...], ...]
+    delta: Fraction
+
+    def __post_init__(self) -> None:
+        try:
+            b = tuple(parse_rational(v) for v in self.breaks)
+            d = parse_rational(self.delta)
+        except (TypeError, ValueError) as e:
+            raise ProblemError(f"candidate: {e}") from None
+        pieces = tuple(tuple(self.pieces[k]) for k in range(len(self.pieces)))
+        if len(b) < 2 or b[0] != 0 or any(b[i + 1] <= b[i] for i in range(len(b) - 1)):
+            raise ProblemError("breaks must start at 0 and increase strictly")
+        if len(pieces) != len(b) - 1 or len({len(p) for p in pieces}) != 1:
+            raise ProblemError("need one tuple of state polynomials per segment")
+        if any(not isinstance(q, Poly) for p in pieces for q in p):
+            raise ProblemError("pieces must be Poly instances")
+        if not d > 0:
+            raise ProblemError("delta must be positive")
+        object.__setattr__(self, "breaks", b)
+        object.__setattr__(self, "pieces", pieces)
+        object.__setattr__(self, "delta", d)
+
+    def __call__(self, t: Fraction) -> tuple[Fraction, ...]:
+        k = _segment(self.breaks, parse_rational(t))
+        tau = (t - self.breaks[k]) / (self.breaks[k + 1] - self.breaks[k])
+        return tuple(q(tau) for q in self.pieces[k])
+
+
+def _segment(breaks: Sequence[Fraction], t: Fraction) -> int:
+    for k in range(len(breaks) - 1):
+        if breaks[k] <= t <= breaks[k + 1]:
+            return k
+    raise ProblemError(f"time {t} lies outside the candidate's breaks")
+
+
+def _split(b: list[Fraction]) -> tuple[list[Fraction], list[Fraction]]:
+    left, right, row = [b[0]], [b[-1]], list(b)
+    while len(row) > 1:
+        row = [(row[i] + row[i + 1]) / 2 for i in range(len(row) - 1)]
+        left.append(row[0])
+        right.append(row[-1])
+    return left, right[::-1]
+
+
+def sup_upper_bound(p: Poly, depth: int = 6) -> Fraction:
+    """Certified upper bound on max_{[0,1]} p (signed): Bernstein enclosure + de Casteljau."""
+    if not p.coeffs:
+        return Fraction(0)
+    best = max(p(0), p(1))
+
+    def go(b: list[Fraction], d: int) -> Fraction:
+        nonlocal best
+        best = max(best, b[0], b[-1])
+        top = max(b)
+        if top <= best or d == 0:
+            return top
+        left, right = _split(b)
+        return max(go(left, d - 1), go(right, d - 1))
+
+    return max(best, go(bernstein_coeffs(p), depth))
+
+
+def _tube_expand(f: MPoly, tpoly: Poly, ps: Sequence[Poly], delta: Fraction
+                 ) -> dict[Exps, Poly]:
+    """f(t(tau), p(tau) + delta s) as {s-exponent: polynomial in tau}."""
+    n = len(ps)
+    out: dict[Exps, Poly] = {}
+    tpow = [Poly.const(1)]
+    ppow: list[list[Poly]] = [[Poly.const(1)] for _ in range(n)]
+
+    def pw(cache: list[Poly], base: Poly, k: int) -> Poly:
+        while len(cache) <= k:
+            cache.append(cache[-1] * base)
+        return cache[k]
+
+    for e, c in f.terms.items():
+        partial: dict[Exps, Poly] = {(0,) * n: pw(tpow, tpoly, e[0]).scale(c)}
+        for j in range(n):
+            k = e[1 + j]
+            if not k:
+                continue
+            nxt: dict[Exps, Poly] = {}
+            for m in range(k + 1):
+                factor = pw(ppow[j], ps[j], k - m).scale(comb(k, m) * delta**m)
+                for se, poly in partial.items():
+                    ne = list(se)
+                    ne[j] += m
+                    key = tuple(ne)
+                    nxt[key] = nxt.get(key, Poly()) + poly * factor
+            partial = nxt
+        for se, poly in partial.items():
+            out[se] = out.get(se, Poly()) + poly
+    return out
+
+
+def _fmt(q: Fraction) -> str:
+    return format_rational(q)
+
+
+def _segment_bounds(f: tuple[MPoly, ...], jac: list[list[MPoly]], b0: Fraction, h: Fraction,
+                    ps: tuple[Poly, ...], delta: Fraction, depth: int
+                    ) -> tuple[Fraction, Fraction]:
+    n = len(ps)
+    tpoly = Poly([b0, h])
+    rho = Fraction(0)
+    for i in range(n):
+        r = ps[i].deriv().scale(1 / h) - f[i].compose([tpoly, *ps])
+        rho = max(rho, sup_abs_bound(r, depth))
+    mu: Fraction | None = None
+    for i in range(n):
+        row = Fraction(0)
+        for j in range(n):
+            ex = _tube_expand(jac[i][j], tpoly, ps, delta)
+            zero = (0,) * n
+            for se, poly in ex.items():
+                if i == j and se == zero:
+                    row += sup_upper_bound(poly, depth)
+                else:
+                    row += sup_abs_bound(poly, depth)
+        mu = row if mu is None else max(mu, row)
+    assert mu is not None
+    return rho, mu
+
+
+def _propagate(e0: Fraction, rho: Fraction, mu: Fraction, s: Fraction) -> Fraction:
+    """Rational upper bound on E e^{mu s} + rho (e^{mu s}-1)/mu; needs max(mu,0) s < 1."""
+    mup = max(mu, Fraction(0))
+    return e0 / (1 - mu * s) + rho * s / (1 - mup * s)
+
+
+def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str],
+                      cand: ODECandidate, depth: int = 6) -> Report:
+    """Claim: theta is data-compatible for the ODE problem."""
+    if not isinstance(problem, ODEProblem) or not isinstance(cand, ODECandidate):
+        return Report(Verdict.INVALID, ("problem must be an ODEProblem and cand an ODECandidate",))
+    try:
+        th = tuple(parse_rational(v) for v in theta)
+    except (TypeError, ValueError) as err:
+        return Report(Verdict.INVALID, (f"theta: {err}",))
+    m = problem.model
+    if len(th) != m.num_params or any(
+        not (lo <= v <= hi) for v, (lo, hi) in zip(th, problem.box, strict=True)
+    ):
+        return Report(Verdict.INVALID, ("theta has the wrong length or lies outside the box",))
+    n = len(m.states)
+    if len(cand.pieces[0]) != n:
+        return Report(Verdict.INVALID, ("candidate has the wrong number of states",))
+    if cand.breaks[-1] < problem.horizon:
+        return Report(Verdict.INVALID, ("candidate does not reach the last measurement time",))
+    f, u0 = m.specialise(th)
+    jac = [[f[i].diff(s) for s in m.states] for i in range(n)]
+    delta = cand.delta
+    seg_rows: list[dict[str, str]] = []
+    starts: list[Fraction] = []
+    params: list[tuple[Fraction, Fraction]] = []
+    e = max(abs(cand.pieces[0][i](0) - u0[i]) for i in range(n))
+    for k, ps in enumerate(cand.pieces):
+        if k:
+            e += max(abs(ps[i](0) - cand.pieces[k - 1][i](1)) for i in range(n))
+        b0, h = cand.breaks[k], cand.breaks[k + 1] - cand.breaks[k]
+        rho, mu = _segment_bounds(f, jac, b0, h, ps, delta, depth)
+        row = {"start": _fmt(b0), "end": _fmt(b0 + h), "rho": _fmt(rho), "mu": _fmt(mu),
+               "entry_error": _fmt(e)}
+        seg_rows.append(row)
+        if max(mu, Fraction(0)) * h >= 1:
+            return Report(Verdict.INCONCLUSIVE,
+                          (f"segment {k} too long for its log-norm bound (mu*h >= 1)",),
+                          {"segments": seg_rows})
+        worst = (e + rho * h) / (1 - max(mu, Fraction(0)) * h)
+        row["tube_bound"] = _fmt(worst)
+        if not worst < delta:
+            return Report(Verdict.INCONCLUSIVE,
+                          (f"segment {k}: error bound does not stay inside the tube",),
+                          {"segments": seg_rows, "delta": _fmt(delta)})
+        starts.append(e)
+        params.append((rho, mu))
+        e = _propagate(e, rho, mu, h)
+    all_inside, outside, rows = True, [], []
+    for idx, (t, name, y) in enumerate(problem.measurements):
+        k = _segment(cand.breaks, t)
+        s = t - cand.breaks[k]
+        bound = _propagate(starts[k], *params[k], s)
+        obs = m.observable(name)
+        val = obs.compose([Poly.const(v) for v in cand(t)])(0)
+        weight = sum((abs(c) for ex, c in obs.terms.items() if any(ex)), Fraction(0))
+        dev, ebound = abs(val - y), weight * bound
+        if dev + ebound > problem.epsilon:
+            all_inside = False
+        if dev - ebound > problem.epsilon:
+            outside.append(idx)
+        rows.append({"t": _fmt(t), "observable": name, "deviation": _fmt(dev),
+                     "error_bound": _fmt(ebound)})
+    details: dict[str, Any] = {"delta": _fmt(delta), "segments": seg_rows, "measurements": rows}
+    if outside:
+        return Report(Verdict.INVALID, ("proved incompatible with some measurement",), details)
+    if all_inside:
+        return Report(Verdict.VALID, ("theta is data-compatible",), details)
+    return Report(Verdict.INCONCLUSIVE, ("error bound too large to decide",), details)
+
+
+def check_pair_ode(problem: ODEProblem, w1: tuple[Sequence[Fraction], ODECandidate],
+                   w2: tuple[Sequence[Fraction], ODECandidate],
+                   claimed_gap: Fraction | int | str, depth: int = 6) -> Report:
+    """Claim: two data-compatible parameters whose target coordinates differ by >= gap."""
+    if not isinstance(problem, ODEProblem):
+        return Report(Verdict.INVALID, ("problem must be an ODEProblem",))
+    try:
+        gap = parse_rational(claimed_gap)
+        t1 = tuple(parse_rational(v) for v in w1[0])
+        t2 = tuple(parse_rational(v) for v in w2[0])
+    except (TypeError, ValueError, IndexError) as e:
+        return Report(Verdict.INVALID, (f"pair: {e}",))
+    k = problem.target
+    if gap < 0 or len(t1) <= k or len(t2) <= k or abs(t1[k] - t2[k]) < gap:
+        return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",))
+    r1 = check_witness_ode(problem, t1, w1[1], depth)
+    r2 = check_witness_ode(problem, t2, w2[1], depth)
+    details = {"witnesses": [r1.to_dict(), r2.to_dict()], "actual_gap": _fmt(abs(t1[k] - t2[k]))}
+    for worst in (Verdict.INVALID, Verdict.INCONCLUSIVE):
+        if worst in (r1.verdict, r2.verdict):
+            return Report(worst, tuple(msg for r in (r1, r2) if r.verdict is worst
+                                       for msg in r.reasons), details)
+    return Report(Verdict.VALID,
+                  (f"twins certified; {problem.model.params[k]} differs by "
+                   f"{_fmt(abs(t1[k] - t2[k]))} across data-compatible parameters",), details)
