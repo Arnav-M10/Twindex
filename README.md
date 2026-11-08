@@ -248,11 +248,18 @@ reached only 718.75 here. Both certificates replay VALID on the identical proble
 ### Certified sensor design
 
 Two-sided bounds can rank experiments with a proof. With nine sensors at
-$`\varepsilon = 10^{-5}`$, a centre-clustered layout gives $`883.67 \le D \le 1000`$
-while an equispaced layout gives $`109.51 \le D \le 718.75`$. The intervals are
-disjoint, so the equispaced design is **provably** better for recovering
-$`\theta_0`$. For a linear coefficient the diameter is pinned to within 0.6%:
-$`54.2907 \le D \le 54.5960`$.
+$`\varepsilon = 10^{-5}`$, three layouts give pairwise disjoint certified intervals:
+
+| layout | certified $`\theta_0`$ diameter |
+|---|---|
+| equispaced | $`109.51 \le D \le 204.47`$ |
+| clustered near the boundary | $`667.10 \le D \le 804.86`$ |
+| clustered at the centre | $`883.67 \le D \le 1000`$ |
+
+So equispaced < boundary-clustered < centre-clustered is **proved** for these
+instances, not just observed. For a linear coefficient the diameter is pinned to
+within 0.6% ($`54.2907 \le D \le 54.5960`$); for a quadratic one to within 12%
+($`26.30 \le D \le 29.46`$).
 
 ### An identifiability phase diagram
 

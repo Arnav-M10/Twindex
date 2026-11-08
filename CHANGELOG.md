@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Oriented sweep (`studies/oriented_sweep.py`, Codex). It tightens seven upper
+  bounds: the equispaced sensor layout to `D ≤ 204.47` (was 718.75), which proves
+  the ordering equispaced < boundary-clustered < centre-clustered at
+  `ε = 10⁻⁵`; `d = 2` to `26.30 ≤ D ≤ 29.46`; and three off-centre generators to
+  `U < 175` (was 1000).
+
 ## [0.4.0] - 2026-11-08
 
 ### Added
