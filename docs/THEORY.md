@@ -350,6 +350,41 @@ example by choosing the columns of `A` along the singular directions of the
 sensitivity matrix. Monotone corners (Corollary 7) are not used in oriented
 pavings, because the componentwise order is not preserved by `A`.
 
+## 7.1 Two space dimensions (unit square)
+
+Let `Ω = (0, 1)²`, `q(x, y; θ) = Σ_{j,k} θ_{jk} B_j(x) B_k(y)` with `θ ≥ 0` (so
+`q ≥ 0`), `f` as in §1, `g` a polynomial, and consider
+
+```
+(P²_θ)   −Δu + q f(u) = g in Ω,   u = 0 on ∂Ω.
+```
+
+*Well-posedness.* `E(v) = ∫_Ω ½|∇v|² + q F(v) − g v` is coercive, strictly convex
+and weakly lower semicontinuous on `H¹₀(Ω)`. Since `H¹₀ ⊂ L^r` for every `r < ∞` in
+two dimensions, `∫ q F(v)` is finite. The unique minimiser is the unique weak
+solution `u`. Monotone truncation (Stampacchia) gives `u ∈ L^∞`, and interior
+elliptic regularity makes `u` continuous, in fact smooth, inside `Ω`.
+
+**Theorem 9 (2-D barrier).** Let `p` be a polynomial vanishing on `∂Ω` with
+`|−Δp + q f(p) − g| ≤ ρ` on `Ω̄`. Let `w ∈ C²(Ω̄)` satisfy `−Δw ≥ 1` in `Ω` and
+`w ≥ 0` on `∂Ω`. Then `|u − p| ≤ ρ w` in `Ω`.
+
+*Proof.* `e = u − p ∈ H¹₀(Ω)` is a weak solution of `−Δe + c e = −r` with
+`c = q H(u, p) ∈ L^∞`, `c ≥ 0` (§1). The functions `v± = ρw ∓ e` satisfy
+`−Δv± + c v± ≥ ρ + cρw ± r ≥ 0` weakly, because `ρw ≥ 0` on `Ω̄` (by the weak
+maximum principle, `−Δw ≥ 0` and `w ≥ 0` on `∂Ω` give `w ≥ 0`), and `v± ≥ 0` on
+`∂Ω`. The weak maximum principle for `−Δ + c` with `c ≥ 0` (Gilbarg–Trudinger,
+Theorem 8.1) gives `v± ≥ 0` a.e. Since `u` and `p` are continuous in `Ω`, the
+bound holds pointwise. ∎
+
+The checker uses, pointwise at each sensor, the minimum of the three barriers
+`x(1−x)/2`, `y(1−y)/2` and `(x(1−x) + y(1−y))/4`. Each satisfies `−Δw = 1` and
+vanishes or is nonnegative on `∂Ω`, so each bound holds separately. The residual
+bound is certified by the tensor-product Bernstein enclosure (`twindex/poly2.py`),
+whose Facts A–C hold coordinatewise. "`p` vanishes on `∂Ω`" is checked exactly on
+the coefficient grid: the first row and column vanish, and the row and column
+sums vanish.
+
 ## 8. What a certificate does not say
 
 * It concerns the declared data `y` and the bounded-noise model `max_i |noise_i| ≤ ε`.
