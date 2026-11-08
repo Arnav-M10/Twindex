@@ -328,6 +328,11 @@ object). They are checked by Theorem 11 (THEORY §7.3).
   - `initial[i]` may use only the parameters. An unknown initial value is
     modelled as a parameter; there is no separate initial-value noise.
   - Observables must be affine in the states.
+* **Noise.** An optional `problem.noise` array gives one positive bound per
+  measurement, in measurement order, for heteroscedastic data such as counts.
+  Measurement `i` is then compared with `noise[i]` instead of `epsilon`; the
+  `epsilon` field is still required and is used only where no per-measurement
+  bound applies.
 * **Measurements** are `[t, observable, y]` with `t ≥ 0`. The horizon is the
   largest `t`, and `breaks` must start at `0`, increase strictly and reach at
   least the horizon.

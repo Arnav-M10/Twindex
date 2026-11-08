@@ -336,3 +336,40 @@ def test_docs_example_runs():
     ns: dict = {}
     exec(compile(code, "docs/ode.md", "exec"), ns)
     assert ns["report"].verdict is Verdict.VALID
+
+
+# -- per-measurement noise bounds -------------------------------------------------------
+def test_per_measurement_noise_decides_each_measurement():
+    m = ODEModel(["u"], ["k"], ["0"], ["0"])
+    cand = ODECandidate((F(0), F(2)), (_const(0),), F(1, 10))       # exact: u = 0
+    ms = ((F(1), "u", F(5, 100)), (F(2), "u", F(1, 1000)))
+    loose = ODEProblem(m, ms, F(1, 100), ((0, 1),), noise=(F(1, 10), F(1, 100)))
+    assert check_witness_ode(loose, [0], cand).verdict is Verdict.VALID
+    uniform = ODEProblem(m, ms, F(1, 100), ((0, 1),))
+    assert check_witness_ode(uniform, [0], cand).verdict is Verdict.INVALID   # 0.05 > 0.01
+    tight = ODEProblem(m, ms, F(1, 10), ((0, 1),), noise=(F(1, 10), F(1, 10**6)))
+    assert check_witness_ode(tight, [0], cand).verdict is Verdict.INVALID     # 1e-3 > 1e-6
+    assert tight.bound(0) == F(1, 10) and uniform.bound(1) == F(1, 100)
+    for bad in [(F(1, 10),), (F(1, 10), F(0)), (F(1, 10), F(-1, 10))]:
+        with pytest.raises(ProblemError):
+            ODEProblem(m, ms, F(1, 100), ((0, 1),), noise=bad)
+
+
+def test_noise_round_trips_through_json_and_is_validated():
+    from twindex.checker import check_certificate
+    from twindex.ode import make_certificate_ode, parse_certificate_ode
+
+    m = ODEModel(["u"], ["k"], ["0"], ["0"])
+    cand = ODECandidate((F(0), F(2)), (_const(0),), F(1, 10))
+    prob = ODEProblem(m, ((F(1), "u", F(5, 100)), (F(2), "u", F(0))), F(1, 100), ((0, 1),),
+                      noise=(F(1, 10), F(1, 100)))
+    cert = make_certificate_ode(prob, [([0], cand)])
+    assert cert["problem"]["noise"] == ["1/10", "1/100"]
+    assert parse_certificate_ode(cert)[1].noise == (F(1, 10), F(1, 100))
+    assert check_certificate(cert).verdict is Verdict.VALID
+    cert["problem"]["noise"] = ["1/10000", "1/100"]          # tightened: now provably false
+    assert check_certificate(cert).verdict is Verdict.INVALID
+    for bad in [["1/10"], ["1/10", 0.01], ["1/10", "0"], "1/10"]:
+        cert["problem"]["noise"] = bad
+        rep = check_certificate(cert)
+        assert rep.verdict is Verdict.INVALID and "malformed" in rep.reasons[0]

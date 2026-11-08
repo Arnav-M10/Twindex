@@ -144,13 +144,18 @@ class ODEModel:
 
 @dataclass(frozen=True)
 class ODEProblem:
-    """Measurements (t_i, observable_i, y_i) with |y_i - obs_i(u(t_i))| <= epsilon."""
+    """Measurements (t_i, observable_i, y_i) with |y_i - obs_i(u(t_i))| <= epsilon_i.
+
+    ``noise`` optionally gives one positive bound per measurement (heteroscedastic
+    data such as counts); otherwise every measurement uses ``epsilon``.
+    """
 
     model: ODEModel
     measurements: tuple[tuple[Fraction, str, Fraction], ...]
     epsilon: Fraction
     box: tuple[tuple[Fraction, Fraction], ...]
     target: int = 0
+    noise: tuple[Fraction, ...] | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.model, ODEModel):
@@ -160,8 +165,12 @@ class ODEProblem:
                        for t, o, y in self.measurements)
             eps = parse_rational(self.epsilon)
             box = tuple((parse_rational(a), parse_rational(b)) for a, b in self.box)
+            noise = (None if self.noise is None
+                     else tuple(parse_rational(v) for v in self.noise))
         except (TypeError, ValueError) as e:
             raise ProblemError(f"invalid problem field: {e}") from None
+        if noise is not None and (len(noise) != len(ms) or any(not v > 0 for v in noise)):
+            raise ProblemError("noise needs one positive bound per measurement")
         if not ms:
             raise ProblemError("need at least one measurement")
         for t, o, _ in ms:
@@ -179,6 +188,11 @@ class ODEProblem:
         object.__setattr__(self, "measurements", ms)
         object.__setattr__(self, "epsilon", eps)
         object.__setattr__(self, "box", box)
+        object.__setattr__(self, "noise", noise)
+
+    def bound(self, i: int) -> Fraction:
+        """The noise bound of measurement i."""
+        return self.epsilon if self.noise is None else self.noise[i]
 
     @property
     def horizon(self) -> Fraction:
@@ -390,9 +404,10 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
         weight = sum((abs(c) * w[ex.index(1)] for ex, c in obs.terms.items() if any(ex)),
                      Fraction(0))
         dev, ebound = abs(val - y), weight * bound
-        if dev + ebound > problem.epsilon:
+        eps_i = problem.bound(idx)
+        if dev + ebound > eps_i:
             all_inside = False
-        if dev - ebound > problem.epsilon:
+        if dev - ebound > eps_i:
             outside.append(idx)
         rows.append({"t": _fmt(t), "observable": name, "deviation": _fmt(dev),
                      "error_bound": _fmt(ebound)})
@@ -438,7 +453,7 @@ FORMAT_ODE = "twindex-certificate"
 KINDS_ODE = ("witness_ode", "pair_ode")
 LIMITS_ODE = {"states": 50, "params": 200, "segments": 2000, "degree": 120,
               "measurements": 100000}
-_PROBLEM_ODE_KEYS = {"model", "measurements", "epsilon", "box", "target"}
+_PROBLEM_ODE_KEYS = {"model", "measurements", "epsilon", "box", "target", "noise"}
 _MODEL_ODE_KEYS = {"states", "params", "rhs", "initial", "observables"}
 _WITNESS_ODE_KEYS = {"theta", "breaks", "pieces", "delta", "scales"}
 
@@ -490,7 +505,7 @@ def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
     kind = m["kind"]
     if kind not in KINDS_ODE:
         raise CertificateODEError(f"kind must be one of {KINDS_ODE}")
-    pr = _okeys(m["problem"], _PROBLEM_ODE_KEYS, _PROBLEM_ODE_KEYS - {"target"}, "problem")
+    pr = _okeys(m["problem"], _PROBLEM_ODE_KEYS, _PROBLEM_ODE_KEYS - {"target", "noise"}, "problem")
     md = _okeys(pr["model"], _MODEL_ODE_KEYS, _MODEL_ODE_KEYS, "problem.model")
     lim = LIMITS_ODE
     states = _ostrs(md["states"], "states", lim["states"])
@@ -511,6 +526,9 @@ def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
     if any(not isinstance(b, list) or len(b) != 2 for b in box):
         raise CertificateODEError("box must be arrays of exactly two endpoints")
     target = pr.get("target", 0)
+    noise = None
+    if "noise" in pr:
+        noise = tuple(_orat(v, "noise") for v in _olist(pr["noise"], "noise", len(meas)))
     try:
         model = ODEModel(states, params, rhs, initial, dict(obs))
         problem = ODEProblem(model,
@@ -518,7 +536,7 @@ def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
                                    for t, o, y in meas),
                              _orat(pr["epsilon"], "epsilon"),
                              tuple((_orat(a, "box"), _orat(b, "box")) for a, b in box),
-                             target)
+                             target, noise)
     except ProblemError as e:
         raise CertificateODEError(f"problem: {e}") from None
     if "provenance" in m and not isinstance(m["provenance"], dict):
@@ -598,6 +616,8 @@ def make_certificate_ode(problem: ODEProblem,
             "scales": [_fmt(v) for v in (c.scales or ())],
         } for th, c in witnesses],
     }
+    if problem.noise is not None:
+        d["problem"]["noise"] = [_fmt(v) for v in problem.noise]
     if gap is not None:
         d["claim"] = {"gap": _fmt(parse_rational(gap))}
     if provenance:
