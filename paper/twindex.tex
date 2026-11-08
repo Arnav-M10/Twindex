@@ -459,24 +459,27 @@ $d$ & $M$ & $\varepsilon$ & certified $L$ & certified $U$ & $D_{\mathrm{lin}}$\\
 
 \paragraph{Certified sensor design.} Two-sided bounds can rank experimental
 designs with a proof. For the cubic model at $\bar\theta=500\cdot\mathbf 1$ on
-the full prior, we compare nine equispaced sensors with nine sensors clustered
-around the centre of the domain. Each layout yields its own synthetic data set
-at the same generator, noise bound and prior. Pair and paving certificates
-for each layout use identical problems and give:
+the full prior, we compare three layouts of nine sensors: equispaced,
+clustered around the centre of the domain, and clustered near the boundary.
+Each layout yields its own synthetic data set at the same generator, noise
+bound and prior. Pair certificates and (monotone or oriented) paving
+certificates for each layout use identical problems and give:
 \begin{center}
 \begin{tabular}{lcc}
 \toprule
 layout & $\varepsilon=10^{-4}$ & $\varepsilon=10^{-5}$\\
 \midrule
 centre-clustered & $D=1000$ & $883.67\le D\le1000$\\
-equispaced & $819.82\le D\le937.5$ & $109.51\le D\le718.75$\\
+boundary-clustered & $927.71\le D\le1000$ & $667.10\le D\le804.86$\\
+equispaced & $819.82\le D\le937.5$ & $109.51\le D\le204.47$\\
 \bottomrule
 \end{tabular}
 \end{center}
-At both noise levels the certified intervals are disjoint: the equispaced
-layout provably admits a smaller $\theta_0$-diameter than the clustered one.
-(A layout clustered near the boundary gives overlapping intervals, so we make
-no claim about it.) A statement of this kind needs a certified \emph{upper}
+At $\varepsilon=10^{-5}$ the three certified intervals are pairwise disjoint,
+which proves the strict ordering equispaced $<$ boundary-clustered $<$
+centre-clustered for these instances. The centre-clustered diameter is more
+than $4.3$ times the equispaced one. At $\varepsilon=10^{-4}$, only
+equispaced $<$ centre-clustered is certified. A statement of this kind needs a certified \emph{upper}
 bound for one design and a certified \emph{lower} bound for the other. Neither
 point estimates nor a local analysis supply both.
 
@@ -484,10 +487,14 @@ point estimates nor a local analysis supply both.
 a 1024-leaf monotone paving alone certifies
 $54.2907\le D\le54.5960$ at $\varepsilon=10^{-4}$ (40 inside leaves) and
 $5.3253\le D\le5.5695$ at $\varepsilon=10^{-5}$: the diameter is pinned to
-within 0.6\% and 4.6\%. For $d=2$ the bounds are $263.06\le D\le500$ and
-$26.30\le D\le218.75$. For off-centre generators the lower bounds remain
-large (about $700$ at $10^{-4}$ and $100$ at $10^{-5}$), but at 1024 leaves the
-upper bounds stay at the prior width.
+within 0.6\% and 4.6\%. For $d=2$, 512-leaf oriented pavings give
+$263.06\le D\le292.90$ at $\varepsilon=10^{-4}$ and $26.30\le D\le29.46$ at
+$\varepsilon=10^{-5}$ (axis-aligned pavings gave $U=500$ and $218.75$). For
+three off-centre generators at $\varepsilon=10^{-5}$, oriented pavings give
+$[102.76,\,174.44]$, $[100.58,\,173.33]$ and $[99.11,\,167.18]$, where axis-aligned
+pavings could not certify any upper bound below the prior width. At
+$\varepsilon=10^{-4}$ the oriented pavings for the equispaced and
+boundary-clustered layouts stay at $U=1000$ with 512 leaves.
 
 \paragraph{Ablation of the box certificates.} \Cref{tab:ablation} decides the
 same boxes $\bar\theta\pm h\mathbf 1$ with all three certificates on the
