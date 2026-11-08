@@ -66,3 +66,30 @@ def test_cli_report_exit_codes(tmp_path):
                  '--output', str(tmp_path)]) == 0
     assert main(['report', str(ROOT / 'examples/study/ode/pk_incompatible.json'),
                  '--output', str(tmp_path)]) == 1
+
+
+def test_ode_physical_curves_observable_groups_and_tubes(tmp_path, monkeypatch):
+    from matplotlib.figure import Figure
+
+    cert = json.loads((ROOT / 'examples/study/ode/sir_pair.json').read_text())
+    # A second observed quantity at zero retains the same certified pair.
+    cert['problem']['model']['observables']['total'] = 'S+I'
+    cert['problem']['measurements'].append(['0', 'total', '1'])
+    saved = []
+    original = Figure.savefig
+
+    def capture(fig, *args, **kwargs):
+        saved.append(fig)
+        return original(fig, *args, **kwargs)
+
+    monkeypatch.setattr(Figure, 'savefig', capture)
+    assert write_report(cert, tmp_path).verdict is Verdict.VALID
+    fig = saved[-1]
+    assert len(fig.axes) == 3  # two observables plus parameter plane
+    for ax, name in zip(fig.axes[:2], ('I', 'total'), strict=True):
+        assert ax.get_xlabel() == 'Time t' and ax.get_ylabel() == name
+        assert sum(len(line.get_xdata()) > 100 for line in ax.lines) == 2
+        assert sum(c.__class__.__name__ == 'FillBetweenPolyCollection'
+                   or c.__class__.__name__ == 'PolyCollection' for c in ax.collections) == 2
+    assert 'fit every measurement (certified)' in fig._suptitle.get_text()
+    assert 'No U claimed' in fig._suptitle.get_text()

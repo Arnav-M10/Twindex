@@ -32,12 +32,15 @@ trusted parser to expose exact measurements, prior, target name/index,
 witness parameters, and measurement locations/observable names. It calls
 `check_certificate` for the authoritative replay and normalizes its details
 into exact candidate values and proved observation-error bounds where available.
-The renderer does not reimplement residual or existence mathematics.
+The renderer does not recompute residual or existence bounds. For ODE plots it
+evaluates the rational propagation formula from the fresh replay segment rows,
+using weighted affine observable errors (`measurement.observable_error`).
 
-Plot observations by observation index, with coordinate/time/observable labels;
-this handles mixed observables and multidimensional locations without inventing
-a continuous curve between incomparable sensors. Plot bounded data intervals,
-candidate samples and their proved error intervals separately. Numerical curves
+ODE reports use physical time with dense candidate trajectories, per-observable
+subplots and error tubes from VALID witness replays. The parameter-plane panel
+shows the two parameter vectors; any audit points stay labelled numerical.
+Heat uses physical time grouped by x; 1-D uses x; 2-D retains an index fallback.
+Plot bounded data intervals, candidate samples and their proved errors separately. Numerical curves
 are optional overlays and cannot change verdicts. Matplotlib is a lazy optional
 report-generation dependency; JSON replay retains its standard-library boundary.
 
@@ -72,6 +75,7 @@ problem metadata. Use the existing check CLI exit mapping (0/1/2).
 - Replay copied certificates in a subprocess that forbids numpy/scipy; inspect
   generated Markdown and render each PNG before review.
 
-Measurement-time ranking (milestone 3) remains separate. It will rank how a
-specific twin pair differs at proposed times, explicitly as a numerical
-heuristic. Excluding that pair cannot establish global diameter shrinkage.
+Measurement-time ranking is implemented separately in `measurement.py`. It ranks
+a specific freshly certified twin pair at exact proposed times as a heuristic.
+Its strict exact separation test proves that any future datum is incompatible
+with at least one fixed twin; excluding that pair establishes no diameter bound.
