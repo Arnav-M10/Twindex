@@ -67,7 +67,48 @@ def main(argv=None):
     report_parser.add_argument('certificate')
     report_parser.add_argument('--output', required=True)
     report_parser.add_argument('--depth', type=int, default=6)
+    ode_parser = commands.add_parser('ode', help='fit and certify a polynomial ODE model')
+    ode_parser.add_argument('model', help='JSON certificate problem.model object')
+    ode_parser.add_argument('data', help='CSV with exact t,observable,y columns')
+    ode_parser.add_argument('--eps', '--epsilon', required=True)
+    ode_parser.add_argument('--box', action='append', required=True, help='parameter=lo,hi')
+    ode_parser.add_argument('--target', required=True, help='parameter name')
+    ode_parser.add_argument('--estimate',
+                            help='exact values in model parameter order, comma separated')
+    ode_parser.add_argument('--output', required=True)
+    ode_parser.add_argument('--starts', type=int, default=2)
+    ode_parser.add_argument('--max-iter', type=int, default=60)
+    ode_parser.add_argument('--seed', type=int, default=0)
+    ode_parser.add_argument('--depth', type=int, default=6)
     args = parser.parse_args(argv)
+    if args.command == 'ode':
+        from .identify import identify_ode, read_ode_data, read_ode_model
+        try:
+            model = read_ode_model(args.model)
+            bounds = {}
+            for item in args.box:
+                name, sep, endpoints = item.partition('=')
+                pair = endpoints.split(',')
+                if not sep or name not in model.params or name in bounds or len(pair) != 2:
+                    raise ValueError('--box must specify each model parameter exactly once')
+                bounds[name] = tuple(pair)
+            if set(bounds) != set(model.params):
+                raise ValueError('--box must specify each model parameter exactly once')
+            estimate = None if args.estimate is None else args.estimate.split(',')
+            result = identify_ode(
+                model, read_ode_data(args.data), args.eps,
+                [bounds[name] for name in model.params], args.target,
+                estimate=estimate, output=args.output, starts=args.starts,
+                max_iter=args.max_iter, seed=args.seed, fit_options={'depth': args.depth})
+        except (ValueError, RuntimeError, OSError, ImportError) as error:
+            print(f'ODE workflow failed (nothing proved): {error}')
+            return 2
+        lower = ('none' if result.lower is None else
+                 f'{result.lower} (about {float(result.lower):.6g})')
+        print(f'{result.report.verdict.value}: {result.status}; '
+              f'certified L = {lower}; No U claimed. Wrote {args.output}/report.md')
+        return (0 if result.report.verdict is Verdict.VALID else
+                1 if result.report.verdict is Verdict.INVALID else 2)
     if args.command == 'report':
         if args.depth < 0:
             parser.error('--depth must be nonnegative')

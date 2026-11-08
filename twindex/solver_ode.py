@@ -148,14 +148,15 @@ def ode_forward(problem):
 
 
 def find_pair_ode(problem, *, estimate=None, starts=2, max_iter=60, seed=0,
-                  fit_options=None):
+                  fit_options=None, _audit=None):
     """Audit flat directions/endpoints, then independently certify rounded proposals.
 
     Return ((theta1, candidate1), (theta2, candidate2), report, numerical_audit).
     Raise RuntimeError when no positive exact gap is certified; failure proves no U.
     """
     forward = ode_forward(problem)
-    audit = audit_model(forward, [y for _, _, y in problem.measurements], problem.box,
+    audit = _audit if _audit is not None else audit_model(
+        forward, [y for _, _, y in problem.measurements], problem.box,
                         problem.epsilon, estimate=estimate, starts=starts,
                         max_iter=max_iter, seed=seed)
     proposals = [audit.local['reference']]
@@ -179,7 +180,10 @@ def find_pair_ode(problem, *, estimate=None, starts=2, max_iter=60, seed=0,
             continue
         if any(theta == t for t, _ in certified):
             continue
-        cand, rep = fit_witness_ode(problem, theta, **options)
+        try:
+            cand, rep = fit_witness_ode(problem, theta, **options)
+        except (RuntimeError, ArithmeticError):
+            continue
         if rep.verdict is Verdict.VALID:
             certified.append((theta, cand))
     if len(certified) < 2:
