@@ -306,7 +306,7 @@ in three states: proved, disproved, or undecided. The checker returns
 \textsc{valid} when every inequality is proved, \textsc{invalid} when the
 certificate is malformed or a claim is disproved, and \textsc{inconclusive}
 otherwise. Floats are rejected at every entry point, including JSON decoding.
-The trusted core is about 2{,}100 lines of standard-library Python,
+The trusted core is about 2{,}500 lines of standard-library Python,
 type-checked with \texttt{mypy --strict}. The untrusted search (Chebyshev
 collocation, Newton, local search, SIVIA) only proposes certificates.
 

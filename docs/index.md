@@ -33,7 +33,7 @@ pair.json: VALID: both witnesses are data-compatible; D_Q(y) >= 1000, so every e
 
 * **No floating point in the checker.** Every number is an exact `Fraction`;
   floats are rejected at every entry point, including JSON decoding.
-* **A small trusted core.** About 2,200 lines of standard-library Python. The
+* **A small trusted core.** About 2,500 lines of standard-library Python. The
   solver and search may use floats freely, because they only *propose*
   certificates.
 * **Every step is proved.** The barrier theorem turns a rigorously bounded
