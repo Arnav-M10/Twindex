@@ -1,0 +1,2 @@
+epsilon,sensors,target,max_leaves,n,depth,priority,lower,upper,inside,outside,unresolved,candidates,seconds,replay_seconds,paving
+1/100000,17,0,10000,16,4,boundary,,2875/4,0,9401,599,18693,267.261486,119.080175,m17_eps100000_leaves10000.json

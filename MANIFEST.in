@@ -11,6 +11,7 @@ include notebooks/README.md notebooks/pinn_twin.ipynb
 recursive-include notebooks/pinn_twin_evidence *.json
 include studies/*.py
 include studies/results/*.csv studies/results/*.json
+include studies/results/phase/*.csv
 recursive-include studies/results/target1 *.csv *.json
 recursive-include studies/results/target2 *.csv *.json
 # The large full-prior affine artifacts stay repository-only (studies/results/affine).

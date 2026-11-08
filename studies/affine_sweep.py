@@ -29,7 +29,8 @@ def main(argv=None):
                                '1/100000', [[0, 1000]] * 4, target=target, n=24)
         for budget in args.budgets:
             start = perf_counter()
-            cert = sivia(problem, max_leaves=budget, n=args.n, depth=args.depth)
+            cert = sivia(problem, max_leaves=budget, n=args.n, depth=args.depth,
+                         mode="affine")
             seconds = perf_counter() - start
             report = check_certificate(cert, args.depth)
             if report.verdict is not Verdict.VALID:

@@ -120,26 +120,44 @@ def find_pair(problem, *, seed=None, n=48, rounds=3, digits=6, depth=6):
 
 
 def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
-          candidate_factory=None, affine=True):
+          candidate_factory=None, affine=None, mode="auto", priority="width"):
     """Build a bounded adaptive paving, then replay every claim exactly.
 
     Bisect the widest coordinate (target first on ties), processing boxes with
     the widest target projection first. Numerical failures and budget-limited
     boxes remain unresolved, so even an unfinished search has an honest upper
     bound. ``candidate_factory(center)`` may supply an alternative exact Poly.
-    With ``affine=True`` (default), undecided plain boxes also try centred
+    ``mode`` selects auto (monotone when its hypotheses certify, else affine),
+    monotone, affine, or plain. The legacy ``affine`` flag explicitly selects
+    affine/plain and cannot be combined with a non-auto mode.
+    Affine mode tries undecided plain boxes with centred
     finite-difference sensitivities of exact candidates. Probes stay in the
     prior; fixed coordinates use zero sensitivities. Failed probes or oversized
     expansions fall back to the plain result. No convergence or tightness is
-    promised by this heuristic.
+    promised by this heuristic. ``priority="boundary"`` processes boxes nearest
+    the prior target endpoints first, to focus on tightening the outer diameter.
     """
     import heapq
     from itertools import count
 
     from .affine import sensor_range
     from .certificate import MAX_PAVING_DEPTH, MAX_PAVING_NODES, make_paving_certificate
-    from .checker import check_box
+    from .checker import check_box, monotone_hypotheses
 
+    if priority not in ("width", "boundary"):
+        raise ValueError("priority must be width or boundary")
+
+    if mode not in ("auto", "monotone", "affine", "plain"):
+        raise ValueError("mode must be auto, monotone, affine or plain")
+    if affine is not None:
+        if not isinstance(affine, bool) or mode != "auto":
+            raise ValueError("affine must be a bool and cannot be combined with mode")
+        mode = "affine" if affine else "plain"
+    if mode in ("auto", "monotone"):
+        verdict, reason = monotone_hypotheses(problem, depth)
+        if mode == "monotone" and verdict is not Verdict.VALID:
+            raise ValueError(reason)
+        mode = "monotone" if verdict is Verdict.VALID else "affine"
     width_limit = parse_rational(min_width)
     if (isinstance(max_leaves, bool) or not isinstance(max_leaves, int)
             or not 1 <= max_leaves <= (MAX_PAVING_NODES + 1) // 2):
@@ -152,6 +170,16 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
                 solve_bvp(center, n=n, model=problem.model), boundary=problem.model.boundary
             ))
 
+    corner_cache = {}
+
+    def corner_candidate(theta):
+        if theta not in corner_cache:
+            candidate = candidate_factory(theta)
+            if not isinstance(candidate, Poly):
+                raise ValueError("candidate_factory must return a Poly")
+            corner_cache[theta] = candidate
+        return corner_cache[theta]
+
     tree = {}
     queue = []
     serial = count()
@@ -162,9 +190,12 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
     k = problem.target
 
     def enqueue(box, node, level):
-        heapq.heappush(queue, (-(box[k][1] - box[k][0]), next(serial), box, node, level))
+        width = box[k][1] - box[k][0]
+        distance = min(box[k][0] - problem.box[k][0], problem.box[k][1] - box[k][1])
+        rank = (distance if priority == "boundary" else Fraction(0), -width)
+        heapq.heappush(queue, (rank, next(serial), box, node, level))
 
-    def classify(center, half, p, sens=()):
+    def classify(center, half, p, sens=(), corners=None):
         if sens:
             ranges = [sensor_range(p, sens, half, x) for x in problem.sensors]
             # If even zero residual cannot close either sufficient test, no
@@ -176,7 +207,7 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
             if not could_be_outside and not could_be_inside:
                 return "unresolved"
         report = check_box(problem, center, half, p, "inside", depth,
-                           sensitivities=sens)
+                           sensitivities=sens, corners=corners)
         if report.verdict is Verdict.VALID:
             return "inside"
         # INCONCLUSIVE for inside also means outside is undecided. Only
@@ -184,7 +215,7 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
         # malformed input. Never interpret INVALID alone as exclusion.
         if (report.verdict is Verdict.INVALID
                 and check_box(problem, center, half, p, "outside", depth,
-                              sensitivities=sens).verdict is Verdict.VALID):
+                              sensitivities=sens, corners=corners).verdict is Verdict.VALID):
             return "outside"
         return "unresolved"
 
@@ -195,14 +226,42 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
         half = tuple((hi - lo) / 2 for lo, hi in box)
         status = "unresolved"
         sensitivities = ()
+        corners = None
 
         failures = (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError)
         try:
-            p = candidate_factory(center)
-            if not isinstance(p, Poly):
-                raise ValueError("candidate_factory must return a Poly")
-            status = classify(center, half, p)
-            if status == "unresolved" and affine:
+            if mode == "monotone":
+                corners = (corner_candidate(tuple(lo for lo, _ in box)),
+                           corner_candidate(tuple(hi for _, hi in box)))
+                p = None
+                # Numerical screen can only retain a box as unresolved. Every
+                # inside/outside label still requires a VALID exact report.
+                xs = np.array(problem.sensors, dtype=float)
+                y = np.array(problem.data, dtype=float)
+                lower = np.polynomial.polynomial.polyval(
+                    xs, [float(v) for v in corners[1].coeffs] or [0.0])
+                upper = np.polynomial.polynomial.polyval(
+                    xs, [float(v) for v in corners[0].coeffs] or [0.0])
+                eps = float(problem.epsilon)
+                margin = eps / 10
+                likely_outside = np.any(lower > y + eps - margin) or np.any(
+                    upper < y - eps + margin)
+                likely_inside = np.all(lower >= y - eps - margin) and np.all(
+                    upper <= y + eps + margin)
+                if likely_outside or likely_inside:
+                    wanted = "outside" if likely_outside else "inside"
+                    report = check_box(problem, center, half, None, wanted, depth,
+                                       corners=corners)
+                    if report.verdict is Verdict.VALID:
+                        status = wanted
+                    elif report.verdict is Verdict.INVALID:
+                        status = classify(center, half, None, corners=corners)
+            else:
+                p = candidate_factory(center)
+                if not isinstance(p, Poly):
+                    raise ValueError("candidate_factory must return a Poly")
+                status = classify(center, half, p)
+            if status == "unresolved" and mode == "affine":
                 sens = []
                 for j, h in enumerate(half):
                     if h == 0:
@@ -230,7 +289,10 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
                     candidates.append(poly)
                 return indices[key]
 
-            node.update(status=status, p=register(p))
+            if corners is not None:
+                node.update(status=status, corners=[register(poly) for poly in corners])
+            else:
+                node.update(status=status, p=register(p))
             if sensitivities:
                 node["s"] = [register(s) for s in sensitivities]
         else:
@@ -260,7 +322,7 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
         problem, candidates, tree, diameter(outer) if outer else Fraction(0),
         diameter(inside) if inside else None,
         provenance={"generator": f"twindex.search.sivia {__version__}",
-                    "notes": "Bounded adaptive search; unresolved leaves retained in outer set."},
+                    "notes": f"Mode {mode}; priority {priority}; unresolved leaves retained."},
     )
     report = check_certificate(cert, depth)
     if report.verdict is not Verdict.VALID:
