@@ -1,21 +1,50 @@
 # ODE systems
 
-
 ## Your ODE model in 3 steps
 
-1. Install the numerical and reporting extras: `pip install 'twindex[general,report]'`.
-2. Save `model.json` using the certificate model schema below (states, params,
-   rhs, initial, observables), and `data.csv` with columns `t,observable,y`.
-   CSV decimal strings are parsed directly as exact `Fraction` values, with no
-   floating-point conversion. Rational strings such as `1/8` also work. Noise
-   is an absolute deterministic bound shared by all observations.
-3. Run the PK example from the repository root:
+**1. Install.**
 
 ```bash
-twindex ode examples/ode_quickstart/model.json examples/ode_quickstart/data.csv \
+pip install "twindex[general,report]"
+```
+
+**2. Describe the model and the data.** `model.json` holds plain polynomial
+expressions. Here is a two-compartment pharmacokinetic model:
+
+```json
+{
+  "states": ["central", "peripheral"],
+  "params": ["k10", "k12", "k21"],
+  "rhs": [
+    "k21*peripheral - (k10 + k12)*central",
+    "k12*central - k21*peripheral"
+  ],
+  "initial": ["1", "0"],
+  "observables": {"central": "central"}
+}
+```
+
+`data.csv` has the columns `t,observable,y`. Decimals are read exactly, so
+`0.1` means `1/10`, and rational strings such as `1/8` also work. Noise is an
+absolute bound shared by all observations. To get both example files without
+cloning the repository, run:
+
+```bash
+mkdir ode_quickstart && cd ode_quickstart
+curl -LO https://raw.githubusercontent.com/Arnav-M10/Twindex/main/examples/ode_quickstart/model.json
+curl -LO https://raw.githubusercontent.com/Arnav-M10/Twindex/main/examples/ode_quickstart/data.csv
+cd ..
+```
+
+**3. Run.**
+
+```bash
+twindex ode ode_quickstart/model.json ode_quickstart/data.csv \
   --eps 1/100 --box k10=0,1 --box k12=0,1 --box k21=0,1 \
   --target k10 --output out/ --starts 1 --max-iter 20
 ```
+
+From a clone of the repository, use `examples/ode_quickstart/` as the path instead.
 
 The checked-in CSV observes the central compartment of a two-compartment
 pharmacokinetic model over the first unit of time. `--box` is required exactly

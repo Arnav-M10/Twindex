@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-08
+
 ### Added (ODE systems and evidence reports)
 - **Certified polynomial ODE systems** (THEORY Theorem 11). Tube validation
   with exact residual and logarithmic-norm bounds, optional state scales for
@@ -17,6 +19,13 @@ All notable changes to this project are documented here. The format follows
   elimination-rate gap of `1/10`, plus an honest incompatible witness.
 - Adaptive untrusted ODE solver with checker-guided refinement, automatic
   scales and audit-driven pair search (Codex).
+- **One-call ODE workflow** (Codex): `twindex.identify_ode(...)` and
+  `twindex ode model.json data.csv --eps ... --box p=lo,hi --target p --output dir/`.
+  The CLI reads exact CSV decimals and writes a certificate and a report. A
+  quickstart lives in `examples/ode_quickstart/`.
+- `twindex.measurement.rank_measurement_times` (Codex): a heuristic ranking of
+  times that discriminate a certified twin pair, plus an exact test that a
+  future datum would exclude at least one twin.
 - `twindex report certificate.json --output dir/` (Codex): a Markdown + PNG
   evidence report for every backend, with an exact replay, a certificate hash,
   a certified lower bound, and an explicit "no U claimed".
