@@ -788,6 +788,10 @@ def _check_oriented_paving(problem: Problem, paving: Paving, depth: int) -> Repo
 
 def check_certificate(cert: Certificate | dict[str, Any], depth: int = DEFAULT_DEPTH) -> Report:
     """Check a parsed Certificate or a raw decoded-JSON dict."""
+    if isinstance(cert, dict) and cert.get("kind") in ("witness_ode", "pair_ode"):
+        from .ode import check_certificate_ode  # polynomial ODE systems (THEORY 7.3)
+
+        return check_certificate_ode(cert, depth)
     if isinstance(cert, dict) and cert.get("kind") in ("witness_heat", "pair_heat"):
         from .parabolic import check_certificate_heat
 

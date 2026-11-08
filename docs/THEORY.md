@@ -513,6 +513,18 @@ stays in the tube, which also rules out blow-up, and the estimate holds on the w
 segment. Induction over the segments, together with the triangle inequality at each
 jump, finishes the proof. ∎
 
+*Weighted norms.* Given exact scales `w_i > 0`, apply the theorem to
+`z_i = u_i / w_i`. That system has right-hand side `F_i / w_i` and Jacobian
+`J_ij w_j / w_i`. In practice:
+
+- the residual and the initial or jump errors are divided by `w_i`;
+- the tube becomes `|v_i − p_i| ≤ δ w_i`;
+- `μ_w = max_i (J_ii + Σ_{j≠i} |J_ij| w_j / w_i)`;
+- an observable `c·u` picks up `Σ_j |c_j| w_j B`.
+
+Nothing else changes. Scaling matters for models whose states carry very
+different units (`tests/test_ode.py::test_state_scales_rescue_badly_scaled_units`).
+
 **Corollary.** At a measurement `(tᵢ, y = c·u + c₀, yᵢ)` the checker compares
 `|c·p(tᵢ) + c₀ − yᵢ| ± ‖c‖₁ B(tᵢ)` with `ε`. The verdict rules are those of §7: a
 witness is VALID when every sum is `≤ ε`, and INVALID when some difference

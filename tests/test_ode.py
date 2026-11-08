@@ -146,3 +146,192 @@ def test_sir_witness_and_early_phase_twins():
     # a parameter off the growth-rate ridge is proved incompatible
     _, far = fit_witness_ode(prob, [F(1, 2), F(3, 10)], segments=4)
     assert far.verdict is Verdict.INVALID
+
+
+# -- adversarial cases requested in Codex's review ---------------------------------------
+def _const(*vals):
+    return tuple(Poly([v]) for v in vals)
+
+
+def test_dissipative_mu_is_negative_and_decays_error():
+    m = ODEModel(["u"], ["k"], ["-k*u"], ["0"])
+    # u = 0 exactly; candidate off by 1/1000 at the start; error must decay like 1/(1+ks)
+    cand = ODECandidate((F(0), F(1)), (_const(F(1, 1000)),), F(1, 100))
+    prob = ODEProblem(m, ((F(1), "u", F(1, 1000)),), F(1, 10**6), ((0, 10),))
+    rep = check_witness_ode(prob, [4], cand)
+    seg = rep.details["segments"][0]
+    assert F(seg["mu"]) == -4
+    # E/(1 - mu s) + rho s with rho = 4/1000 (the constant candidate's residual)
+    assert F(rep.details["measurements"][0]["error_bound"]) == F(1, 1000) / 5 + F(4, 1000)
+
+
+def test_nonunit_segments_scale_derivative():
+    # u' = 2t, u = t^2 on breaks 0, 1/3, 1: local tau with h = 1/3 and 2/3
+    m = ODEModel(["u"], ["k"], ["2*t"], ["0"])
+    p0 = Poly([0, 0, F(1, 9)])                       # (tau/3)^2
+    p1 = Poly([F(1, 9), F(4, 9), F(4, 9)])           # (1/3 + 2tau/3)^2
+    cand = ODECandidate((F(0), F(1, 3), F(1)), ((p0,), (p1,)), F(1, 100))
+    prob = ODEProblem(m, ((F(1, 3), "u", F(1, 9)), (F(1), "u", F(1))), F(1, 10**12), ((0, 1),))
+    rep = check_witness_ode(prob, [0], cand)
+    assert rep.verdict is Verdict.VALID
+    assert all(F(sg["rho"]) == 0 for sg in rep.details["segments"])
+    # the wrong scaling (treating tau as t) must not certify
+    bad = ODECandidate((F(0), F(1, 3), F(1)), ((Poly([0, 0, 1]),), (p1,)), F(1, 100))
+    assert check_witness_ode(prob, [0], bad).verdict is not Verdict.VALID
+
+
+def test_mu_h_equal_one_and_tube_equality_are_inconclusive():
+    grow = ODEModel(["u"], ["k"], ["u"], ["0"])
+    cand = ODECandidate((F(0), F(1)), (_const(0),), F(1, 10))
+    prob = ODEProblem(grow, ((F(1), "u", F(0)),), F(1), ((0, 1),))
+    rep = check_witness_ode(prob, [0], cand)
+    assert rep.verdict is Verdict.INCONCLUSIVE and "mu*h" in rep.reasons[0]
+    still = ODEModel(["u"], ["k"], ["0"], ["0"])
+    eta = F(1, 1000)
+    on_edge = ODECandidate((F(0), F(1)), (_const(eta),), eta)       # worst == delta
+    prob2 = ODEProblem(still, ((F(1), "u", eta),), F(1), ((0, 1),))
+    assert check_witness_ode(prob2, [0], on_edge).verdict is Verdict.INCONCLUSIVE
+    inside = ODECandidate((F(0), F(1)), (_const(eta),), 2 * eta)
+    assert check_witness_ode(prob2, [0], inside).verdict is Verdict.VALID
+
+
+def test_jumps_in_one_component_and_measurements_at_breaks_and_zero():
+    m = ODEModel(["x", "y"], ["k"], ["0", "0"], ["0", "0"])
+    eta = F(1, 1000)
+    cand = ODECandidate((F(0), F(1), F(2)), (_const(0, 0), _const(0, eta)), F(1, 10))
+    prob = ODEProblem(m, ((F(0), "y", F(0)), (F(1), "y", F(0)), (F(2), "y", eta)),
+                      F(1, 10**6), ((0, 1),))
+    rep = check_witness_ode(prob, [0], cand)
+    rows = rep.details["measurements"]
+    assert F(rows[0]["error_bound"]) == 0          # t = 0, exact initial value
+    assert F(rows[1]["error_bound"]) == 0          # break uses the left segment
+    assert F(rows[2]["error_bound"]) == eta        # jump charged to the second segment
+    assert rep.verdict is Verdict.INCONCLUSIVE     # true y(2) = 0 vs data eta: undecided
+
+
+def test_affine_observable_weights_and_state_scales():
+    m = ODEModel(["x", "y"], ["k"], ["0", "0"], ["0", "0"], {"o": "2*x - 3*y + 1"})
+    eta = F(1, 1000)
+    cand = ODECandidate((F(0), F(1)), (_const(eta, 0),), F(1, 10))
+    prob = ODEProblem(m, ((F(1), "o", 1 + 2 * eta),), F(1), ((0, 1),))
+    rep = check_witness_ode(prob, [0], cand)
+    assert F(rep.details["measurements"][0]["error_bound"]) == 5 * eta     # (2 + 3) * E
+    scaled = ODECandidate((F(0), F(1)), (_const(eta, 0),), F(1, 10), (F(1), F(10)))
+    rep2 = check_witness_ode(prob, [0], scaled)
+    assert F(rep2.details["measurements"][0]["error_bound"]) == 32 * eta   # (2*1 + 3*10) * E
+
+
+def test_state_scales_rescue_badly_scaled_units():
+    # x' = -x, y' = 10^4 x - y: unweighted row sum is 10^4 - 1, weights (1, 10^4) give 0.
+    m = ODEModel(["x", "y"], ["k"], ["-x", "10000*x - y"], ["0", "0"])
+    cand = ODECandidate((F(0), F(1)), (_const(0, 0),), F(1, 10))
+    prob = ODEProblem(m, ((F(1), "y", F(0)),), F(1, 1000), ((0, 1),))
+    assert check_witness_ode(prob, [0], cand).verdict is Verdict.INCONCLUSIVE
+    weighted = ODECandidate((F(0), F(1)), (_const(0, 0),), F(1, 10), (F(1), F(10000)))
+    rep = check_witness_ode(prob, [0], weighted)
+    assert rep.verdict is Verdict.VALID
+    assert F(rep.details["segments"][0]["mu"]) <= 0
+    with pytest.raises(ProblemError):
+        ODECandidate((F(0), F(1)), (_const(0, 0),), F(1, 10), (F(1), F(0)))
+
+
+def test_malformed_pairs_are_invalid():
+    cand = ODECandidate((F(0), F(1)), (_const(1, 0),), F(1, 10))
+    prob = ODEProblem(SIR, ((F(1), "I", F(0)),), F(1, 10), ((0, 1), (0, 1)))
+    good = ([0, 0], cand)
+    cases = [(good, ([1, 0], cand), -1), ((), ([1, 0], cand), 0),
+             (good, ([0.5, 0], cand), 0), (good, ([1, 0], cand), "x")]
+    for w1, w2, gap in cases:
+        assert check_pair_ode(prob, w1, w2, gap).verdict is Verdict.INVALID
+    assert check_pair_ode(None, ([0, 0], cand), ([1, 0], cand), 0).verdict is Verdict.INVALID
+
+
+# -- JSON certificates --------------------------------------------------------------------
+def _load_sir():
+    import copy
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "examples/study/ode/sir_early_pair.json"
+    return path, copy.deepcopy(json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_checked_in_sir_certificate_replays_and_round_trips():
+    from twindex.certificate import read_certificate_json
+    from twindex.checker import check_certificate
+    from twindex.ode import make_certificate_ode, parse_certificate_ode
+
+    path, _ = _load_sir()
+    cert = read_certificate_json(path)
+    rep = check_certificate(cert)
+    assert rep.verdict is Verdict.VALID and "beta differs by 11/50" in rep.reasons[0]
+    kind, prob, ws, gap = parse_certificate_ode(cert)
+    again = make_certificate_ode(prob, ws, gap, cert.get("provenance"))
+    assert again == cert
+
+
+def test_tampered_certificates_never_validate():
+    from twindex.checker import check_certificate
+
+    mutations = [
+        lambda c: c["problem"]["model"]["rhs"].__setitem__(1, "beta*S*I - 2*gamma*I"),
+        lambda c: c["problem"]["model"]["initial"].__setitem__(1, "0.02"),
+        lambda c: c["problem"]["measurements"][3].__setitem__(2, "1/2"),
+        lambda c: c["problem"].__setitem__("epsilon", "1/1000000000"),
+        lambda c: c["witnesses"][1]["theta"].__setitem__(1, "1/5"),
+        lambda c: c["claim"].__setitem__("gap", "1/2"),
+        lambda c: c["witnesses"][0].__setitem__("delta", "1/10000000000000000000000"),
+    ]
+    for mutate in mutations:
+        _, cert = _load_sir()
+        mutate(cert)
+        assert check_certificate(cert).verdict is not Verdict.VALID
+
+
+@pytest.mark.parametrize("mutate", [
+    lambda c: c.__setitem__("version", 2.0),
+    lambda c: c.__setitem__("version", True),
+    lambda c: c.__setitem__("kind", "pair_heat2"),
+    lambda c: c["problem"].__setitem__("extra", 1),
+    lambda c: c["problem"]["model"]["rhs"].__setitem__(0, "-beta*S*I**-1"),
+    lambda c: c["problem"]["model"]["rhs"].__setitem__(0, "__import__('os')"),
+    lambda c: c["problem"]["model"]["observables"].__setitem__("I", "I**2"),
+    lambda c: c["problem"]["measurements"][0].__setitem__(0, 0.5),
+    lambda c: c["problem"]["measurements"].__setitem__(0, ["1", "I"]),
+    lambda c: c["problem"]["box"].__setitem__(0, ["0", "1", "2"]),
+    lambda c: c["witnesses"][0]["pieces"][0].pop(),
+    lambda c: c["witnesses"][0]["breaks"].__setitem__(0, "1/100"),
+    lambda c: c["witnesses"][0].__setitem__("scales", ["1", "0"]),
+    lambda c: c["witnesses"].pop(),
+    lambda c: c.pop("claim"),
+    lambda c: c.__setitem__("provenance", "x"),
+])
+def test_malformed_certificates_are_invalid(mutate):
+    from twindex.checker import check_certificate
+
+    _, cert = _load_sir()
+    mutate(cert)
+    rep = check_certificate(cert)
+    assert rep.verdict is Verdict.INVALID and "malformed" in rep.reasons[0]
+
+
+def test_json_floats_rejected(tmp_path):
+    from twindex.certificate import CertificateError, read_certificate_json
+
+    path, _ = _load_sir()
+    text = path.read_text(encoding="utf-8").replace('"1/1000"', "0.001", 1)
+    bad = tmp_path / "bad.json"
+    bad.write_text(text, encoding="utf-8")
+    with pytest.raises(CertificateError, match="float"):
+        read_certificate_json(bad)
+
+
+def test_docs_example_runs():
+    import re
+    from pathlib import Path
+
+    doc = (Path(__file__).resolve().parents[1] / "docs/ode.md").read_text(encoding="utf-8")
+    code = re.search(r"```python\n(.*?)```", doc, re.S)[1]
+    ns: dict = {}
+    exec(compile(code, "docs/ode.md", "exec"), ns)
+    assert ns["report"].verdict is Verdict.VALID
