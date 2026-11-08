@@ -46,13 +46,16 @@ def _array(value, name, shape=None):
 
 
 def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
-                starts=4, seed=0, max_iter=200, diff_step=1e-5):
+                starts=4, seed=0, max_iter=200, diff_step=1e-5, rank_rtol=None):
     """Audit any deterministic ``forward(theta) -> measurements`` callable.
 
     Requires ``twindex[general]``. ``data`` is a nonempty vector, ``prior`` an
     (N, 2) finite box (fixed coordinates allowed), and ``epsilon`` a positive
     scalar or per-measurement vector. Only bounded componentwise noise is used.
     A supplied ``jacobian(theta)`` has shape (M, N), in physical parameter units.
+    Default relative rank tolerance is max(1e-7, diff_step) for finite differences,
+    or max(M, Nfree)*machine_epsilon for supplied derivatives. ``rank_rtol``
+    overrides it; all rank diagnostics remain numerical evidence.
 
     Parameters are scaled to their prior widths and residuals to epsilon. The
     reference point is the best bounded least-squares fit from ``starts`` starts
@@ -89,6 +92,8 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
         raise ValueError("seed must be a nonnegative integer")
     if not np.isfinite(diff_step) or not 0 < diff_step < 0.5:
         raise ValueError("diff_step must be finite and in (0, 0.5)")
+    if rank_rtol is not None and (not np.isfinite(rank_rtol) or not 0 < rank_rtol < 1):
+        raise ValueError("rank_rtol must be finite and in (0, 1)")
     active = np.flatnonzero(width > 0)
     n = len(lo)
     nfree = len(active)
@@ -167,7 +172,11 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
     _, singular, vh = np.linalg.svd(j, full_matrices=nfree > len(y))
     if not np.all(np.isfinite(singular)):
         raise ValueError("singular values overflowed; rescale your model")
-    threshold = float(max(j.shape) * np.finfo(float).eps * singular[0]) if singular.size else 0
+    rtol = (float(rank_rtol) if rank_rtol is not None else
+            max(j.shape) * np.finfo(float).eps if jacobian is not None else
+            max(1e-7, diff_step))
+    ratios = singular / singular[0] if singular.size and singular[0] else np.zeros_like(singular)
+    threshold = float(rtol * singular[0]) if singular.size else 0
     rank = int(np.count_nonzero(singular > threshold))
     null = np.zeros((nfree - rank, n))
     null[:, active] = vh[rank:]
@@ -175,7 +184,11 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
              "max_scaled_misfit": float(np.max(np.abs(r_ref))),
              "active_parameters": active.tolist(), "scaled_jacobian": j.tolist(),
              "singular_values": singular.tolist(), "rank": rank,
-             "rank_threshold": threshold, "null_directions_scaled": null.tolist(),
+             "rank_threshold": threshold, "rank_rtol": rtol,
+             "derivative_source": "supplied" if jacobian is not None else "finite_difference",
+             "singular_value_ratios": ratios.tolist(),
+             "null_direction_meaning": "numerically rank-deficient directions (ratio <= rank_rtol)",
+             "null_directions_scaled": null.tolist(),
              "linearised_ranges": []}
 
     # LP in d = z - reference, with dimensionless residual inequalities.
@@ -258,3 +271,96 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
         search={"starts": starts, "seed": seed, "max_iter": max_iter, "diff_step": diff_step,
                 "forward_calls": calls, "feasible_samples": len(samples), "runs": runs},
     )
+
+
+@dataclass
+class CertifiedAuditResult:
+    """Separate numerical snapshot and exact replay attempts, including failures."""
+
+    numerical: dict
+    certified: list[dict]
+
+    def to_dict(self):
+        return {"format": "twindex-certified-audit", "version": 1,
+                **asdict(self)}
+
+
+def certify_audit(report, problem, theta_map=None, *, target_map=None, n=32,
+                  depth=6, shrink_factors=("1", "9/10", "1/2"), digits=12):
+    """Replay numerical endpoints against an explicitly supplied exact 1-D Problem.
+
+    The caller asserts correspondence of the callable and exact problem. This
+    function cannot establish that assertion. By default coordinates correspond
+    in order. A custom theta_map requires target_map[k], the exact target index
+    to certify for audit coordinate k. A map need not preserve separation: each
+    claim uses the actual mapped rational gap. No upper bound is attempted.
+    """
+    from dataclasses import replace
+    from fractions import Fraction
+
+    from .candidate import to_candidate
+    from .certificate import make_pair_certificate
+    from .checker import Verdict, check_certificate
+    from .model import Problem
+    from .poly import Poly
+    from .rational import parse_rational
+    from .solver import solve_bvp
+
+    if not isinstance(report, AuditReport) or not isinstance(problem, Problem):
+        raise ValueError("requires an AuditReport and an explicit exact 1-D Problem")
+    if isinstance(digits, bool) or not isinstance(digits, int) or not 1 <= digits <= 30:
+        raise ValueError("digits must be an integer in 1..30")
+    count = len(report.parameters)
+    if theta_map is None:
+        if count != problem.model.num_params:
+            raise ValueError("coordinate counts differ; provide theta_map and target_map")
+        def theta_map(theta):
+            return theta
+        if target_map is None:
+            target_map = list(range(count))
+    if not callable(theta_map) or target_map is None or len(target_map) != count:
+        raise ValueError("custom theta_map requires one exact target_map index per parameter")
+    problems = [replace(problem, target=k) for k in target_map]
+    factors = tuple(parse_rational(f) for f in shrink_factors)
+    if not factors or any(not 0 < f <= 1 for f in factors):
+        raise ValueError("shrink_factors must be exact rationals in (0, 1]")
+
+    def rationalise(theta):
+        values = _array(theta_map(np.array(theta, dtype=float).copy()), "theta_map output",
+                        (problem.model.num_params,))
+        return tuple(Fraction(format(float(v), f".{digits}f")) for v in values)
+
+    reference = rationalise(report.local["reference"])
+    sections = []
+    for item, exact_problem in zip(report.parameters, problems, strict=True):
+        section = {"audit_parameter": item["parameter"], "exact_target": exact_problem.target,
+                   "attempts": [], "status": "no_endpoints"}
+        sections.append(section)
+        if item["low"] is None or item["high"] is None:
+            continue
+        endpoints = [rationalise(item[key]["theta"]) for key in ("low", "high")]
+        section["status"] = "not_certified"
+        for factor in factors:
+            thetas = [tuple(r + factor * (v - r)
+                            for r, v in zip(reference, endpoint, strict=True))
+                      for endpoint in endpoints]
+            attempt = {"shrink_factor": str(factor),
+                       "theta": [[str(v) for v in theta] for theta in thetas]}
+            section["attempts"].append(attempt)
+            try:
+                witnesses = []
+                for theta in thetas:
+                    p = Poly(to_candidate(solve_bvp(theta, n=n, model=problem.model),
+                                          boundary=problem.model.boundary))
+                    witnesses.append((theta, p))
+                k = exact_problem.target
+                gap = abs(witnesses[1][0][k] - witnesses[0][0][k])
+                cert = make_pair_certificate(exact_problem, *witnesses, gap)
+                replay = check_certificate(cert, depth=depth)
+                attempt.update(certificate=cert, replay=replay.to_dict())
+                if replay.verdict is Verdict.VALID:
+                    section["status"] = "certified_pair"
+                    break
+            except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as error:
+                attempt["generation_error"] = str(error)
+    return CertifiedAuditResult(report.to_dict(), sections)
