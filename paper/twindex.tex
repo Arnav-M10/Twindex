@@ -485,7 +485,11 @@ The method applies to one-dimensional, steady problems with $q\ge0$ and a
 nondecreasing odd-power nonlinearity. The noise model is bounded, not
 statistical. Pair certificates give lower bounds that depend on the quality of
 the search. Upper bounds require pavings whose cost grows with dimension and
-with the thinness of $\Cy$. Extending the barrier argument to higher
+with the thinness of $\Cy$. Monotone contractor cuts exclude prior volume
+about five times more efficiently than midpoint bisection, but in our tests
+they did not reduce the certified $\theta_0$ extent for $d=3$. Axis-aligned
+boxes cannot follow the thin, diagonal compatible set, and boxes aligned with
+the sensitivity directions are a natural next step. Extending the barrier argument to higher
 dimensions (via maximum principles on general domains) and to time-dependent
 problems is future work.
 
