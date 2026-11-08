@@ -10,3 +10,6 @@ dist/
 .DS_Store
 dist/
 site/
+paper/*.pdf
+paper/*.aux
+paper/*.log
