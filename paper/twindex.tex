@@ -54,7 +54,8 @@ coefficient from five noisy sensors, while Twindex certifies that two
 coefficients differing by the full prior width fit the same data, so no
 estimator can have worst-case error below half that width. With monotone boxes,
 we obtain an exact, replayable two-sided enclosure on the full prior,
-$101.69\le D\le718.75$, and a certified identifiability phase diagram showing a
+$101.69\le D\le125.02$ (prior width $1000$) with oriented pavings, and a
+certified identifiability phase diagram showing a
 transition from small certified uncertainty (constant coefficient) to strongly ambiguous
 (cubic coefficient).
 \end{abstract}
@@ -266,6 +267,34 @@ certifies $\Cy=\emptyset$. The
 upper bound holds because the leaves cover $\Theta$ and no compatible
 parameter lies in an outside leaf.
 
+\paragraph{Oriented pavings.} Axis-aligned leaves cannot follow a thin,
+slanted $\Cy$. Fix a rational origin $o$ and an invertible rational matrix $A$,
+set $\theta=o+A\varphi$, and bisect a root box $R$ in $\varphi$ that contains
+the exact interval hull of $A^{-1}(\Theta-o)$. Each leaf is then a parallelotope
+$o+AP$. Since $q(c+A\Delta)=q(c)+\sum_k\Delta_kE_k$ with $E_k=\sum_jA_{jk}B_j$,
+\cref{thm:affine} applies verbatim with directions $E_k$. The barrier bound is
+used only at points of $o+AP$ that lie in $\Theta$, where $q\ge0$, so the leaf
+centre may lie outside $\Theta$.
+
+\begin{theorem}[oriented paving]\label{thm:oriented}
+Suppose every \emph{outside} leaf either has an interval hull $H(P)$ disjoint
+from $\Theta$ or is proved incompatible by an affine family in $\varphi$, and
+every \emph{inside} leaf has $H(P)\subseteq\Theta$ and is proved compatible.
+Then $L\le D_k(y)\le U$, with $L$ computed from the hulls of inside leaves and
+$U$ from the hulls of inside and unresolved leaves intersected with $\Theta$.
+\end{theorem}
+\begin{proof}
+Every $\theta\in\Theta$ has $\varphi=A^{-1}(\theta-o)\in R$, so it lies in some
+leaf. Leaves disjoint from $\Theta$ contain no candidate parameter. Otherwise
+the argument of \cref{thm:affine} and \cref{thm:barrier} applies at each
+$\theta\in(o+AP)\cap\Theta$. The extremes of $\theta_k$ over a parallelotope
+are attained at vertices, so they equal the ends of $H(P)_k$.
+\end{proof}
+
+The checker inverts $A$ exactly and verifies coverage from the interval hull,
+so the choice of $A$ is untrusted. We take the columns of $A$ along the
+right-singular vectors of the noise-scaled sensitivity matrix at $\bar\theta$.
+
 \section{Exact verification}\label{sec:exact}
 Every mathematical input in a certificate is an exact rational (structural
 indices and version fields are integers; provenance is ignored). The sup norm of a polynomial on
@@ -340,6 +369,20 @@ witnesses with a covering of the full prior. Generation took 267\,s;
 independent exact replays of the paving took 117--120\,s (one core of the Apple M5 Pro laptop used throughout, Python 3.11). Width-first
 refinement at the same budget leaves $U=1000$, so the ordering matters.
 
+\emph{Oriented pavings} (\cref{thm:oriented}) tighten this decisively. Whitening
+the parameters by the singular value decomposition of the noise-scaled
+sensitivity matrix at $\bar\theta$ aligns the leaves with the compatible
+sliver. A 1024-leaf oriented paving (834 outside, 190 unresolved, depth 46)
+certifies, on the identical problem,
+\[
+  101.69308 \;\le\; D_0(y) \;\le\; 125.01258,
+\]
+with the remaining $\theta_0$ enclosure inside $[437.33,\,562.36]$. The
+certified interval now brackets the linearised width $112.99$ to within
+$11\%$ on either side. Generation took 335\,s and independent replays
+265--270\,s. With 128 leaves, or with splits weighted in parameter units
+instead of whitened units, $U$ stays at $1000$.
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{phase_diagram.png}
@@ -385,10 +428,10 @@ cell (the $0.9$ target, less the effect of rounding the twins to rationals). (Ta
 upper bounds up.) This certifies the nonlinear compatibility of the proposed twins, but does
 not certify the accuracy of the linearisation as a prediction of the true
 diameter. For $d=0$, the two-sided intervals are much tighter than for
-higher degrees; at the smallest noise, finite paving resolution matters. The open gap is on the upper side for
-$d\ge1$. At $d=3$, $M=17$, $\varepsilon=10^{-5}$, the linearisation predicts
-$113$ while the best certified upper bound is $718.75$. Closing this gap
-requires boxes adapted to the thin, curved compatible set.
+higher degrees; at the smallest noise, finite paving resolution matters. At
+$d=3$, $M=17$, $\varepsilon=10^{-5}$ the linearisation predicts $113$.
+Axis-aligned pavings certify only $U=718.75$, whereas oriented pavings certify
+$U=125.02$.
 
 \begin{table}[t]
 \centering
@@ -404,7 +447,7 @@ $d$ & $M$ & $\varepsilon$ & certified $L$ & certified $U$ & $D_{\mathrm{lin}}$\\
 3 & 3 & $10^{-6}$ & 715.2 & -- & 717.1\\
 3 & 5 & $10^{-5}$ & 111.55 & -- & 123.95\\
 3 & 17 & $10^{-4}$ & 799.0 & -- & 827.3\\
-3 & 17 & $10^{-5}$ & 101.69 & 718.75 & 112.99\\
+3 & 17 & $10^{-5}$ & 101.69 & 125.02 & 112.99\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -487,9 +530,11 @@ statistical. Pair certificates give lower bounds that depend on the quality of
 the search. Upper bounds require pavings whose cost grows with dimension and
 with the thinness of $\Cy$. Monotone contractor cuts exclude prior volume
 about five times more efficiently than midpoint bisection, but in our tests
-they did not reduce the certified $\theta_0$ extent for $d=3$. Axis-aligned
-boxes cannot follow the thin, diagonal compatible set, and boxes aligned with
-the sensitivity directions are a natural next step. Extending the barrier argument to higher
+they did not reduce the certified $\theta_0$ extent for $d=3$, because
+axis-aligned boxes cannot follow the thin, diagonal compatible set. Oriented
+pavings address this for the headline problem. Choosing orientations for
+strongly curved compatible sets, for example by re-orienting per leaf, remains
+open. Extending the barrier argument to higher
 dimensions (via maximum principles on general domains) and to time-dependent
 problems is future work.
 
