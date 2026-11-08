@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twindex Live Demo</title>
+<meta name="description" content="Could anyone have known R0 during the 1978 boarding-school flu outbreak? Exact, replayable proofs you can check in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1F2023; --panel: #26272B; --panel2: #2C2D32; --rule: #3A3B40;
+  --ink: #F3F4F6; --muted: #A1A1AA; --faint: #6B6B73;
+  --blue: #6B9BFF; --red: #FF7A66; --green: #4ADE80; --amber: #FBBF24;
+  --radius: 14px;
+}
+:root[data-theme="light"] {
+  --bg: #FAFAF7; --panel: #FFFFFF; --panel2: #F3F3EF; --rule: #E2E2DC;
+  --ink: #18181B; --muted: #52525B; --faint: #A1A1AA;
+  --blue: #2F6BEA; --red: #E0533D; --green: #16A34A; --amber: #B45309;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 16px/1.55 Inter, system-ui, -apple-system, Segoe UI, sans-serif; }
+a { color: var(--blue); }
+code, .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: .92em; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+header.top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+.brand { font-weight: 700; letter-spacing: .2px; font-size: 18px; color: var(--ink); text-decoration: none; }
+.brand span { color: var(--muted); font-weight: 500; }
+.toplinks a { color: var(--muted); text-decoration: none; margin-left: 18px; font-size: 14px; }
+.toplinks a:hover { color: var(--ink); }
+.hero { padding: 28px 0 8px; }
+.kicker { color: var(--muted); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.08; margin: 10px 0 14px; letter-spacing: -.02em; font-weight: 700; }
+.lede { color: var(--muted); font-size: 18px; max-width: 760px; margin: 0; }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 22px; margin: 22px 0; }
+.grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 22px; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+.slider-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+.slider-row label { font-weight: 600; }
+input[type=range] { flex: 1; min-width: 180px; accent-color: var(--blue); }
+.daybadge { font-family: "JetBrains Mono", monospace; background: var(--panel2); border: 1px solid var(--rule); padding: 3px 10px; border-radius: 999px; font-size: 14px; }
+svg.chart { width: 100%; height: auto; display: block; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin-top: 6px; }
+.legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.claim { font-size: 21px; line-height: 1.35; font-weight: 600; margin: 4px 0 12px; }
+.claim .lo { color: var(--blue); } .claim .hi { color: var(--red); }
+.sub { color: var(--muted); font-size: 14.5px; }
+.stat { display: flex; justify-content: space-between; border-top: 1px solid var(--rule); padding: 10px 0; font-size: 14.5px; }
+.stat b { font-weight: 600; }
+.btn { appearance: none; border: 1px solid var(--rule); background: var(--panel2); color: var(--ink); border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #0B1020; }
+.btn:disabled { opacity: .55; cursor: progress; }
+.verify { margin-top: 14px; display: grid; gap: 8px; }
+.vrow { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.pill { font-family: "JetBrains Mono", monospace; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
+.pill.valid { color: var(--green); border-color: color-mix(in srgb, var(--green) 50%, transparent); }
+.pill.invalid { color: var(--red); border-color: color-mix(in srgb, var(--red) 50%, transparent); }
+.pill.inconclusive { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 50%, transparent); }
+.loop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 860px) { .loop { grid-template-columns: 1fr; } }
+.step { background: var(--panel2); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+.step .n { font-family: "JetBrains Mono", monospace; color: var(--muted); font-size: 12.5px; }
+.step h3 { margin: 4px 0 6px; font-size: 16.5px; }
+.step p { margin: 0; color: var(--muted); font-size: 14.5px; }
+h2 { font-size: 24px; letter-spacing: -.01em; margin: 6px 0 6px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.card { background: var(--panel2); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.card h4 { margin: 0; font-size: 15.5px; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+.card .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.card .row a { white-space: nowrap; }
+.drop { border: 1.5px dashed var(--rule); border-radius: 12px; padding: 22px; text-align: center; color: var(--muted); cursor: pointer; }
+.drop.over { border-color: var(--blue); color: var(--ink); }
+details { border-top: 1px solid var(--rule); padding: 12px 0; }
+details summary { cursor: pointer; font-weight: 600; }
+details p, details li { color: var(--muted); font-size: 14.5px; }
+footer { color: var(--faint); font-size: 13px; padding: 26px 0 50px; }
+.hidden { display: none !important; }
+.note { font-size: 13px; color: var(--faint); }
+.themebtn { background: none; border: 1px solid var(--rule); color: var(--muted); border-radius: 8px; padding: 4px 9px; cursor: pointer; margin-left: 18px; font: inherit; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../">Twindex <span>· live demo</span></a>
+    <nav class="toplinks">
+      <a href="../">Docs</a>
+      <a href="https://github.com/Arnav-M10/Twindex">GitHub</a>
+      <a href="https://pypi.org/project/twindex/">PyPI</a>
+      <button class="themebtn" id="themeBtn" type="button">Light</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">Real data · January 1978 · 763 boys</div>
+    <h1>Could anyone have known R₀?</h1>
+    <p class="lede">Influenza swept through an English boarding school, and the nurses counted
+      the boys confined to bed each day. Slide through the outbreak to see what those counts could prove
+      at the time and what they could not. Every claim on this page is a certificate you can
+      re-check yourself, in this browser, in exact arithmetic.</p>
+  </section>
+
+  <section class="panel">
+    <div class="grid">
+      <div>
+        <div class="slider-row">
+          <label for="days">Days of counts seen</label>
+          <input id="days" type="range" min="3" max="13" step="1" value="5">
+          <span class="daybadge" id="dayBadge">through 26 Jan</span>
+        </div>
+        <svg class="chart" id="chart" viewBox="0 0 720 400" role="img" aria-label="Daily counts and the two certified explanations"></svg>
+        <div class="legend">
+          <span><i style="background:var(--blue)"></i>lowest R₀ that fits</span>
+          <span><i style="background:var(--red)"></i>highest R₀ that fits</span>
+          <span>● seen counts &nbsp;○ not yet seen, with assumed counting error</span>
+        </div>
+      </div>
+      <div>
+        <div class="claim" id="claim"></div>
+        <div class="sub" id="claimSub"></div>
+        <div class="stat"><span>Certified R₀ gap</span><b class="mono" id="gapStat"></b></div>
+        <div class="stat"><span>No method can promise better than</span><b class="mono" id="errStat"></b></div>
+        <div class="stat"><span>Certificate</span><a class="mono" id="certLink" href="#"></a></div>
+        <div class="verify">
+          <div class="vrow"><span class="pill valid" id="savedPill">VALID</span><span>saved verdict, from when the certificate was made</span></div>
+          <div class="vrow"><span class="pill" id="freshPill">not run</span><span id="freshText">fresh replay in this browser</span></div>
+          <button class="btn primary" id="verifyBtn" type="button">Check this proof in my browser</button>
+          <div class="note" id="loadNote">The first check downloads Python (Pyodide, ~10 MB) and the 100 KB Twindex checker. Nothing is sent to any server.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="loopPanel">
+    <h2>The discovery loop</h2>
+    <p class="sub">Stop the clock on 26 January, after five days of counts. Twindex finds two explanations that both fit and names the count that would tell them apart. Then the real count arrives.</p>
+    <div class="loop" style="margin-top:14px">
+      <div class="step"><div class="n">1 · 26 Jan</div><h3 id="loop1h"></h3><p id="loop1p"></p></div>
+      <div class="step"><div class="n">2 · before 27 Jan</div><h3 id="loop2h"></h3><p id="loop2p"></p></div>
+      <div class="step"><div class="n">3 · 27 Jan</div><h3 id="loop3h"></h3><p id="loop3p"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" id="hindsightBtns"></div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>More certificates to check</h2>
+    <p class="sub">The same exact checker covers drug dosing, neurons, epidemics and PDEs. Each card replays a real certificate from the repository.</p>
+    <div class="cards" id="gallery" style="margin-top:14px"></div>
+    <div class="drop" id="drop" style="margin-top:16px" tabindex="0">
+      <b>Verify your own certificate</b><br><span class="note">Drop a Twindex JSON certificate here, or click to choose one (up to 5 MB). It is checked locally.</span>
+      <input type="file" id="fileIn" accept=".json,application/json" class="hidden">
+      <div id="dropOut" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>What this proves, and what it doesn't</h2>
+    <details open><summary>What a VALID pair proves</summary>
+      <p>Two parameter sets, here two values of R₀, each have a <em>true</em> SIR solution that stays within the assumed counting error of every count seen so far. The proof bounds the gap between a polynomial approximation and the true solution in exact rational arithmetic, so no rounding or solver convergence is involved. As a consequence, no method can estimate R₀ from those counts with a worst-case error below half the gap.</p></details>
+    <details><summary>The assumptions</summary>
+      <ul>
+        <li>Model: SIR, with R₀, the recovery rate γ and the initially infected fraction as unknowns.</li>
+        <li>The number of boys confined to bed is treated as the infected compartment. That is a modelling choice, not a fact about influenza.</li>
+        <li>A count c is trusted to within 3√c + 5 boys. This is an assumed total discrepancy allowance, not a confidence interval.</li>
+        <li>Priors: R₀ in [1, 20], γ in [0.05, 2] per day, initial infected fraction in [0, 0.05]. Results that hit R₀ = 20 are limited by the prior.</li>
+      </ul></details>
+    <details><summary>What it does not prove</summary>
+      <ul>
+        <li>That SIR is the right model. A separate certificate shows only that some SIR trajectory fits all 14 days under the stated allowance.</li>
+        <li>That R₀ lies between the two twins, or that the true range is no wider. A failed search proves nothing.</li>
+        <li>That a later day is the best possible day to measure. The separation test is exact only for the two named twins.</li>
+      </ul></details>
+    <details><summary>Data source</summary>
+      <p>Anonymous (1978), "Influenza in a boarding school", British Medical Journal 1:578. Values as distributed in the R package <code>outbreaks</code> 1.9.0 (dataset <code>influenza_england_1978_school</code>, GPL ≥ 2), read from the package's own data file. The original data were published as a figure, so transcriptions differ slightly between sources.</p></details>
+  </section>
+
+  <footer>
+    <div><code>pip install "twindex[general,report]"</code> · reproduce everything with <code>studies/flu_1978.py</code> and <code>studies/flu_1978_next.py</code>.</div>
+    <div style="margin-top:6px">Twindex is open source (MIT). Built by Arnav Mittal with Claude Code and Codex.</div>
+  </footer>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d = 2) => Number(x).toFixed(d);
+let DATA = null, worker = null, workerReady = null, pending = new Map(), nextId = 1;
+const certCache = new Map();
+const TIMEOUT_MS = 90000;
+
+(function theme() {
+  let saved = null;
+  try { saved = localStorage.getItem("twindex-theme"); } catch (e) {}
+  if (saved) document.documentElement.dataset.theme = saved;
+  const sync = () => { $("themeBtn").textContent = document.documentElement.dataset.theme === "light" ? "Dark" : "Light"; };
+  sync();
+  $("themeBtn").onclick = () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("twindex-theme", next); } catch (e) {}
+    sync(); render();
+  };
+})();
+
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+// ---------- exact checker in a worker ----------
+function startWorker() {
+  worker = new Worker("verify-worker.js");
+  workerReady = new Promise((resolve, reject) => {
+    worker.onmessage = (ev) => {
+      const m = ev.data;
+      if (m.type === "ready") { resolve(m.ms); return; }
+      const p = pending.get(m.id);
+      if (!p) return;
+      pending.delete(m.id); clearTimeout(p.timer);
+      m.type === "result" ? p.resolve(m) : p.reject(new Error(m.message));
+    };
+    worker.onerror = (e) => reject(e);
+  });
+  const wheel = new URL("wheels/" + DATA.wheel, location.href).href;
+  worker.postMessage({ type: "init", wheel, pyodide: DATA.pyodide });
+}
+
+async function check(text) {
+  if (!worker) startWorker();
+  await workerReady;
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {          // runaway check: restart the worker
+      pending.delete(id); worker.terminate(); worker = null;
+      reject(new Error("timed out; the checker was restarted"));
+    }, TIMEOUT_MS);
+    pending.set(id, { resolve, reject, timer });
+    worker.postMessage({ type: "check", id, text });
+  });
+}
+
+async function certText(name) {
+  if (!certCache.has(name)) certCache.set(name, fetch("certs/" + name).then((r) => r.text()));
+  return certCache.get(name);
+}
+
+function setPill(el, verdict) {
+  el.className = "pill " + (verdict || "").toLowerCase();
+  el.textContent = verdict || "not run";
+}
+
+// ---------- chart ----------
+function render() {
+  if (!DATA) return;
+  const flu = DATA.flu, days = +$("days").value;
+  const step = flu.steps.find((s) => s.days === days);
+  const svg = $("chart"), W = 720, H = 400, L = 52, R = 14, T = 16, B = 44;
+  const X = (t) => L + (t / 13) * (W - L - R);
+  const ymax = 650, Y = (v) => T + (1 - Math.min(v, ymax) / ymax) * (H - T - B);
+  const ink = css("--ink"), muted = css("--muted"), rule = css("--rule"), faint = css("--faint");
+  const blue = css("--blue"), red = css("--red"), panel2 = css("--panel2");
+  let s = "";
+  s += `<rect x="${X(days - 1 + 0.5)}" y="${T}" width="${X(13) - X(days - 1 + 0.5) + R}" height="${H - T - B}" fill="${panel2}" opacity=".7"/>`;
+  for (let v = 0; v <= 600; v += 100) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${rule}" stroke-width="1"/>`;
+    s += `<text x="${L - 8}" y="${Y(v) + 4}" fill="${muted}" font-size="12" text-anchor="end">${v}</text>`;
+  }
+  flu.dates.forEach((d, i) => {
+    if (i % 2 === 0) s += `<text x="${X(i)}" y="${H - B + 20}" fill="${muted}" font-size="12" text-anchor="middle">${d}</text>`;
+  });
+  s += `<text x="14" y="${T + (H - T - B) / 2}" fill="${muted}" font-size="12" transform="rotate(-90 14 ${T + (H - T - B) / 2})" text-anchor="middle">boys in bed</text>`;
+  s += `<text x="${X(days - 1 + 0.5) + 8}" y="${T + 16}" fill="${faint}" font-size="12">not yet seen</text>`;
+  if (step) {
+    step.twins.forEach((tw, k) => {
+      const col = k === 0 ? blue : red;
+      const seen = tw.curve.filter(([t]) => t <= days - 1 + 1e-9);
+      const ahead = tw.curve.filter(([t]) => t >= days - 1 - 1e-9);
+      const path = (pts) => pts.map(([t, v], i) => `${i ? "L" : "M"}${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+      s += `<path d="${path(seen)}" fill="none" stroke="${col}" stroke-width="3"/>`;
+      s += `<path d="${path(ahead)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="6 5" opacity=".75"/>`;
+    });
+  }
+  flu.counts.forEach((c, i) => {
+    const seen = i < days, b = flu.noise[i];
+    s += `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(c - b)}" y2="${Y(c + b)}" stroke="${seen ? ink : faint}" stroke-width="1.5" opacity="${seen ? .9 : .6}"/>`;
+    s += seen ? `<circle cx="${X(i)}" cy="${Y(c)}" r="4.5" fill="${ink}"/>`
+              : `<circle cx="${X(i)}" cy="${Y(c)}" r="4" fill="none" stroke="${faint}" stroke-width="1.5"/>`;
+  });
+  svg.innerHTML = s;
+
+  $("dayBadge").textContent = "through " + flu.dates[days - 1];
+  if (!step) return;
+  const [lo, hi] = step.twins;
+  const prior = hi.r0 >= 19.999 ? " (the prior's upper limit)" : "";
+  $("claim").innerHTML = `With counts through ${flu.dates[days - 1]}, <span class="lo">R₀ = ${fmt(lo.r0)}</span> and <span class="hi">R₀ = ${fmt(hi.r0)}</span>${prior} both fit every count.`;
+  $("claimSub").textContent = days <= 5
+    ? "Before the peak, the counts cannot tell a mild outbreak from an explosive one. Both curves pass through every error bar seen so far, then diverge."
+    : "Once the peak is seen, the explanations that still fit agree much more closely. Each slider position is a separate certified claim with its own certificate.";
+  const gap = hi.r0 - lo.r0;
+  $("gapStat").textContent = "≥ " + fmt(gap);
+  $("errStat").textContent = "± " + fmt(gap / 2);
+  $("certLink").textContent = step.certificate;
+  $("certLink").href = "certs/" + step.certificate;
+  setPill($("freshPill"), null);
+  $("freshText").textContent = "fresh replay in this browser";
+}
+
+// ---------- discovery loop ----------
+function renderLoop() {
+  const nx = DATA.flu.next, row = nx.rows[0];
+  const [lo, hi] = nx.r0_twins;
+  $("loop1h").textContent = `R₀ = ${fmt(lo)} and R₀ = ${fmt(hi)} both fit`;
+  $("loop1p").textContent = "Five days of counts. Both explanations stay within every error bar, so the data cannot yet tell them apart. Certified.";
+  $("loop2h").textContent = `Count on ${row.date}: one of them must fail`;
+  $("loop2p").textContent = `The certified curves predict ${Math.round(row.twin_counts[0])} vs ${Math.round(row.twin_counts[1])} boys in bed, more than twice the assumed counting error (±${Math.round(row.assumed_noise_boys)}) apart, even after the proved approximation errors. So whatever the count turns out to be, it rules out at least one twin. This was decided before the count existed.`;
+  const both = row.twins_after_real_count.every((v) => v === "INVALID");
+  $("loop3h").textContent = `Real count: ${row.real_count} boys${both ? ". Both ruled out" : ""}`;
+  $("loop3p").textContent = both
+    ? "The real count sits between the two predictions, so both extreme explanations are now proved incompatible. With six days of counts, R₀ narrows to the range shown on the slider."
+    : "The real count rules out at least one twin.";
+  const box = $("hindsightBtns"); box.innerHTML = "";
+  nx.hindsight.forEach((h) => {
+    const b = document.createElement("button");
+    b.className = "btn"; b.type = "button";
+    const pill = document.createElement("span"); pill.className = "pill"; pill.textContent = "check";
+    b.append(`R₀ = ${fmt(h.r0)} twin `, pill);
+    b.onclick = async () => {
+      b.disabled = true; pill.textContent = "checking…";
+      try { const r = await check(await certText(h.certificate)); setPill(pill, r.verdict); pill.title = r.reasons[0]; }
+      catch (e) { pill.textContent = "error"; pill.title = e.message; }
+      b.disabled = false;
+    };
+    box.append(b);
+  });
+}
+
+// ---------- gallery and upload ----------
+function renderGallery() {
+  const g = $("gallery"); g.innerHTML = "";
+  DATA.gallery.forEach((item) => {
+    const card = document.createElement("div"); card.className = "card";
+    card.innerHTML = `<h4></h4><p></p><div class="row"><a class="note mono" target="_blank"></a><span class="pill">not run</span></div>`;
+    card.querySelector("h4").textContent = item.title;
+    card.querySelector("p").textContent = item.blurb;
+    const a = card.querySelector("a"); a.href = "certs/" + item.certificate; a.textContent = item.kb + " KB";
+    const pill = card.querySelector(".pill");
+    const btn = document.createElement("button"); btn.className = "btn"; btn.type = "button"; btn.textContent = "Check";
+    btn.onclick = async () => {
+      btn.disabled = true; pill.textContent = "checking…";
+      try { const r = await check(await certText(item.certificate)); setPill(pill, r.verdict); pill.title = `${r.reasons[0]} (${r.ms} ms)`; }
+      catch (e) { pill.textContent = "error"; pill.title = e.message; }
+      btn.disabled = false;
+    };
+    card.querySelector(".row").append(btn);
+    g.append(card);
+  });
+}
+
+async function checkFile(file) {
+  const out = $("dropOut");
+  if (file.size > 5 * 1024 * 1024) { out.textContent = "That file is larger than 5 MB."; return; }
+  out.textContent = "Checking " + file.name + "…";
+  try {
+    const r = await check(await file.text());
+    out.innerHTML = `<span class="pill ${r.verdict.toLowerCase()}">${r.verdict}</span> <span class="note"></span>`;
+    out.querySelector(".note").textContent = ` ${r.reasons[0]} · ${r.ms} ms · sha256 ${r.sha256.slice(0, 16)}…`;
+  } catch (e) { out.textContent = "Could not check: " + e.message; }
+}
+
+// ---------- wire up ----------
+$("days").addEventListener("input", render);
+$("verifyBtn").onclick = async () => {
+  const days = +$("days").value, step = DATA.flu.steps.find((s) => s.days === days);
+  const btn = $("verifyBtn"); btn.disabled = true;
+  const first = !worker;
+  $("freshText").textContent = first ? "loading Python and the checker…" : "checking…";
+  setPill($("freshPill"), null); $("freshPill").textContent = "running";
+  try {
+    const r = await check(await certText(step.certificate));
+    if (+$("days").value !== days) return;              // slider moved: never show a stale badge
+    setPill($("freshPill"), r.verdict);
+    $("freshText").textContent = `fresh replay in this browser · ${r.ms} ms · sha256 ${r.sha256.slice(0, 12)}…`;
+    $("loadNote").textContent = "Checked with exact rational arithmetic by the same standard-library checker as `twindex check`.";
+  } catch (e) {
+    $("freshPill").textContent = "error"; $("freshText").textContent = e.message;
+  } finally { btn.disabled = false; }
+};
+const drop = $("drop"), fileIn = $("fileIn");
+drop.onclick = (e) => { if (e.target === drop || e.target.tagName === "B") fileIn.click(); };
+drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") fileIn.click(); };
+fileIn.onchange = () => fileIn.files[0] && checkFile(fileIn.files[0]);
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && checkFile(e.dataTransfer.files[0]); };
+
+fetch("demo-data.json").then((r) => r.json()).then((d) => {
+  DATA = d; render(); renderLoop(); renderGallery();
+  if (location.hash === "#selftest") {        // used by CI-style smoke tests
+    $("verifyBtn").click();
+    document.querySelectorAll("#gallery .btn, #hindsightBtns .btn").forEach((b) => b.click());
+  }
+}).catch((e) => { $("claim").textContent = "Could not load demo data: " + e.message; });
+</script>
+</body>
+</html>

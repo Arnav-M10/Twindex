@@ -149,6 +149,11 @@ def test_sir_witness_and_early_phase_twins():
 
 
 # -- adversarial cases requested in Codex's review ---------------------------------------
+def _up_to_rounding(value, exact):
+    """Checker bounds are rounded UP to dyadics (2**-96 steps): never below exact."""
+    return exact <= value <= exact + F(1, 2**80)
+
+
 def _const(*vals):
     return tuple(Poly([v]) for v in vals)
 
@@ -162,7 +167,8 @@ def test_dissipative_mu_is_negative_and_decays_error():
     seg = rep.details["segments"][0]
     assert F(seg["mu"]) == -4
     # E/(1 - mu s) + rho s with rho = 4/1000 (the constant candidate's residual)
-    assert F(rep.details["measurements"][0]["error_bound"]) == F(1, 1000) / 5 + F(4, 1000)
+    bound = F(rep.details["measurements"][0]["error_bound"])
+    assert _up_to_rounding(bound, F(1, 1000) / 5 + F(4, 1000))
 
 
 def test_nonunit_segments_scale_derivative():
@@ -205,7 +211,7 @@ def test_jumps_in_one_component_and_measurements_at_breaks_and_zero():
     rows = rep.details["measurements"]
     assert F(rows[0]["error_bound"]) == 0          # t = 0, exact initial value
     assert F(rows[1]["error_bound"]) == 0          # break uses the left segment
-    assert F(rows[2]["error_bound"]) == eta        # jump charged to the second segment
+    assert _up_to_rounding(F(rows[2]["error_bound"]), eta)   # jump charged to segment 2
     assert rep.verdict is Verdict.INCONCLUSIVE     # true y(2) = 0 vs data eta: undecided
 
 
@@ -215,10 +221,10 @@ def test_affine_observable_weights_and_state_scales():
     cand = ODECandidate((F(0), F(1)), (_const(eta, 0),), F(1, 10))
     prob = ODEProblem(m, ((F(1), "o", 1 + 2 * eta),), F(1), ((0, 1),))
     rep = check_witness_ode(prob, [0], cand)
-    assert F(rep.details["measurements"][0]["error_bound"]) == 5 * eta     # (2 + 3) * E
+    assert _up_to_rounding(F(rep.details["measurements"][0]["error_bound"]), 5 * eta)  # (2+3)E
     scaled = ODECandidate((F(0), F(1)), (_const(eta, 0),), F(1, 10), (F(1), F(10)))
     rep2 = check_witness_ode(prob, [0], scaled)
-    assert F(rep2.details["measurements"][0]["error_bound"]) == 32 * eta   # (2*1 + 3*10) * E
+    assert _up_to_rounding(F(rep2.details["measurements"][0]["error_bound"]), 32 * eta)
 
 
 def test_state_scales_rescue_badly_scaled_units():
