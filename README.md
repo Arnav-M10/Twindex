@@ -71,6 +71,13 @@ question, *could any estimate be trusted?*, and it answers with a proof.
 Twindex complements estimators rather than replacing them: run your solver, then
 ask Twindex whether a very different answer fits the data just as well.
 
+**Other forward models:** the new optional
+[`twindex.general.audit_model`](docs/general.md) accepts a Python callable for
+an ODE, FEM, finite-difference model, or parameter-dependent surrogate. It reports
+local sensitivity diagnostics and numerically evaluated twins, explicitly
+labeled **numerical evidence, not a proof**. Install `twindex[general]` to use it.
+Exact certification below applies to the supported PDE model.
+
 ## What Twindex certifies
 
 Twindex works with the boundary value problem

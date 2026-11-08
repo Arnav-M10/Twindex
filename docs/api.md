@@ -31,3 +31,10 @@ uses only the standard library and exact arithmetic. The **search side**
 ::: twindex.solver
 
 ::: twindex.candidate
+
+## General numerical audit (untrusted)
+
+These reports contain numerical evidence, not checker verdicts or certificates.
+See [Audit any forward model](general.md) for interpretation and examples.
+
+::: twindex.general
