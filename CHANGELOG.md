@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **"Does your PINN have a twin?"** An executed, Colab-ready notebook
+  (`notebooks/pinn_twin.ipynb`). It trains a small PINN, then exactly certifies
+  twins on the same data. It runs in about 10 seconds on a CPU.
+- README: Open in Colab badge, comparison table, results heatmap, proof sketch.
+
+### Fixed
+- The source distribution now includes everything its tests need: the notebook
+  and its evidence, study inputs and figures.
+- The notebook test checks the certified claim, independent of floating-point
+  details that vary across platforms.
+- Explicit UTF-8 text I/O everywhere, so Windows works.
+- More precise wording: both twins fit the *same* data within ε, and estimators
+  on their own provide no independently checkable proof.
+- GitHub Actions updated to current major versions.
+
 ## [0.2.0] - 2026-11-07
 
 ### Added
