@@ -46,6 +46,18 @@ def main(argv=None):
     audit_parser.add_argument("--n", type=int, default=32)
     audit_parser.add_argument("--rounds", type=int, default=3)
     audit_parser.add_argument("--depth", type=int, default=6)
+    general = commands.add_parser("audit-model", help="numerical audit of a Python forward map")
+    general.add_argument("forward", help="module:function (imports and runs your Python code)")
+    general.add_argument("--data", required=True, help="JSON file containing a measurement vector")
+    general.add_argument("--prior", action="append", required=True, help="lo,hi; one per parameter")
+    general.add_argument("--epsilon", "--eps", required=True,
+                         help="positive bound, or comma separated per-measurement bounds")
+    general.add_argument("--estimate", help="comma separated parameter estimate")
+    general.add_argument("--starts", type=int, default=4)
+    general.add_argument("--seed", type=int, default=0)
+    general.add_argument("--max-iter", type=int, default=200)
+    general.add_argument("--output", required=True,
+                         help="numerical report JSON (not a certificate)")
     args = parser.parse_args(argv)
     if args.command == "check":
         if args.depth < 0:
@@ -73,6 +85,31 @@ def main(argv=None):
         print(directory.joinpath(f"{name}.json").read_text(encoding="utf-8"), end="")
         return 0
     try:
+        if args.command == "audit-model":
+            from importlib import import_module
+            from pathlib import Path
+
+            from .general import audit_model
+
+            module, separator, name = args.forward.partition(":")
+            if not separator or not module or not name:
+                raise ValueError("forward must be module:function")
+            forward = getattr(import_module(module), name, None)
+            if not callable(forward):
+                raise ValueError("module:function must name a callable")
+            data = json.loads(Path(args.data).read_text(encoding="utf-8"))
+            eps = [float(v) for v in args.epsilon.split(",")]
+            prior = [[float(v) for v in item.split(",")] for item in args.prior]
+            estimate = None if args.estimate is None else [
+                float(v) for v in args.estimate.split(",")]
+            report = audit_model(forward, data, prior, eps[0] if len(eps) == 1 else eps,
+                                 estimate=estimate, starts=args.starts, seed=args.seed,
+                                 max_iter=args.max_iter)
+            Path(args.output).write_text(json.dumps(report.to_dict(), indent=2, allow_nan=False)
+                                         + "\n", encoding="utf-8")
+            print(f"wrote numerical evidence (not a proof) to {args.output}")
+            return 0 if report.search["feasible_samples"] else 2
+
         # Replay and examples work without the optional numpy dependency.
         from fractions import Fraction
 
