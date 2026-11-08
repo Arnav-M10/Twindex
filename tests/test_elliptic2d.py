@@ -56,3 +56,26 @@ def test_pair_certifies_twins_in_2d():
     assert rep.verdict is Verdict.VALID
     bad = check_pair2(prob, ([1, 2, 3, 4], BUMP), ([F(3, 2), 2, 3, 4], BUMP), 1)
     assert bad.verdict is Verdict.INVALID
+
+
+def test_certificate_rejects_extra_sensor_coordinates_and_float_version():
+    from copy import deepcopy
+
+    from twindex.elliptic2d import check_certificate2, make_certificate2
+
+    cert = make_certificate2(manufactured([1, 2, 3, 4]), [([1, 2, 3, 4], BUMP)])
+    assert check_certificate2(cert).verdict is Verdict.VALID
+    bad = deepcopy(cert)
+    bad["problem"]["sensors"][0].append("99")
+    assert check_certificate2(bad).verdict is Verdict.INVALID
+    bad = deepcopy(cert)
+    bad["version"] = 2.0
+    assert check_certificate2(bad).verdict is Verdict.INVALID
+
+    bad = deepcopy(cert)
+    bad["problem"]["sensors"] = [["1/2", "1/2"]]
+    bad["problem"]["data"] = "0"
+    assert check_certificate2(bad).verdict is Verdict.INVALID
+    bad["problem"]["data"] = ["0"]
+    bad["problem"]["box"][0].append("1")
+    assert check_certificate2(bad).verdict is Verdict.INVALID
