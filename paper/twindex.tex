@@ -267,12 +267,12 @@ certifies $\Cy=\emptyset$. The
 upper bound holds because the leaves cover $\Theta$ and no compatible
 parameter lies in an outside leaf.
 
-\paragraph{Oriented pavings.} Axis-aligned leaves cannot follow a thin,
-slanted $\Cy$. Fix a rational origin $o$ and an invertible rational matrix $A$,
+\paragraph{Oriented pavings.} Axis-aligned leaves can require many subdivisions
+to enclose a thin, slanted $\Cy$. Fix a rational origin $o$ and an invertible rational matrix $A$,
 set $\theta=o+A\varphi$, and bisect a root box $R$ in $\varphi$ that contains
 the exact interval hull of $A^{-1}(\Theta-o)$. Each leaf is then a parallelotope
 $o+AP$. Since $q(c+A\Delta)=q(c)+\sum_k\Delta_kE_k$ with $E_k=\sum_jA_{jk}B_j$,
-\cref{thm:affine} applies verbatim with directions $E_k$. The barrier bound is
+the residual expansion of \cref{thm:affine} holds with directions $E_k$. The barrier bound is
 used only at points of $o+AP$ that lie in $\Theta$, where $q\ge0$, so the leaf
 centre may lie outside $\Theta$.
 
@@ -280,15 +280,20 @@ centre may lie outside $\Theta$.
 Suppose every \emph{outside} leaf either has an interval hull $H(P)$ disjoint
 from $\Theta$ or is proved incompatible by an affine family in $\varphi$, and
 every \emph{inside} leaf has $H(P)\subseteq\Theta$ and is proved compatible.
-Then $L\le D_k(y)\le U$, with $L$ computed from the hulls of inside leaves and
-$U$ from the hulls of inside and unresolved leaves intersected with $\Theta$.
+Then $D_k(y)\le U$, with $U$ computed from the hulls of inside and unresolved
+leaves intersected with $\Theta$. If there is at least one inside leaf, also
+$L\le D_k(y)$, with $L$ computed from the hulls of inside leaves. An empty
+outer cover certifies $\Cy=\emptyset$.
 \end{theorem}
 \begin{proof}
 Every $\theta\in\Theta$ has $\varphi=A^{-1}(\theta-o)\in R$, so it lies in some
 leaf. Leaves disjoint from $\Theta$ contain no candidate parameter. Otherwise
 the argument of \cref{thm:affine} and \cref{thm:barrier} applies at each
 $\theta\in(o+AP)\cap\Theta$. The extremes of $\theta_k$ over a parallelotope
-are attained at vertices, so they equal the ends of $H(P)_k$.
+are attained at vertices, so they equal the ends of $H(P)_k$. For inside
+leaves these extrema are compatible and establish $L$. For the outer bound,
+$H(P)\cap\Theta$ contains $(o+AP)\cap\Theta$; taking its coordinate extrema
+therefore gives a conservative $U$, even when clipping removes vertices.
 \end{proof}
 
 The checker inverts $A$ exactly and verifies coverage from the interval hull,

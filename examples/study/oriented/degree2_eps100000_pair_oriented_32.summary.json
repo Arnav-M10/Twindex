@@ -1,0 +1,28 @@
+{
+  "problem": "studies/results/robustness/degree2_eps100000_pair.json",
+  "max_leaves": 32,
+  "verdict": "VALID",
+  "details": {
+    "leaves": {
+      "inside": 0,
+      "outside": 28,
+      "unresolved": 4
+    },
+    "target_index": 0,
+    "oriented": true,
+    "certified_lower": null,
+    "certified_upper": "1000",
+    "claimed_lower": null,
+    "claimed_upper": "1000",
+    "compatible_set_empty": false
+  },
+  "upper_float": 1000.0,
+  "generation_seconds": 5.322826041956432,
+  "replay_seconds": 4.191292249946855,
+  "attempts": 63,
+  "failures": 0,
+  "exact_checks": 31,
+  "candidates": 112,
+  "checker_depth": 4,
+  "split_metric": "sensor"
+}
