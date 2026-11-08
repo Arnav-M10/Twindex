@@ -12,8 +12,9 @@ of three such barriers, x(1-x)/2, y(1-y)/2 and (x(1-x) + y(1-y))/4, pointwise.
 Corner compatibility: any polynomial vanishing on the boundary has Laplace(p) = 0 at
 the four corners, so the residual there equals -g(corner). Sources with g != 0 at a
 corner therefore force rho >= |g(corner)| (the true solution is not smooth there),
-which makes certificates inconclusive. Use sources that vanish at the corners; the
-default g = 16 x(1-x) y(1-y) vanishes on the whole boundary.
+which can prevent certification at small noise bounds. For small residuals, use
+sources that vanish at the corners; the default g = 16 x(1-x) y(1-y) vanishes
+on the whole boundary.
 """
 
 from __future__ import annotations
@@ -257,7 +258,7 @@ def parse_certificate2(obj: Any) -> tuple[str, Problem2, list[tuple[tuple[Fracti
     """Validate a 2-D certificate dict; return (kind, problem, witnesses, gap)."""
     m = _keys(obj, {"format", "version", "kind", "problem", "witnesses", "claim", "provenance"},
               {"format", "version", "kind", "problem", "witnesses"}, "certificate")
-    if m["format"] != FORMAT2 or m["version"] != 2 or isinstance(m["version"], bool):
+    if m["format"] != FORMAT2 or m["version"] != 2 or type(m["version"]) is not int:
         raise Certificate2Error("format/version must be twindex-certificate / 2")
     kind = m["kind"]
     if kind not in KINDS2:
@@ -278,7 +279,15 @@ def parse_certificate2(obj: Any) -> tuple[str, Problem2, list[tuple[tuple[Fracti
     try:
         model = Model2(md["degree_x"], md["degree_y"], _grid(md["source"], "source"),
                        tuple(terms))
+        if (not isinstance(pr["sensors"], list) or
+                any(not isinstance(s, list) or len(s) != 2 for s in pr["sensors"])):
+            raise Certificate2Error("sensors must be arrays of exactly two coordinates")
         sensors = tuple((_rat(s[0], "sensor x"), _rat(s[1], "sensor y")) for s in pr["sensors"])
+        if not isinstance(pr["data"], list):
+            raise Certificate2Error("data must be an array")
+        if (not isinstance(pr["box"], list) or
+                any(not isinstance(b, list) or len(b) != 2 for b in pr["box"])):
+            raise Certificate2Error("box must be arrays of exactly two endpoints")
         problem = Problem2(sensors, tuple(_rat(v, "data") for v in pr["data"]),
                            _rat(pr["epsilon"], "epsilon"),
                            tuple((_rat(a, "box"), _rat(b, "box")) for a, b in pr["box"]),
