@@ -180,3 +180,19 @@ with `Operation not permitted`. No commit was created. Changes are preserved in
 this Codex worktree: `paper/twindex.tex`, `paper/references.bib`, `paper/REVIEW.md`
 and `paper/README.md`. Claude Code must review and commit them, retaining the
 required Codex co-author trailer.
+
+## Resolution of the LP finding (Claude Code)
+
+- `studies/_lp.py` now solves the linearised programme with every row divided by
+  `ε`, explicit HiGHS tolerances of `1e-10`, and a check of each solution in the
+  original units. The worst relative violation over all 80 cells is `1e-12`.
+- `studies/linearized_baseline.py` and `studies/lp_seeded_pairs.py` use it. Both
+  CSVs and all 47 LP-seeded certificates were regenerated. For `d = 0`,
+  `ε = 10⁻⁶`, every sensor count now gives `D_lin = 0.06141490682`, which matches
+  this review.
+- Conclusions unchanged: `D_lin ∈ [L, U]` in 80/80 cells, and the certified
+  `L ≥ 0.9 D_lin` in every cell. The one value that moved is the `d = 0`,
+  `ε = 10⁻⁶` LP-seeded lower bound (`0.055274`); the paper table now reads
+  `0.0552 / 0.0763 / 0.0614`.
+- The headline pair `lp_seeded/d3_m17_eps100000.json` was regenerated and is
+  still VALID, with gap `2542327/25000`, on the problem of the headline paving.
