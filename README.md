@@ -232,16 +232,18 @@ not optimal.
 
 ### Certified two-sided bounds
 
-Monotone two-corner boxes (THEORY Theorem 6) make full-prior pavings informative.
-For the same data at 17 sensors and $`\varepsilon = 10^{-5}`$, a 10,000-leaf paving
-proves 9,401 boxes incompatible. Combined with a certified twin pair (found by seeding
-the exact search with a linearised optimum), this gives
+With **oriented pavings** (THEORY Theorem 8), whose leaves are parallelotopes
+aligned with the sensitivity directions of the data, Twindex pins the ambiguity
+of $`\theta_0`$ for the cubic model on the full prior $`[0, 1000]^4`$ (17 sensors,
+$`\varepsilon = 10^{-5}`$):
 
 $$
-101.69308 \;\le\; \mathrm{diam}_0\, \mathcal{C}_y \;\le\; 718.75
+101.69308 \;\le\; \mathrm{diam}_0\, \mathcal{C}_y \;\le\; 125.01258
 $$
 
-on the full prior $`[0, 1000]^4`$. Both certificates replay VALID in about two minutes.
+The lower bound comes from a certified twin pair; the upper bound from a 1,024-leaf
+oriented paving that proves everything else incompatible. Axis-aligned boxes
+reached only 718.75 here. Both certificates replay VALID on the identical problem.
 
 ### Certified sensor design
 

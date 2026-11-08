@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Oriented pavings** (THEORY Theorem 8): parallelotope leaves `θ = o + Aφ`
+  with an exact rational matrix `A`. The checker inverts `A` exactly, verifies
+  coverage from the interval hull, and decides leaves with affine families in
+  `φ`. New trusted module `twindex/linalg.py`.
+- Oriented SIVIA (`studies/oriented_sivia.py`, Codex). It certifies
+  `101.69308 ≤ D(θ₀) ≤ 125.01258` on the full prior for the cubic model (17
+  sensors, `ε = 10⁻⁵`), down from the axis-aligned 718.75.
+- Monotone contractor pavings (`studies/contractor_sivia.py`): an honest
+  negative result for the upper bound (see `studies/results/contractor/`).
+
 ## [0.3.0] - 2026-11-07
 
 ### Added
