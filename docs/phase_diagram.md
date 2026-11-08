@@ -142,3 +142,116 @@ exactly. It improves 47 of the 80 cells, and every certified lower bound reaches
 at least 90% of `D_lin` (`studies/results/phase/lp_seeded.csv`, certificates in
 `studies/results/phase/lp_seeded/`). Nothing in either script is trusted: every
 bound reported comes from an exact VALID check.
+
+## Robustness and intermediate-degree outer bounds
+
+The follow-up in `studies/robustness.py` keeps the **full prior** and target
+`θ₀` throughout. Every reported interval combines an LP-seeded pair with a
+monotone boundary-priority paving for the **identical Problem**, including its
+rounded data. All 16 cases use 1,024 leaves, numerical order 16 and exact depth
+4 for the paving, with independent exact replay. The pair proposals use order
+48 and margins 0.9, 0.7, 0.5, 0.3 and 0.1; only certified endpoints are retained.
+These are finite-budget enclosures, with no optimality claim.
+
+For cubic coefficients, three off-centre generators use 17 uniform sensors:
+`(200,800,300,700)`, `(800,200,700,300)`, and `(232,729,262,650)`. The last is
+an integer draw from `[100,900]` using NumPy seed `20261107`. This checks three
+additional synthetic instances; it is not a statistical robustness guarantee.
+
+At `θ = 500·1`, the nine-sensor comparison uses exactly these rational layouts:
+
+- Centre: `0.42, 0.44, …, 0.58`.
+- Boundary: `0.02, 0.04, 0.06, 0.08, 0.50, 0.92, 0.94, 0.96, 0.98`.
+- Uniform control: `0.1, 0.2, …, 0.9`.
+
+The boundary layout includes one central sensor; all three layouts are
+symmetric and have nine distinct sensors. Data are generated separately at
+each layout and rounded to twelve decimal places. Thus these are controlled
+synthetic sensor-design comparisons, not certificates about a shared measured
+dataset. Different certified lower bounds alone do not prove an ordering of
+the true diameters when their certified intervals overlap.
+
+At 1,024 leaves, all entries below are exact terminating decimals:
+
+| Case | ε | Certified lower | Certified upper |
+|---|---:|---:|---:|
+| alternating | 0.0001 | 708.1963 | 1000 |
+| alternating | 0.00001 | 102.76349 | 1000 |
+| reversed | 0.0001 | 702.924157 | 1000 |
+| reversed | 0.00001 | 100.584831 | 1000 |
+| random | 0.0001 | 727.555605 | 1000 |
+| random | 0.00001 | 99.111121 | 1000 |
+| centre | 0.0001 | 1000 | 1000 |
+| centre | 0.00001 | 883.674355 | 1000 |
+| boundary | 0.0001 | 927.710191 | 1000 |
+| boundary | 0.00001 | 667.107811 | 1000 |
+| uniform9 | 0.0001 | 819.821345 | 1000 |
+| uniform9 | 0.00001 | 109.515713 | 1000 |
+| degree1 | 0.0001 | 49.017 | 54.595947265625 |
+| degree1 | 0.00001 | 4.9017 | 5.5694580078125 |
+| degree2 | 0.0001 | 263.064973 | 500 |
+| degree2 | 0.00001 | 26.306498 | 218.75 |
+
+The intermediate-degree upper bounds improve with budget:
+
+| Degree | ε | U at 128 leaves | U at 1,024 leaves |
+|---|---:|---:|---:|
+| 1 | 0.0001 | 60.546875 | 54.595947265625 |
+| 1 | 0.00001 | 7.8125 | 5.5694580078125 |
+| 2 | 0.0001 | 875 | 500 |
+| 2 | 0.00001 | 750 | 218.75 |
+
+The lower column above records the **pair** gap consistently. The degree-one
+pavings also contain inside leaves and therefore certify stronger lower
+bounds themselves: `222375/4096 = 54.290771484375` at `ε = 10⁻⁴`, and
+`43625/8192 = 5.3253173828125` at `ε = 10⁻⁵`. Combining their inner and outer
+claims gives **`54.290771484375 ≤ D ≤ 54.595947265625`** and
+**`5.3253173828125 ≤ D ≤ 5.5694580078125`**, respectively. All other baseline
+pavings in this follow-up have no inside leaves. In particular, absence of
+inside boxes does not imply absence of compatible points: the separate pairs
+establish nonemptiness.
+
+A larger, 10,000-leaf uniform-nine-sensor run at `ε = 10⁻⁴` proves
+**`819.821345 ≤ D ≤ 937.5`**. In contrast, the centre-clustered layout has
+**`D = 1000`** at the same noise and generating parameter. The disjoint
+certified intervals establish a strict sensor-layout comparison for these
+synthetic instances. This is stronger than comparing two lower bounds.
+The uniform run has 9,037 outside and 963 unresolved leaves, no inside leaves;
+retaining all unresolved leaves is essential to the outer bound. At 1,024
+leaves its upper bound was still 1000.
+
+The figure below compares the layouts using the best saved pair lower bound
+and paving upper bound per instance. Endpoint labels are approximate; the
+CSV and tables give exact rationals or terminating decimals.
+
+![Sensor layouts and certified diameter enclosures](assets/robustness.png)
+
+At `ε = 10⁻⁵`, the 10,000-leaf uniform run similarly proves
+**`109.515713 ≤ D ≤ 718.75`**, strictly below the centre layout's lower bound
+**`883.674355`**. It has 9,383 outside and 617 unresolved leaves. Thus the
+uniform layout has a strictly smaller target diameter than the centre layout
+at **both** tested noise levels. The boundary layout's interval overlaps the
+others, so these experiments do not establish its ordering.
+
+Reproduce the follow-up and figure with the `studies` extra installed:
+
+```bash
+PYTHONPATH=. python studies/robustness.py --max-leaves 1024
+PYTHONPATH=. python studies/robustness.py --max-leaves 128 \
+  --cases degree1 degree2 --output studies/results/robustness/budget128
+PYTHONPATH=. python studies/robustness.py --max-leaves 10000 \
+  --cases uniform9 --output studies/results/robustness/budget10000
+MPLCONFIGDIR=/tmp/twindex-mpl PYTHONPATH=. python studies/robustness_figure.py
+```
+
+All 22 pair/paving combinations (44 certificates) are saved under
+`studies/results/robustness/`, with exact CSV summaries and timing fields.
+Every pair/paving combination was checked to have identical full `Problem`
+objects, also across the repeated budgets. Nine smaller certificate copies
+in `examples/study/robustness/` are replayed in CI, including the degree-one
+inner/outer enclosure and both intermediate-degree 128-leaf pavings. Only the
+summary CSVs and CI samples enter the source distribution; the larger evidence
+stays in the repository. The study README records numerical versions and
+rounding conventions. The overall run stayed within the requested 45-minute
+compute budget; the 10,000-leaf uniform runs took about 398 and 373 seconds
+including generation, its internal replay, and an additional exact replay.
