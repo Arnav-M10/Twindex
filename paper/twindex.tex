@@ -380,7 +380,7 @@ lie inside $[L,U]$ in all 80 cells. A purely local twin search certified
 69--100\% of $D_{\mathrm{lin}}$. Seeding it with the
 optimisers of the linear programme with noise tolerance $0.9\varepsilon$,
 rounded to rational parameters and then
-certified exactly, gives certified lower bounds of at least $90\%$ of
+certified exactly, gives certified lower bounds of at least approximately $90\%$ of
 $D_{\mathrm{lin}}$ in every cell. (Table entries round lower bounds down and
 upper bounds up.) This certifies the nonlinear compatibility of the proposed twins, but does
 not certify the accuracy of the linearisation as a prediction of the true
@@ -445,13 +445,14 @@ upper bounds stay at the prior width.
 same boxes $\bar\theta\pm h\mathbf 1$ with all three certificates on the
 five-sensor, $\varepsilon=10^{-3}$ problem of \cref{fig:hero}. The enclosure
 width is the largest, over sensors, width of an interval proved to contain
-$u_\theta(x_i)$ for every $\theta$ in the box. Affine and monotone boxes are
-about $3.6\times$ tighter than plain boxes, and they certify boxes five times
-wider. The monotone certificate is as tight as or tighter than the affine one
+$u_\theta(x_i)$ for every $\theta$ in the box. For small boxes ($h\le5$), affine and monotone enclosures are
+about $3.6\times$ tighter than plain enclosures. Among the tested half-widths,
+they certify boxes five times wider. The monotone certificate is as tight as or tighter than the affine one
 (much tighter for large boxes) and about $18\times$ cheaper to check, because
 it needs two residual bounds instead of an expansion in $\Delta$. On the
-headline problem ($M=17$, $\varepsilon=10^{-5}$) no box around $\bar\theta$
-can be certified \emph{inside}, even at $h=1/2$: the narrowest enclosure,
+headline problem ($M=17$, $\varepsilon=10^{-5}$), none of these methods
+certifies any tested box \emph{inside} ($h=1/2,1,2,5,10,25,50,100$):
+at $h=1/2$ the narrowest enclosure,
 $3.26\cdot10^{-5}$, already exceeds the window $2\varepsilon$. This is why
 the two-sided result rests on proving boxes \emph{outside}. Timings: one core of
 an Apple M5 Pro laptop, Python 3.11, exact-check depth 6.
