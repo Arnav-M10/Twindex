@@ -126,7 +126,8 @@ def test_direct_problem_sensor_domain(sensor):
 def test_doc_example_and_checked_in_replay():
     import re
 
-    code = re.search(r'```python\n(.*?)```', (ROOT / 'docs/time-dependent.md').read_text(encoding='utf-8'), re.S)[1]
+    doc = (ROOT / 'docs/time-dependent.md').read_text(encoding='utf-8')
+    code = re.search(r'```python\n(.*?)```', doc, re.S)[1]
     ns = {}
     exec(compile(code, 'docs/time-dependent.md', 'exec'), ns)
     assert ns['report'].verdict is Verdict.VALID
