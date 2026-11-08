@@ -29,6 +29,29 @@ def cases():
                 yield ROOT / f'studies/results/phase/d3_m{m}_eps{eps}_pair.json'
 
 
+def phase_cases():
+    """Priority phase cells, using the strongest saved pair on the same problem."""
+    folder = ROOT / 'studies/results/phase'
+    order = [(3, 17, 1000000)]
+    order += [(3, m, eps) for m in (5, 9) for eps in (100000, 1000000)]
+    order += [(d, m, eps) for d in (1, 2) for eps in (1000000, 100000, 10000)
+              for m in (17, 9, 5, 3)]
+    for d, m, eps in order:
+        stem = f'd{d}_m{m}_eps{eps}'
+        original = folder / f'{stem}_pair.json'
+        pair = load_certificate(original)
+        seeded = folder / 'lp_seeded' / f'{stem}.json'
+        if seeded.exists():
+            candidate = load_certificate(seeded)
+            if candidate.problem != pair.problem:
+                raise ValueError(f'LP-seeded problem differs: {stem}')
+            if candidate.gap > pair.gap:
+                original, pair = seeded, candidate
+        width = pair.problem.box[pair.problem.target][1] - pair.problem.box[pair.problem.target][0]
+        if pair.gap < width:
+            yield original
+
+
 def replay(paving, pair, depth):
     """Only stdlib and the trusted core execute in this fresh interpreter."""
     script = '''
@@ -60,20 +83,33 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--leaves', type=int, default=512)
     parser.add_argument('--minutes', type=float, default=45)
-    parser.add_argument('--output', type=Path, default=ROOT / 'studies/results/oriented/sweep')
+    parser.add_argument('--output', type=Path,
+                        help='defaults to oriented/phase with --phase, oriented/sweep otherwise')
     parser.add_argument('--cases', nargs='+', help='input filename stems to include')
+    parser.add_argument('--phase', action='store_true',
+                        help='prioritise remaining phase-grid cells')
     args = parser.parse_args(argv)
+    if args.output is None:
+        args.output = ROOT / 'studies/results/oriented' / ('phase' if args.phase else 'sweep')
     args.output.mkdir(parents=True, exist_ok=True)
     start, rows = time.monotonic(), []
-    for pair_path in cases():
+    summary = args.output / 'summary.csv'
+    if summary.exists():
+        with summary.open(encoding='utf-8') as stream:
+            rows = list(csv.DictReader(stream))
+    completed = {(r['pair'], int(r['max_leaves'])) for r in rows}
+    for pair_path in phase_cases() if args.phase else cases():
         if args.cases and pair_path.stem not in args.cases:
+            continue
+        if (evidence_path(pair_path), args.leaves) in completed:
             continue
         if time.monotonic() - start >= 60 * args.minutes:
             print('Budget reached between cases.', flush=True)
             break
         pair = load_certificate(pair_path)
         # A width-1000 pair already proves the exact diameter: no upper gap remains.
-        if pair.gap == 1000:
+        width = pair.problem.box[pair.problem.target][1] - pair.problem.box[pair.problem.target][0]
+        if pair.gap == width:
             print(f'{pair_path.stem}: diameter already exactly 1000; skipped', flush=True)
             continue
         print(f'Starting {pair_path.stem}', flush=True)
