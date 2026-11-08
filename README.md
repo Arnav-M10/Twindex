@@ -230,6 +230,30 @@ Even 17 sensors at noise $`10^{-3}`$ cannot narrow $`\theta_0`$ below its entire
 prior range. These are certified lower bounds from a local search; they are
 not optimal.
 
+### Certified two-sided bounds
+
+Monotone two-corner boxes (THEORY Theorem 6) make full-prior pavings informative.
+For the same data at 17 sensors and $`\varepsilon = 10^{-5}`$, a 10,000-leaf paving
+proves 9,401 boxes incompatible. Combined with a certified twin pair, this gives
+
+$$
+85.588919 \;\le\; \mathrm{diam}_0\, \mathcal{C}_y \;\le\; 718.75
+$$
+
+on the full prior $`[0, 1000]^4`$. Both certificates replay VALID in about two minutes.
+
+### An identifiability phase diagram
+
+<p align="center">
+  <img src="docs/assets/phase_diagram.png" alt="Certified bounds on the theta_0 diameter against noise for coefficient degrees 0 to 3" width="85%">
+</p>
+
+For a constant coefficient ($`d = 0`$) Twindex certifies **identifiability**: lower
+and upper bounds nearly coincide (for example $`0.0553 \le D \le 0.0763`$ at
+$`\varepsilon = 10^{-6}`$) and shrink linearly with the noise. Each additional
+degree of freedom in the coefficient raises the certified ambiguity by orders of
+magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
+
 ## How it works
 
 1. **Search** (untrusted, floating point). A Chebyshev–Newton solver and a
