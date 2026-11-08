@@ -1,0 +1,28 @@
+{
+  "problem": "studies/results/phase/d3_m17_eps100000_pair.json",
+  "max_leaves": 1024,
+  "verdict": "VALID",
+  "details": {
+    "leaves": {
+      "inside": 0,
+      "outside": 692,
+      "unresolved": 332
+    },
+    "target_index": 0,
+    "oriented": true,
+    "certified_lower": null,
+    "certified_upper": "1000",
+    "claimed_lower": null,
+    "claimed_upper": "1000",
+    "compatible_set_empty": false
+  },
+  "upper_float": 1000.0,
+  "generation_seconds": 188.1374043750111,
+  "replay_seconds": 129.51012854196597,
+  "attempts": 1756,
+  "failures": 0,
+  "exact_checks": 501,
+  "candidates": 2005,
+  "checker_depth": 4,
+  "split_metric": "parameter"
+}
