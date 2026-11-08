@@ -54,7 +54,7 @@ coefficient from five noisy sensors, while Twindex certifies that two
 coefficients differing by the full prior width fit the same data, so no
 estimator can have worst-case error below half that width. With monotone boxes,
 we obtain the first certified two-sided enclosure on the full prior,
-$85.6\le D\le718.75$, and a certified identifiability phase diagram showing a
+$85.58\le D\le718.75$, and a certified identifiability phase diagram showing a
 transition from identifiable (constant coefficient) to strongly ambiguous
 (cubic coefficient).
 \end{abstract}
@@ -342,6 +342,40 @@ by orders of magnitude. For $d=3$ with three sensors, twins remain at least
 $715$ apart even at $\varepsilon=10^{-6}$. The method therefore certifies both
 regimes: identifiability, with matching two-sided bounds, and
 non-identifiability, with twins.
+
+\paragraph{A linearised baseline.} The standard cheap alternative is a local
+(Jacobian or Fisher) analysis. We linearise the forward map at $\bar\theta$ and
+solve two linear programs for the range of $\theta_0$ over
+$\{\Delta:\|u(\bar\theta)+J\Delta-y\|_\infty\le\varepsilon,\ \bar\theta+\Delta\in\Theta\}$.
+The resulting width $D_{\mathrm{lin}}$ is a prediction, not a certificate.
+\Cref{tab:lin} compares it with the certified bounds. In all 80 cells
+$D_{\mathrm{lin}}$ lies inside the certified interval $[L,U]$, and the certified
+lower bounds reach 69--100\% of it. (Table entries round lower bounds down and
+upper bounds up.) In this regime local analysis is therefore
+accurate, and Twindex \emph{certifies} it. For $d=0$, $L$ and $U$ bracket
+$D_{\mathrm{lin}}$ within about 10\%. The open gap is on the upper side for
+$d\ge1$. At $d=3$, $M=17$, $\varepsilon=10^{-5}$, the linearisation predicts
+$113$ while the best certified upper bound is $718.75$. Closing this gap
+requires boxes adapted to the thin, curved compatible set.
+
+\begin{table}[t]
+\centering
+\caption{Certified bounds versus a linearised (uncertified) prediction of the
+$\theta_0$ diameter. A dash means the upper bound is the prior width $1000$.}
+\label{tab:lin}
+\begin{tabular}{rrlrrr}
+\toprule
+$d$ & $M$ & $\varepsilon$ & certified $L$ & certified $U$ & $D_{\mathrm{lin}}$\\
+\midrule
+0 & 17 & $10^{-3}$ & 55.30 & 61.45 & 61.41\\
+0 & 17 & $10^{-6}$ & 0.0552 & 0.0763 & 0.0625\\
+3 & 3 & $10^{-6}$ & 715.2 & -- & 717.1\\
+3 & 5 & $10^{-5}$ & 85.13 & -- & 123.95\\
+3 & 17 & $10^{-4}$ & 761.8 & -- & 827.3\\
+3 & 17 & $10^{-5}$ & 85.58 & 718.75 & 112.99\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Limitations}
 The method applies to one-dimensional, steady problems with $q\ge0$ and a
