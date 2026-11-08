@@ -14,13 +14,17 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import linprog
 
 from twindex.candidate import to_candidate
 from twindex.certificate import dump_certificate, load_certificate, make_pair_certificate
 from twindex.checker import Verdict, check_certificate, check_witness
 from twindex.poly import Poly
 from twindex.solver import solve_bvp
+
+try:
+    from studies._lp import lp_range
+except ImportError:  # run as a script from studies/
+    from _lp import lp_range
 
 ROOT = Path(__file__).resolve().parents[1]
 PHASE = ROOT / "studies" / "results" / "phase"
@@ -45,23 +49,18 @@ def jacobian(problem, theta, xs):
 
 
 def lp_extremes(problem, theta_bar, margin):
+    """Extreme thetas of the linearised set with the noise bound shrunk to margin * eps."""
     xs = np.array([float(x) for x in problem.sensors])
     y = np.array([float(v) for v in problem.data])
     eps = float(problem.epsilon) * margin
     u0, jac = jacobian(problem, theta_bar, xs)
-    a_ub = np.vstack([jac, -jac])
-    b_ub = np.concatenate([eps - (u0 - y), eps + (u0 - y)])
     bounds = [(float(lo) - t, float(hi) - t)
               for (lo, hi), t in zip(problem.box, theta_bar, strict=True)]
-    c = np.zeros(len(theta_bar))
-    c[problem.target] = 1.0
-    out = []
-    for sign in (-1.0, 1.0):
-        res = linprog(sign * c, A_ub=a_ub, b_ub=b_ub, bounds=bounds, method="highs")
-        if not res.success:
-            return None
-        out.append(np.array(theta_bar) + res.x)
-    return out
+    out = lp_range(jac, u0, y, eps, bounds, problem.target)
+    if out is None:
+        return None
+    _, _, _, (x_min, x_max) = out
+    return [np.array(theta_bar) + x_min, np.array(theta_bar) + x_max]
 
 
 def certify(problem, theta):

@@ -370,15 +370,18 @@ experiments do not establish structural identifiability or its failure.
 solve two linear programs for the range of $\theta_0$ over
 $\{\Delta:\|u(\bar\theta)+J\Delta-y\|_\infty\le\varepsilon,\ \bar\theta+\Delta\in\Theta\}$.
 The resulting width $D_{\mathrm{lin}}$ is a prediction, not a certificate.
-\Cref{tab:lin} compares it with the certified bounds. The recorded numerical LP widths lie inside $[L,U]$ in all 80 cells.
-These LP outputs use default solver feasibility tolerances and are sensitive
-to constraint scaling at the smallest noise levels; they are exploratory
-baselines rather than validated linearised optima. A purely local
-twin search certified 69--100\% of $D_{\mathrm{lin}}$. Seeding it with the
+\Cref{tab:lin} compares it with the certified bounds. The programmes are solved
+with every constraint row divided by $\varepsilon$ and explicit HiGHS
+feasibility tolerances of $10^{-10}$. Every solution is checked in the original
+units: the largest violation is at most $10^{-12}\varepsilon$ over all 80 cells.
+(An earlier unscaled run with default tolerances overstated $D_{\mathrm{lin}}$
+by up to 6\% at $\varepsilon=10^{-6}$; a referee caught this.) The LP widths
+lie inside $[L,U]$ in all 80 cells. A purely local twin search certified
+69--100\% of $D_{\mathrm{lin}}$. Seeding it with the
 optimisers of the linear programme with noise tolerance $0.9\varepsilon$,
 rounded to rational parameters and then
-certified exactly, gives certified lower bounds of approximately $90\%$ or more of
-the recorded numerical LP widths. (Table entries round lower bounds down and
+certified exactly, gives certified lower bounds of at least $90\%$ of
+$D_{\mathrm{lin}}$ in every cell. (Table entries round lower bounds down and
 upper bounds up.) This certifies the nonlinear compatibility of the proposed twins, but does
 not certify the accuracy of the linearisation as a prediction of the true
 diameter. For $d=0$, the two-sided intervals are much tighter than for
@@ -397,7 +400,7 @@ $\theta_0$ diameter. A dash means the upper bound is the prior width $1000$.}
 $d$ & $M$ & $\varepsilon$ & certified $L$ & certified $U$ & $D_{\mathrm{lin}}$\\
 \midrule
 0 & 17 & $10^{-3}$ & 55.29 & 61.46 & 61.41\\
-0 & 17 & $10^{-6}$ & 0.0562 & 0.0763 & 0.0625\\
+0 & 17 & $10^{-6}$ & 0.0552 & 0.0763 & 0.0614\\
 3 & 3 & $10^{-6}$ & 715.2 & -- & 717.1\\
 3 & 5 & $10^{-5}$ & 111.55 & -- & 123.95\\
 3 & 17 & $10^{-4}$ & 799.0 & -- & 827.3\\

@@ -16,9 +16,13 @@ from pathlib import Path
 
 import numpy as np
 from numpy.polynomial.chebyshev import chebval
-from scipy.optimize import linprog
 
 from twindex.certificate import load_certificate
+
+try:
+    from studies._lp import lp_range
+except ImportError:  # run as a script from studies/
+    from _lp import lp_range
 from twindex.solver import solve_bvp
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,19 +46,13 @@ def linearized_width(problem, theta_bar, rel_step=1e-4):
         tp[j] += h
         tm[j] -= h
         jac[:, j] = (forward(tp, problem, xs) - forward(tm, problem, xs)) / (2 * h)
-    # |u0 + J D - y| <= eps  as two-sided linear inequalities
-    a_ub = np.vstack([jac, -jac])
-    b_ub = np.concatenate([eps - (u0 - y), eps + (u0 - y)])
     bounds = [(float(lo) - t, float(hi) - t) for (lo, hi), t in zip(problem.box, theta_bar,
                                                                     strict=True)]
-    k = problem.target
-    c = np.zeros(n)
-    c[k] = 1.0
-    lo = linprog(c, A_ub=a_ub, b_ub=b_ub, bounds=bounds, method="highs")
-    hi = linprog(-c, A_ub=a_ub, b_ub=b_ub, bounds=bounds, method="highs")
-    if not (lo.success and hi.success):
-        return float("nan")
-    return float(-hi.fun - lo.fun)
+    out = lp_range(jac, u0, y, eps, bounds, problem.target)
+    if out is None:
+        return float("nan"), float("nan")
+    lo, hi, viol, _ = out
+    return float(hi - lo), viol
 
 
 def main():
@@ -63,14 +61,15 @@ def main():
     for r in rows:
         problem = load_certificate(PHASE / r["pair"]).problem
         theta_bar = [500.0] * problem.num_params
-        d_lin = linearized_width(problem, theta_bar)
+        d_lin, viol = linearized_width(problem, theta_bar)
         lower = Fraction(r["lower"]) if r["lower"] else None
         upper = Fraction(r["upper"]) if r["upper"] else None
         out.append({
             "degree": r["degree"], "sensors": r["sensors"], "epsilon": r["epsilon"],
             "certified_lower": f"{float(lower):.6g}" if lower is not None else "",
             "certified_upper": f"{float(upper):.6g}" if upper is not None else "",
-            "linearized_width": f"{d_lin:.6g}",
+            "linearized_width": f"{d_lin:.10g}",
+            "max_relative_violation": f"{viol:.2e}",
             "lower_over_linearized": f"{float(lower) / d_lin:.4g}" if lower and d_lin > 0 else "",
         })
     path = PHASE / "linearized_baseline.csv"
