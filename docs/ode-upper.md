@@ -1,0 +1,94 @@
+# Certified ODE upper bounds
+
+Twindex can now replay a global diameter upper bound for a polynomial ODE's
+bounded-noise inverse problem. A `paving_ode` certificate partitions the **entire
+prior**, excludes boxes with uniform error proofs, and retains every unresolved
+box. Its target-coordinate outer hull encloses every data-compatible parameter.
+This is practical localization under the specified prior, model and noise.
+It does not establish structural identifiability or nonemptiness.
+
+## Replay two examples
+
+```sh
+twindex check examples/study/ode/linear_localization_pair.json \
+  examples/study/ode/linear_localization_upper.json
+twindex check examples/study/ode/decay_localization_pair.json \
+  examples/study/ode/decay_localization_upper.json
+```
+
+The linear acceptance case is `x'=a`, `x(0)=0`, `a in [0,4]`, with the
+measurement `x(1)=2` and noise `1/4`. Its true compatible interval is exactly
+`[7/4,9/4]`, with diameter `1/2`. The pair proves **L=1/2**; the 64-leaf paving
+proves **U=67/128**, with outer hull `[223/128,145/64]`. Boundary strips remain
+unresolved because equality at the noise boundary cannot prove exclusion.
+
+The decay example is `x'=-a*x`, `x(0)=1`, `a in [0,4]`, with `x(1)=1/2`
+and noise `1/10`. Its 32-leaf paving proves **U=7/16**, with outer hull
+`[1/2,15/16]`. The independently certified pair proves **L=1/5**.
+These are synthetic acceptance examples, not experimental datasets.
+
+Both pairs have exactly the same problem objects as their corresponding pavings.
+Nonemptiness follows from the pair; the outer hull by itself supplies no such
+claim. All-outside pavings instead prove an empty compatible set, with a null
+hull and a separately reported `empty: true`. The reported width is then zero.
+
+## Generate and report
+
+```sh
+twindex ode-sivia examples/study/ode/linear_localization_pair.json \
+  --max-leaves 64 --min-width 1/1000 --output upper.json
+twindex check upper.json --json
+twindex report upper.json --output upper-report
+```
+
+Generation requires `twindex[general]`; replay uses only the Python standard
+library. Numerical candidates propose exclusions; exact replay decides each one.
+The generated numbers may differ from the saved example because its candidates
+are exact analytic polynomials. Reports give exact hull endpoints, width and
+emptiness, with no lower bound inferred from the paving.
+
+Python callers can use `twindex.search_ode_bounds.sivia_ode(problem, ...)`, which
+returns a certificate and its fresh exact report. An optional
+`candidate_factory(problem, box)` returns a parameter-independent `ODECandidate`.
+The default integrates at the box midpoint and tries several tube radii. Set
+`max_leaves`, `min_width`, and `fit_options` (for `candidate_ode`) to limit work.
+Integration or proof failure retains the box or triggers subdivision.
+
+## Why the uniform check is sound
+
+Fix a leaf parameter box and one candidate polynomial per time segment. Write
+each parameter as its midpoint plus its half-width times a variable in `[-1,1]`.
+Expand the residual and state Jacobian into powers of these variables and the
+normalized state-tube variables. Each coefficient is an exact polynomial in
+local time. Summing its Bernstein absolute bounds bounds the whole expansion.
+For the diagonal Jacobian's constant term, use a signed upper bound; this
+preserves contraction where available. The weighted row sums bound the state
+log norm uniformly for every parameter in the box. Parameters are constant and
+are not differentiated as states.
+
+Bound every polynomial initial value over the same parameter box and charge
+its entire deviation from the candidate to the entry error. Charge jumps at
+piece boundaries too. The existing weighted tube continuation proof then
+applies separately to every parameter, using the same uniform bounds. The
+error must remain strictly inside the tube over every segment. Rounding is
+outward, and all replay arithmetic is rational.
+
+At a measurement, the candidate's affine observable value is independent of
+parameters. Its weighted error bound encloses every actual observable value
+in the box. A box is excluded only when that entire enclosure is strictly
+separated from at least one measurement's allowed interval, using that row's
+noise bound. Failure of a sufficient test is INCONCLUSIVE.
+
+Every split is checked to partition its parent at a strict interior point,
+starting with the exact prior. Thus the union of unresolved leaves contains
+the entire compatible set once every outside leaf verifies. Their target hull
+width is U. The schema is in [DESIGN §6.4](DESIGN.md#64-polynomial-ode-exclusion-and-upper-bounds-box_ode-paving_ode).
+
+## Current limits
+
+Only polynomial ODE models, axis-aligned trees, parameter-independent candidates,
+and outside/unresolved leaves are supported. Lifting, parameter-affine candidates,
+oriented boxes and tensor Bernstein refinements require further work. Paving
+cost can grow exponentially with parameter dimension. A coarse or failed search
+can leave U equal to the full prior width; that does not imply ambiguity or
+uniqueness. Lower bounds continue to require a separate certified pair.

@@ -1,0 +1,861 @@
+{
+  "format": "twindex-certificate",
+  "version": 2,
+  "kind": "paving_ode",
+  "problem": {
+    "model": {
+      "states": [
+        "x"
+      ],
+      "params": [
+        "a"
+      ],
+      "rhs": [
+        "a"
+      ],
+      "initial": [
+        "0"
+      ],
+      "observables": {
+        "x": "x"
+      }
+    },
+    "measurements": [
+      [
+        "1",
+        "x",
+        "2"
+      ]
+    ],
+    "epsilon": "1/4",
+    "box": [
+      [
+        "0",
+        "4"
+      ]
+    ],
+    "target": 0
+  },
+  "candidates": [
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "1/2"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "7/2"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "5/4"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "11/4"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "25/16"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "39/16"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "53/32"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "75/32"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "109/64"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "147/64"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "221/128"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "291/128"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "445/256"
+          ]
+        ]
+      ],
+      "delta": "10",
+      "scales": [
+        "1"
+      ]
+    }
+  ],
+  "paving": {
+    "split": 0,
+    "at": "2",
+    "children": [
+      {
+        "split": 0,
+        "at": "1",
+        "children": [
+          {
+            "status": "outside",
+            "candidate": 0
+          },
+          {
+            "split": 0,
+            "at": "3/2",
+            "children": [
+              {
+                "status": "outside",
+                "candidate": 2
+              },
+              {
+                "split": 0,
+                "at": "7/4",
+                "children": [
+                  {
+                    "split": 0,
+                    "at": "13/8",
+                    "children": [
+                      {
+                        "status": "outside",
+                        "candidate": 4
+                      },
+                      {
+                        "split": 0,
+                        "at": "27/16",
+                        "children": [
+                          {
+                            "status": "outside",
+                            "candidate": 6
+                          },
+                          {
+                            "split": 0,
+                            "at": "55/32",
+                            "children": [
+                              {
+                                "status": "outside",
+                                "candidate": 8
+                              },
+                              {
+                                "split": 0,
+                                "at": "111/64",
+                                "children": [
+                                  {
+                                    "status": "outside",
+                                    "candidate": 10
+                                  },
+                                  {
+                                    "split": 0,
+                                    "at": "223/128",
+                                    "children": [
+                                      {
+                                        "status": "outside",
+                                        "candidate": 12
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "split": 0,
+                    "at": "15/8",
+                    "children": [
+                      {
+                        "split": 0,
+                        "at": "29/16",
+                        "children": [
+                          {
+                            "split": 0,
+                            "at": "57/32",
+                            "children": [
+                              {
+                                "split": 0,
+                                "at": "113/64",
+                                "children": [
+                                  {
+                                    "split": 0,
+                                    "at": "225/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "split": 0,
+                                    "at": "227/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "split": 0,
+                                "at": "115/64",
+                                "children": [
+                                  {
+                                    "split": 0,
+                                    "at": "229/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "split": 0,
+                                    "at": "231/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "split": 0,
+                            "at": "59/32",
+                            "children": [
+                              {
+                                "split": 0,
+                                "at": "117/64",
+                                "children": [
+                                  {
+                                    "split": 0,
+                                    "at": "233/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "split": 0,
+                                    "at": "235/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "split": 0,
+                                "at": "119/64",
+                                "children": [
+                                  {
+                                    "split": 0,
+                                    "at": "237/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "split": 0,
+                                    "at": "239/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "split": 0,
+                        "at": "31/16",
+                        "children": [
+                          {
+                            "split": 0,
+                            "at": "61/32",
+                            "children": [
+                              {
+                                "split": 0,
+                                "at": "121/64",
+                                "children": [
+                                  {
+                                    "split": 0,
+                                    "at": "241/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "split": 0,
+                                    "at": "243/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "split": 0,
+                                "at": "123/64",
+                                "children": [
+                                  {
+                                    "split": 0,
+                                    "at": "245/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "split": 0,
+                                    "at": "247/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "split": 0,
+                            "at": "63/32",
+                            "children": [
+                              {
+                                "split": 0,
+                                "at": "125/64",
+                                "children": [
+                                  {
+                                    "split": 0,
+                                    "at": "249/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "split": 0,
+                                    "at": "251/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "split": 0,
+                                "at": "127/64",
+                                "children": [
+                                  {
+                                    "split": 0,
+                                    "at": "253/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "split": 0,
+                                    "at": "255/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "split": 0,
+        "at": "3",
+        "children": [
+          {
+            "split": 0,
+            "at": "5/2",
+            "children": [
+              {
+                "split": 0,
+                "at": "9/4",
+                "children": [
+                  {
+                    "split": 0,
+                    "at": "17/8",
+                    "children": [
+                      {
+                        "split": 0,
+                        "at": "33/16",
+                        "children": [
+                          {
+                            "split": 0,
+                            "at": "65/32",
+                            "children": [
+                              {
+                                "split": 0,
+                                "at": "129/64",
+                                "children": [
+                                  {
+                                    "split": 0,
+                                    "at": "257/128",
+                                    "children": [
+                                      {
+                                        "status": "unresolved"
+                                      },
+                                      {
+                                        "status": "unresolved"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "status": "unresolved"
+                                  }
+                                ]
+                              },
+                              {
+                                "split": 0,
+                                "at": "131/64",
+                                "children": [
+                                  {
+                                    "status": "unresolved"
+                                  },
+                                  {
+                                    "status": "unresolved"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "split": 0,
+                            "at": "67/32",
+                            "children": [
+                              {
+                                "split": 0,
+                                "at": "133/64",
+                                "children": [
+                                  {
+                                    "status": "unresolved"
+                                  },
+                                  {
+                                    "status": "unresolved"
+                                  }
+                                ]
+                              },
+                              {
+                                "split": 0,
+                                "at": "135/64",
+                                "children": [
+                                  {
+                                    "status": "unresolved"
+                                  },
+                                  {
+                                    "status": "unresolved"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "split": 0,
+                        "at": "35/16",
+                        "children": [
+                          {
+                            "split": 0,
+                            "at": "69/32",
+                            "children": [
+                              {
+                                "split": 0,
+                                "at": "137/64",
+                                "children": [
+                                  {
+                                    "status": "unresolved"
+                                  },
+                                  {
+                                    "status": "unresolved"
+                                  }
+                                ]
+                              },
+                              {
+                                "split": 0,
+                                "at": "139/64",
+                                "children": [
+                                  {
+                                    "status": "unresolved"
+                                  },
+                                  {
+                                    "status": "unresolved"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "split": 0,
+                            "at": "71/32",
+                            "children": [
+                              {
+                                "split": 0,
+                                "at": "141/64",
+                                "children": [
+                                  {
+                                    "status": "unresolved"
+                                  },
+                                  {
+                                    "status": "unresolved"
+                                  }
+                                ]
+                              },
+                              {
+                                "split": 0,
+                                "at": "143/64",
+                                "children": [
+                                  {
+                                    "status": "unresolved"
+                                  },
+                                  {
+                                    "status": "unresolved"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "split": 0,
+                    "at": "19/8",
+                    "children": [
+                      {
+                        "split": 0,
+                        "at": "37/16",
+                        "children": [
+                          {
+                            "split": 0,
+                            "at": "73/32",
+                            "children": [
+                              {
+                                "split": 0,
+                                "at": "145/64",
+                                "children": [
+                                  {
+                                    "status": "unresolved"
+                                  },
+                                  {
+                                    "status": "outside",
+                                    "candidate": 11
+                                  }
+                                ]
+                              },
+                              {
+                                "status": "outside",
+                                "candidate": 9
+                              }
+                            ]
+                          },
+                          {
+                            "status": "outside",
+                            "candidate": 7
+                          }
+                        ]
+                      },
+                      {
+                        "status": "outside",
+                        "candidate": 5
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "status": "outside",
+                "candidate": 3
+              }
+            ]
+          },
+          {
+            "status": "outside",
+            "candidate": 1
+          }
+        ]
+      }
+    ]
+  },
+  "claim": {
+    "upper": "67/128"
+  }
+}

@@ -81,7 +81,30 @@ def main(argv=None):
     ode_parser.add_argument('--max-iter', type=int, default=60)
     ode_parser.add_argument('--seed', type=int, default=0)
     ode_parser.add_argument('--depth', type=int, default=6)
+    ode_paving = commands.add_parser('ode-sivia', help='certify a full-prior ODE upper bound')
+    ode_paving.add_argument('certificate', help='ODE witness/pair supplying the exact problem')
+    ode_paving.add_argument('--output', required=True)
+    ode_paving.add_argument('--max-leaves', type=int, default=64)
+    ode_paving.add_argument('--min-width', default='1/100')
+    ode_paving.add_argument('--depth', type=int, default=6)
     args = parser.parse_args(argv)
+    if args.command == 'ode-sivia':
+        from pathlib import Path
+
+        from .ode import parse_certificate_ode
+        from .search_ode_bounds import sivia_ode
+        try:
+            _, problem, _, _ = parse_certificate_ode(read_certificate_json(args.certificate))
+            cert, replay = sivia_ode(problem, max_leaves=args.max_leaves,
+                                     min_width=args.min_width, depth=args.depth)
+            Path(args.output).write_text(json.dumps(cert, indent=2) + '\n')
+        except (ValueError, RuntimeError, OSError, ImportError) as error:
+            print(f'ODE upper-bound generation failed: {error}')
+            return 2
+        print(f'{replay.verdict.value}: U = {replay.details["upper"]}; '
+              f'hull = {replay.details["hull"]}; empty = {replay.details["empty"]}')
+        return 0
+
     if args.command == 'ode':
         from .identify import identify_ode, read_ode_data, read_ode_model
         try:
