@@ -6,12 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-08
+
 ### Added
 - **Certified identifiability for polynomial ODEs** (Codex): `box_ode` and
   `paving_ode` certificates prove whole parameter boxes incompatible, uniformly
   in theta. Full-prior pavings give an exact upper bound U, and with a pair,
   L <= diam <= U. Includes an untrusted SIVIA search, the `twindex ode-sivia`
-  command, reports and `docs/ode-upper.md`.
+  command, reports and `docs/ode-upper.md`. Upper bounds extend to elementary
+  (lifted) models through uniform interval enclosures.
+- Flagship positive result: Michaelis-Menten Vmax certified to
+  1/50 <= diam <= 3/128 over the prior [0, 2] (`studies/mm_localization.py`),
+  shown in the live demo.
+- Top-level facade: `tw.ODEModel`, `tw.identify_ode`, `tw.check` and more,
+  loaded lazily so `import twindex` stays dependency-free.
 - Four non-polynomial templates: Michaelis-Menten, Hill repression,
   Rosenzweig-MacArthur predator-prey and seasonal SIR.
 - **Elementary ODE models** (THEORY Theorem 12). Right-hand sides may use
