@@ -51,3 +51,15 @@ def test_evaluator_is_exact_and_closed():
     for bad in ["a/(b-2)", "a**b", "c", "__import__('os')", "a if b else a", "0**-1"]:
         with pytest.raises(ExpressionError):
             evaluate_rational(bad, v)
+
+
+def test_evaluator_resource_limits():
+    import time
+    v = {"a": F(2)}
+    t = time.time()
+    for bad in ["1e1001", "((2**64)**64)**64", "(((a**64)**64)**64)**64",
+                "(2**60)**60*(2**60)**60*(2**60)**60*(2**60)**60*(2**60)**60"]:
+        with pytest.raises(ExpressionError):
+            evaluate_rational(bad, v)
+    assert time.time() - t < 1
+    assert evaluate_rational("(2**64)**64", v) == F(2) ** 4096

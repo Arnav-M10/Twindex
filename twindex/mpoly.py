@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from fractions import Fraction
 
 from .poly import Poly
+from .rational import parse_rational
 
 __all__ = ["MPoly", "ExpressionError", "parse_expression", "evaluate_rational"]
 
@@ -282,6 +283,15 @@ def parse_expression(text: str, names: Sequence[str]) -> MPoly:
         raise ExpressionError(f"{text!r}: {e}") from None
 
 
+#: Largest numerator/denominator size (bits) allowed anywhere while evaluating a
+#: derived target; checked before every power and after every operation.
+MAX_TARGET_BITS = 16384
+
+
+def _bits(q: Fraction) -> int:
+    return max(q.numerator.bit_length(), q.denominator.bit_length())
+
+
 def evaluate_rational(text: str, values: Mapping[str, Fraction]) -> Fraction:
     """Exactly evaluate a rational expression (+ - * /, integer powers) at given values.
 
@@ -301,15 +311,15 @@ def evaluate_rational(text: str, values: Mapping[str, Fraction]) -> Fraction:
         if isinstance(n, ast.Constant):
             if isinstance(n.value, bool) or not isinstance(n.value, (int, float)):
                 raise ExpressionError("only numeric literals are allowed")
-            src = ast.get_source_segment(text, n)
+            src = (ast.get_source_segment(text, n) or "").replace("_", "")
             try:
-                return Fraction((src or "").replace("_", ""))
+                return parse_rational(src)    # same literal limits as certificates
             except ValueError:
-                raise ExpressionError(f"unsupported literal {src!r}") from None
+                raise ExpressionError(f"unsupported literal {src[:40]!r}") from None
         if isinstance(n, ast.Name):
             if n.id not in values:
                 raise ExpressionError(f"unknown name {n.id!r} in target expression")
-            return _exact(values[n.id])
+            return checked(_exact(values[n.id]))
         if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.UAdd, ast.USub)):
             v = walk(n.operand)
             return -v if isinstance(n.op, ast.USub) else v
@@ -328,19 +338,28 @@ def evaluate_rational(text: str, values: Mapping[str, Fraction]) -> Fraction:
                 base = walk(n.left)
                 if base == 0 and power < 0:
                     raise ExpressionError("division by zero in target expression")
-                return base ** power
+                if _bits(base) * abs(power) > MAX_TARGET_BITS:   # before computing it
+                    raise ExpressionError("target expression value too large")
+                return checked(base ** power)
             a, b = walk(n.left), walk(n.right)
+            if _bits(a) + _bits(b) > 2 * MAX_TARGET_BITS:
+                raise ExpressionError("target expression value too large")
             if isinstance(n.op, ast.Add):
-                return a + b
+                return checked(a + b)
             if isinstance(n.op, ast.Sub):
-                return a - b
+                return checked(a - b)
             if isinstance(n.op, ast.Mult):
-                return a * b
+                return checked(a * b)
             if isinstance(n.op, ast.Div):
                 if b == 0:
                     raise ExpressionError("division by zero in target expression")
-                return a / b
+                return checked(a / b)
         raise ExpressionError(f"unsupported syntax in target expression {text[:80]!r}")
+
+    def checked(q: Fraction) -> Fraction:
+        if _bits(q) > MAX_TARGET_BITS:
+            raise ExpressionError("target expression value too large")
+        return q
 
     try:
         return walk(tree.body)

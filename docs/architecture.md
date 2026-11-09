@@ -123,6 +123,26 @@ that the model describes nature, that the noise bound is right, or (for a pair)
 how wide the true range is. A failed search proves nothing. See
 [Known limitations](known-limitations.md).
 
+## Independent reference checker
+
+`twindex_ref/` is a second, deliberately different implementation for 1-D
+witness, pair and axis-paving certificates:
+
+- it has its own rational and schema parsing;
+- it stores polynomials as sparse exponent maps;
+- it bounds polynomials with exact interval Horner on a uniform grid;
+- it keeps its own ledger of paving leaves.
+
+It imports nothing from `twindex`, which a test enforces.
+`tests/test_reference_checker.py` and a CI workflow run both checkers on every
+shipped certificate, on the adversarial corpus and on 4,000 generated cases.
+The reference checker may be weaker, returning INCONCLUSIVE where the main
+checker returns VALID. The two must never disagree in the opposite
+VALID/INVALID direction, and none have. Both still rely on the same barrier
+theorem, so this cross-checks the implementation, not the theorem. The
+differential testing has already found one real schema bug: a decoded version
+`2.0` was accepted.
+
 ## Review rules
 
 Any change to a trusted module, to the manifest, or to a certificate schema is a
