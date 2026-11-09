@@ -455,7 +455,7 @@ def parse_certificate(obj: Any) -> Certificate:
     if m.get("format") != FORMAT:
         raise CertificateError(f"format must be {FORMAT!r}")
     version = m.get("version")
-    if isinstance(version, bool) or version not in SUPPORTED_VERSIONS:
+    if type(version) is not int or version not in SUPPORTED_VERSIONS:
         raise CertificateError(
             f"unsupported version {version!r}; this checker reads {SUPPORTED_VERSIONS}"
         )
