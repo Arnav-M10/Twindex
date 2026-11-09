@@ -1,0 +1,21 @@
+{
+  "states": [
+    "S",
+    "I"
+  ],
+  "params": [
+    "beta",
+    "amp"
+  ],
+  "rhs": [
+    "-beta*(1 + amp*sin(t))*S*I",
+    "beta*(1 + amp*sin(t))*S*I - I/5"
+  ],
+  "initial": [
+    "99/100",
+    "1/100"
+  ],
+  "observables": {
+    "I": "I"
+  }
+}
