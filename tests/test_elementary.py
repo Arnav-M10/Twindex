@@ -138,3 +138,26 @@ def test_lifted_certificates_replay_and_resist_tampering():
     assert check_certificate(cert).verdict is not Verdict.VALID
     cert["problem"]["model"]["rhs"] = ["-Vmax*S/(Km + S) + __inv1"]
     assert check_certificate(cert).verdict is Verdict.INVALID
+
+
+def test_undecidable_initialization_is_inconclusive_not_invalid():
+    # Codex review: both IVPs are defined at t = 0, so the checker may not say INVALID.
+    big = ODEModel(["x"], ["a"], ["a*exp(65)"], ["0"])
+    cand = ODECandidate((F(0), F(1)), ((Poly([0]), Poly([1])),), F(1, 10))
+    rep = check_witness_ode(ODEProblem(big, ((F(1), "x", F(0)),), F(1), ((0, 2),)), [1], cand)
+    assert rep.verdict is Verdict.INCONCLUSIVE
+    tiny = ODEModel(["x"], ["a"], ["a/x"], [f"1/{10**60}"])
+    assert tiny.initial_enclosure([1])[1] == (F(10**60), F(10**60))   # exact, not rounded to 0
+    zero = ODEModel(["x"], ["a"], ["a/x"], ["0"])
+    cand2 = ODECandidate((F(0), F(1)), ((Poly([0]), Poly([0])),), F(1, 10))
+    rep = check_witness_ode(ODEProblem(zero, ((F(1), "x", F(0)),), F(1), ((0, 2),)), [1], cand2)
+    assert rep.verdict is Verdict.INVALID                              # exactly zero: undefined
+
+
+def test_parser_and_lifting_limits():
+    with pytest.raises(ProblemError):
+        ODEModel(["x"], [], ["-" * 1200 + "exp(x)"], ["0"])           # no RecursionError
+    with pytest.raises(ProblemError):
+        ODEModel(["x"], [], [" + ".join(f"exp(x + {k})" for k in range(60))], ["0"])
+    ok = ODEModel(["x"], [], [" + ".join(f"exp(x + {k})" for k in range(10))], ["0"])
+    assert len(ok.states) == 11

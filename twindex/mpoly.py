@@ -215,7 +215,11 @@ def parse_expression(text: str, names: Sequence[str]) -> MPoly:
     try:
         tree = ast.parse(text, mode="eval")
     except SyntaxError as e:
-        raise ExpressionError(f"cannot parse {text!r}: {e.msg}") from None
+        raise ExpressionError(f"cannot parse {text[:80]!r}: {e.msg}") from None
+    except (RecursionError, MemoryError, ValueError) as e:
+        raise ExpressionError(f"cannot parse expression: {e}") from None
+    if sum(1 for _ in ast.walk(tree)) > 5000:
+        raise ExpressionError("expression has more than 5000 syntax nodes")
     names = tuple(names)
 
     def const_value(node: ast.expr) -> Fraction | None:
@@ -270,6 +274,8 @@ def parse_expression(text: str, names: Sequence[str]) -> MPoly:
 
     try:
         return walk(tree.body)
+    except RecursionError:
+        raise ExpressionError("expression nests too deeply") from None
     except ValueError as e:
         if isinstance(e, ExpressionError):
             raise

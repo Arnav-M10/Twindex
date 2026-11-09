@@ -29,7 +29,20 @@ from typing import Any
 
 from .mpoly import ExpressionError, MPoly
 
-__all__ = ["Lifted", "lift_system", "exp_interval", "sin_interval", "cos_interval"]
+__all__ = ["Lifted", "lift_system", "exp_interval", "sin_interval", "cos_interval",
+           "UndefinedInitial", "UndecidedInitial"]
+
+
+class UndefinedInitial(ExpressionError):
+    """The model is undefined at t = 0 (a denominator is exactly zero): INVALID."""
+
+
+class UndecidedInitial(ExpressionError):
+    """The checker cannot enclose an initial value (range limit, possible zero): INCONCLUSIVE."""
+
+
+MAX_NODES = 5000          # syntax-tree nodes per right-hand side
+MAX_LIFTED_STATES = 50    # user states plus auxiliary states
 
 Node = tuple[Any, ...]  # ("num", F) | ("var", name) | (op, child, ...)
 Interval = tuple[Fraction, Fraction]
@@ -49,7 +62,7 @@ def _up(q: Fraction) -> Fraction:
 
 def _series(x: Fraction, kind: str) -> Interval:
     if abs(x) > _MAX_ARG:
-        raise ExpressionError(f"{kind} argument {x} exceeds the supported range |x| <= 64")
+        raise UndecidedInitial(f"{kind} argument {x} exceeds the supported range |x| <= 64")
     ax = abs(x)
     growth = Fraction(3) ** (int(max(x, Fraction(0))) + 1) if kind == "exp" else Fraction(1)
     total, term, k = Fraction(0), Fraction(1), 0     # term = x**k / k!
@@ -95,14 +108,20 @@ def _ieval(p: MPoly, env: Mapping[str, Interval]) -> Interval:
             for _ in range(k):
                 acc = _imul(acc, env[name])
         lo, hi = lo + acc[0], hi + acc[1]
+    if lo == hi:              # exact singleton: keep it exact (tiny values must not touch 0)
+        return lo, hi
     return _down(lo), _up(hi)
 
 
 def _iatom(kind: str, arg: Interval) -> Interval:
     lo, hi = arg
     if kind == "inv":
+        if lo == hi == 0:
+            raise UndefinedInitial("a denominator is exactly zero at t = 0")
         if lo <= 0 <= hi:
-            raise ExpressionError("a denominator vanishes (or may vanish) at t = 0")
+            raise UndecidedInitial("cannot decide whether a denominator vanishes at t = 0")
+        if lo == hi:
+            return 1 / lo, 1 / lo
         return _down(1 / hi), _up(1 / lo)
     if kind == "exp":
         return exp_interval(lo)[0], exp_interval(hi)[1]
@@ -117,8 +136,10 @@ def _parse(text: str, names: Sequence[str]) -> Node:
         raise ExpressionError("expression must be a string of at most 20000 characters")
     try:
         tree = ast.parse(text, mode="eval")
-    except SyntaxError as e:
-        raise ExpressionError(f"cannot parse {text!r}: {e.msg}") from None
+    except (SyntaxError, RecursionError, MemoryError, ValueError) as e:
+        raise ExpressionError(f"cannot parse expression: {e}") from None
+    if sum(1 for _ in ast.walk(tree)) > MAX_NODES:
+        raise ExpressionError(f"expression has more than {MAX_NODES} syntax nodes")
     allowed = set(names)
 
     def walk(n: ast.expr) -> Node:
@@ -159,7 +180,10 @@ def _parse(text: str, names: Sequence[str]) -> Node:
             return (n.func.id, walk(n.args[0]))
         raise ExpressionError(f"unsupported syntax in {text!r}")
 
-    return walk(tree.body)
+    try:
+        return walk(tree.body)
+    except RecursionError:
+        raise ExpressionError("expression nests too deeply") from None
 
 
 # -- lifting -----------------------------------------------------------------------------------
@@ -216,6 +240,8 @@ def lift_system(states: Sequence[str], params: Sequence[str], rhs: Sequence[str]
                 atoms[key] = f"__{kind}{len(order) + 1}"
                 order.append((atoms[key], kind, arg))
                 dynamic_names.add(atoms[key])
+            if len(states) + len(order) > MAX_LIFTED_STATES:
+                raise ExpressionError(f"lifting needs more than {MAX_LIFTED_STATES} states")
         return ("var", atoms[key])
 
     def norm(n: Node) -> Node:                     # replace atoms bottom-up
@@ -240,7 +266,10 @@ def lift_system(states: Sequence[str], params: Sequence[str], rhs: Sequence[str]
             return ("neg", norm(n[1]))
         return (op, norm(n[1]), norm(n[2]))
 
-    normalized = [norm(t) for t in trees]
+    try:
+        normalized = [norm(t) for t in trees]
+    except RecursionError:
+        raise ExpressionError("expression nests too deeply") from None
     aux = tuple(name for name, _, _ in order)
     dnames = tuple(name for name, _ in derived_order)
     names = ("t", *states, *aux, *params, *dnames)
