@@ -63,7 +63,10 @@ L, and failing to find a pair proves nothing.
   - expression length 20,000 characters and 5,000 syntax nodes;
   - polynomial total degree 64 and 20,000 terms;
   - at most 50 lifted states and 2,000 segments;
-  - rational strings of 4,000 characters.
+  - rational strings of 4,000 characters;
+  - certificate files of 64 MB, JSON nesting depth 512 and integer literals of
+    4,000 digits. Duplicate JSON keys are rejected, because a certificate with
+    two values for one key is ambiguous.
 
   Inputs beyond these limits are rejected or give INCONCLUSIVE.
 - **Arithmetic cost.** Exact arithmetic is slow for high-degree candidates and
