@@ -73,6 +73,15 @@ gives the native verdict on all 73 shipped and adversarial 1-D and ODE witness
 and pair certificates, across all three verdicts. A new certified forward model
 only has to supply enclosures.
 
+!!! warning "Backends are part of the trust boundary"
+    The shared verifier proves only that the *decision* follows from the
+    enclosures. It cannot check that a backend's enclosures are true. A backend
+    therefore belongs to the trusted computing base exactly as its theorem
+    does: it must be listed in `twindex/_trusted.py`, use only exact
+    arithmetic, and pass proof review. A third-party object implementing
+    `PointwiseBackend` is *not* trusted merely because it satisfies the
+    protocol, and its verdicts must not be presented as Twindex certificates.
+
 ## Proof obligations the checker discharges
 
 For every kind, the checker itself recomputes, in exact arithmetic:
