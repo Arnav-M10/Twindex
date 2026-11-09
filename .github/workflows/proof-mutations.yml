@@ -1,0 +1,20 @@
+name: Proof comparison mutations
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '19 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  proof-mutations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev]'
+      - run: python scripts/check_proof_mutations.py
