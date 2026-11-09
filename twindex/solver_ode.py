@@ -109,6 +109,8 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
         raise ValueError("deltas must be a nonempty sequence of positive radii")
     horizon = max(problem.horizon, Fraction(1, 10**6))
     dense = simulate(problem.model, theta, horizon)
+    if scales is None and getattr(problem.model, "lifted", None) is not None:
+        scales = 'auto'      # auxiliary states (1/D, exp, sin) live on very different scales
     if isinstance(scales, str):
         if scales != 'auto':
             raise ValueError("scales must be None, 'auto', or positive exact values")

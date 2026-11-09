@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Elementary ODE models** (THEORY Theorem 12). Right-hand sides may use
+  division, negative powers, `exp`, `sin` and `cos`, so Michaelis–Menten,
+  Hill, Monod, Holling, Arrhenius and forced models certify. The checker lifts
+  them deterministically to polynomial systems with proved-faithful auxiliary
+  states. Irrational initial values are exact rational intervals charged to
+  the initial error, and parameter-only reciprocals are exact derived
+  constants. Lifted models get automatic state scales in the solver.
+
 ## [0.7.0] - 2026-11-08
 
 ### Added

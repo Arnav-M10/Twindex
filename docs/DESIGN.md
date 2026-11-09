@@ -328,6 +328,13 @@ object). They are checked by Theorem 11 (THEORY §7.3).
   - `initial[i]` may use only the parameters. An unknown initial value is
     modelled as a parameter; there is no separate initial-value noise.
   - Observables must be affine in the states.
+* **Elementary models.** `rhs` strings may also use `/` by any expression,
+  negative integer powers, `exp`, `sin` and `cos` (THEORY §7.4). The checker
+  lifts them deterministically to a polynomial system. Witness `pieces` then
+  list one polynomial per *lifted* state: the user's states first, then the
+  auxiliary states in the checker's creation order (`__inv1`, `__exp2`, ...).
+  `model.states` lists the user's states only, and user names may not start
+  with `__` or be `exp`, `sin` or `cos`.
 * **Noise.** An optional `problem.noise` array gives one positive bound per
   measurement, in measurement order, for heteroscedastic data such as counts.
   Measurement `i` is then compared with `noise[i]` instead of `epsilon`; the
