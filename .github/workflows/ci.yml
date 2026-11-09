@@ -83,5 +83,5 @@ jobs:
       - name: Replay shipped certificates from outside the source tree
         run: |
           cp -r examples /tmp/examples && cd /tmp
-          /tmp/clean/bin/twindex check examples/theta500_pair.json examples/study/2d/twins_2d_pair.json examples/study/heat/twins_heat_pair.json examples/study/ode/sir_pair.json examples/study/ode/mm_localization_pair.json examples/study/ode/mm_localization_upper.json
+          /tmp/clean/bin/twindex check examples/theta500_pair.json examples/study/2d/twins_2d_pair.json examples/study/heat/twins_heat_pair.json examples/study/ode/sir_pair.json examples/study/ode/sir_r0_pair.json examples/study/ode/mm_localization_pair.json examples/study/ode/mm_localization_upper.json
           ! /tmp/clean/bin/twindex check examples/study/ode/pk_incompatible.json

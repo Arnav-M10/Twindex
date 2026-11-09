@@ -41,7 +41,7 @@ from .elementary import (
     lift_system,
 )
 from .model import ProblemError
-from .mpoly import ExpressionError, MPoly, parse_expression
+from .mpoly import ExpressionError, MPoly, evaluate_rational, parse_expression
 from .poly import Poly, bernstein_coeffs, sup_abs_bound
 from .rational import format_rational, parse_rational
 
@@ -505,8 +505,14 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
 
 def check_pair_ode(problem: ODEProblem, w1: tuple[Sequence[Fraction], ODECandidate],
                    w2: tuple[Sequence[Fraction], ODECandidate],
-                   claimed_gap: Fraction | int | str, depth: int = 6) -> Report:
-    """Claim: two data-compatible parameters whose target coordinates differ by >= gap."""
+                   claimed_gap: Fraction | int | str, depth: int = 6,
+                   target_expr: str | None = None) -> Report:
+    """Claim: two data-compatible parameters whose target differs by >= gap.
+
+    The target is the coordinate ``problem.target``, or, if ``target_expr`` is
+    given, the exact rational expression Q(theta) (for example "beta/gamma").
+    Both witnesses compatible implies diam Q(C) >= |Q(theta1) - Q(theta2)|.
+    """
     if not isinstance(problem, ODEProblem):
         return Report(Verdict.INVALID, ("problem must be an ODEProblem",))
     if any(not isinstance(w, (tuple, list)) or len(w) != 2 for w in (w1, w2)):
@@ -518,20 +524,37 @@ def check_pair_ode(problem: ODEProblem, w1: tuple[Sequence[Fraction], ODECandida
     except (TypeError, ValueError, IndexError) as e:
         return Report(Verdict.INVALID, (f"pair: {e}",))
     k = problem.target
-    if gap < 0 or len(t1) <= k or len(t2) <= k or abs(t1[k] - t2[k]) < gap:
+    names = problem.model.params
+    if target_expr is not None:
+        if len(t1) != len(names) or len(t2) != len(names):
+            return Report(Verdict.INVALID, ("theta has the wrong length",),
+                          code="INVALID_MALFORMED")
+        try:
+            q1 = evaluate_rational(target_expr, dict(zip(names, t1, strict=True)))
+            q2 = evaluate_rational(target_expr, dict(zip(names, t2, strict=True)))
+        except ExpressionError as err:
+            return Report(Verdict.INVALID, (f"target expression: {err}",),
+                          code="INVALID_MALFORMED")
+        actual, label = abs(q1 - q2), target_expr
+    else:
+        if len(t1) <= k or len(t2) <= k:
+            return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",),
+                          code="INVALID_MALFORMED")
+        actual, label = abs(t1[k] - t2[k]), names[k]
+    if gap < 0 or actual < gap:
         return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",),
-                      code=("INVALID_MALFORMED" if len(t1) <= k or len(t2) <= k
-                            else "INVALID_FALSE_CLAIM"))
+                      code="INVALID_FALSE_CLAIM")
     r1 = check_witness_ode(problem, t1, w1[1], depth)
     r2 = check_witness_ode(problem, t2, w2[1], depth)
-    details = {"witnesses": [r1.to_dict(), r2.to_dict()], "actual_gap": _fmt(abs(t1[k] - t2[k]))}
+    details: dict[str, Any] = {"witnesses": [r1.to_dict(), r2.to_dict()],
+                               "actual_gap": _fmt(actual), "target": label}
     for worst in (Verdict.INVALID, Verdict.INCONCLUSIVE):
         if worst in (r1.verdict, r2.verdict):
             return Report(worst, tuple(msg for r in (r1, r2) if r.verdict is worst
                                        for msg in r.reasons), details)
     return Report(Verdict.VALID,
-                  (f"twins certified; {problem.model.params[k]} differs by "
-                   f"{_fmt(abs(t1[k] - t2[k]))} across data-compatible parameters",), details)
+                  (f"twins certified; {label} differs by "
+                   f"{_fmt(actual)} across data-compatible parameters",), details)
 
 
 # -- JSON certificates (DESIGN section 6.3) ------------------------------------------------
@@ -663,7 +686,9 @@ def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
         witnesses.append((tuple(_orat(v, "theta") for v in theta), cand))
     gap = None
     if kind == "pair_ode":
-        cl = _okeys(m.get("claim"), {"gap"}, {"gap"}, "claim")
+        cl = _okeys(m.get("claim"), {"gap", "target_expr"}, {"gap"}, "claim")
+        if "target_expr" in cl and not isinstance(cl["target_expr"], str):
+            raise CertificateODEError("claim.target_expr must be a string")
         gap = _orat(cl["gap"], "claim.gap")
         if gap < 0:
             raise CertificateODEError("claim.gap must be nonnegative")
@@ -680,13 +705,16 @@ def check_certificate_ode(obj: Any, depth: int = 6) -> Report:
     if kind == "witness_ode":
         return check_witness_ode(problem, *ws[0], depth=depth)
     assert gap is not None
-    return check_pair_ode(problem, ws[0], ws[1], gap, depth=depth)
+    claim = obj.get("claim") if isinstance(obj, dict) else None
+    expr = claim.get("target_expr") if isinstance(claim, dict) else None
+    return check_pair_ode(problem, ws[0], ws[1], gap, depth=depth, target_expr=expr)
 
 
 def make_certificate_ode(problem: ODEProblem,
                          witnesses: Sequence[tuple[Sequence[Fraction | int | str], ODECandidate]],
                          gap: Fraction | int | str | None = None,
-                         provenance: dict[str, Any] | None = None) -> dict[str, Any]:
+                         provenance: dict[str, Any] | None = None,
+                         target_expr: str | None = None) -> dict[str, Any]:
     """Build (and re-validate) an ODE certificate dict with exact string rationals."""
     kind = "pair_ode" if gap is not None else "witness_ode"
     d: dict[str, Any] = {
@@ -710,6 +738,8 @@ def make_certificate_ode(problem: ODEProblem,
         d["problem"]["noise"] = [_fmt(v) for v in problem.noise]
     if gap is not None:
         d["claim"] = {"gap": _fmt(parse_rational(gap))}
+        if target_expr is not None:
+            d["claim"]["target_expr"] = target_expr
     if provenance:
         d["provenance"] = dict(provenance)
     parse_certificate_ode(d)

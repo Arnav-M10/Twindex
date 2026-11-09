@@ -100,6 +100,21 @@ fields cover a wide range of models:
 
 Signs are unrestricted, and an unknown initial value is simply another parameter.
 
+## Derived targets such as R₀
+
+Often the quantity that matters is a combination of parameters. A pair claim
+can name any rational expression, and Twindex certifies the gap in that
+quantity directly:
+
+```console
+$ twindex check examples/study/ode/sir_r0_pair.json
+examples/study/ode/sir_r0_pair.json: VALID: twins certified; beta/gamma differs by 3245/4178 across data-compatible parameters
+```
+
+In Python, use `check_pair_ode(problem, w1, w2, gap, target_expr="beta/gamma")`
+or `make_certificate_ode(..., target_expr="beta/gamma")`. The expression is
+evaluated exactly, and if it divides by zero the certificate is INVALID.
+
 ## Beyond polynomials
 
 Right-hand sides may use division, negative powers, `exp`, `sin` and `cos`:

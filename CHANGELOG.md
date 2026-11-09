@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Certified derived targets** for ODE pairs: `target_expr` (for example
+  `"beta/gamma"`) certifies a gap in any rational function of the parameters.
+  It comes with an exact closed evaluator and the example
+  `examples/study/ode/sir_r0_pair.json`, which certifies an R0 gap of 3245/4178.
+- Hardening: SECURITY policy and severity guide, an architecture and
+  trust-boundary document, known limitations, a trusted-module manifest with an
+  import-boundary test, a numpy-free wheel replay in CI, JSON budgets
+  (64 MB, depth 512, no duplicate keys), an adversarial certificate corpus with
+  a proof-mutation campaign (Codex), search telemetry, frozen benchmarks and
+  branching policies (Codex), reason codes, typed results and
+  `twindex inspect` (Codex).
+- Shared problem IR and the validated-forward interface (`twindex.ir`,
+  `twindex.forward`): one witness/pair verifier for every pointwise backend.
+
 ## [0.8.0] - 2026-11-08
 
 ### Added

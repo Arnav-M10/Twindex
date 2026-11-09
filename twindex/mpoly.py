@@ -16,7 +16,7 @@ from fractions import Fraction
 
 from .poly import Poly
 
-__all__ = ["MPoly", "ExpressionError", "parse_expression"]
+__all__ = ["MPoly", "ExpressionError", "parse_expression", "evaluate_rational"]
 
 Exps = tuple[int, ...]
 _MAX_DEGREE = 64
@@ -280,3 +280,69 @@ def parse_expression(text: str, names: Sequence[str]) -> MPoly:
         if isinstance(e, ExpressionError):
             raise
         raise ExpressionError(f"{text!r}: {e}") from None
+
+
+def evaluate_rational(text: str, values: Mapping[str, Fraction]) -> Fraction:
+    """Exactly evaluate a rational expression (+ - * /, integer powers) at given values.
+
+    Used for derived targets such as R0 = beta/gamma. Names must be keys of
+    ``values``; division by zero, functions and non-integer powers are errors.
+    """
+    if not isinstance(text, str) or len(text) > 2000:
+        raise ExpressionError("target expression must be a string of at most 2000 characters")
+    try:
+        tree = ast.parse(text, mode="eval")
+    except (SyntaxError, RecursionError, MemoryError, ValueError) as e:
+        raise ExpressionError(f"cannot parse target expression: {e}") from None
+    if sum(1 for _ in ast.walk(tree)) > 500:
+        raise ExpressionError("target expression has more than 500 syntax nodes")
+
+    def walk(n: ast.expr) -> Fraction:
+        if isinstance(n, ast.Constant):
+            if isinstance(n.value, bool) or not isinstance(n.value, (int, float)):
+                raise ExpressionError("only numeric literals are allowed")
+            src = ast.get_source_segment(text, n)
+            try:
+                return Fraction((src or "").replace("_", ""))
+            except ValueError:
+                raise ExpressionError(f"unsupported literal {src!r}") from None
+        if isinstance(n, ast.Name):
+            if n.id not in values:
+                raise ExpressionError(f"unknown name {n.id!r} in target expression")
+            return _exact(values[n.id])
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.UAdd, ast.USub)):
+            v = walk(n.operand)
+            return -v if isinstance(n.op, ast.USub) else v
+        if isinstance(n, ast.BinOp):
+            if isinstance(n.op, ast.Pow):
+                k = n.right
+                if isinstance(k, ast.UnaryOp) and isinstance(k.op, ast.USub) and isinstance(
+                        k.operand, ast.Constant) and type(k.operand.value) is int:
+                    power = -k.operand.value
+                elif isinstance(k, ast.Constant) and type(k.value) is int:
+                    power = k.value
+                else:
+                    raise ExpressionError("exponents must be integer literals")
+                if abs(power) > 64:
+                    raise ExpressionError("exponents must lie in -64..64")
+                base = walk(n.left)
+                if base == 0 and power < 0:
+                    raise ExpressionError("division by zero in target expression")
+                return base ** power
+            a, b = walk(n.left), walk(n.right)
+            if isinstance(n.op, ast.Add):
+                return a + b
+            if isinstance(n.op, ast.Sub):
+                return a - b
+            if isinstance(n.op, ast.Mult):
+                return a * b
+            if isinstance(n.op, ast.Div):
+                if b == 0:
+                    raise ExpressionError("division by zero in target expression")
+                return a / b
+        raise ExpressionError(f"unsupported syntax in target expression {text[:80]!r}")
+
+    try:
+        return walk(tree.body)
+    except RecursionError:
+        raise ExpressionError("target expression nests too deeply") from None
