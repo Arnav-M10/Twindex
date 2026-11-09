@@ -370,16 +370,31 @@ Verdicts follow §5:
 * No float literal ever reaches a `Fraction` constructor in the core
   (`parse_rational` rejects Python floats).
 
-## 6.4 Polynomial ODE exclusion and upper bounds (`box_ode`, `paving_ode`)
+## 6.4 ODE exclusion and upper bounds (`box_ode`, `paving_ode`)
 
-These version-2 certificates reuse the exact `problem` object of §6.3, but
-support polynomial models only. Candidates are independent of parameters and
+These version-2 certificates reuse the exact `problem` object of §6.3. They
+support polynomial models and the elementary lifts of §6.3 and THEORY §7.4. Candidates are independent of parameters and
 contain the §6.3 witness fields except `theta`. The theorem of §6.3 is applied
 uniformly over a closed parameter box: initial error, residual and state
 Jacobian bounds cover every parameter in the box. Parameter deviations are
 expanded about the box midpoint, with absolute coefficient bounds and exact
 Bernstein bounds in time. Parameters are constant, so the Jacobian differentiates
 only states. The same strict tube and jump checks apply.
+
+**Lifted models.** For a lifted model, the auxiliary states take part in the
+candidate and the tube exactly as for witnesses. The changes are:
+
+- Every initial value, of user states and of auxiliary states, is enclosed by
+  an exact interval that covers the whole leaf box. The farthest endpoint
+  deviation is charged to `E₀`.
+- A parameter-only reciprocal `1/D(θ)` is enclosed over the box and treated as
+  an independent constant pseudo-parameter. This is an over-approximation: it is
+  never a state, never differentiated, and never a paving axis.
+- A box whose denominator interval contains zero, or whose initial argument is
+  outside the supported range, stays INCONCLUSIVE. It is never excluded.
+
+Exclusion is then proved by the per-θ lifting theorem (THEORY Theorem 12)
+together with the uniform tube theorem. The JSON schema is unchanged.
 
 A `box_ode` has `problem`, `box` (one exact `[lo,hi]` per parameter, contained
 in the prior), `candidate`, and `claim: {"status": "outside"}`. VALID proves

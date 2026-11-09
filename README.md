@@ -371,6 +371,23 @@ and Twindex proves that it rules out both. Try it, and replay every certificate 
 [live demo](https://arnav-m10.github.io/Twindex/demo/)
 ([study](studies/flu_1978.py), [certificates](examples/study/flu_1978/)).
 
+### Certified identifiability: when the data *do* pin a parameter down
+
+Twindex can also prove the positive direction. Take a Michaelis–Menten enzyme
+assay, $`S' = -V_{max} S / (K_m + S)`$, with $`K_m = 1`$ known, substrate
+$`S_0 = 10`$ well above $`K_m`$, four samples and noise $`10^{-2}`$. Over the
+whole prior $`V_{max} \in [0, 2]`$, Twindex certifies
+
+$$
+\tfrac{1}{50} \;\le\; \mathrm{diam}\, \mathcal{C}_y(V_{max}) \;\le\; \tfrac{3}{128}.
+$$
+
+The lower bound comes from a twin pair. The upper bound comes from a 38-leaf
+paving, which proves that every value of $`V_{max}`$ outside a band of width
+$`3/128`$ is incompatible with the samples. That is certified identifiability, conditional on the stated $`K_m`$,
+$`S_0`$ and noise ([study](studies/mm_localization.py), [proof](docs/ode-upper.md)).
+Both certificates replay in the [live demo](https://arnav-m10.github.io/Twindex/demo/).
+
 ### Early-epidemic data cannot determine R₀ (synthetic)
 
 <p align="center">
