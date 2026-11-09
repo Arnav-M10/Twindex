@@ -11,7 +11,8 @@ async function init(wheelUrl, version) {
   await py.loadPackage("micropip");
   const micropip = py.pyimport("micropip");
   await micropip.install.callKwargs(wheelUrl, { deps: false });
-  py.runPython("import hashlib, json\nfrom twindex.checker import check_certificate");
+  py.runPython("import hashlib, json\nfrom twindex.checker import check_certificate\n" +
+    "from twindex.certificate import loads_certificate_json");
   return Math.round(performance.now() - t0);
 }
 
@@ -25,7 +26,7 @@ self.onmessage = async (event) => {
       const t0 = performance.now();
       py.globals.set("cert_text", msg.text);
       const out = py.runPython(
-        "r = check_certificate(json.loads(cert_text))\n" +
+        "r = check_certificate(loads_certificate_json(cert_text))\n" +
         "json.dumps({'verdict': r.verdict.value, 'reasons': list(r.reasons), " +
         "'sha256': hashlib.sha256(cert_text.encode('utf-8')).hexdigest()})");
       const res = JSON.parse(out);

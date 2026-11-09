@@ -9,7 +9,6 @@ been rounded already and silently accepting one would hide that.
 from __future__ import annotations
 
 import re
-import sys
 from fractions import Fraction
 
 __all__ = [
@@ -86,13 +85,18 @@ def format_rational(q: Fraction | int) -> str:
 
 
 def _exact_str(n: int) -> str:
-    """Decimal string of any int, exact even past Python's int-to-str digit limit."""
+    """Decimal string of any int, exact even past Python's int-to-str digit limit.
+
+    Uses divide and conquer on powers of ten instead of changing the
+    process-wide ``sys.set_int_max_str_digits`` setting, so it is safe to call
+    from concurrent threads and leaves interpreter state untouched.
+    """
+    if n < 0:
+        return "-" + _exact_str(-n)
     try:
         return str(n)
     except ValueError:  # Python >= 3.11 limits int -> str conversion length
-        old = sys.get_int_max_str_digits()
-        sys.set_int_max_str_digits(0)
-        try:
-            return str(n)
-        finally:
-            sys.set_int_max_str_digits(old)
+        pass
+    half = max(1, (n.bit_length() * 30103 // 100000) // 2)   # ~ half the decimal digits
+    hi, lo = divmod(n, 10**half)
+    return _exact_str(hi) + _exact_str(lo).rjust(half, "0")

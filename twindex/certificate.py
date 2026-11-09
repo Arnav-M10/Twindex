@@ -637,17 +637,80 @@ def _paving(cands_obj: Any, tree_obj: Any, claim_obj: Any) -> Paving:
     return Paving(candidates, root, lower, upper)
 
 
-def read_certificate_json(path: str | Path) -> Any:
-    """Decode a certificate file; JSON floats, NaN and Infinity are rejected."""
+#: Resource budgets for decoding certificate JSON (see docs/known-limitations.md).
+MAX_CERTIFICATE_BYTES = 64 * 1024 * 1024
+MAX_JSON_DEPTH = 512   # deepest shipped paving nests 71 levels; well below recursion limits
+MAX_JSON_INT_DIGITS = 4000
+
+
+def _json_depth_ok(text: str, limit: int) -> bool:
+    """Linear scan of bracket nesting outside strings, before any parsing."""
+    depth, in_str, esc = 0, False, False
+    for ch in text:
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif ch in "[{":
+            depth += 1
+            if depth > limit:
+                return False
+        elif ch in "]}":
+            depth -= 1
+    return True
+
+
+def loads_certificate_json(text: str) -> Any:
+    """Decode certificate JSON text under strict budgets.
+
+    Rejected: JSON floats, NaN and Infinity; duplicate object keys (ambiguous
+    certificates); integer literals longer than MAX_JSON_INT_DIGITS digits;
+    nesting deeper than MAX_JSON_DEPTH; input larger than MAX_CERTIFICATE_BYTES.
+    """
+    if not isinstance(text, str):
+        raise CertificateError("certificate text must be a string")
+    if len(text.encode("utf-8")) > MAX_CERTIFICATE_BYTES:
+        raise CertificateError(f"certificate larger than {MAX_CERTIFICATE_BYTES} bytes")
+    if not _json_depth_ok(text, MAX_JSON_DEPTH):
+        raise CertificateError(f"JSON nesting deeper than {MAX_JSON_DEPTH}")
 
     def no_floats(s: str) -> Any:
-        raise CertificateError(f"JSON float {s} rejected: write rationals as strings")
+        raise CertificateError(f"JSON float {s[:40]} rejected: write rationals as strings")
+
+    def bounded_int(s: str) -> int:
+        if len(s.lstrip("-")) > MAX_JSON_INT_DIGITS:
+            raise CertificateError("JSON integer literal too long")
+        return int(s)
+
+    def unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for k, v in pairs:
+            if k in out:
+                raise CertificateError(f"duplicate JSON key {k[:40]!r}")
+            out[k] = v
+        return out
 
     try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f, parse_float=no_floats, parse_constant=no_floats)
+        return json.loads(text, parse_float=no_floats, parse_constant=no_floats,
+                          parse_int=bounded_int, object_pairs_hook=unique_keys)
     except json.JSONDecodeError as e:
         raise CertificateError(f"invalid JSON: {e}") from None
+    except RecursionError:
+        raise CertificateError("JSON nesting too deep") from None
+
+
+def read_certificate_json(path: str | Path) -> Any:
+    """Decode a certificate file under the budgets of :func:`loads_certificate_json`."""
+    p = Path(path)
+    if p.stat().st_size > MAX_CERTIFICATE_BYTES:
+        raise CertificateError(f"certificate larger than {MAX_CERTIFICATE_BYTES} bytes")
+    with open(p, encoding="utf-8") as f:
+        return loads_certificate_json(f.read())
 
 
 def load_certificate(path: str | Path) -> Certificate:
