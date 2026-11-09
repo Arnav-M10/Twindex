@@ -1,0 +1,2 @@
+# Hash-pinned artifacts must be byte-identical on every OS: never convert line endings.
+benchmarks/frozen/*.json -text
