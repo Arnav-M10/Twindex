@@ -27,6 +27,8 @@ TRUSTED_MODULES = (
     "elementary",    # certified polynomialization (Theorem 12)
     "ode",           # ODE witnesses and pairs, tube theorem (Theorem 11)
     "ode_bounds",    # ODE box exclusion and pavings (uniform Theorem 11)
+    "ir",            # shared observation / enclosure / prior / target objects
+    "forward",       # validated-forward interface and shared witness/pair verifier
 )
 
 # Standard-library modules the trusted core may import.

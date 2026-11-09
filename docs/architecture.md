@@ -28,6 +28,7 @@ which is the single source of truth. CI type-checks exactly that list with
 | `elliptic2d`, `parabolic` | 2-D elliptic and heat-equation witnesses and pairs |
 | `elementary` | certified polynomialization of elementary ODE right-hand sides |
 | `ode`, `ode_bounds` | ODE witnesses and pairs; ODE box exclusion and pavings |
+| `ir`, `forward` | shared problem objects, and the backend-agnostic witness/pair verifier |
 
 Everything else is untrusted:
 
@@ -51,6 +52,26 @@ produce a wrong VALID.
 | `witness_heat`, `pair_heat` | heat-equation compatibility | Theorem 10 | `checker` → `parabolic` → `poly2` |
 | `witness_ode`, `pair_ode` | ODE compatibility, polynomial or lifted | Theorems 11, 12 | `checker` → `ode` → `mpoly`, `elementary`, `poly` |
 | `box_ode`, `paving_ode` | ODE parameter-box exclusion; full-prior upper bound U | Theorem 11 applied uniformly, DESIGN §6.4 | `checker` → `ode_bounds` → `ode`, `elementary` |
+
+## The validated-forward interface
+
+`twindex.forward` writes the witness and pair semantics **once**. A *pointwise
+backend* proves, for one parameter value and its candidate solution, that each
+observation's prediction lies in an exact interval `[c − r, c + r]`. The backend
+owns its theorem and every precondition: boundary data, existence, and prior
+membership. The shared verifier then applies the same rules to every backend:
+
+- compatible when `|c − y| + r ≤ b`;
+- proved incompatible when `|c − y| − r > b` (strict);
+- for a pair, an exact gap check on the target.
+
+It rejects a backend that does not enclose exactly the declared observations.
+
+Two backends implement it today: `PDE1DBackend` (Theorem 2) and `ODEBackend`
+(Theorems 11 and 12). `tests/test_forward.py` shows that the shared verifier
+gives the native verdict on all 73 shipped and adversarial 1-D and ODE witness
+and pair certificates, across all three verdicts. A new certified forward model
+only has to supply enclosures.
 
 ## Proof obligations the checker discharges
 
