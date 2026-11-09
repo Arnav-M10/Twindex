@@ -42,6 +42,7 @@ nav:
   - ODE twin gallery: ode-gallery.md
   - Evidence reports: report.md
   - ODE systems: ode.md
+  - ODE certified upper bounds: ode-upper.md
   - Models and measurement design: applicability.md
   - Examples: examples.md
   - Theory: THEORY.md
@@ -77,6 +78,7 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 
 not_in_nav: |
+  /GENERALITY_REVIEW.md
   /ADOPTION_REVIEW.md
   /pypi.md
   /ODE_REVIEW.md

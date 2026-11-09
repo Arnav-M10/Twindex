@@ -95,6 +95,21 @@ def write_report(source, output, *, forward=None, numerical_audit=None, depth=6)
              '[Certificate](certificate.json) · [Exact replay details](replay.json)', '',
              *[f'- {reason}' for reason in replay.reasons], '',
              '**No U claimed.** A small lower bound or failed search proves no uniqueness.', '']
+    if isinstance(cert, dict) and cert.get('kind') in ('box_ode', 'paving_ode'):
+        lines = [line for line in lines if not line.startswith('**No U claimed.')]
+        if replay.verdict is Verdict.VALID and cert['kind'] == 'paving_ode':
+            lines += [f'**Certified U = {replay.details["upper"]}.**', '',
+                      f'Target outer hull: {replay.details["hull"]}.',
+                      f'Compatible set proved empty: {replay.details["empty"]}.', '']
+        lines += ['Polynomial ODE; exact initial data; affine observables; '
+                  'componentwise bounded noise. Uniform weighted tubes cover every '
+                  'parameter in each excluded box.', '',
+                  'No lower bound is supplied by this certificate. An outer hull does '
+                  'not establish nonemptiness or structural identifiability.', '',
+                  'Exact problem:', '', '```json',
+                  json.dumps(cert.get('problem', {}), indent=2), '```']
+        (output / 'report.md').write_text('\n'.join(lines) + '\n')
+        return replay
     try:
         problem, ws, locations, data, values, assumptions = _adapter(cert)
     except ValueError as error:
