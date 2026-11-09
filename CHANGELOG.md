@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **Certified identifiability for polynomial ODEs** (Codex): `box_ode` and
+  `paving_ode` certificates prove whole parameter boxes incompatible, uniformly
+  in theta. Full-prior pavings give an exact upper bound U, and with a pair,
+  L <= diam <= U. Includes an untrusted SIVIA search, the `twindex ode-sivia`
+  command, reports and `docs/ode-upper.md`.
+- Four non-polynomial templates: Michaelis-Menten, Hill repression,
+  Rosenzweig-MacArthur predator-prey and seasonal SIR.
 - **Elementary ODE models** (THEORY Theorem 12). Right-hand sides may use
   division, negative powers, `exp`, `sin` and `cos`, so Michaelis–Menten,
   Hill, Monod, Holling, Arrhenius and forced models certify. The checker lifts
