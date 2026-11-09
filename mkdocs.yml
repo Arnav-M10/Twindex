@@ -47,6 +47,8 @@ nav:
   - Examples: examples.md
   - Theory: THEORY.md
   - Certificate format and design: DESIGN.md
+  - Architecture and trust boundary: architecture.md
+  - Known limitations: known-limitations.md
   - API reference: api.md
   - Changelog: changelog.md
 

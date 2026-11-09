@@ -52,7 +52,9 @@ def main(argv=None):
     audit_parser.add_argument("--n", type=int, default=32)
     audit_parser.add_argument("--rounds", type=int, default=3)
     audit_parser.add_argument("--depth", type=int, default=6)
-    general = commands.add_parser("audit-model", help="numerical audit of a Python forward map")
+    general = commands.add_parser(
+        "audit-model", help="numerical audit of a Python forward map "
+                            "(imports and RUNS your module; use only code you trust)")
     general.add_argument("forward", help="module:function (imports and runs your Python code)")
     general.add_argument("--data", required=True, help="JSON file containing a measurement vector")
     general.add_argument("--prior", action="append", required=True, help="lo,hi; one per parameter")

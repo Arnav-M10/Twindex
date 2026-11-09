@@ -51,27 +51,16 @@ See `docs/THEORY.md` for full proofs. Summary:
   largest absolute Bernstein coefficient, refined by exact de Casteljau
   subdivision at dyadic points.
 
-## 3. Modules and ownership
+## 3. Modules and trust boundary
 
-| module                    | owner       | purpose                                             |
-|---------------------------|-------------|-----------------------------------------------------|
-| `twindex/rational.py`     | Claude Code | parse/format exact rationals (`"a/b"` strings)      |
-| `twindex/poly.py`         | Claude Code | exact rational polynomials, Bernstein sup bounds    |
-| `twindex/model.py`        | Claude Code | problem definition, `q`, residual, barrier bounds   |
-| `twindex/certificate.py`  | Claude Code | certificate JSON schema: load, validate, dump       |
-| `twindex/checker.py`      | Claude Code | verdicts: witness, pair, box, paving                |
-| `twindex/solver.py`       | Codex       | float Chebyshev/Newton solver for the BVP (numpy)   |
-| `twindex/candidate.py`    | Codex       | float solution → exact rational `p` with exact BCs  |
-| `twindex/search.py`       | Codex       | witness-pair search, SIVIA driver → certificates    |
-| `twindex/cli.py`          | Codex       | `twindex check`, `twindex search`, `twindex example`|
-| `examples/`               | Codex       | certificates for the regression and θ̄=500 cases     |
-| `docs/THEORY.md`          | Claude Code | proofs                                              |
-| `tests/`                  | both        | each owner tests their modules; each reviews the other's |
+The current module map, the trusted computing base, and the certificate-kind →
+theorem → trusted-code table are maintained in [architecture.md](architecture.md).
+The machine-readable list of trusted modules is `twindex/_trusted.py`.
 
-**Trust boundary.** `rational`, `poly`, `model`, `certificate`, `checker` form the
-*trusted core*: standard library only (`fractions`, `json`, `dataclasses`), no
-numpy, no floats. Everything else is *untrusted*: it may use floats freely, and
-its only job is to produce certificates that the core then checks. A bug in
+**Trust boundary.** Only trusted modules can make a verdict VALID. They use the
+standard library only (no numpy, no floats), and the import-boundary test
+enforces this. Everything else is *untrusted*: it may use floats freely, and its
+only job is to produce certificates that the core then checks. A bug in
 untrusted code can cause INCONCLUSIVE results, never a wrong VALID.
 
 ## 4. Public API of the trusted core

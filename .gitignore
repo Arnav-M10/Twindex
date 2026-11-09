@@ -13,3 +13,7 @@ site/
 paper/*.pdf
 paper/*.aux
 paper/*.log
+.coverage
+.coverage *
+coverage.xml
+htmlcov/

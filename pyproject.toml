@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "twindex"
-version = "0.8.0"
+dynamic = ["version"]
 description = "Exact, replayable certificates that noisy data cannot tell two parameter sets apart, for ODE and PDE models."
 readme = "docs/pypi.md"
 license = "MIT"
@@ -48,6 +48,9 @@ dev = ["matplotlib>=3.7", "numpy>=1.24", "scipy>=1.10", "pytest>=7", "hypothesis
 
 [project.scripts]
 twindex = "twindex.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "twindex.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["twindex*"]
