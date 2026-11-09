@@ -100,6 +100,27 @@ fields cover a wide range of models:
 
 Signs are unrestricted, and an unknown initial value is simply another parameter.
 
+## Beyond polynomials
+
+Right-hand sides may use division, negative powers, `exp`, `sin` and `cos`:
+
+```python
+from twindex.ode import ODEModel
+
+enzyme = ODEModel(["S"], ["Vmax", "Km"], ["-Vmax*S/(Km + S)"], ["10"])      # Michaelis–Menten
+reactor = ODEModel(["T"], ["k", "E"], ["-k*exp(-E/T)*(T - 1)"], ["2"])      # Arrhenius
+gene = ODEModel(["p"], ["b", "K"], ["b/(1 + (p/K)**2) - p"], ["0"])         # Hill repression
+forced = ODEModel(["x", "v"], ["w", "a"], ["v", "-w**2*x + a*sin(t)"], ["1", "0"])
+print(enzyme.states)   # ('S', '__inv1'): the checker adds z = 1/(Km + S) exactly
+```
+
+Twindex rewrites each model as an exactly equivalent polynomial system by
+adding auxiliary states, and proves that the rewrite is faithful (THEORY
+Theorem 12). Every tool, including `twindex ode`, reports and the browser
+checker, then works unchanged. The solver picks state scales automatically,
+because auxiliary states such as $1/(K_m + S)$ live on very different scales
+from the original ones.
+
 ## Early-epidemic data cannot determine R₀
 
 ```python

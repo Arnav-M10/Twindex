@@ -555,6 +555,70 @@ These share the early growth rate `βS₀ − γ`, yet their reproduction number
 `β/γ` are 2.5 and about 1.72. Early-epidemic data of this kind provably cannot
 determine `R₀`.
 
+## 7.4 Elementary right-hand sides (certified polynomialization)
+
+Right-hand sides may use `+ − *`, division by any expression, integer powers
+(including negative ones), `exp`, `sin` and `cos`. This covers Michaelis–Menten
+and Hill kinetics, Monod growth, Holling responses, frequency-dependent
+incidence `βSI/N`, Arrhenius rates `exp(−E/T)` and periodic forcing.
+
+**Construction.** Atoms are processed innermost first. Each non-polynomial atom
+`a` whose argument depends on time or on a state becomes an auxiliary state.
+Write `ḋ = ∂_t d + Σ_x ∂_x d · F̃_x` for the derivative of an argument `d` along
+the lifted vector field `F̃`; the sum runs over every lifted state `x`. Then:
+
+| atom | auxiliary state | equation | initial value |
+|---|---|---|---|
+| `1/D` | `z` | `z′ = −z² Ḋ` | `1/D(0)` (exact rational) |
+| `exp(g)` | `z` | `z′ = z ġ` | `exp(g(0))` (exact rational interval) |
+| `sin(g)`, `cos(g)` | `s`, `c` | `s′ = c ġ`, `c′ = −s ġ` | `sin g(0)`, `cos g(0)` (intervals) |
+
+A reciprocal `1/D` whose argument involves only parameters is a derived
+constant `1/D(θ)`. It is computed exactly per `θ`, and its value is INVALID if
+`D(θ) = 0`. The lifted right-hand side `F̃` is a polynomial.
+
+**Theorem 12.** Let `v = (u, z)` solve the lifted system on `[0, T]` with the
+exact (possibly irrational) initial values above. Then `u` solves the original
+system on `[0, T]`, and every denominator `D(u(t))` is nonzero there.
+
+*Proof.* Take the atoms in creation order. Each atom's argument involves only
+states and earlier atoms, which are already known to equal their intended
+expressions.
+
+- **Reciprocal.** Let `w = D z`. Then `w′ = Ḋ z + D(−z² Ḋ) = Ḋ z (1 − w)`, and
+  `w(0) = 1`. This is a linear equation in `w` with continuous coefficient, so
+  `w ≡ 1`. Hence `z = 1/D` and `D ≠ 0`.
+- **Exponential.** `w = z e^{−g}` has `w′ = z ġ e^{−g} − z e^{−g} ġ = 0`, so `w ≡ 1`.
+- **Sine and cosine.** Let `φ = g(u(t))`, so that `φ′ = ġ`. Both `(s, c)` and
+  `(sin φ, cos φ)` solve the linear system `s′ = c ġ`, `c′ = −s ġ` with the same
+  initial value. By uniqueness they coincide, and the phase is pinned, not only
+  the circle `s² + c² = 1`.
+
+So each atom equals its intended expression, `F̃(v) = F(u)`, and `u′ = F(u)`. ∎
+
+**Certification.** Theorem 11 applies to the lifted polynomial system with one
+change: an initial value given only as an interval `[lo, hi]` contributes
+`max(|p(0) − lo|, |p(0) − hi|)` to `E₀`. This bounds `|p(0) − v(0)|` for the true
+initial value whatever it is. Nothing is chosen inside the interval, so a
+candidate that assumes a wrong value of, say, `exp(1)` pays for the difference.
+
+The enclosures of `exp`, `sin` and `cos` at a rational point `x` with `|x| ≤ 64`
+are exact Taylor sums with Lagrange remainder `|x|^k/k!`, multiplied by
+`3^{⌈x⌉}` for `exp` with `x > 0`. They are rounded outward to multiples of 2⁻¹⁶⁰.
+Initial arguments that involve earlier atoms are evaluated in exact interval
+arithmetic.
+
+The checker derives the lifting itself, deterministically, from the original
+model strings in the certificate. The witness supplies candidates for the
+auxiliary states as well. Observables refer to the user's states only. A model
+whose true solution reaches a singularity, for example `u′ = 1/(1 − u)` at
+`t = 1/2`, can never be certified past it, because Theorem 11 would prove that
+the lifted solution exists there.
+
+*Prior work.* Polynomialization of elementary ODEs is classical; see Hemery,
+Fages and Soliman (2021) and the quadratization literature. What is new here is
+that the lifting runs inside an exact, replayable certificate checker.
+
 ## 8. What a certificate does not say
 
 * It concerns the declared data `y` and the bounded-noise model `max_i |noise_i| ≤ ε`.

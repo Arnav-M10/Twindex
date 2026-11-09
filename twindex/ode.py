@@ -33,6 +33,7 @@ from math import comb
 from typing import Any
 
 from .checker import Report, Verdict
+from .elementary import Lifted, derived_values, initial_enclosure, lift_system
 from .model import ProblemError
 from .mpoly import ExpressionError, MPoly, parse_expression
 from .poly import Poly, bernstein_coeffs, sup_abs_bound
@@ -47,8 +48,10 @@ _RESERVED = {"t"}
 
 
 def _ident(n: object, what: str) -> str:
-    if not isinstance(n, str) or not n.isidentifier() or n in _RESERVED:
-        raise ProblemError(f"{what} {n!r} must be an identifier other than 't'")
+    if (not isinstance(n, str) or not n.isidentifier() or n in _RESERVED
+            or n.startswith("__") or n in ("exp", "sin", "cos")):
+        raise ProblemError(f"{what} {n!r} must be an identifier other than 't', "
+                           "'exp', 'sin', 'cos' and not starting with '__'")
     return n
 
 
@@ -56,9 +59,13 @@ def _ident(n: object, what: str) -> str:
 class ODEModel:
     """States, parameters, right-hand sides, initial values and observables.
 
-    ``rhs[i]`` is a polynomial in ``t``, the states and the parameters; ``initial[i]`` a
-    polynomial in the parameters; each observable a polynomial of degree <= 1 in the
-    states (an affine combination). Strings are parsed exactly; ``MPoly`` is accepted.
+    ``rhs[i]`` is an elementary expression in ``t``, the states and the parameters:
+    polynomials, ``/``, integer powers (negative too), ``exp``, ``sin``, ``cos``.
+    Non-polynomial right-hand sides are polynomialized exactly (THEORY Theorem 12):
+    ``states`` then lists the user's states followed by auxiliary states (named
+    ``__inv1``, ``__exp2``, ...). ``initial[i]`` is a polynomial in the parameters;
+    each observable is affine in the user's states. Strings are parsed exactly;
+    ``MPoly`` is accepted for polynomial models.
     """
 
     states: tuple[str, ...]
@@ -66,6 +73,9 @@ class ODEModel:
     rhs: tuple[MPoly, ...]
     initial: tuple[MPoly, ...]
     observables: tuple[tuple[str, MPoly], ...]
+    user_states: tuple[str, ...]
+    lifted: Lifted | None
+    source_rhs: tuple[str, ...] | None
 
     def __init__(self, states: Sequence[str], params: Sequence[str],
                  rhs: Sequence[str | MPoly], initial: Sequence[str | MPoly | int],
@@ -91,7 +101,18 @@ class ODEModel:
 
         if len(rhs) != len(st) or len(initial) != len(st):
             raise ProblemError("need one right-hand side and one initial value per state")
-        f = tuple(parse(r, full, f"rhs[{s}]") for r, s in zip(rhs, st, strict=True))
+        lifted: Lifted | None = None
+        try:
+            f = tuple(parse(r, full, f"rhs[{s}]") for r, s in zip(rhs, st, strict=True))
+        except ProblemError as poly_err:
+            if not all(isinstance(r, (str, MPoly)) for r in rhs):
+                raise
+            text = [r.to_string() if isinstance(r, MPoly) else r for r in rhs]
+            try:
+                lifted = lift_system(st, pa, text)
+            except (ExpressionError, ValueError) as err:
+                raise ProblemError(f"rhs: {err} (and not a polynomial: {poly_err})") from None
+            f = lifted.rhs
         u0 = tuple(parse(v, pa, f"initial[{s}]") for v, s in zip(initial, st, strict=True))
         if observables is None:
             obs_items: list[tuple[str, str | MPoly]] = [(s, s) for s in st]
@@ -109,7 +130,12 @@ class ODEModel:
             obs.append((name, mp))
         if not obs or len({n for n, _ in obs}) != len(obs):
             raise ProblemError("need distinct observable names")
-        object.__setattr__(self, "states", st)
+        object.__setattr__(self, "states", st + (lifted.aux if lifted else ()))
+        object.__setattr__(self, "user_states", st)
+        object.__setattr__(self, "lifted", lifted)
+        object.__setattr__(self, "source_rhs",
+                           tuple(r.to_string() if isinstance(r, MPoly) else str(r) for r in rhs)
+                           if lifted else None)
         object.__setattr__(self, "params", pa)
         object.__setattr__(self, "rhs", f)
         object.__setattr__(self, "initial", u0)
@@ -129,15 +155,36 @@ class ODEModel:
         self, theta: Sequence[Fraction]
     ) -> tuple[tuple[MPoly, ...], tuple[Fraction, ...]]:
         """Right-hand sides over (t, states) and exact initial values for fixed theta."""
-        vals = dict(zip(self.params, theta, strict=True))
+        vals = {k: parse_rational(v) for k, v in zip(self.params, theta, strict=True)}
+        if self.lifted is not None and self.lifted.derived:
+            try:
+                vals.update(derived_values(self.lifted, vals))
+            except ExpressionError as err:
+                raise ProblemError(str(err)) from None
         keep = ("t", *self.states)
         f = tuple(r.substitute(vals, keep) for r in self.rhs)
-        u0 = tuple(v(vals) for v in self.initial)
+        enc = self.initial_enclosure(theta)
+        u0 = tuple((lo + hi) / 2 for lo, hi in enc)   # exact for polynomial models
         return f, u0
 
+    def initial_enclosure(self, theta: Sequence[Fraction]
+                          ) -> tuple[tuple[Fraction, Fraction], ...]:
+        """Exact intervals containing the initial value of every (lifted) state."""
+        vals = {k: parse_rational(v) for k, v in zip(self.params, theta, strict=True)}
+        u0 = {s: v(vals) for s, v in zip(self.user_states, self.initial, strict=True)}
+        out = [(u0[s], u0[s]) for s in self.user_states]
+        if self.lifted is not None:
+            try:
+                aux = initial_enclosure(self.lifted, self.states, u0, vals)
+            except ExpressionError as err:
+                raise ProblemError(str(err)) from None
+            out += [aux[a] for a in self.lifted.aux]
+        return tuple(out)
+
     def to_dict(self) -> dict[str, Any]:
-        return {"states": list(self.states), "params": list(self.params),
-                "rhs": [r.to_string() for r in self.rhs],
+        return {"states": list(self.user_states), "params": list(self.params),
+                "rhs": (list(self.source_rhs) if self.source_rhs is not None
+                        else [r.to_string() for r in self.rhs]),
                 "initial": [v.to_string() for v in self.initial],
                 "observables": {n: e.to_string() for n, e in self.observables}}
 
@@ -376,7 +423,10 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
         return Report(Verdict.INVALID, ("candidate has the wrong number of states",))
     if cand.breaks[-1] < problem.horizon:
         return Report(Verdict.INVALID, ("candidate does not reach the last measurement time",))
-    f, u0 = m.specialise(th)
+    try:
+        f, u0 = m.specialise(th)
+    except ProblemError as err:
+        return Report(Verdict.INVALID, (f"initial state: {err}",))
     jac = [[f[i].diff(s) for s in m.states] for i in range(n)]
     delta = cand.delta
     w = cand.scales
@@ -384,7 +434,12 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
     seg_rows: list[dict[str, str]] = []
     starts: list[Fraction] = []
     params: list[tuple[Fraction, Fraction]] = []
-    e = _up(max(abs(cand.pieces[0][i](0) - u0[i]) / w[i] for i in range(n)))
+    try:
+        enc = m.initial_enclosure(th)
+    except ProblemError as err:
+        return Report(Verdict.INVALID, (f"initial state: {err}",))
+    e = _up(max(max(abs(cand.pieces[0][i](0) - lo), abs(cand.pieces[0][i](0) - hi)) / w[i]
+                for i, (lo, hi) in enumerate(enc)))
     for k, ps in enumerate(cand.pieces):
         if k:
             e = _up(e + max(abs(ps[i](0) - cand.pieces[k - 1][i](1)) / w[i]
@@ -414,7 +469,7 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
         s = t - cand.breaks[k]
         bound = _propagate(starts[k], *params[k], s)
         obs = m.observable(name)
-        val = obs.compose([Poly.const(v) for v in cand(t)])(0)
+        val = obs.compose([Poly.const(v) for v in cand(t)[:len(obs.names)]])(0)
         weight = sum((abs(c) * w[ex.index(1)] for ex, c in obs.terms.items() if any(ex)),
                      Fraction(0))
         dev, ebound = abs(val - y), weight * bound
@@ -560,7 +615,7 @@ def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
     if not isinstance(ws, list) or len(ws) != need:
         raise CertificateODEError(f"kind {kind} needs exactly {need} witness(es)")
     witnesses = []
-    n = len(states)
+    n = len(model.states)        # includes auxiliary states of a lifted model
     for i, w in enumerate(ws):
         wm = _okeys(w, _WITNESS_ODE_KEYS, _WITNESS_ODE_KEYS - {"scales"}, f"witnesses[{i}]")
         theta = _olist(wm["theta"], "theta", lim["params"], nonempty=False)
