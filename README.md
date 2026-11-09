@@ -19,7 +19,7 @@
 <p align="center">
   <b>Your inverse solver returned a parameter. Twindex proves whether the data could have determined it.</b><br>
   <a href="https://arnav-m10.github.io/Twindex/demo/"><b>Live demo</b></a> ·
-  <a href="https://arnav-m10.github.io/Twindex/judges/">2-minute tour</a> ·
+  <a href="https://arnav-m10.github.io/Twindex/tour/">2-minute tour</a> ·
   <a href="https://arnav-m10.github.io/Twindex/">Documentation</a> ·
   <a href="https://arnav-m10.github.io/Twindex/tutorial/">Tutorial</a> ·
   <a href="https://arnav-m10.github.io/Twindex/ode/">ODE models</a> ·
@@ -339,7 +339,7 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 * **Experiment design.** Certified sensor-layout rankings, and for ODEs a
   ranking of measurement times that would separate a certified twin pair.
 * **Honest by construction.** The search is a heuristic; the checker is the
-  judge. INCONCLUSIVE is never reported as a disproof.
+  one that decides. INCONCLUSIVE is never reported as a disproof.
 
 ## Results
 
