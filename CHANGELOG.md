@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-09
+
 ### Added
 - **Certified derived targets** for ODE pairs: `target_expr` (for example
   `"beta/gamma"`) certifies a gap in any rational function of the parameters.
