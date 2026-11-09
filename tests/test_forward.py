@@ -58,8 +58,6 @@ def _shared_verdict(raw):
 
 @pytest.mark.parametrize("name,raw", CASES, ids=[c[0] for c in CASES])
 def test_shared_verifier_matches_native_checker(name, raw):
-    if "target_expr" in raw.get("claim", {}):
-        pytest.skip("shared IR supports coordinate targets; derived targets replay separately")
     native = check_certificate(raw).verdict
     try:
         shared = _shared_verdict(raw)

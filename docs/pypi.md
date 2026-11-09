@@ -46,6 +46,11 @@ $ twindex report pair.json --output evidence/
 * `audit_model` / `certify_audit`: numerical audits of any simulator, with
   certified replay where an exact model exists.
 * `twindex.fit`: check any callable (a PINN, scipy, FEM) as an exact candidate.
+* Certified derived targets such as R0 = beta/gamma, and certified upper bounds
+  (identifiability) for polynomial and elementary ODE models.
+* A tested trust boundary: a small exact core, 91 adversarial certificates,
+  mutation testing, an independent reference checker for 1-D certificates, and
+  resource budgets on every input.
 * Every step is proved: https://arnav-m10.github.io/Twindex/THEORY/
 
 Documentation: https://arnav-m10.github.io/Twindex/ ·

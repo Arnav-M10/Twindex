@@ -18,6 +18,18 @@ All notable changes to this project are documented here. The format follows
   a proof-mutation campaign (Codex), search telemetry, frozen benchmarks and
   branching policies (Codex), reason codes, typed results and
   `twindex inspect` (Codex).
+- **Independent reference checker** `twindex_ref` (Codex): a separate 1-D
+  witness, pair and paving implementation with differential CI on the shipped
+  certificates, the adversarial corpus and 4,000 generated cases. Derived
+  targets are also supported in the shared verifier.
+
+### Fixed
+- `check_certificate` accepted a decoded `version` of `2.0` as `2`; it now
+  requires an int. Found by the reference checker.
+- Derived-target evaluation is bounded: literals obey the certificate limits,
+  and intermediate values are capped at 16,384 bits before powers and products.
+
+### Added (continued)
 - Shared problem IR and the validated-forward interface (`twindex.ir`,
   `twindex.forward`): one witness/pair verifier for every pointwise backend.
 

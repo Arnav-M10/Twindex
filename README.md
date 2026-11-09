@@ -210,13 +210,37 @@ it (Theorem 11), so blow-up can never be certified away.
 
 There is no convergence assumption and no floating point. Residuals are bounded
 from Bernstein coefficients with exact rational subdivision, and every sensor
-inequality is decided in exact arithmetic. The checker, about 4,400 lines of
+inequality is decided in exact arithmetic. The checker, about 5,700 lines of
 standard-library Python and type-checked with `mypy --strict`, gives one of
 three verdicts:
 
 * **VALID**: the claim is proved;
 * **INVALID**: the certificate is malformed or its claim is false;
 * **INCONCLUSIVE**: nothing was proved either way.
+
+Every verdict also carries a machine-readable reason code, and
+`twindex inspect certificate.json` prints the claim, its assumptions, the theorem
+it uses and a fresh replay.
+
+**How the checker is tested.**
+
+- **Small trusted core.** Exactly which modules can say VALID is listed in a
+  manifest. An import test keeps them free of numpy and search code
+  ([architecture](docs/architecture.md)).
+- **Adversarial corpus.** 91 attack and control certificates cover all 12
+  certificate kinds, including equality at the noise boundary, forged paving
+  trees and corrupted initial data. Property tests run alongside, and a
+  mutation campaign checks that injected comparison bugs are caught.
+- **Independent reference checker.** `twindex_ref` is a separate,
+  deliberately different implementation for 1-D certificates that imports
+  nothing from Twindex. It is cross-checked against the main checker on every
+  shipped certificate and on 4,000 generated cases.
+- **Resource budgets.** File size, JSON depth, duplicate keys and expression
+  sizes are all bounded, so hostile inputs fail closed.
+
+A soundness bug is treated as a security issue ([SECURITY.md](SECURITY.md)).
+What a certificate does *not* show is listed in
+[known limitations](docs/known-limitations.md).
 
 ## Does your PINN have a twin?
 
@@ -338,8 +362,14 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
   families that certify whole parameter boxes at once.
 * **Experiment design.** Certified sensor-layout rankings, and for ODEs a
   ranking of measurement times that would separate a certified twin pair.
+* **Derived targets.** Certify a gap in any rational function of the
+  parameters, such as $`R_0 = \beta/\gamma`$, not only in one coordinate.
+* **Pluggable verified models.** One shared witness/pair verifier
+  (`twindex.forward`) serves every certified backend. A new forward model only
+  has to supply proved enclosures.
 * **Honest by construction.** The search is a heuristic; the checker is the
-  one that decides. INCONCLUSIVE is never reported as a disproof.
+  one that decides. INCONCLUSIVE is never reported as a disproof, and numerical
+  evidence is typed so that it cannot be mistaken for a certificate.
 
 ## Results
 
