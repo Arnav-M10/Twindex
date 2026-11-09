@@ -8,6 +8,12 @@ ODE solver, finite element model, PINN, neural surrogate, or other forward code.
 available through [`twindex audit`](audit.md) and `twindex check`. Numerical
 reports have a different format and cannot be replayed as certificates.
 
+!!! warning "This runs your code"
+    `audit_model` calls your Python function, and `twindex audit-model module:function`
+    imports and executes your module. Both are local developer tools: run them
+    only on code you trust, and never expose them as a public service. The
+    result is **numerical evidence, not a proof**.
+
 ## First audit
 
 Install the optional numerical dependencies:

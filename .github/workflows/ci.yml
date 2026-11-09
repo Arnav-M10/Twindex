@@ -24,7 +24,7 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
       - name: Type-check the trusted core
-        run: mypy --strict twindex/rational.py twindex/poly.py twindex/model.py twindex/certificate.py twindex/checker.py twindex/affine.py twindex/linalg.py twindex/poly2.py twindex/elliptic2d.py twindex/parabolic.py twindex/mpoly.py twindex/elementary.py twindex/ode.py twindex/ode_bounds.py
+        run: mypy --strict $(python -m twindex._trusted) twindex/_trusted.py
       - run: pytest -q --cov=twindex --cov-report=term --cov-fail-under=90
       - name: Replay valid examples
         shell: bash
@@ -64,3 +64,24 @@ jobs:
         run: node scripts/verify_demo.mjs site/demo
         env:
           PYODIDE_MODULE: ${{ runner.temp }}/demo-runtime/node_modules/pyodide/pyodide.mjs
+
+  wheel:
+    name: Installed wheel replays certificates without numpy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build
+      - run: python -m build --wheel --outdir dist
+      - name: Install the wheel alone (no extras) in a fresh venv
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          /tmp/clean/bin/python -c "import importlib.util as u; assert u.find_spec('numpy') is None"
+      - name: Replay shipped certificates from outside the source tree
+        run: |
+          cp -r examples /tmp/examples && cd /tmp
+          /tmp/clean/bin/twindex check examples/theta500_pair.json examples/study/2d/twins_2d_pair.json examples/study/heat/twins_heat_pair.json examples/study/ode/sir_pair.json examples/study/ode/mm_localization_pair.json examples/study/ode/mm_localization_upper.json
+          ! /tmp/clean/bin/twindex check examples/study/ode/pk_incompatible.json

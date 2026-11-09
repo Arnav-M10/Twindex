@@ -499,6 +499,8 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 | [Time-dependent](https://arnav-m10.github.io/Twindex/time-dependent/) | certified twins for the heat equation |
 | [Theory](docs/THEORY.md) | complete proofs of every step |
 | [Certificate format](docs/DESIGN.md) | JSON schema and verdict rules |
+| [Architecture and trust boundary](docs/architecture.md) | exactly which code can say VALID, and why |
+| [Known limitations](docs/known-limitations.md) | what Twindex does not do or claim |
 | [API reference](https://arnav-m10.github.io/Twindex/api/) | every public function |
 
 ## Scope
