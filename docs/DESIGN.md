@@ -331,6 +331,12 @@ object). They are checked by Theorem 11 (THEORY §7.3).
   auxiliary states in the checker's creation order (`__inv1`, `__exp2`, ...).
   `model.states` lists the user's states only, and user names may not start
   with `__` or be `exp`, `sin` or `cos`.
+* **Derived targets.** A `pair_ode` claim may carry `"target_expr"`, a
+  rational expression in the parameters such as `"beta/gamma"`, using `+ − *`,
+  `/` and integer powers. The checker evaluates it exactly at both witnesses
+  and requires `|Q(θ₁) − Q(θ₂)| ≥ gap`. A division by zero, an unknown name or
+  an unsupported syntax makes the certificate INVALID. Without it, the target
+  is the coordinate `problem.target`.
 * **Noise.** An optional `problem.noise` array gives one positive bound per
   measurement, in measurement order, for heteroscedastic data such as counts.
   Measurement `i` is then compared with `noise[i]` instead of `epsilon`; the
