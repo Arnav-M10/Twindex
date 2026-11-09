@@ -1,0 +1,268 @@
+"""Differential evidence, with analytic oracles independent of both implementations."""
+
+import ast
+import copy
+import json
+import os
+import subprocess
+import sys
+from fractions import Fraction as Q
+from pathlib import Path
+
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+import twindex_ref as ref
+from twindex.checker import check_certificate
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def differential(cert, *, depth=6, cells=16):
+    other = ref.check_certificate(cert, cells=cells)
+    if other["verdict"] == "UNSUPPORTED":
+        return other
+    main = check_certificate(cert, depth=depth)
+    assert {other["verdict"], main.verdict.value} != {"VALID", "INVALID"}, (cert, other, main)
+    if cert.get("kind") == "paving" and "certified_upper" in main.details:
+        assert other["certified_upper"] == Q(main.details["certified_upper"])
+        lo = main.details["certified_lower"]
+        assert other["certified_lower"] == (Q(lo) if lo is not None else None)
+        assert other["leaves"] == main.details["leaves"]
+    if other["verdict"] == main.verdict.value == "VALID":
+        if cert["kind"] in ("witness", "pair"):
+            refs = other.get("witnesses", [other])
+            mains = main.details.get("witnesses", [main.to_dict()])
+            for r, m in zip(refs, mains, strict=True):
+                assert [row["deviation"] for row in r["sensors"]] == [
+                    Q(row["deviation"]) for row in m["details"]["sensors"]]
+            if cert["kind"] == "pair":
+                assert other["actual_gap"] == Q(main.details["actual_gap"])
+        else:
+            assert other["certified_upper"] == Q(main.details["certified_upper"])
+            lo = main.details["certified_lower"]
+            assert other["certified_lower"] == (Q(lo) if lo is not None else None)
+            assert other["leaves"] == main.details["leaves"]
+    return other
+
+
+def zero_certificate(pair=False):
+    return {"format": "twindex-certificate", "version": 2,
+            "kind": "pair" if pair else "witness",
+            "problem": {"sensors": ["1/2"], "data": ["0"], "epsilon": "1/4",
+                        "box": [["0", "1"]], "model": {"coefficient_degree": 0,
+                        "source": ["0"], "nonlinearity": [{"power": 3, "coefficient": "1"}]}},
+            "witnesses": [{"theta": ["0"], "p": ["0"]}] * (2 if pair else 1),
+            **({"claim": {"gap": "0"}} if pair else {})}
+
+
+def test_no_production_imports():
+    # AST check plus a subprocess import guard, including runtime/local imports.
+    for path in (ROOT / "twindex_ref").glob("*.py"):
+        tree = ast.parse(path.read_text())
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                assert all(n.name.split(".")[0] != "twindex" for n in node.names)
+            if isinstance(node, ast.ImportFrom):
+                assert (node.module or "").split(".")[0] != "twindex"
+    script = '''
+import sys
+class Guard:
+    def find_spec(self, fullname, *args):
+        if fullname == 'twindex' or fullname.startswith('twindex.'):
+            raise AssertionError(fullname)
+sys.meta_path.insert(0, Guard())
+import twindex_ref
+assert twindex_ref.check_certificate(CERT)['verdict'] == 'VALID'
+'''.replace("CERT", repr(zero_certificate()))
+    subprocess.run([sys.executable, "-S", "-c", script], check=True, cwd=ROOT)
+
+
+def test_shipped_and_adversarial():
+    paths = sorted(set((ROOT / "examples").rglob("*.json")) |
+                   set((ROOT / "twindex/data").rglob("*.json")) |
+                   set((ROOT / "benchmarks/frozen").rglob("*.json")))
+    if os.environ.get("TWINDEX_REF_STUDIES"):
+        paths += sorted((ROOT / "studies/results").rglob("*.json"))
+    counts = {}
+    for path in paths:
+        cert = json.loads(path.read_text())
+        if isinstance(cert, dict) and cert.get("format") == "twindex-certificate":
+            archive = path.is_relative_to(ROOT / "studies/results")
+            result = differential(cert, depth=0 if archive else 6, cells=1 if archive else 16)
+            counts[result["verdict"]] = counts.get(result["verdict"], 0) + 1
+    corpus = json.loads((ROOT / "tests/adversarial/corpus.json").read_text())
+    for row in corpus:
+        differential(row["certificate"])
+    assert counts.get("VALID", 0) >= 4
+    print("reference shipped verdict counts:", counts, "corpus rows:", len(corpus))
+
+
+@settings(max_examples=int(os.environ.get("TWINDEX_REF_EXAMPLES", "200")), deadline=None,
+          derandomize=True)
+@given(a=st.integers(-4, 4), b=st.integers(-4, 4), theta=st.integers(0, 4),
+       data=st.integers(-10, 10), eps=st.integers(1, 12),
+       pair=st.booleans(), mutation=st.integers(0, 8))
+def test_generated(a, b, theta, data, eps, pair, mutation):
+    cert = zero_certificate(pair)
+    pr = cert["problem"]
+    pr["box"] = [["0", "4"]]
+    pr["data"], pr["epsilon"] = [str(Q(data, 8))], str(Q(eps, 8))
+    # p=x(1-x)(a+b*x), nonzero residuals and cancellation included.
+    p = ["0", str(a), str(b-a), str(-b)]
+    cert["witnesses"] = [{"theta": [str(theta)], "p": p} for _ in cert["witnesses"]]
+    if pair:
+        cert["witnesses"][1]["theta"] = [str(4-theta)]
+        cert["claim"]["gap"] = str(abs(4-2*theta))
+    if mutation == 1:
+        cert["witnesses"][0]["p"] = ["1"]
+    elif mutation == 2:
+        pr["target"] = True
+    elif mutation == 3:
+        cert["unexpected"] = "ignored?"
+    elif mutation == 4:
+        cert["witnesses"][0]["theta"] = ["5"]
+    elif mutation == 5:
+        pr["model"]["nonlinearity"][0]["power"] = 2
+    elif mutation == 6:
+        cert["witnesses"][0]["p"][0] = 0.0
+    elif mutation == 7 and pair:
+        cert["claim"]["gap"] = "100"
+    elif mutation == 8:
+        pr["model"]["source"] = [str(-2*a), str(6*(a-b)), str(12*b)]
+    result = differential(cert)
+    reports = result.get("witnesses", [result])
+    for r in reports:
+        if "residual" in r:
+            # Independent point evaluation of -p'' + theta*p^3 - source.
+            source = [Q(v) for v in pr["model"]["source"]]
+            for j in range(17):
+                x = Q(j, 16)
+                px = x*(1-x)*(a+b*x)
+                rtrue = -2*(b-a)+6*b*x + r["theta"][0]*px**3
+                rtrue -= sum((c*x**i for i, c in enumerate(source)), Q(0))
+                assert abs(rtrue) <= r["rho"]
+                assert ref.evaluate(r["residual"], x) == rtrue
+
+
+def test_analytic_sup_and_exact_noise_boundary():
+    # rho is exactly one for x^2 on [0,1]. Interior extrema of x(1-x).
+    assert ref.sup_bound({2: Q(1)}) == 1
+    assert Q(1, 4) <= ref.sup_bound({1: Q(1), 2: Q(-1)})
+    for deviation, expected in (("1/4", "VALID"), ("251/1000", "INVALID")):
+        cert = zero_certificate()
+        cert["problem"]["data"] = [deviation]
+        assert differential(cert)["verdict"] == expected
+
+
+def test_paving_coverage_and_hull():
+    cert = zero_certificate()
+    cert.pop("witnesses")
+    cert.update(kind="paving", candidates=[["0"]], claim={"upper": "1/2"},
+                paving={"split": 0, "at": "1/2", "children": [
+                    {"status": "inside", "p": 0}, {"status": "outside", "p": 0}]})
+    # Right leaf is a false exclusion of the exact zero solution.
+    assert differential(cert)["verdict"] == "INVALID"
+    cert["paving"]["children"][1] = {"status": "unresolved"}
+    cert["claim"] = {"upper": "1", "lower": "1/2"}
+    result = differential(cert)
+    assert result["verdict"] == "VALID" and result["hull"] == (0, 1)
+    for change in ("endpoint", "missing_child", "bool_axis", "candidate", "false_upper"):
+        bad = copy.deepcopy(cert)
+        if change == "endpoint":
+            bad["paving"]["at"] = "1"
+        elif change == "missing_child":
+            bad["paving"]["children"].pop()
+        elif change == "bool_axis":
+            bad["paving"]["split"] = False
+        elif change == "candidate":
+            bad["paving"]["children"][0]["p"] = 10
+        else:
+            bad["claim"]["upper"] = "1/2"
+        assert differential(bad)["verdict"] == "INVALID"
+
+
+@settings(max_examples=100, deadline=None, derandomize=True)
+@given(a=st.integers(-10, 10), b=st.integers(-10, 10), c=st.integers(-10, 10),
+       cells=st.integers(1, 32))
+def test_sup_bound_covers_exact_quadratic_extrema(a, b, c, cells):
+    p = {0: Q(a), 1: Q(b), 2: Q(c)}
+    values = [abs(Q(a)), abs(Q(a+b+c))]
+    if c and 0 <= Q(-b, 2*c) <= 1:
+        x = Q(-b, 2*c)
+        values.append(abs(a + b*x + c*x*x))
+    assert ref.sup_bound(p, cells) >= max(values)
+
+
+def test_nonzero_residual_and_affine_boundary():
+    cert = zero_certificate()
+    # Exact solution x(1-x) with q=0, source=2; candidate scaled by 1/2.
+    cert['problem']['model']['source'] = ['2']
+    cert['problem']['data'] = ['1/4']
+    cert['witnesses'][0]['p'] = ['0', '1/2', '-1/2']
+    result = differential(cert)
+    assert result['verdict'] == 'VALID'
+    assert result['rho'] == 1
+    assert result['sensors'][0]['deviation'] == Q(1, 8)
+    # Nonzero Dirichlet values and exact affine solution.
+    cert['problem']['model'].update(source=['0'], boundary=['1', '2'])
+    cert['problem']['data'] = ['3/2']
+    cert['witnesses'][0]['p'] = ['1', '1']
+    assert differential(cert)['verdict'] == 'VALID'
+
+
+@settings(max_examples=100, deadline=None, derandomize=True)
+@given(n=st.integers(-1000, 1000), d=st.integers(1, 1000), e=st.integers(-20, 20))
+def test_rational_parser_equivalents(n, d, e):
+    assert ref.rational(f' {n}/{d} ') == Q(n, d)
+    assert ref.rational(f'{n}e{e}') == Q(n) * Q(10)**e
+    assert ref.rational(f'{n}.125') == Q(abs(n)*1000+125, 1000) * (-1 if n < 0 else 1)
+
+
+@settings(max_examples=150, deadline=None, derandomize=True)
+@given(split=st.integers(1, 31), axis=st.integers(0, 1), target=st.integers(0, 1),
+       outside=st.booleans(), unresolved=st.booleans(), degenerate=st.booleans())
+def test_generated_paving_geometry(split, axis, target, outside, unresolved, degenerate):
+    cert = zero_certificate()
+    cert.pop('witnesses')
+    pr = cert['problem']
+    pr['box'] = [['0', '1'], ['0', '1']]
+    if degenerate:
+        pr['box'][1-axis] = ['0', '0']
+    pr['target'] = target
+    pr['model']['coefficient_degree'] = 1
+    if outside:
+        pr['data'] = ['1']
+    status = 'outside' if outside else 'inside'
+    children = [{'status': status, 'p': 0},
+                {'status': 'unresolved'} if unresolved else {'status': status, 'p': 0}]
+    at = Q(split, 32)
+    width = Q(0) if (degenerate and target != axis) or (outside and not unresolved) else (
+        1-at if outside and target == axis else Q(1))
+    cert.update(kind='paving', candidates=[['0']], claim={'upper': str(width)},
+                paving={'split': axis, 'at': str(at), 'children': children})
+    result = differential(cert)
+    assert result['verdict'] == 'VALID'
+    assert result['certified_upper'] == width
+    bad = copy.deepcopy(cert)
+    bad['paving']['children'][0]['p'] = True
+    assert differential(bad)['verdict'] == 'INVALID'
+
+
+def test_version_requires_json_integer():
+    # Differential discovery: tuple membership formerly accepted 2.0 == 2.
+    for version in (2.0, True, '2', None):
+        cert = zero_certificate()
+        cert['version'] = version
+        assert differential(cert)['verdict'] == 'INVALID'
+
+
+def test_legacy_version_one_model():
+    cert = zero_certificate()
+    cert['version'] = 1
+    cert['problem'].pop('model')
+    cert['problem']['box'] = [['0', '1']] * 4
+    cert['problem']['data'] = ['1/8']
+    cert['witnesses'] = [{'theta': ['0'] * 4, 'p': ['0', '1/2', '-1/2']}]
+    report = differential(cert)
+    assert report['verdict'] == 'VALID' and report['rho'] == 0

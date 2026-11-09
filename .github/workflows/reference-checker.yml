@@ -1,0 +1,23 @@
+name: Independent reference replay
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  differential:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev]'
+      - name: Replay shipped certificates and adversarial corpus
+        run: python -m pytest -q -s tests/test_reference_checker.py
+        env:
+          TWINDEX_REF_EXAMPLES: ${{ github.event_name == 'schedule' && '4000' || '200' }}
