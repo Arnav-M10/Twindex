@@ -24,6 +24,7 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
       - name: Type-check the trusted core
+        shell: bash      # word-split the manifest on every OS (PowerShell would not)
         run: mypy --strict $(python -m twindex._trusted) twindex/_trusted.py
       - run: pytest -q --cov=twindex --cov-report=term --cov-fail-under=90
       - name: Replay valid examples
