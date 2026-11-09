@@ -1,0 +1,86 @@
+{
+  "format": "twindex-certificate",
+  "version": 2,
+  "kind": "pair_ode",
+  "problem": {
+    "model": {
+      "states": [
+        "x"
+      ],
+      "params": [
+        "a"
+      ],
+      "rhs": [
+        "a"
+      ],
+      "initial": [
+        "0"
+      ],
+      "observables": {
+        "x": "x"
+      }
+    },
+    "measurements": [
+      [
+        "1",
+        "x",
+        "2"
+      ]
+    ],
+    "epsilon": "1/4",
+    "box": [
+      [
+        "0",
+        "4"
+      ]
+    ],
+    "target": 0
+  },
+  "witnesses": [
+    {
+      "theta": [
+        "7/4"
+      ],
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "7/4"
+          ]
+        ]
+      ],
+      "delta": "1",
+      "scales": [
+        "1"
+      ]
+    },
+    {
+      "theta": [
+        "9/4"
+      ],
+      "breaks": [
+        "0",
+        "1"
+      ],
+      "pieces": [
+        [
+          [
+            "0",
+            "9/4"
+          ]
+        ]
+      ],
+      "delta": "1",
+      "scales": [
+        "1"
+      ]
+    }
+  ],
+  "claim": {
+    "gap": "1/2"
+  }
+}

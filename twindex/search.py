@@ -9,6 +9,7 @@ import numpy as np
 from numpy.polynomial.chebyshev import chebval
 
 from . import __version__
+from .branching import POLICIES, choose_axis
 from .candidate import to_candidate
 from .certificate import make_pair_certificate
 from .checker import Verdict, check_certificate, check_witness
@@ -120,7 +121,8 @@ def find_pair(problem, *, seed=None, n=48, rounds=3, digits=6, depth=6):
 
 
 def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
-          candidate_factory=None, affine=None, mode="auto", priority="width"):
+          candidate_factory=None, affine=None, mode="auto", priority="width",
+          branching_policy="widest"):
     """Build a bounded adaptive paving, then replay every claim exactly.
 
     Bisect the widest coordinate (target first on ties), processing boxes with
@@ -143,6 +145,13 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
     from .affine import sensor_range
     from .certificate import MAX_PAVING_DEPTH, MAX_PAVING_NODES, make_paving_certificate
     from .checker import check_box, monotone_hypotheses
+
+    if branching_policy not in POLICIES:
+        raise ValueError(f"branching_policy must be one of {POLICIES}")
+
+    def split_forward(theta):
+        coeffs = solve_bvp(theta, n=n, model=problem.model)
+        return chebval(2*np.asarray(problem.sensors, dtype=float)-1, coeffs)
 
     if priority not in ("width", "boundary"):
         raise ValueError("priority must be width or boundary")
@@ -297,8 +306,10 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
                 node["s"] = [register(s) for s in sensitivities]
         else:
             widths = [hi - lo for lo, hi in box]
-            axis = max(range(problem.model.num_params), key=lambda j: (widths[j], j == k))
-            if (leaf_count < max_leaves and widths[axis] > width_limit
+            axis = choose_axis(box, problem.box, k, branching_policy,
+                               forward=split_forward, noise=[problem.epsilon]*len(problem.sensors),
+                               target_ties=True)
+            if (axis is not None and leaf_count < max_leaves and widths[axis] > width_limit
                     and level < MAX_PAVING_DEPTH):
                 midpoint = center[axis]
                 children = [{}, {}]
@@ -322,7 +333,8 @@ def sivia(problem, max_leaves=64, min_width="1/100", *, n=32, depth=6,
         problem, candidates, tree, diameter(outer) if outer else Fraction(0),
         diameter(inside) if inside else None,
         provenance={"generator": f"twindex.search.sivia {__version__}",
-                    "notes": f"Mode {mode}; priority {priority}; unresolved leaves retained."},
+                    "notes": f"Mode {mode}; priority {priority}; policy {branching_policy}; "
+                             "unresolved leaves retained."},
     )
     report = check_certificate(cert, depth)
     if report.verdict is not Verdict.VALID:

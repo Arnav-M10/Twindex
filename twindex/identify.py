@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
+from time import perf_counter
 
 from .checker import Report, Verdict, check_certificate
 from .ode import (
@@ -15,6 +16,7 @@ from .ode import (
     make_certificate_ode,
 )
 from .rational import format_rational, parse_rational
+from .telemetry import SearchTelemetry
 
 
 @dataclass
@@ -97,7 +99,8 @@ def read_ode_data(path, *, with_noise=False):
 
 
 def identify_ode(model, measurements, epsilon, box, target=0, *, estimate=None,
-                 output=None, starts=2, max_iter=60, seed=0, fit_options=None, noise=None):
+                 output=None, starts=2, max_iter=60, seed=0, fit_options=None, noise=None,
+                 telemetry=None):
     """Fit a witness, seek twins, and optionally write certificate + evidence report.
 
     Exact inputs follow ODEProblem; ``target`` may also name a model parameter.
@@ -129,22 +132,25 @@ def identify_ode(model, measurements, epsilon, box, target=0, *, estimate=None,
         raise ValueError('seed must be a nonnegative integer')
     notes = ['No U claimed; failure or a small L proves no identifiability.',
              'Incompatible means the attempted witness only, never the whole prior.']
+    stats = SearchTelemetry('identify_ode')
     audit = None
     cert = None
     rep = Report(Verdict.INCONCLUSIVE, ('No witness certified.',))
     failures = (RuntimeError, ArithmeticError)
     if theta is not None:
         try:
-            cand, rep = fit_witness_ode(problem, theta, **options)
+            with stats.stage('candidate_generation'):
+                cand, rep = fit_witness_ode(problem, theta, **options)
             cert = make_certificate_ode(problem, [(theta, cand)])
         except failures as error:
             notes.append(f'Witness generation failed: {error}')
     try:
-        audit = audit_model(ode_forward(problem), [y for _, _, y in problem.measurements],
-                            problem.box,
-                            [problem.bound(i) for i in range(len(problem.measurements))],
-                            estimate=theta,
-                            starts=starts, max_iter=max_iter, seed=seed)
+        with stats.stage('numerical_audit'):
+            audit = audit_model(ode_forward(problem), [y for _, _, y in problem.measurements],
+                                problem.box,
+                                [problem.bound(i) for i in range(len(problem.measurements))],
+                                estimate=theta,
+                                starts=starts, max_iter=max_iter, seed=seed)
     except failures + (ValueError,) as error:
         notes.append(f'Numerical audit unavailable: {error}')
     if audit is not None:
@@ -154,28 +160,45 @@ def identify_ode(model, measurements, epsilon, box, target=0, *, estimate=None,
                 # Rounding can leave a very narrow prior: clamp exactly to its endpoints.
                 reference = tuple(min(b, max(a, t)) for t, (a, b) in
                                   zip(reference, problem.box, strict=True))
-                cand, rep = fit_witness_ode(problem, reference, **options)
+                with stats.stage('candidate_generation'):
+                    cand, rep = fit_witness_ode(problem, reference, **options)
                 cert = make_certificate_ode(problem, [(reference, cand)])
             except failures as error:
                 notes.append(f'Best-fit witness generation failed: {error}')
         try:
-            w1, w2, pair_report, _ = find_pair_ode(
-                problem, estimate=theta, starts=starts, max_iter=max_iter,
-                seed=seed, fit_options=options, _audit=audit)
+            with stats.stage('pair_generation'):
+                w1, w2, pair_report, _ = find_pair_ode(
+                    problem, estimate=theta, starts=starts, max_iter=max_iter,
+                    seed=seed, fit_options=options, _audit=audit)
             pair = make_certificate_ode(problem, [w1, w2],
                                         abs(w1[0][target] - w2[0][target]))
-            replay = check_certificate(pair, depth)
+            with stats.stage('final_replay'):
+                replay = check_certificate(pair, depth)
             if replay.verdict is Verdict.VALID and pair_report.verdict is Verdict.VALID:
                 cert, rep = pair, replay
         except failures as error:
             notes.append(f'Pair search: {error}')
     if cert is not None:
-        rep = check_certificate(cert, depth)
+        with stats.stage('final_replay'):
+            rep = check_certificate(cert, depth)
     lower = (parse_rational(cert['claim']['gap']) if cert is not None
              and cert['kind'] == 'pair_ode' and rep.verdict is Verdict.VALID else None)
     status = ('certified_pair' if lower is not None else
               'witness_only' if rep.verdict is Verdict.VALID else
               'incompatible' if rep.verdict is Verdict.INVALID else 'inconclusive')
+    if rep.verdict is not Verdict.VALID:
+        for reason in rep.reasons:
+            stats.reject(reason)
+    stats.data['history'].append({
+        'elapsed_seconds': perf_counter()-stats.start,
+        'lower': format_rational(lower) if lower is not None else None, 'upper': None})
+    for note in notes[2:]:
+        stats.reject(note)
+    stats.finish(telemetry, termination_reason=status, lower=(
+        format_rational(lower) if lower is not None else None),
+        replay_verdict=rep.verdict.value,
+        certificate_bytes=len(json.dumps(cert).encode()) if cert is not None else 0,
+        box_counts=None, volumes=None)
     result = ODEIdentification(status, lower, rep, cert, {}, audit, tuple(notes))
     if output is not None:
         directory = Path(output)
@@ -200,6 +223,8 @@ def identify_ode(model, measurements, epsilon, box, target=0, *, estimate=None,
                     json.dumps(audit.to_dict(), indent=2, allow_nan=False) + '\n')
         if (directory / 'numerical-audit.json').exists():
             result.paths['numerical_audit'] = directory / 'numerical-audit.json'
+        stats.finish(directory / 'search_telemetry.json')
+        result.paths['telemetry'] = directory / 'search_telemetry.json'
         result.paths['result'] = directory / 'result.json'
         (directory / 'result.json').write_text(
             json.dumps(result.to_dict(), indent=2, allow_nan=False) + '\n', encoding='utf-8')

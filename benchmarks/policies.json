@@ -1,0 +1,2872 @@
+{
+  "schema_version": 1,
+  "implementation_sha256": "e4a80a9568694c9fea42ef186b28819f1b0aaf196f790476becf9554785f6eb4",
+  "corpus_source_commit": "2a377bc57f7449828357a363f538d34357a4d80d",
+  "environment": {
+    "python": "3.11.17 (main, Oct  1 2026, 00:48:48) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "platform": "macOS-26.7-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 15
+  },
+  "budget": {
+    "max_leaves": 8,
+    "timeout_seconds": 20.0
+  },
+  "results": [
+    {
+      "case": "linear",
+      "mode": "search",
+      "policy": "widest",
+      "lower": "1/2",
+      "upper": "1",
+      "certificate_bytes": 8150,
+      "peak_rss_bytes": 80461824,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.0004319589352235198,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "00c9450b3be6707b6409116567fa885213bc6d836f95b4be488d87436527e024",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.3376544560305774,
+          "box_verification": 0.066131207277067,
+          "split_selection": 6.43731327727437e-05,
+          "final_replay": 0.007108291028998792
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "segment 3: uniform tube did not close": 5,
+          "uniform measurement bounds do not exclude box": 19,
+          "segment 7: uniform tube did not close": 2,
+          "segment 1: uniform tube did not close": 4,
+          "segment 6: uniform tube did not close": 4
+        },
+        "history": [
+          {
+            "elapsed_seconds": 5.665933713316917e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.27523599995765835,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.2814207909395918,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.29678137495648116,
+            "processed_boxes": 4,
+            "outside_boxes": 1,
+            "lower": null,
+            "hull": [
+              "1",
+              "4"
+            ],
+            "upper": "3",
+            "excluded_volume": "1"
+          },
+          {
+            "elapsed_seconds": 0.3319965829141438,
+            "processed_boxes": 8,
+            "outside_boxes": 3,
+            "lower": null,
+            "hull": [
+              "3/2",
+              "3"
+            ],
+            "upper": "3/2",
+            "excluded_volume": "5/2"
+          },
+          {
+            "elapsed_seconds": 0.4120150830131024,
+            "processed_boxes": 15,
+            "outside_boxes": 4,
+            "lower": null,
+            "hull": [
+              "3/2",
+              "5/2"
+            ],
+            "upper": "1",
+            "excluded_volume": "3"
+          }
+        ],
+        "lower": null,
+        "upper": "1",
+        "termination_reason": "max_leaves",
+        "branching_policy": "widest",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 4,
+        "unresolved_boxes": 4,
+        "prior_volume": "4",
+        "excluded_volume": "3",
+        "unresolved_volume": "1",
+        "hull": [
+          "3/2",
+          "5/2"
+        ],
+        "certificate_bytes": 8150,
+        "stop_counts": {
+          "max_leaves": 4
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 0.4121112909633666,
+        "peak_rss_bytes": 80461824,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 0.414429625030607,
+      "gap_U_minus_L": "1/2",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.5034174580359831
+    },
+    {
+      "case": "linear",
+      "mode": "search",
+      "policy": "normalized-width",
+      "lower": "1/2",
+      "upper": "1",
+      "certificate_bytes": 8150,
+      "peak_rss_bytes": 80363520,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.00045979104470461607,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "00c9450b3be6707b6409116567fa885213bc6d836f95b4be488d87436527e024",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.36594691837672144,
+          "box_verification": 0.06748150091152638,
+          "split_selection": 9.587593376636505e-05,
+          "final_replay": 0.008678999962285161
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "segment 3: uniform tube did not close": 5,
+          "uniform measurement bounds do not exclude box": 19,
+          "segment 7: uniform tube did not close": 2,
+          "segment 1: uniform tube did not close": 4,
+          "segment 6: uniform tube did not close": 4
+        },
+        "history": [
+          {
+            "elapsed_seconds": 7.458031177520752e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.2973576249787584,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3035949169425294,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.31992637494113296,
+            "processed_boxes": 4,
+            "outside_boxes": 1,
+            "lower": null,
+            "hull": [
+              "1",
+              "4"
+            ],
+            "upper": "3",
+            "excluded_volume": "1"
+          },
+          {
+            "elapsed_seconds": 0.35829237499274313,
+            "processed_boxes": 8,
+            "outside_boxes": 3,
+            "lower": null,
+            "hull": [
+              "3/2",
+              "3"
+            ],
+            "upper": "3/2",
+            "excluded_volume": "5/2"
+          },
+          {
+            "elapsed_seconds": 0.4434433749411255,
+            "processed_boxes": 15,
+            "outside_boxes": 4,
+            "lower": null,
+            "hull": [
+              "3/2",
+              "5/2"
+            ],
+            "upper": "1",
+            "excluded_volume": "3"
+          }
+        ],
+        "lower": null,
+        "upper": "1",
+        "termination_reason": "max_leaves",
+        "branching_policy": "normalized-width",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 4,
+        "unresolved_boxes": 4,
+        "prior_volume": "4",
+        "excluded_volume": "3",
+        "unresolved_volume": "1",
+        "hull": [
+          "3/2",
+          "5/2"
+        ],
+        "certificate_bytes": 8150,
+        "stop_counts": {
+          "max_leaves": 4
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 0.4435396669432521,
+        "peak_rss_bytes": 80363520,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 0.44613062497228384,
+      "gap_U_minus_L": "1/2",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.5332232920918614
+    },
+    {
+      "case": "linear",
+      "mode": "search",
+      "policy": "target-weighted",
+      "lower": "1/2",
+      "upper": "1",
+      "certificate_bytes": 8150,
+      "peak_rss_bytes": 80232448,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.00043462507892400026,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "00c9450b3be6707b6409116567fa885213bc6d836f95b4be488d87436527e024",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.33972512697800994,
+          "box_verification": 0.057533207815140486,
+          "split_selection": 8.454103954136372e-05,
+          "final_replay": 0.0072119999676942825
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "segment 3: uniform tube did not close": 5,
+          "uniform measurement bounds do not exclude box": 19,
+          "segment 7: uniform tube did not close": 2,
+          "segment 1: uniform tube did not close": 4,
+          "segment 6: uniform tube did not close": 4
+        },
+        "history": [
+          {
+            "elapsed_seconds": 1.2416974641382694e-05,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.2843503749463707,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.29016029194463044,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3043054579757154,
+            "processed_boxes": 4,
+            "outside_boxes": 1,
+            "lower": null,
+            "hull": [
+              "1",
+              "4"
+            ],
+            "upper": "3",
+            "excluded_volume": "1"
+          },
+          {
+            "elapsed_seconds": 0.3344799579354003,
+            "processed_boxes": 8,
+            "outside_boxes": 3,
+            "lower": null,
+            "hull": [
+              "3/2",
+              "3"
+            ],
+            "upper": "3/2",
+            "excluded_volume": "5/2"
+          },
+          {
+            "elapsed_seconds": 0.40536358300596476,
+            "processed_boxes": 15,
+            "outside_boxes": 4,
+            "lower": null,
+            "hull": [
+              "3/2",
+              "5/2"
+            ],
+            "upper": "1",
+            "excluded_volume": "3"
+          }
+        ],
+        "lower": null,
+        "upper": "1",
+        "termination_reason": "max_leaves",
+        "branching_policy": "target-weighted",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 4,
+        "unresolved_boxes": 4,
+        "prior_volume": "4",
+        "excluded_volume": "3",
+        "unresolved_volume": "1",
+        "hull": [
+          "3/2",
+          "5/2"
+        ],
+        "certificate_bytes": 8150,
+        "stop_counts": {
+          "max_leaves": 4
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 0.40546670800540596,
+        "peak_rss_bytes": 80232448,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 0.4077752089360729,
+      "gap_U_minus_L": "1/2",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.485897499951534
+    },
+    {
+      "case": "linear",
+      "mode": "search",
+      "policy": "sensitivity-guided",
+      "lower": "1/2",
+      "upper": "1",
+      "certificate_bytes": 8150,
+      "peak_rss_bytes": 80445440,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.0004445830127224326,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "00c9450b3be6707b6409116567fa885213bc6d836f95b4be488d87436527e024",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.3266427929047495,
+          "box_verification": 0.06947437522467226,
+          "split_selection": 0.01591504190582782,
+          "final_replay": 0.007839499972760677
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "segment 3: uniform tube did not close": 5,
+          "uniform measurement bounds do not exclude box": 19,
+          "segment 7: uniform tube did not close": 2,
+          "segment 1: uniform tube did not close": 4,
+          "segment 6: uniform tube did not close": 4
+        },
+        "history": [
+          {
+            "elapsed_seconds": 6.4999330788850784e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.26411033293697983,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.2720408329041675,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.2894864169647917,
+            "processed_boxes": 4,
+            "outside_boxes": 1,
+            "lower": null,
+            "hull": [
+              "1",
+              "4"
+            ],
+            "upper": "3",
+            "excluded_volume": "1"
+          },
+          {
+            "elapsed_seconds": 0.3275470829103142,
+            "processed_boxes": 8,
+            "outside_boxes": 3,
+            "lower": null,
+            "hull": [
+              "3/2",
+              "3"
+            ],
+            "upper": "3/2",
+            "excluded_volume": "5/2"
+          },
+          {
+            "elapsed_seconds": 0.4210359579883516,
+            "processed_boxes": 15,
+            "outside_boxes": 4,
+            "lower": null,
+            "hull": [
+              "3/2",
+              "5/2"
+            ],
+            "upper": "1",
+            "excluded_volume": "3"
+          }
+        ],
+        "lower": null,
+        "upper": "1",
+        "termination_reason": "max_leaves",
+        "branching_policy": "sensitivity-guided",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 4,
+        "unresolved_boxes": 4,
+        "prior_volume": "4",
+        "excluded_volume": "3",
+        "unresolved_volume": "1",
+        "hull": [
+          "3/2",
+          "5/2"
+        ],
+        "certificate_bytes": 8150,
+        "stop_counts": {
+          "max_leaves": 4
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 0.42113799997605383,
+        "peak_rss_bytes": 80445440,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 0.45155262493062764,
+      "gap_U_minus_L": "1/2",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.5349800830008462
+    },
+    {
+      "case": "decay",
+      "mode": "search",
+      "policy": "widest",
+      "lower": "1/5",
+      "upper": "1/2",
+      "certificate_bytes": 13976,
+      "peak_rss_bytes": 80445440,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.0040394579991698265,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "a90a035f83c45e43bec3843898648cbe04406a6345a4eb25439e38a9ec2f1015",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.33050408284179866,
+          "box_verification": 0.1613926695426926,
+          "split_selection": 6.458710413426161e-05,
+          "final_replay": 0.027449707966297865
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "uniform measurement bounds do not exclude box": 25,
+          "segment 1: uniform tube did not close": 2,
+          "segment 3: uniform tube did not close": 2,
+          "segment 6: uniform tube did not close": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 5.708076059818268e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.285641000024043,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.30251920805312693,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.32988199999090284,
+            "processed_boxes": 4,
+            "outside_boxes": 1,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "2"
+          },
+          {
+            "elapsed_seconds": 0.38442562508862466,
+            "processed_boxes": 8,
+            "outside_boxes": 3,
+            "lower": null,
+            "hull": [
+              "1/4",
+              "1"
+            ],
+            "upper": "3/4",
+            "excluded_volume": "13/4"
+          },
+          {
+            "elapsed_seconds": 0.5209100000793114,
+            "processed_boxes": 15,
+            "outside_boxes": 5,
+            "lower": null,
+            "hull": [
+              "1/2",
+              "1"
+            ],
+            "upper": "1/2",
+            "excluded_volume": "7/2"
+          }
+        ],
+        "lower": null,
+        "upper": "1/2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "widest",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 5,
+        "unresolved_boxes": 3,
+        "prior_volume": "4",
+        "excluded_volume": "7/2",
+        "unresolved_volume": "1/2",
+        "hull": [
+          "1/2",
+          "1"
+        ],
+        "certificate_bytes": 13976,
+        "stop_counts": {
+          "max_leaves": 3
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 0.5210674580885097,
+        "peak_rss_bytes": 80445440,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 0.5237095840275288,
+      "gap_U_minus_L": "3/10",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.6174498330801725
+    },
+    {
+      "case": "decay",
+      "mode": "search",
+      "policy": "normalized-width",
+      "lower": "1/5",
+      "upper": "1/2",
+      "certificate_bytes": 13976,
+      "peak_rss_bytes": 80920576,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.004790375009179115,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "a90a035f83c45e43bec3843898648cbe04406a6345a4eb25439e38a9ec2f1015",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.3841431230539456,
+          "box_verification": 0.17082599189598113,
+          "split_selection": 9.054294787347317e-05,
+          "final_replay": 0.02598295803181827
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "uniform measurement bounds do not exclude box": 25,
+          "segment 1: uniform tube did not close": 2,
+          "segment 3: uniform tube did not close": 2,
+          "segment 6: uniform tube did not close": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 7.583992555737495e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3323138339910656,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3502537499880418,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.37982016697060317,
+            "processed_boxes": 4,
+            "outside_boxes": 1,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "2"
+          },
+          {
+            "elapsed_seconds": 0.44179824995808303,
+            "processed_boxes": 8,
+            "outside_boxes": 3,
+            "lower": null,
+            "hull": [
+              "1/4",
+              "1"
+            ],
+            "upper": "3/4",
+            "excluded_volume": "13/4"
+          },
+          {
+            "elapsed_seconds": 0.5824262499809265,
+            "processed_boxes": 15,
+            "outside_boxes": 5,
+            "lower": null,
+            "hull": [
+              "1/2",
+              "1"
+            ],
+            "upper": "1/2",
+            "excluded_volume": "7/2"
+          }
+        ],
+        "lower": null,
+        "upper": "1/2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "normalized-width",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 5,
+        "unresolved_boxes": 3,
+        "prior_volume": "4",
+        "excluded_volume": "7/2",
+        "unresolved_volume": "1/2",
+        "hull": [
+          "1/2",
+          "1"
+        ],
+        "certificate_bytes": 13976,
+        "stop_counts": {
+          "max_leaves": 3
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 0.5825556250056252,
+        "peak_rss_bytes": 80920576,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 0.5852189160650596,
+      "gap_U_minus_L": "3/10",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.6746047079795972
+    },
+    {
+      "case": "decay",
+      "mode": "search",
+      "policy": "target-weighted",
+      "lower": "1/5",
+      "upper": "1/2",
+      "certificate_bytes": 13976,
+      "peak_rss_bytes": 80887808,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.00468500005081296,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "a90a035f83c45e43bec3843898648cbe04406a6345a4eb25439e38a9ec2f1015",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.3674215405480936,
+          "box_verification": 0.19261554162949324,
+          "split_selection": 0.00012691819574683905,
+          "final_replay": 0.02842450002208352
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "uniform measurement bounds do not exclude box": 25,
+          "segment 1: uniform tube did not close": 2,
+          "segment 3: uniform tube did not close": 2,
+          "segment 6: uniform tube did not close": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 6.291083991527557e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3154252500971779,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3375749160768464,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3726817501010373,
+            "processed_boxes": 4,
+            "outside_boxes": 1,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "2"
+          },
+          {
+            "elapsed_seconds": 0.434825916076079,
+            "processed_boxes": 8,
+            "outside_boxes": 3,
+            "lower": null,
+            "hull": [
+              "1/4",
+              "1"
+            ],
+            "upper": "3/4",
+            "excluded_volume": "13/4"
+          },
+          {
+            "elapsed_seconds": 0.590174000011757,
+            "processed_boxes": 15,
+            "outside_boxes": 5,
+            "lower": null,
+            "hull": [
+              "1/2",
+              "1"
+            ],
+            "upper": "1/2",
+            "excluded_volume": "7/2"
+          }
+        ],
+        "lower": null,
+        "upper": "1/2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "target-weighted",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 5,
+        "unresolved_boxes": 3,
+        "prior_volume": "4",
+        "excluded_volume": "7/2",
+        "unresolved_volume": "1/2",
+        "hull": [
+          "1/2",
+          "1"
+        ],
+        "certificate_bytes": 13976,
+        "stop_counts": {
+          "max_leaves": 3
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 0.5903184580383822,
+        "peak_rss_bytes": 80887808,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 0.5934673749143258,
+      "gap_U_minus_L": "3/10",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.6857012920081615
+    },
+    {
+      "case": "decay",
+      "mode": "search",
+      "policy": "sensitivity-guided",
+      "lower": "1/5",
+      "upper": "1/2",
+      "certificate_bytes": 13976,
+      "peak_rss_bytes": 80543744,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.003825708059594035,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "a90a035f83c45e43bec3843898648cbe04406a6345a4eb25439e38a9ec2f1015",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.34171575016807765,
+          "box_verification": 0.2061977512203157,
+          "split_selection": 0.017827206873334944,
+          "final_replay": 0.030193957965821028
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "uniform measurement bounds do not exclude box": 25,
+          "segment 1: uniform tube did not close": 2,
+          "segment 3: uniform tube did not close": 2,
+          "segment 6: uniform tube did not close": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 8.707982487976551e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.2817863749805838,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.30213391699362546,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "4"
+            ],
+            "upper": "4",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3319865419762209,
+            "processed_boxes": 4,
+            "outside_boxes": 1,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "2"
+          },
+          {
+            "elapsed_seconds": 0.40082058298867196,
+            "processed_boxes": 8,
+            "outside_boxes": 3,
+            "lower": null,
+            "hull": [
+              "1/4",
+              "1"
+            ],
+            "upper": "3/4",
+            "excluded_volume": "13/4"
+          },
+          {
+            "elapsed_seconds": 0.5977603329811245,
+            "processed_boxes": 15,
+            "outside_boxes": 5,
+            "lower": null,
+            "hull": [
+              "1/2",
+              "1"
+            ],
+            "upper": "1/2",
+            "excluded_volume": "7/2"
+          }
+        ],
+        "lower": null,
+        "upper": "1/2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "sensitivity-guided",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 5,
+        "unresolved_boxes": 3,
+        "prior_volume": "4",
+        "excluded_volume": "7/2",
+        "unresolved_volume": "1/2",
+        "hull": [
+          "1/2",
+          "1"
+        ],
+        "certificate_bytes": 13976,
+        "stop_counts": {
+          "max_leaves": 3
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 0.5979675829876214,
+        "peak_rss_bytes": 80543744,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 0.6379162089433521,
+      "gap_U_minus_L": "3/10",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.7356436250265688
+    },
+    {
+      "case": "mm",
+      "mode": "search",
+      "policy": "widest",
+      "lower": "1/50",
+      "upper": "2",
+      "certificate_bytes": 963,
+      "peak_rss_bytes": 80805888,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.02111445798072964,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "0f07e3d59f1a3c860ac34d73185487da36350233e737389dd90453a072b9257a",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.44607842015102506,
+          "box_verification": 0.6824882047949359,
+          "split_selection": 0.0001067090779542923,
+          "final_replay": 0.0005143749294802547
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 57,
+          "segment 1: uniform tube did not close": 2,
+          "segment 3: uniform tube did not close": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 5.790963768959045e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3694390000309795,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.4144707910018042,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.5207242909818888,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.130840125028044,
+            "processed_boxes": 15,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          }
+        ],
+        "lower": null,
+        "upper": "2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "widest",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 0,
+        "unresolved_boxes": 8,
+        "prior_volume": "2",
+        "excluded_volume": "0",
+        "unresolved_volume": "2",
+        "hull": [
+          "0",
+          "2"
+        ],
+        "certificate_bytes": 963,
+        "stop_counts": {
+          "max_leaves": 8
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.1308958330191672,
+        "peak_rss_bytes": 80805888,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.1336970829870552,
+      "gap_U_minus_L": "99/50",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.259955249959603
+    },
+    {
+      "case": "mm",
+      "mode": "search",
+      "policy": "normalized-width",
+      "lower": "1/50",
+      "upper": "2",
+      "certificate_bytes": 963,
+      "peak_rss_bytes": 80691200,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.021089166053570807,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "0f07e3d59f1a3c860ac34d73185487da36350233e737389dd90453a072b9257a",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.4194355858489871,
+          "box_verification": 0.7039925383869559,
+          "split_selection": 0.00018666789401322603,
+          "final_replay": 0.00044591701589524746
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 57,
+          "segment 1: uniform tube did not close": 2,
+          "segment 3: uniform tube did not close": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 7.1249669417738914e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3420409159734845,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.39052170794457197,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.5016871249536052,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.1255730409175158,
+            "processed_boxes": 15,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          }
+        ],
+        "lower": null,
+        "upper": "2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "normalized-width",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 0,
+        "unresolved_boxes": 8,
+        "prior_volume": "2",
+        "excluded_volume": "0",
+        "unresolved_volume": "2",
+        "hull": [
+          "0",
+          "2"
+        ],
+        "certificate_bytes": 963,
+        "stop_counts": {
+          "max_leaves": 8
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.1256375829689205,
+        "peak_rss_bytes": 80691200,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.1290745000587776,
+      "gap_U_minus_L": "99/50",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.2450124999741092
+    },
+    {
+      "case": "mm",
+      "mode": "search",
+      "policy": "target-weighted",
+      "lower": "1/50",
+      "upper": "2",
+      "certificate_bytes": 963,
+      "peak_rss_bytes": 80789504,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.019848500029183924,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "0f07e3d59f1a3c860ac34d73185487da36350233e737389dd90453a072b9257a",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.40682299993932247,
+          "box_verification": 0.7048286709468812,
+          "split_selection": 0.00016679288819432259,
+          "final_replay": 0.0004605000140145421
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 57,
+          "segment 1: uniform tube did not close": 2,
+          "segment 3: uniform tube did not close": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 7.6669966802001e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.31983158295042813,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.36795816698577255,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.4830715829739347,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.113569458015263,
+            "processed_boxes": 15,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          }
+        ],
+        "lower": null,
+        "upper": "2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "target-weighted",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 0,
+        "unresolved_boxes": 8,
+        "prior_volume": "2",
+        "excluded_volume": "0",
+        "unresolved_volume": "2",
+        "hull": [
+          "0",
+          "2"
+        ],
+        "certificate_bytes": 963,
+        "stop_counts": {
+          "max_leaves": 8
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.1136249999981374,
+        "peak_rss_bytes": 80789504,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.1167618340114132,
+      "gap_U_minus_L": "99/50",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.2304280831012875
+    },
+    {
+      "case": "mm",
+      "mode": "search",
+      "policy": "sensitivity-guided",
+      "lower": "1/50",
+      "upper": "2",
+      "certificate_bytes": 963,
+      "peak_rss_bytes": 79085568,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.02043612499255687,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "0f07e3d59f1a3c860ac34d73185487da36350233e737389dd90453a072b9257a",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.44729529309552163,
+          "box_verification": 0.7323142930399626,
+          "split_selection": 0.019837374915368855,
+          "final_replay": 0.0007292500231415033
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 57,
+          "segment 1: uniform tube did not close": 2,
+          "segment 3: uniform tube did not close": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 7.790978997945786e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.36738070799037814,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.4195775829721242,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.5363904159748927,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.2015855410136282,
+            "processed_boxes": 15,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          }
+        ],
+        "lower": null,
+        "upper": "2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "sensitivity-guided",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 0,
+        "unresolved_boxes": 8,
+        "prior_volume": "2",
+        "excluded_volume": "0",
+        "unresolved_volume": "2",
+        "hull": [
+          "0",
+          "2"
+        ],
+        "certificate_bytes": 963,
+        "stop_counts": {
+          "max_leaves": 8
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.2016790410270914,
+        "peak_rss_bytes": 79085568,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.2417147919768468,
+      "gap_U_minus_L": "99/50",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.3609550830442458
+    },
+    {
+      "case": "pk2",
+      "mode": "search",
+      "policy": "widest",
+      "lower": "1/10",
+      "upper": "1",
+      "certificate_bytes": 13554,
+      "peak_rss_bytes": 80297984,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.007776707992888987,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "b4587a93b405babce758ec47034ed73016548b517a1f0d995a720d71caf32231",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.3978347502416,
+          "box_verification": 0.6349384563509375,
+          "split_selection": 0.00013979000505059958,
+          "final_replay": 0.03961145901121199
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "segment 5: uniform tube did not close": 1,
+          "uniform measurement bounds do not exclude box": 23,
+          "segment 6: uniform tube did not close": 1,
+          "segment 7: uniform tube did not close": 1,
+          "segment 1: uniform tube did not close": 12
+        },
+        "history": [
+          {
+            "elapsed_seconds": 5.542067810893059e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.31250383402220905,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3626244590850547,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.46779333404265344,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.074315334088169,
+            "processed_boxes": 15,
+            "outside_boxes": 2,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "1/4"
+          }
+        ],
+        "lower": null,
+        "upper": "1",
+        "termination_reason": "max_leaves",
+        "branching_policy": "widest",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 2,
+        "unresolved_boxes": 6,
+        "prior_volume": "1",
+        "excluded_volume": "1/4",
+        "unresolved_volume": "3/4",
+        "hull": [
+          "0",
+          "1"
+        ],
+        "certificate_bytes": 13554,
+        "stop_counts": {
+          "max_leaves": 6
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.074438500101678,
+        "peak_rss_bytes": 80297984,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.077147166011855,
+      "gap_U_minus_L": "9/10",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.169945125002414
+    },
+    {
+      "case": "pk2",
+      "mode": "search",
+      "policy": "normalized-width",
+      "lower": "1/10",
+      "upper": "1",
+      "certificate_bytes": 13554,
+      "peak_rss_bytes": 78938112,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.006932082935236394,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "b4587a93b405babce758ec47034ed73016548b517a1f0d995a720d71caf32231",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.482258167816326,
+          "box_verification": 0.7989427874563262,
+          "split_selection": 0.00020541914273053408,
+          "final_replay": 0.043939166935160756
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "segment 5: uniform tube did not close": 1,
+          "uniform measurement bounds do not exclude box": 23,
+          "segment 6: uniform tube did not close": 1,
+          "segment 7: uniform tube did not close": 1,
+          "segment 1: uniform tube did not close": 12
+        },
+        "history": [
+          {
+            "elapsed_seconds": 5.332985892891884e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3809807499637827,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.5016233749920502,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.6313843330135569,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.3294242499396205,
+            "processed_boxes": 15,
+            "outside_boxes": 2,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "1/4"
+          }
+        ],
+        "lower": null,
+        "upper": "1",
+        "termination_reason": "max_leaves",
+        "branching_policy": "normalized-width",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 2,
+        "unresolved_boxes": 6,
+        "prior_volume": "1",
+        "excluded_volume": "1/4",
+        "unresolved_volume": "3/4",
+        "hull": [
+          "0",
+          "1"
+        ],
+        "certificate_bytes": 13554,
+        "stop_counts": {
+          "max_leaves": 6
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.3296963749453425,
+        "peak_rss_bytes": 78938112,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.3331864579813555,
+      "gap_U_minus_L": "9/10",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.4500540420413017
+    },
+    {
+      "case": "pk2",
+      "mode": "search",
+      "policy": "target-weighted",
+      "lower": "1/10",
+      "upper": "1",
+      "certificate_bytes": 13623,
+      "peak_rss_bytes": 80412672,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.008449041983112693,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "b4587a93b405babce758ec47034ed73016548b517a1f0d995a720d71caf32231",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.45570545899681747,
+          "box_verification": 0.6967187895206735,
+          "split_selection": 0.0002167068887501955,
+          "final_replay": 0.04885754198767245
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "segment 5: uniform tube did not close": 1,
+          "uniform measurement bounds do not exclude box": 20,
+          "segment 6: uniform tube did not close": 1,
+          "segment 7: uniform tube did not close": 4,
+          "segment 1: uniform tube did not close": 12
+        },
+        "history": [
+          {
+            "elapsed_seconds": 6.333924829959869e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.358689249958843,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.4162094169296324,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.5293905839789659,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.203501999960281,
+            "processed_boxes": 15,
+            "outside_boxes": 2,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "1/4"
+          }
+        ],
+        "lower": null,
+        "upper": "1",
+        "termination_reason": "max_leaves",
+        "branching_policy": "target-weighted",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 2,
+        "unresolved_boxes": 6,
+        "prior_volume": "1",
+        "excluded_volume": "1/4",
+        "unresolved_volume": "3/4",
+        "hull": [
+          "0",
+          "1"
+        ],
+        "certificate_bytes": 13623,
+        "stop_counts": {
+          "max_leaves": 6
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.203624791931361,
+        "peak_rss_bytes": 80412672,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.2077909160871059,
+      "gap_U_minus_L": "9/10",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.30876966600772
+    },
+    {
+      "case": "pk2",
+      "mode": "search",
+      "policy": "sensitivity-guided",
+      "lower": "1/10",
+      "upper": "1",
+      "certificate_bytes": 13623,
+      "peak_rss_bytes": 80936960,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.008820333052426577,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "b4587a93b405babce758ec47034ed73016548b517a1f0d995a720d71caf32231",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.4183602922130376,
+          "box_verification": 0.6936512092361227,
+          "split_selection": 0.11815175006631762,
+          "final_replay": 0.04289341694675386
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 18,
+          "segment 5: uniform tube did not close": 1,
+          "uniform measurement bounds do not exclude box": 23,
+          "segment 6: uniform tube did not close": 1,
+          "segment 7: uniform tube did not close": 1,
+          "segment 1: uniform tube did not close": 12
+        },
+        "history": [
+          {
+            "elapsed_seconds": 1.3165990822017193e-05,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3393658329732716,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.42408016603440046,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.5567163330269977,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.2754864579765126,
+            "processed_boxes": 15,
+            "outside_boxes": 2,
+            "lower": null,
+            "hull": [
+              "0",
+              "1"
+            ],
+            "upper": "1",
+            "excluded_volume": "1/4"
+          }
+        ],
+        "lower": null,
+        "upper": "1",
+        "termination_reason": "max_leaves",
+        "branching_policy": "sensitivity-guided",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 2,
+        "unresolved_boxes": 6,
+        "prior_volume": "1",
+        "excluded_volume": "1/4",
+        "unresolved_volume": "3/4",
+        "hull": [
+          "0",
+          "1"
+        ],
+        "certificate_bytes": 13623,
+        "stop_counts": {
+          "max_leaves": 6
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.275625583017245,
+        "peak_rss_bytes": 80936960,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.315302166971378,
+      "gap_U_minus_L": "9/10",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.4135011249454692
+    },
+    {
+      "case": "sir",
+      "mode": "search",
+      "policy": "widest",
+      "lower": "11/50",
+      "upper": "2",
+      "certificate_bytes": 1179,
+      "peak_rss_bytes": 80478208,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.019873250043019652,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "7289e336f8bf5c0ece5c1a2580a534c4ed9ea35fdf72ce5744905a2bc65e3498",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.39882750308606774,
+          "box_verification": 0.5435267089633271,
+          "split_selection": 0.00011970940977334976,
+          "final_replay": 0.00037895794957876205
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 47,
+          "segment 2: uniform tube did not close": 2,
+          "segment 6: uniform tube did not close": 1,
+          "segment 3: uniform tube did not close": 3,
+          "segment 1: uniform tube did not close": 3,
+          "segment 7: uniform tube did not close": 1,
+          "segment 4: uniform tube did not close": 2,
+          "uniform measurement bounds do not exclude box": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 6.958958692848682e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.2914129999699071,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3104508339893073,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.40823229192756116,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.9440059589687735,
+            "processed_boxes": 15,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          }
+        ],
+        "lower": null,
+        "upper": "2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "widest",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 0,
+        "unresolved_boxes": 8,
+        "prior_volume": "2",
+        "excluded_volume": "0",
+        "unresolved_volume": "2",
+        "hull": [
+          "0",
+          "2"
+        ],
+        "certificate_bytes": 1179,
+        "stop_counts": {
+          "max_leaves": 8
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 0.9440688749309629,
+        "peak_rss_bytes": 80478208,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 0.9467407080810517,
+      "gap_U_minus_L": "89/50",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.0404241249198094
+    },
+    {
+      "case": "sir",
+      "mode": "search",
+      "policy": "normalized-width",
+      "lower": "11/50",
+      "upper": "2",
+      "certificate_bytes": 1179,
+      "peak_rss_bytes": 80576512,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.02165120793506503,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "7289e336f8bf5c0ece5c1a2580a534c4ed9ea35fdf72ce5744905a2bc65e3498",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.42962774995248765,
+          "box_verification": 0.6216859959531575,
+          "split_selection": 0.0003497479483485222,
+          "final_replay": 0.0003976250300183892
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 49,
+          "segment 2: uniform tube did not close": 2,
+          "segment 3: uniform tube did not close": 3,
+          "segment 7: uniform tube did not close": 1,
+          "segment 4: uniform tube did not close": 2,
+          "uniform measurement bounds do not exclude box": 1,
+          "segment 1: uniform tube did not close": 2
+        },
+        "history": [
+          {
+            "elapsed_seconds": 6.042071618139744e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.30410383408889174,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.33043366705533117,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.47090908407699317,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.0534557920182124,
+            "processed_boxes": 15,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          }
+        ],
+        "lower": null,
+        "upper": "2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "normalized-width",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 0,
+        "unresolved_boxes": 8,
+        "prior_volume": "2",
+        "excluded_volume": "0",
+        "unresolved_volume": "2",
+        "hull": [
+          "0",
+          "2"
+        ],
+        "certificate_bytes": 1179,
+        "stop_counts": {
+          "max_leaves": 8
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.0535163340391591,
+        "peak_rss_bytes": 80576512,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.0575457089580595,
+      "gap_U_minus_L": "89/50",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.1592670420650393
+    },
+    {
+      "case": "sir",
+      "mode": "search",
+      "policy": "target-weighted",
+      "lower": "11/50",
+      "upper": "2",
+      "certificate_bytes": 1179,
+      "peak_rss_bytes": 80576512,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.02173591696191579,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "7289e336f8bf5c0ece5c1a2580a534c4ed9ea35fdf72ce5744905a2bc65e3498",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.45176475204061717,
+          "box_verification": 0.5818642533849925,
+          "split_selection": 0.00020521099213510752,
+          "final_replay": 0.00038541690446436405
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 47,
+          "segment 2: uniform tube did not close": 2,
+          "segment 6: uniform tube did not close": 1,
+          "segment 3: uniform tube did not close": 3,
+          "segment 1: uniform tube did not close": 3,
+          "segment 7: uniform tube did not close": 1,
+          "segment 4: uniform tube did not close": 2,
+          "uniform measurement bounds do not exclude box": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 6.792019121348858e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.3373490839730948,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.363861083984375,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.481860916945152,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.0355541249737144,
+            "processed_boxes": 15,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          }
+        ],
+        "lower": null,
+        "upper": "2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "target-weighted",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 0,
+        "unresolved_boxes": 8,
+        "prior_volume": "2",
+        "excluded_volume": "0",
+        "unresolved_volume": "2",
+        "hull": [
+          "0",
+          "2"
+        ],
+        "certificate_bytes": 1179,
+        "stop_counts": {
+          "max_leaves": 8
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.035607749945484,
+        "peak_rss_bytes": 80576512,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.0386126670055091,
+      "gap_U_minus_L": "89/50",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.1548709169728681
+    },
+    {
+      "case": "sir",
+      "mode": "search",
+      "policy": "sensitivity-guided",
+      "lower": "11/50",
+      "upper": "2",
+      "certificate_bytes": 1179,
+      "peak_rss_bytes": 80412672,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.020951874903403223,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "7289e336f8bf5c0ece5c1a2580a534c4ed9ea35fdf72ce5744905a2bc65e3498",
+      "reasons": [
+        "full prior covered; ODE diameter upper bound verified"
+      ],
+      "telemetry": {
+        "schema_version": 1,
+        "workflow": "sivia_ode",
+        "proof_input": false,
+        "times_seconds": {
+          "candidate_generation": 0.42830008384771645,
+          "box_verification": 0.5520664213690907,
+          "split_selection": 0.14124371006619185,
+          "final_replay": 0.0004343329928815365
+        },
+        "rejections": {
+          "segment 0: uniform tube did not close": 50,
+          "segment 2: uniform tube did not close": 2,
+          "segment 3: uniform tube did not close": 3,
+          "segment 7: uniform tube did not close": 1,
+          "segment 4: uniform tube did not close": 2,
+          "uniform measurement bounds do not exclude box": 1,
+          "segment 1: uniform tube did not close": 1
+        },
+        "history": [
+          {
+            "elapsed_seconds": 8.66700429469347e-06,
+            "processed_boxes": 0,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.32652487501036376,
+            "processed_boxes": 1,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.35671729198656976,
+            "processed_boxes": 2,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 0.4613449169555679,
+            "processed_boxes": 4,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          },
+          {
+            "elapsed_seconds": 1.123519083019346,
+            "processed_boxes": 15,
+            "outside_boxes": 0,
+            "lower": null,
+            "hull": [
+              "0",
+              "2"
+            ],
+            "upper": "2",
+            "excluded_volume": "0"
+          }
+        ],
+        "lower": null,
+        "upper": "2",
+        "termination_reason": "max_leaves",
+        "branching_policy": "sensitivity-guided",
+        "processed_boxes": 15,
+        "leaf_boxes": 8,
+        "outside_boxes": 0,
+        "unresolved_boxes": 8,
+        "prior_volume": "2",
+        "excluded_volume": "0",
+        "unresolved_volume": "2",
+        "hull": [
+          "0",
+          "2"
+        ],
+        "certificate_bytes": 1179,
+        "stop_counts": {
+          "max_leaves": 8
+        },
+        "replay_verdict": "VALID",
+        "wall_seconds": 1.1235805000178516,
+        "peak_rss_bytes": 80412672,
+        "rss_scope": "process_lifetime_high_water"
+      },
+      "generation_and_replay_seconds": 1.16181629197672,
+      "gap_U_minus_L": "89/50",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 1.2645511250011623
+    },
+    {
+      "case": "pde",
+      "mode": "search",
+      "policy": "widest",
+      "lower": "4",
+      "upper": "4",
+      "certificate_bytes": 1267,
+      "peak_rss_bytes": 35700736,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.0006498749135062099,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "d0dbb79ea6515b1c5100144f83de3ddea2d0680305fdfb7b8ac4ed6d03ed72f5",
+      "reasons": [
+        "certified 4 <= D_Q(y) <= 4 for theta_0"
+      ],
+      "generation_and_replay_seconds": 0.0748757499968633,
+      "gap_U_minus_L": "0",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.1366542080650106
+    },
+    {
+      "case": "pde",
+      "mode": "search",
+      "policy": "normalized-width",
+      "lower": "4",
+      "upper": "4",
+      "certificate_bytes": 1277,
+      "peak_rss_bytes": 35733504,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.0006455839611589909,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "d0dbb79ea6515b1c5100144f83de3ddea2d0680305fdfb7b8ac4ed6d03ed72f5",
+      "reasons": [
+        "certified 4 <= D_Q(y) <= 4 for theta_0"
+      ],
+      "generation_and_replay_seconds": 0.07381558394990861,
+      "gap_U_minus_L": "0",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.13687545794527978
+    },
+    {
+      "case": "pde",
+      "mode": "search",
+      "policy": "target-weighted",
+      "lower": "4",
+      "upper": "4",
+      "certificate_bytes": 1276,
+      "peak_rss_bytes": 35717120,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.000898500089533627,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "d0dbb79ea6515b1c5100144f83de3ddea2d0680305fdfb7b8ac4ed6d03ed72f5",
+      "reasons": [
+        "certified 4 <= D_Q(y) <= 4 for theta_0"
+      ],
+      "generation_and_replay_seconds": 0.07659712503664196,
+      "gap_U_minus_L": "0",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.14487287495285273
+    },
+    {
+      "case": "pde",
+      "mode": "search",
+      "policy": "sensitivity-guided",
+      "lower": "4",
+      "upper": "4",
+      "certificate_bytes": 1279,
+      "peak_rss_bytes": 35635200,
+      "status": "VALID",
+      "expected_replay": "VALID",
+      "baseline_replay_seconds": 0.0008159999269992113,
+      "baseline_replay_verdict": "VALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "d0dbb79ea6515b1c5100144f83de3ddea2d0680305fdfb7b8ac4ed6d03ed72f5",
+      "reasons": [
+        "certified 4 <= D_Q(y) <= 4 for theta_0"
+      ],
+      "generation_and_replay_seconds": 0.0727897499455139,
+      "gap_U_minus_L": "0",
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.14217616606038064
+    },
+    {
+      "case": "invalid",
+      "mode": "search",
+      "policy": "widest",
+      "lower": null,
+      "upper": null,
+      "certificate_bytes": 857,
+      "peak_rss_bytes": 25034752,
+      "status": "INVALID",
+      "expected_replay": "INVALID",
+      "baseline_replay_seconds": 0.001047166995704174,
+      "baseline_replay_verdict": "INVALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "f62456d7adf81bc44a00c9b61b87a378f96562b06d2ffc0967b4f16e4a7ca979",
+      "reasons": [
+        "claimed gap 5 exceeds the exact gap 4"
+      ],
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.05672750005032867
+    },
+    {
+      "case": "invalid",
+      "mode": "search",
+      "policy": "normalized-width",
+      "lower": null,
+      "upper": null,
+      "certificate_bytes": 857,
+      "peak_rss_bytes": 25051136,
+      "status": "INVALID",
+      "expected_replay": "INVALID",
+      "baseline_replay_seconds": 0.0006474999245256186,
+      "baseline_replay_verdict": "INVALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "f62456d7adf81bc44a00c9b61b87a378f96562b06d2ffc0967b4f16e4a7ca979",
+      "reasons": [
+        "claimed gap 5 exceeds the exact gap 4"
+      ],
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.05524770892225206
+    },
+    {
+      "case": "invalid",
+      "mode": "search",
+      "policy": "target-weighted",
+      "lower": null,
+      "upper": null,
+      "certificate_bytes": 857,
+      "peak_rss_bytes": 25100288,
+      "status": "INVALID",
+      "expected_replay": "INVALID",
+      "baseline_replay_seconds": 0.0006421249127015471,
+      "baseline_replay_verdict": "INVALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "f62456d7adf81bc44a00c9b61b87a378f96562b06d2ffc0967b4f16e4a7ca979",
+      "reasons": [
+        "claimed gap 5 exceeds the exact gap 4"
+      ],
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.05861670896410942
+    },
+    {
+      "case": "invalid",
+      "mode": "search",
+      "policy": "sensitivity-guided",
+      "lower": null,
+      "upper": null,
+      "certificate_bytes": 857,
+      "peak_rss_bytes": 25149440,
+      "status": "INVALID",
+      "expected_replay": "INVALID",
+      "baseline_replay_seconds": 0.0007124579278752208,
+      "baseline_replay_verdict": "INVALID",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "f62456d7adf81bc44a00c9b61b87a378f96562b06d2ffc0967b4f16e4a7ca979",
+      "reasons": [
+        "claimed gap 5 exceeds the exact gap 4"
+      ],
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.05324387503787875
+    },
+    {
+      "case": "inconclusive",
+      "mode": "search",
+      "policy": "widest",
+      "lower": null,
+      "upper": null,
+      "certificate_bytes": 797,
+      "peak_rss_bytes": 24985600,
+      "status": "INCONCLUSIVE",
+      "expected_replay": "INCONCLUSIVE",
+      "baseline_replay_seconds": 0.000431167078204453,
+      "baseline_replay_verdict": "INCONCLUSIVE",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "476a572f613dd169477c94ddb79dbc94706d9509eebf104941a139b522b5d372",
+      "reasons": [
+        "residual bound too large to decide every sensor; refine p or raise depth"
+      ],
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.05261000001337379
+    },
+    {
+      "case": "inconclusive",
+      "mode": "search",
+      "policy": "normalized-width",
+      "lower": null,
+      "upper": null,
+      "certificate_bytes": 797,
+      "peak_rss_bytes": 25149440,
+      "status": "INCONCLUSIVE",
+      "expected_replay": "INCONCLUSIVE",
+      "baseline_replay_seconds": 0.00044466694816946983,
+      "baseline_replay_verdict": "INCONCLUSIVE",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "476a572f613dd169477c94ddb79dbc94706d9509eebf104941a139b522b5d372",
+      "reasons": [
+        "residual bound too large to decide every sensor; refine p or raise depth"
+      ],
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.058181790984235704
+    },
+    {
+      "case": "inconclusive",
+      "mode": "search",
+      "policy": "target-weighted",
+      "lower": null,
+      "upper": null,
+      "certificate_bytes": 797,
+      "peak_rss_bytes": 24969216,
+      "status": "INCONCLUSIVE",
+      "expected_replay": "INCONCLUSIVE",
+      "baseline_replay_seconds": 0.0004652909701690078,
+      "baseline_replay_verdict": "INCONCLUSIVE",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "476a572f613dd169477c94ddb79dbc94706d9509eebf104941a139b522b5d372",
+      "reasons": [
+        "residual bound too large to decide every sensor; refine p or raise depth"
+      ],
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.058235457981936634
+    },
+    {
+      "case": "inconclusive",
+      "mode": "search",
+      "policy": "sensitivity-guided",
+      "lower": null,
+      "upper": null,
+      "certificate_bytes": 797,
+      "peak_rss_bytes": 24985600,
+      "status": "INCONCLUSIVE",
+      "expected_replay": "INCONCLUSIVE",
+      "baseline_replay_seconds": 0.0005335409659892321,
+      "baseline_replay_verdict": "INCONCLUSIVE",
+      "baseline_matches_expected": true,
+      "snapshot_sha256": "476a572f613dd169477c94ddb79dbc94706d9509eebf104941a139b522b5d372",
+      "reasons": [
+        "residual bound too large to decide every sensor; refine p or raise depth"
+      ],
+      "rss_scope": "worker_process_lifetime_high_water",
+      "worker_wall_seconds": 0.05901904194615781
+    }
+  ]
+}
