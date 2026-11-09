@@ -101,3 +101,9 @@ def test_shared_rule_strictness():
     assert decide_witness(ok, [F(2)], None).verdict is Verdict.INVALID     # outside prior
     assert decide_pair(ok, ([F(0)], None), ([F(1)], None), 2).verdict is Verdict.INVALID
     assert decide_pair(ok, ([F(0)], None), ([F(1)], None), 1).verdict is Verdict.VALID
+
+
+@pytest.mark.parametrize("target", [True, F(1, 2), 1.0, -1, 2, "0"])
+def test_shared_problem_target_must_be_an_int_index(target):
+    with pytest.raises(ValueError):
+        SharedProblem((Observation("a", F(0), F(1)),), ((F(0), F(1)), (F(0), F(1))), target)

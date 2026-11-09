@@ -121,6 +121,13 @@ def check_box(problem, center, half_width, p, depth=6) -> Report   # VALID: B �
 def check_certificate(cert: dict, depth=6) -> Report          # dispatch on cert["kind"]
 ```
 
+**Reason codes.** Every `Report` also carries `code: str`, a stable
+machine-readable reason serialized by `to_dict()`, for example `VALID_PROVED`,
+`INVALID_MALFORMED`, `INVALID_FALSE_CLAIM` or `INCONCLUSIVE_INSUFFICIENT_BOUND`
+(the full list is in [results.md](results.md)). Codes are reporting metadata
+only: they are derived from the verdict and never participate in a proof
+decision. The verdict semantics of §5 are unchanged.
+
 ## 5. Verdict semantics (binding)
 
 * **VALID** — every inequality of the claim was proved in exact arithmetic.

@@ -70,8 +70,9 @@ class SharedProblem:
         prior = tuple((parse_rational(a), parse_rational(b)) for a, b in self.prior)
         if any(lo > hi for lo, hi in prior):
             raise ValueError("prior intervals need lo <= hi")
-        if not 0 <= self.target < len(prior):
-            raise ValueError("target index out of range")
+        if (isinstance(self.target, bool) or not isinstance(self.target, int)
+                or not 0 <= self.target < len(prior)):
+            raise ValueError("target must be an int index into the prior")
         object.__setattr__(self, "prior", prior)
 
     def contains(self, theta: tuple[Fraction, ...]) -> bool:
