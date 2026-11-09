@@ -1,5 +1,7 @@
 {
   "gallery_fitzhugh_nagumo_pair.json": "VALID",
+  "gallery_mm_localization_pair.json": "VALID",
+  "gallery_mm_localization_upper.json": "VALID",
   "gallery_pk_incompatible.json": "INVALID",
   "gallery_pk_pair.json": "VALID",
   "gallery_sir_pair.json": "VALID",

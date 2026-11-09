@@ -1,6 +1,6 @@
 # Certified ODE upper bounds
 
-Twindex can now replay a global diameter upper bound for a polynomial ODE's
+Twindex can now replay a global diameter upper bound for a polynomial or elementary-lifted ODE's
 bounded-noise inverse problem. A `paving_ode` certificate partitions the **entire
 prior**, excludes boxes with uniform error proofs, and retains every unresolved
 box. Its target-coordinate outer hull encloses every data-compatible parameter.
@@ -31,6 +31,31 @@ Both pairs have exactly the same problem objects as their corresponding pavings.
 Nonemptiness follows from the pair; the outer hull by itself supplies no such
 claim. All-outside pavings instead prove an empty compatible set, with a null
 hull and a separately reported `empty: true`. The reported width is then zero.
+
+## Positive result: Michaelis–Menten enzyme kinetics
+
+For substrate depletion `S' = -Vmax*S/(1+S)`, fix `Km=1` and `S(0)=10`.
+The unknown `Vmax` has the full prior `[0,2]`. Four **synthetic** substrate
+measurements at `t=1/4,1/2,3/4,1` use noise `1/100`. They are rounded reference
+samples at `Vmax=1`, rather than experimental observations.
+
+```sh
+python studies/mm_localization.py
+twindex check examples/study/ode/mm_localization_pair.json \
+  examples/study/ode/mm_localization_upper.json
+```
+
+The pair at `Vmax=0.99` and `1.01` proves **L=1/50=0.02**. The full-prior
+paving proves **U=3/128=0.0234375**, with outer hull
+`[253/256,259/256] = [0.98828125,1.01171875]`. Thus the compatible diameter
+lies in `[0.02,0.0234375]`. The prior width was 2. Both certificates share an
+identical problem and replay without numpy or scipy. The browser gallery
+includes both proofs for fresh replay.
+
+This is a real-world model with synthetic data and known initial substrate
+and Michaelis constant. It establishes practical localization of `Vmax`
+conditional on those assumptions. It does not establish simultaneous recovery
+of unknown `Vmax` and `Km`, structural identifiability, or experimental accuracy.
 
 ## Generate and report
 
@@ -84,11 +109,31 @@ starting with the exact prior. Thus the union of unresolved leaves contains
 the entire compatible set once every outside leaf verifies. Their target hull
 width is U. The schema is in [DESIGN §6.4](DESIGN.md#64-polynomial-ode-exclusion-and-upper-bounds-box_ode-paving_ode).
 
+## Elementary lifting over a box
+
+The same uniform proof applies to the deterministic polynomial lift. Initial
+user-state polynomials are enclosed over the parameter box; auxiliary initial
+values are then enclosed in atom creation order with exact interval arithmetic.
+The initial error charges the farthest endpoint for **every** lifted state.
+A parameter-only reciprocal `1/D(theta)` receives a uniform interval and is
+included as an independent constant pseudo-parameter. Discarding its correlation
+with theta enlarges the domain, so it cannot strengthen an exclusion incorrectly.
+Pseudo-parameters are never differentiated as states or used as paving axes.
+
+For every fixed theta, these enclosures contain the initial lifted system and
+its derived constants. The weighted tube proof therefore applies to that theta,
+with uniform bounds for all theta in the box. The lifting invariants then give
+the original solution. A box whose denominator enclosure includes zero, including
+an exactly zero singleton, is retained as INCONCLUSIVE. Unsupported elementary
+initial ranges also remain INCONCLUSIVE. No singular box is discarded by a
+failure to initialize. Candidate-free unresolved pavings require no initialization.
+
 ## Current limits
 
-Only polynomial ODE models, axis-aligned trees, parameter-independent candidates,
-and outside/unresolved leaves are supported. Lifting, parameter-affine candidates,
-oriented boxes and tensor Bernstein refinements require further work. Paving
+Polynomial and supported elementary ODE models, axis-aligned trees,
+parameter-independent candidates, and outside/unresolved leaves are supported.
+Parameter-affine candidates, oriented boxes and tensor Bernstein refinements
+require further work. Paving
 cost can grow exponentially with parameter dimension. A coarse or failed search
 can leave U equal to the full prior width; that does not imply ambiguity or
 uniqueness. Lower bounds continue to require a separate certified pair.

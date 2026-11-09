@@ -348,3 +348,24 @@ def derived_values(lifted: Lifted, params: Mapping[str, Fraction]) -> dict[str, 
             raise ExpressionError("a parameter-only denominator vanishes at this theta")
         out[name] = env[name] = 1 / d
     return out
+
+
+def derived_enclosure_box(lifted: Lifted, params: Mapping[str, Interval]
+                          ) -> dict[str, Interval]:
+    """Enclose constant reciprocals uniformly; correlations may only widen bounds."""
+    env = dict(params)
+    out: dict[str, Interval] = {}
+    for name, arg in lifted.derived:
+        out[name] = env[name] = _iatom("inv", _ieval(arg, env))
+    return out
+
+
+def initial_enclosure_box(lifted: Lifted, u0: Mapping[str, Interval],
+                          params: Mapping[str, Interval]) -> dict[str, Interval]:
+    """Uniform auxiliary initial enclosures over a closed parameter box."""
+    env: dict[str, Interval] = {"t": (Fraction(0), Fraction(0)), **u0, **params}
+    env.update(derived_enclosure_box(lifted, params))
+    out: dict[str, Interval] = {}
+    for name, kind, arg in lifted.atoms:
+        out[name] = env[name] = _iatom(kind, _ieval(arg, env))
+    return out

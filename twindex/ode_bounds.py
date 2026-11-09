@@ -1,4 +1,4 @@
-"""Uniform polynomial ODE exclusion and paving replay (trusted, exact, stdlib only).
+"""Uniform polynomial and lifted ODE exclusion and paving replay (trusted, exact, stdlib only).
 
 Apply the weighted tube continuation theorem uniformly in theta. Expansion in
 normalized deviations bounds all parameter values, including their dependence
@@ -9,15 +9,25 @@ from fractions import Fraction
 from typing import Any
 
 from .checker import Report, Verdict
-from .mpoly import ExpressionError, MPoly, parse_expression
+from .elementary import (
+    UndecidedInitial,
+    UndefinedInitial,
+    _ieval,
+    derived_enclosure_box,
+    initial_enclosure_box,
+)
+from .mpoly import MPoly
 from .ode import (
+    LIMITS_ODE,
     CertificateODEError,
     ODECandidate,
+    ODEModel,
     ODEProblem,
     _fmt,
     _okeys,
     _olist,
     _orat,
+    _ostrs,
     _propagate,
     _segment,
     _tube_expand,
@@ -58,7 +68,7 @@ def check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate, depth:
     """Prove exclusion of every theta in box; failed sufficient tests are inconclusive."""
     try:
         return _check_box_ode(problem, box, candidate, depth)
-    except _ExpansionLimit as err:
+    except (_ExpansionLimit, UndecidedInitial, UndefinedInitial) as err:
         return Report(Verdict.INCONCLUSIVE, (str(err),))
 
 
@@ -77,23 +87,16 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
         return Report(Verdict.INVALID, (str(err),))
     m, c = problem.model, candidate
     n = len(m.states)
-    # Lifting has different initialization semantics; reject until separately reviewed.
-    if getattr(m, "lifted", None) is not None:
-        return Report(Verdict.INVALID, ("ODE boxes currently require polynomial models",))
     if any(len(ps) != n for ps in c.pieces) or c.breaks[-1] < problem.horizon:
         return Report(Verdict.INVALID, ("candidate state count or horizon is wrong",))
-    try:
-        # Serialization preserves original elementary strings after lifting lands.
-        # Accept only the polynomial grammar for this first upper-bound backend.
-        md = m.to_dict()
-        for rhs in md['rhs']:
-            parse_expression(rhs, ('t', *m.states, *m.params))
-        for initial in md['initial']:
-            parse_expression(initial, m.params)
-    except ExpressionError:
-        return Report(Verdict.INVALID, ("ODE boxes currently require polynomial models",))
     center = tuple((a + b) / 2 for a, b in box)
     half = tuple((b - a) / 2 for a, b in box)
+    param_env = dict(zip(m.params, box, strict=True))
+    if m.lifted is not None:
+        derived = derived_enclosure_box(m.lifted, param_env)
+        # Independent pseudo-parameters over-approximate all correlated constants.
+        center += tuple((a+b)/2 for a, b in derived.values())
+        half += tuple((b-a)/2 for a, b in derived.values())
     cp = tuple(Poly.const(v) for v in center)
     w = c.scales
     assert w is not None
@@ -101,10 +104,16 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
     initial_errors = []
     for i, initial in enumerate(m.initial):
         initial = MPoly(("t", *m.params), {(0, *e): v for e, v in initial.terms.items()})
-        ex = _expand(initial, Poly(), cp, half)
-        zero = (0,) * len(cp)
+        ex = _expand(initial, Poly(), cp[:len(m.params)], half[:len(m.params)])
+        zero = (0,) * len(m.params)
         ex[zero] = ex.get(zero, Poly()) - Poly.const(c.pieces[0][i](0))
         initial_errors.append(_absolute(ex, depth) / w[i])
+    if m.lifted is not None:
+        u0 = {s: _ieval(p, param_env) for s, p in
+              zip(m.user_states, m.initial, strict=True)}
+        aux = initial_enclosure_box(m.lifted, u0, param_env)
+        initial_errors = [max(abs(c.pieces[0][i](0)-a), abs(c.pieces[0][i](0)-b))/w[i]
+                          for i, (a, b) in enumerate([*u0.values(), *aux.values()])]
     e = _up(max(initial_errors))
     starts: list[Fraction] = []
     bounds: list[tuple[Fraction, Fraction]] = []
@@ -148,7 +157,7 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
         k = _segment(c.breaks, t)
         bound = _propagate(starts[k], *bounds[k], t-c.breaks[k])
         obs = m.observable(name)
-        val = obs.compose([Poly.const(v) for v in c(t)])(0)
+        val = obs.compose([Poly.const(v) for v in c(t)[:len(m.user_states)]])(0)
         weight = sum((abs(v)*w[ex.index(1)] for ex, v in obs.terms.items() if any(ex)),
                      Fraction(0))
         error = weight * bound
@@ -206,7 +215,18 @@ def _check_certificate(obj: Any, depth: int) -> Report:
     problem = None
     dummy = {"breaks": ["0", "1"], "pieces": [[["0"]] for _ in range(1)], "delta": "1"}
     if not raw:
-        dummy["pieces"] = [[["0"] for _ in pr["model"]["states"]]]
+        # Enforce the parser's model allocation limits before computing lifted
+        # arity for the synthetic witness. Full schema validation follows below.
+        md = pr["model"]
+        st = _ostrs(md["states"], "states", LIMITS_ODE["states"])
+        pa = _olist(md["params"], "params", LIMITS_ODE["params"], nonempty=False)
+        rhs = _ostrs(md["rhs"], "rhs", LIMITS_ODE["states"])
+        initial = _ostrs(md["initial"], "initial", LIMITS_ODE["states"])
+        obs = md["observables"]
+        if not isinstance(obs, dict) or not obs or len(obs) > 1000:
+            raise CertificateODEError("observables must be a nonempty object, at most 1000")
+        model = ODEModel(st, pa, rhs, initial, obs)
+        dummy["pieces"] = [[["0"] for _ in model.states]]
     for candidate in raw or [dummy]:
         _okeys(candidate, {"breaks", "pieces", "delta", "scales"},
                {"breaks", "pieces", "delta"}, "candidate")
@@ -218,13 +238,6 @@ def _check_certificate(obj: Any, depth: int) -> Report:
         _, problem, ws, _ = parse_certificate_ode(base)
         candidates.append(ws[0][1])
     assert problem is not None
-    try:
-        for rhs in problem.model.to_dict()['rhs']:
-            parse_expression(rhs, ('t', *problem.model.states, *problem.model.params))
-        for initial in problem.model.to_dict()['initial']:
-            parse_expression(initial, problem.model.params)
-    except ExpressionError:
-        raise CertificateODEError('ODE bounds currently require polynomial models') from None
     if not raw:
         candidates = []
     if kind == "box_ode":
