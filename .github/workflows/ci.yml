@@ -24,11 +24,11 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
       - name: Type-check the trusted core
-        run: mypy --strict twindex/rational.py twindex/poly.py twindex/model.py twindex/certificate.py twindex/checker.py twindex/affine.py twindex/linalg.py twindex/poly2.py twindex/elliptic2d.py twindex/parabolic.py twindex/mpoly.py twindex/elementary.py twindex/ode.py
+        run: mypy --strict twindex/rational.py twindex/poly.py twindex/model.py twindex/certificate.py twindex/checker.py twindex/affine.py twindex/linalg.py twindex/poly2.py twindex/elliptic2d.py twindex/parabolic.py twindex/mpoly.py twindex/elementary.py twindex/ode.py twindex/ode_bounds.py
       - run: pytest -q --cov=twindex --cov-report=term --cov-fail-under=90
       - name: Replay valid examples
         shell: bash
-        run: twindex check examples/regression_pair.json examples/theta500_pair.json examples/box_inside.json examples/box_outside.json examples/paving_regression.json examples/paving_theta500.json examples/witness_theta500.json examples/study/2d/twins_2d_pair.json examples/study/heat/twins_heat_pair.json examples/study/ode/pk_pair.json examples/study/ode/sir_pair.json
+        run: twindex check examples/regression_pair.json examples/theta500_pair.json examples/box_inside.json examples/box_outside.json examples/paving_regression.json examples/paving_theta500.json examples/witness_theta500.json examples/study/2d/twins_2d_pair.json examples/study/heat/twins_heat_pair.json examples/study/ode/pk_pair.json examples/study/ode/sir_pair.json examples/study/ode/linear_localization_pair.json examples/study/ode/linear_localization_upper.json examples/study/ode/decay_localization_pair.json examples/study/ode/decay_localization_upper.json
       - name: Replay negative examples and check exit codes
         shell: bash
         run: |

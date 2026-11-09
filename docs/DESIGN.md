@@ -369,3 +369,40 @@ Verdicts follow §5:
 * Every bug fix gets a regression test.
 * No float literal ever reaches a `Fraction` constructor in the core
   (`parse_rational` rejects Python floats).
+
+## 6.4 Polynomial ODE exclusion and upper bounds (`box_ode`, `paving_ode`)
+
+These version-2 certificates reuse the exact `problem` object of §6.3, but
+support polynomial models only. Candidates are independent of parameters and
+contain the §6.3 witness fields except `theta`. The theorem of §6.3 is applied
+uniformly over a closed parameter box: initial error, residual and state
+Jacobian bounds cover every parameter in the box. Parameter deviations are
+expanded about the box midpoint, with absolute coefficient bounds and exact
+Bernstein bounds in time. Parameters are constant, so the Jacobian differentiates
+only states. The same strict tube and jump checks apply.
+
+A `box_ode` has `problem`, `box` (one exact `[lo,hi]` per parameter, contained
+in the prior), `candidate`, and `claim: {"status": "outside"}`. VALID proves
+that this entire box contains no compatible parameter: some measurement has
+`|obs(p)-y| - error > noise[i]` uniformly. Equality does not exclude. Failed
+sufficient bounds are INCONCLUSIVE. Malformed certificates are INVALID.
+
+A `paving_ode` has `problem`, `candidates` (an array of candidate objects),
+`paving`, and `claim: {"upper": "..."}`. Its tree partitions the entire prior.
+A split is exactly `{"split": j, "at": "...", "children": [left,right]}`;
+`j` is a non-boolean integer and the split is strictly interior. Leaves are
+exactly `{"status": "outside", "candidate": i}` or
+`{"status": "unresolved"}`. Indices are non-boolean integers into candidates.
+Each outside leaf must replay VALID as an exclusion. Unresolved leaves are
+retained without claiming compatibility. Limits: 200000 nodes, depth 200,
+and 10000 candidates, each subject to §6.3 limits. Uniform expansion is
+limited to 20000 pre-collection terms per polynomial; exceeding it is
+INCONCLUSIVE, never an exclusion.
+
+The checker reports the target-coordinate hull of all unresolved leaves and
+its width U; `claim.upper` must be nonnegative and at least U. An all-outside
+tree proves emptiness, reported separately with null hull and U=0. A nonempty
+outer hull does not prove a nonempty compatible set. Lower bounds require a
+separate certified pair on the identical problem. No structural-identifiability
+claim follows. Unknown fields, altered coverage, and false exact upper claims
+are INVALID. Optional object `provenance` is ignored as in §6.3.
