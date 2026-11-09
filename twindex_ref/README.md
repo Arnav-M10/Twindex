@@ -1,0 +1,122 @@
+# Independent reference replay (TDX-044)
+
+This is a separate implementation for differential testing, not a replacement
+for `twindex.checker` and not a new trusted backend. It imports no `twindex`
+module. Run from the repository root:
+
+```sh
+PYTHONPATH=. python -m pytest -q -s tests/test_reference_checker.py
+TWINDEX_REF_EXAMPLES=4000 PYTHONPATH=. python -m pytest -q -s tests/test_reference_checker.py
+TWINDEX_REF_STUDIES=1 PYTHONPATH=. python -m pytest -q -s tests/test_reference_checker.py::test_shipped_and_adversarial
+```
+
+`check_certificate(decoded_json, cells=16)` returns plain dictionaries containing
+exact `Fraction` quantities. Supported envelopes are versions 1 and 2, ordinary
+1-D `witness`, `pair`, and axis-aligned `paving`. Other kinds and transformed
+pavings return `UNSUPPORTED`; these are counted explicitly, never as successes.
+JSON decoding itself uses Python's standard library in the harness; the reference
+performs its own schema walk and lexical rational parsing. It is intended for
+bounded test inputs, not as an untrusted-input service/resource sandbox.
+
+## Different implementation choices
+
+* Polynomials are sparse exponent maps, not production `Poly` instances.
+  Multiplication is sparse convolution and powers use repeated multiplication.
+* The sup bound uses natural interval Horner on a uniform rational grid, with
+  exact rational endpoints. It does not use Bernstein conversion, de Casteljau,
+  or any production bound. At each Horner step the four endpoint products
+  enclose every product of the two input intervals; adding a coefficient
+  preserves enclosure. Induction encloses the polynomial on each grid cell.
+  Taking the largest absolute endpoint over a covering grid therefore bounds
+  the true residual sup on all of [0,1], including between grid points.
+* Paving nodes are flattened into a leaf ledger. Child boxes must partition
+  their inherited parent at a strictly interior split. The root is the prior,
+  so induction proves coverage, including degenerate prior axes. A separate
+  volume sum checks accounting; it cannot alone prove coverage when some
+  axes are degenerate. Hulls are computed from the flat ledger and compared
+  with production's reported lower/upper widths and leaf counts, even when
+  the reference leaves a classification undecided.
+* Ordinary fixed-candidate paving leaves are independently rechecked with the
+  uniform residual/barrier bound. For r(x,theta)=r(x,0)+sum theta_j v_j(x),
+  the triangle bound sup|r| <= sup|r(x,0)|+sum hi_j sup|v_j| covers the
+  whole nonnegative box. Per-candidate component bounds are reused across leaves. Corner and sensitivity leaves have their
+  schema and references checked but remain `INCONCLUSIVE`; their mathematics
+  is outside this reference's proof subset. Their stated geometry is still
+  checked. A coverage or hull result alone never certifies such leaves.
+
+The reference can be much weaker: natural interval evaluation loses cancellation
+in high-degree candidates. `INCONCLUSIVE` versus a production decision is allowed
+in either direction. Opposite `VALID`/`INVALID` verdicts are a soundness alarm.
+The harness also compares exact sensor deviations and pair gaps when both accept,
+and exact paving widths and leaf counts when both accept a paving. Different
+rigorous residual upper bounds are expected and need not be numerically equal.
+
+## Shared assumptions and limits
+
+Both implementations rely on the same barrier theorem, existence/uniqueness and
+monotonicity assumptions, certificate contract, Python interpreter, integer and
+`fractions.Fraction` arithmetic, and standard JSON decoder. This is independent
+implementation evidence, **not an independent proof of the theorem**, independent
+arithmetic, or external human review. The optional polynomial ODE reference is
+not implemented. Elementary lifting, 2-D PDEs, heat, oriented pavings and box
+certificate envelopes remain outside the reference's scope.
+
+## Review and reproducibility log
+
+The differential harness discovers every standalone certificate in `examples/`,
+`twindex/data/`, and `benchmarks/frozen/`, plus all 91 entries of the PR3 corpus.
+It reports unsupported cases, rather than filtering them before replay. The
+archived `studies/results/` certificates are added with `TWINDEX_REF_STUDIES=1`.
+Archive replay uses production depth 0 and reference cells 1: both remain rigorous
+but weaker, while partition and hull checks are unchanged. The initial default-depth
+archive attempt was interrupted after 394 seconds to bound scheduled CI cost.
+Shipped/corpus checks retain production depth 6 and reference cells 16.
+CI runs shipped/corpus replay on pushes and PRs; weekly CI runs 4,000 deterministic
+Hypothesis examples. Archive replay remains opt-in: the larger run was interrupted
+after several minutes even with coarse bounds. No completed archive differential
+result is claimed, and archives are excluded from scheduled CI to keep it bounded.
+
+Generated cases cover nonzero cubic residuals, exact noise boundaries, witness
+pairs, gap/parameter/boundary/schema mutations, exact quadratic extrema, rational
+spellings, two-axis pavings, target swaps, unresolved/outside leaves and degenerate
+prior axes. Analytic checks evaluate the known residual formula at rational
+points and compare the interval sup bound with the exact quadratic maximum.
+Sampling is a regression oracle; rigor comes from interval enclosure, not samples.
+
+Initial replay on 2026-11-08: 83 shipped artifacts yielded 4 VALID, 5 INVALID,
+36 INCONCLUSIVE and 38 UNSUPPORTED. All 91 adversarial entries and 4,000 generated
+witness/pair cases completed without a conflicting VALID/INVALID result. The
+large candidates mostly remain inconclusive; this limitation is retained rather
+than borrowing a production bound. Later additions to the corpus change counts;
+the test prints the current inventory. See the handoff post for final full-suite
+and optional archive-attempt status and the commit identifier (if staging is available).
+
+The differential review also exposed a production schema bug: `version: 2.0`
+was accepted because Python tuple membership equates 2.0 with 2. The contract
+requires a JSON integer. `twindex.certificate.parse_certificate` now checks the
+integer type before version membership; `test_version_requires_json_integer`
+retains the reproducer. This was a malformed-envelope acceptance, not a failure
+of the barrier inequalities.
+
+A separate review of the concurrent TDX-035 commit d177d21 found a resource
+issue in `evaluate_rational`: `1e1001` bypasses the rational parser's exponent
+limit, and `((2**64)**64)**64` produces a 262145-bit numerator from a short
+expression. Nesting further powers grows the result exponentially despite the
+2000-character/500-node limits. No huge input was executed. Recommended follow-up:
+reuse bounded literal parsing and check intermediate rational bit sizes before
+powers/multiplications. This finding concerns availability, not a false exact
+result, and remains for the derived-target owner to address.
+
+The new `sir_r0_pair.json` also entered `test_forward.py`'s dynamic corpus:
+that test compared its derived beta/gamma gap to the shared IR's coordinate
+beta gap. The shared verifier is coordinate-only and correctly rejects that
+different claim. The test now explicitly skips derived-target claims, while
+`test_derived_targets.py` continues to replay them natively. Extending the
+shared IR to derived targets remains separate follow-up work, rather than an
+unqualified cross-backend agreement claim.
+
+Final local validation: full suite 1011 passed, 1 skipped; reference suite 11 passed
+with 4,000 generated witness/pair cases; Ruff and strict typing of the changed
+trusted parser passed. Current shipped inventory is 84 (4 VALID, 5 INVALID,
+36 INCONCLUSIVE, 39 UNSUPPORTED). All 91 adversarial corpus entries were offered
+to the reference; only overlapping kinds participate in verdict comparisons.
