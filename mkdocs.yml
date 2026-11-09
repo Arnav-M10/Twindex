@@ -35,6 +35,7 @@ nav:
   - Tutorial: tutorial.md
   - Audit measured data: audit.md
   - Audit any forward model: general.md
+  - Typed results and inspection: results.md
   - Sensor/noise study: study.md
   - Identifiability phase diagram: phase_diagram.md
   - Two dimensions: two-dimensions.md

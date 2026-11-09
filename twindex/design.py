@@ -2,18 +2,23 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
-from .identify import identify_ode
+from .identify import ODEIdentification, identify_ode
 from .measurement import rank_measurement_times
 from .ode import ODEProblem, parse_certificate_ode
 from .rational import parse_rational
+from .results import CertifiedResult, Inconclusive
 
 
 @dataclass
 class ODEDesign:
-    identification: object
+    identification: ODEIdentification
     measurements: tuple
     ranking: list
     data_construction: str
+
+    def typed(self, *, depth: int = 6) -> CertifiedResult | Inconclusive:
+        """Type the identification proof; measurement ranking remains heuristic."""
+        return self.identification.typed(depth=depth)
 
 
 def design_ode(model, measurements, epsilon, box, candidate_times, target=0, *,

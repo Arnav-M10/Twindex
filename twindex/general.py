@@ -8,6 +8,8 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
+from .results import CertifiedResult, Inconclusive, NumericalEvidence, typed_certificate
+
 
 @dataclass
 class AuditReport:
@@ -29,6 +31,9 @@ class AuditReport:
         "Small observed gaps and full local rank do not prove identifiability.",
         "No feasible sample does not prove that the compatible set is empty.",
     )
+
+    def typed(self) -> NumericalEvidence:
+        return NumericalEvidence(self.to_dict())
 
     def to_dict(self):
         """Return a JSON-serializable report, distinct from certificate JSON."""
@@ -279,6 +284,24 @@ class CertifiedAuditResult:
 
     numerical: dict
     certified: list[dict]
+
+    def typed(self, *, depth: int = 6) -> tuple[CertifiedResult | Inconclusive, ...]:
+        """One independently replayed outcome per audited coordinate.
+
+        The numerical snapshot stays separate at .numerical; no endpoint or
+        failed generation is silently promoted to a certificate.
+        """
+        outcomes = []
+        for section in self.certified:
+            attempts = section.get('attempts', [])
+            candidates = [a['certificate'] for a in attempts if 'certificate' in a]
+            if candidates:
+                outcomes.append(typed_certificate(candidates[-1], depth=depth))
+            else:
+                reasons = tuple(a['generation_error'] for a in attempts if 'generation_error' in a)
+                outcomes.append(Inconclusive('INCONCLUSIVE_INSUFFICIENT_BOUND', reasons or
+                                             ('No candidate certificate generated.',)))
+        return tuple(outcomes)
 
     def to_dict(self):
         return {"format": "twindex-certified-audit", "version": 1,

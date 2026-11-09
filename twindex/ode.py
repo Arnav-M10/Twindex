@@ -434,7 +434,8 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
     try:
         f, u0 = m.specialise(th)
     except InitialUndecided as err:
-        return Report(Verdict.INCONCLUSIVE, (f"initial state: {err}",))
+        return Report(Verdict.INCONCLUSIVE, (f"initial state: {err}",),
+                      code="INCONCLUSIVE_UNDECIDABLE_INITIAL")
     except ProblemError as err:
         return Report(Verdict.INVALID, (f"initial state: {err}",))
     jac = [[f[i].diff(s) for s in m.states] for i in range(n)]
@@ -447,7 +448,8 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
     try:
         enc = m.initial_enclosure(th)
     except InitialUndecided as err:
-        return Report(Verdict.INCONCLUSIVE, (f"initial state: {err}",))
+        return Report(Verdict.INCONCLUSIVE, (f"initial state: {err}",),
+                      code="INCONCLUSIVE_UNDECIDABLE_INITIAL")
     except ProblemError as err:
         return Report(Verdict.INVALID, (f"initial state: {err}",))
     e = _up(max(max(abs(cand.pieces[0][i](0) - lo), abs(cand.pieces[0][i](0) - hi)) / w[i]
@@ -494,7 +496,8 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
                      "error_bound": _fmt(ebound)})
     details: dict[str, Any] = {"delta": _fmt(delta), "segments": seg_rows, "measurements": rows}
     if outside:
-        return Report(Verdict.INVALID, ("proved incompatible with some measurement",), details)
+        return Report(Verdict.INVALID, ("proved incompatible with some measurement",), details,
+                      code="INVALID_FALSE_CLAIM")
     if all_inside:
         return Report(Verdict.VALID, ("theta is data-compatible",), details)
     return Report(Verdict.INCONCLUSIVE, ("error bound too large to decide",), details)
@@ -516,7 +519,9 @@ def check_pair_ode(problem: ODEProblem, w1: tuple[Sequence[Fraction], ODECandida
         return Report(Verdict.INVALID, (f"pair: {e}",))
     k = problem.target
     if gap < 0 or len(t1) <= k or len(t2) <= k or abs(t1[k] - t2[k]) < gap:
-        return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",))
+        return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",),
+                      code=("INVALID_MALFORMED" if len(t1) <= k or len(t2) <= k
+                            else "INVALID_FALSE_CLAIM"))
     r1 = check_witness_ode(problem, t1, w1[1], depth)
     r2 = check_witness_ode(problem, t2, w2[1], depth)
     details = {"witnesses": [r1.to_dict(), r2.to_dict()], "actual_gap": _fmt(abs(t1[k] - t2[k]))}
