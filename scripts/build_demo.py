@@ -91,6 +91,13 @@ def flu_scenario(certs):
 
 def gallery(certs):
     items = [
+        ("ode/mm_localization_pair.json", "Enzyme rate: certified lower bound",
+         "Michaelis–Menten, synthetic rich-substrate samples: L = 0.02 for Vmax. "
+         "Km=1 and S0=10 are fixed; replay the matching upper bound too."),
+        ("ode/mm_localization_upper.json", "Enzyme rate: certified upper bound",
+         "Full prior Vmax in [0,2]: U = 0.0234375; outer hull [0.98828125,1.01171875]. "
+         "Together with the pair: 0.02 <= compatible diameter <= 0.0234375. "
+         "Practical localization under this model and noise; synthetic data."),
         ("ode/pk_pair.json", "Drug in the bloodstream",
          "Two elimination rates fit the same early blood samples (two-compartment model)."),
         ("ode/fitzhugh_nagumo_pair.json", "Neuron spikes",
