@@ -69,7 +69,9 @@ def check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate, depth:
     try:
         return _check_box_ode(problem, box, candidate, depth)
     except (_ExpansionLimit, UndecidedInitial, UndefinedInitial) as err:
-        return Report(Verdict.INCONCLUSIVE, (str(err),))
+        return Report(Verdict.INCONCLUSIVE, (str(err),),
+                      code=("INCONCLUSIVE_RESOURCE_LIMIT" if isinstance(err, _ExpansionLimit)
+                            else "INCONCLUSIVE_UNDECIDABLE_INITIAL"))
 
 
 def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
@@ -301,6 +303,6 @@ def _check_certificate(obj: Any, depth: int) -> Report:
                           {"leaf_reports": [r.to_dict() for r in reports]})
     if upper < width:
         return Report(Verdict.INVALID, ("claimed upper is smaller than retained hull width",),
-                      details)
+                      details, code="INVALID_FALSE_CLAIM")
     return Report(Verdict.VALID, ("full prior covered; ODE diameter upper bound verified",),
                   details)

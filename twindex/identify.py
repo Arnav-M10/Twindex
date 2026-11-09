@@ -16,6 +16,7 @@ from .ode import (
     make_certificate_ode,
 )
 from .rational import format_rational, parse_rational
+from .results import CertifiedResult, Inconclusive, typed_certificate
 from .telemetry import SearchTelemetry
 
 
@@ -35,6 +36,10 @@ class ODEIdentification:
     paths: dict
     numerical_audit: object | None
     notes: tuple[str, ...]
+
+    def typed(self, *, depth: int = 6) -> CertifiedResult | Inconclusive:
+        """Return a freshly replayed CertifiedResult or an unproved outcome."""
+        return typed_certificate(self.certificate, self.report, depth=depth)
 
     def to_dict(self):
         return {

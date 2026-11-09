@@ -21,6 +21,7 @@ def test_frozen_adversarial_case(case):
     assert case['reason']
     report = check_certificate(case['certificate'])
     assert report.verdict.value == case['expected'], (case['reason'], report.reasons)
+    assert report.code == case['expected_code'], (case['reason'], report.to_dict())
 
 
 def test_all_certificate_kinds_are_represented():

@@ -20,6 +20,11 @@ def main(argv=None):
     check.add_argument("files", nargs="+")
     check.add_argument("--depth", type=int, default=6)
     check.add_argument("--json", action="store_true")
+    inspect = commands.add_parser(
+        "inspect", help="show assumptions, theorem dependencies and fresh replay")
+    inspect.add_argument("certificate")
+    inspect.add_argument("--depth", type=int, default=6)
+    inspect.add_argument("--json", action="store_true")
     example = commands.add_parser("example", help="print a bundled certificate")
     example.add_argument("name")
     search = commands.add_parser("search", help="generate a locally searched theta=500 pair")
@@ -92,6 +97,29 @@ def main(argv=None):
     from .branching import POLICIES
     ode_paving.add_argument('--branching-policy', choices=POLICIES, default='widest')
     args = parser.parse_args(argv)
+    if args.command == 'inspect':
+        if args.depth < 0:
+            parser.error('--depth must be nonnegative')
+        from .inspection import inspect_certificate
+        try:
+            result = inspect_certificate(read_certificate_json(args.certificate), depth=args.depth)
+        except (OSError, CertificateError) as error:
+            result = {'kind': None, 'theorem_ids': [], 'sha256': None,
+                      'replay': Report(Verdict.INVALID, (str(error),)).to_dict()}
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print(f"Kind: {result['kind']}")
+            print(f"Theorem dependencies: {', '.join(result['theorem_ids']) or 'unknown'}")
+            print('Assumptions: ' + json.dumps(result.get('assumptions'), indent=2))
+            print('Claimed quantities: ' + json.dumps(result.get('claimed_quantities')))
+            replay = result['replay']
+            print(f"Fresh replay: {replay['verdict']} ({replay['code']})")
+            print('Reasons: ' + json.dumps(replay['reasons']))
+            print(f"SHA256 (canonical JSON): {result['sha256']}")
+        verdict = result['replay']['verdict']
+        return 0 if verdict == 'VALID' else 1 if verdict == 'INVALID' else 2
+
     if args.command == 'ode-sivia':
         from pathlib import Path
 

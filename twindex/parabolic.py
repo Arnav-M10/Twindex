@@ -166,7 +166,8 @@ def check_witness_heat(problem: HeatProblem, theta: Sequence[Fraction | int | st
         rows.append({"x": _fmt(x), "t": _fmt(tt), "deviation": _fmt(dev), "error_bound": _fmt(s)})
     details: dict[str, Any] = {"rho": _fmt(rho), "sensors": rows}
     if outside:
-        return Report(Verdict.INVALID, ("proved incompatible at some sensor",), details)
+        return Report(Verdict.INVALID, ("proved incompatible at some sensor",), details,
+                      code="INVALID_FALSE_CLAIM")
     if all_inside:
         return Report(Verdict.VALID, ("theta is data-compatible",), details)
     return Report(Verdict.INCONCLUSIVE, ("residual bound too large to decide",), details)
@@ -187,7 +188,9 @@ def check_pair_heat(problem: HeatProblem, w1: tuple[Sequence[Fraction], Poly2],
         return Report(Verdict.INVALID, (f"pair: {e}",))
     k = problem.target
     if gap < 0 or len(t1) <= k or len(t2) <= k or abs(t1[k] - t2[k]) < gap:
-        return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",))
+        return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",),
+                      code=("INVALID_MALFORMED" if len(t1) <= k or len(t2) <= k
+                            else "INVALID_FALSE_CLAIM"))
     r1 = check_witness_heat(problem, *w1, depth=depth)
     r2 = check_witness_heat(problem, *w2, depth=depth)
     details = {"witnesses": [r1.to_dict(), r2.to_dict()], "actual_gap": _fmt(abs(t1[k] - t2[k]))}

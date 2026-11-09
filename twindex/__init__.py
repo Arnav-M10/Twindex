@@ -25,6 +25,8 @@ _LAZY = {
     "check_certificate": ".checker", "Verdict": ".checker",
     "read_certificate_json": ".certificate",
     "check_box_ode": ".ode_bounds", "sivia_ode": ".search_ode_bounds",
+    "CertifiedResult": ".results", "NumericalEvidence": ".results",
+    "Inconclusive": ".results", "Report": ".checker", "REASON_CODES": ".checker",
     # numerical workflows (need numpy/scipy)
     "design_ode": ".design", "read_ode_model": ".identify", "read_ode_data": ".identify",
     "audit_model": ".general", "certify_audit": ".general",

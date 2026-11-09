@@ -77,7 +77,8 @@ def decide_witness(backend: PointwiseBackend, theta: Sequence[Fraction | int | s
                      "bound": _fmt(obs.bound)})
     details: dict[str, Any] = {"theorem": backend.theorem_id, "observations": rows}
     if outside:
-        return Report(Verdict.INVALID, (f"proved incompatible at {', '.join(outside)}",), details)
+        return Report(Verdict.INVALID, (f"proved incompatible at {', '.join(outside)}",), details,
+                      code="INVALID_FALSE_CLAIM")
     if inside:
         return Report(Verdict.VALID, ("theta is data-compatible",), details)
     return Report(Verdict.INCONCLUSIVE, ("enclosures too wide to decide",), details)
@@ -94,7 +95,9 @@ def decide_pair(backend: PointwiseBackend, w1: tuple[Sequence[Fraction], Any],
         return Report(Verdict.INVALID, (f"pair: {err}",))
     k = backend.shared().target
     if gap < 0 or len(t1) <= k or len(t2) <= k or abs(t1[k] - t2[k]) < gap:
-        return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",))
+        return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",),
+                      code=("INVALID_MALFORMED" if len(t1) <= k or len(t2) <= k
+                            else "INVALID_FALSE_CLAIM"))
     r1, r2 = decide_witness(backend, t1, w1[1]), decide_witness(backend, t2, w2[1])
     details = {"witnesses": [r1.to_dict(), r2.to_dict()], "actual_gap": _fmt(abs(t1[k] - t2[k]))}
     for worst in (Verdict.INVALID, Verdict.INCONCLUSIVE):

@@ -38,6 +38,7 @@ from .rational import format_rational, parse_rational
 __all__ = [
     "Verdict",
     "Report",
+    "REASON_CODES",
     "DEFAULT_DEPTH",
     "check_witness",
     "check_pair",
@@ -56,22 +57,47 @@ class Verdict(Enum):
     INCONCLUSIVE = "INCONCLUSIVE"
 
 
+# Reporting metadata only: these codes never participate in a proof decision.
+REASON_CODES = frozenset({
+    "VALID_PROVED", "INVALID_MALFORMED", "INVALID_FALSE_CLAIM",
+    "INCONCLUSIVE_INSUFFICIENT_BOUND", "INCONCLUSIVE_RESOURCE_LIMIT",
+    "INCONCLUSIVE_UNDECIDABLE_INITIAL", "UNSUPPORTED_MODEL",
+})
+
+
 @dataclass(frozen=True)
 class Report:
     verdict: Verdict
     reasons: tuple[str, ...] = ()
     details: dict[str, Any] = field(default_factory=dict)
+    code: str = ""
+
+    def __post_init__(self) -> None:
+        if self.code:
+            return
+        default = {
+            Verdict.VALID: "VALID_PROVED",
+            Verdict.INVALID: "INVALID_MALFORMED",
+            Verdict.INCONCLUSIVE: "INCONCLUSIVE_INSUFFICIENT_BOUND",
+        }[self.verdict]
+        # Composite reports preserve the first failing child's category, without
+        # trying to infer machine codes from human-readable reason strings.
+        children = self.details.get("witnesses", self.details.get("leaf_reports", []))
+        code = next((r["code"] for r in children
+                     if r.get("verdict") == self.verdict.value and r.get("code")), default)
+        object.__setattr__(self, "code", code)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "verdict": self.verdict.value,
+            "code": self.code,
             "reasons": list(self.reasons),
             "details": self.details,
         }
 
 
-def _invalid(*reasons: str, **details: Any) -> Report:
-    return Report(Verdict.INVALID, tuple(reasons), dict(details))
+def _invalid(*reasons: str, code: str = "INVALID_MALFORMED", **details: Any) -> Report:
+    return Report(Verdict.INVALID, tuple(reasons), dict(details), code=code)
 
 
 def _fmt(q: Fraction) -> str:
@@ -159,6 +185,7 @@ def check_witness(
             Verdict.INVALID,
             tuple(f"proved incompatible at sensor x = {rows[i]['x']}" for i in outside),
             details,
+            code="INVALID_FALSE_CLAIM",
         )
     if all_inside:
         return Report(Verdict.VALID, ("theta is data-compatible",), details)
@@ -201,6 +228,7 @@ def check_pair(
                 Verdict.INVALID,
                 (f"claimed gap {_fmt(gap_claim)} exceeds the exact gap {_fmt(actual)}",),
                 details,
+                code="INVALID_FALSE_CLAIM",
             )
     verdicts = {r1.verdict, r2.verdict}
     for worst in (Verdict.INVALID, Verdict.INCONCLUSIVE):
@@ -401,12 +429,13 @@ def check_box(
         if all_inside:
             return Report(Verdict.VALID, (all_msg,), details)
         if outside:
-            return Report(Verdict.INVALID, (f"proved: {none_msg}",), details)
+            return Report(Verdict.INVALID, (f"proved: {none_msg}",), details,
+                          code="INVALID_FALSE_CLAIM")
         return undecided
     if outside:
         return Report(Verdict.VALID, (none_msg,), details)
     if all_inside:
-        return Report(Verdict.INVALID, (f"proved: {all_msg}",), details)
+        return Report(Verdict.INVALID, (f"proved: {all_msg}",), details, code="INVALID_FALSE_CLAIM")
     return undecided
 
 
@@ -437,12 +466,14 @@ def _verdict_for(status: str, all_inside: bool, outside: list[int],
         if all_inside:
             return Report(Verdict.VALID, (all_msg,), details)
         if outside:
-            return Report(Verdict.INVALID, (f"proved: {none_msg}",), details)
+            return Report(Verdict.INVALID, (f"proved: {none_msg}",), details,
+                          code="INVALID_FALSE_CLAIM")
     else:
         if outside:
             return Report(Verdict.VALID, (none_msg,), details)
         if all_inside:
-            return Report(Verdict.INVALID, (f"proved: {all_msg}",), details)
+            return Report(Verdict.INVALID, (f"proved: {all_msg}",), details,
+                          code="INVALID_FALSE_CLAIM")
     return Report(
         Verdict.INCONCLUSIVE, ("could not decide the box; split it or refine p",), details
     )
@@ -582,12 +613,14 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
                     m_outside = True
             if node.status == "inside":
                 if m_outside:
-                    return _invalid(f"{where}: labelled inside but proved disjoint from C_y")
+                    return _invalid(f"{where}: labelled inside but proved disjoint from C_y",
+                                    code="INVALID_FALSE_CLAIM")
                 if not m_inside:
                     undecided.append(where)
             else:
                 if m_inside:
-                    return _invalid(f"{where}: labelled outside but proved inside C_y")
+                    return _invalid(f"{where}: labelled outside but proved inside C_y",
+                                    code="INVALID_FALSE_CLAIM")
                 if not m_outside:
                     undecided.append(where)
             continue
@@ -613,12 +646,14 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
         all_inside, outside, _ = _sensor_analysis(problem, cache.p, rho, sens, half)
         if node.status == "inside":
             if outside:
-                return _invalid(f"{where}: labelled inside but proved disjoint from C_y")
+                return _invalid(f"{where}: labelled inside but proved disjoint from C_y",
+                                code="INVALID_FALSE_CLAIM")
             if not all_inside:
                 undecided.append(where)
         else:
             if all_inside:
-                return _invalid(f"{where}: labelled outside but proved inside C_y")
+                return _invalid(f"{where}: labelled outside but proved inside C_y",
+                                code="INVALID_FALSE_CLAIM")
             if not outside:
                 undecided.append(where)
 
@@ -645,12 +680,14 @@ def check_paving(problem: Problem, paving: Paving, depth: int = DEFAULT_DEPTH) -
                 Verdict.INVALID,
                 (f"claim.lower {_fmt(paving.lower)} exceeds the certified {_fmt(lower_cert)}",),
                 details,
+                code="INVALID_FALSE_CLAIM",
             )
     if paving.upper < upper_cert:
         return Report(
             Verdict.INVALID,
             (f"claim.upper {_fmt(paving.upper)} is below the certified {_fmt(upper_cert)}",),
             details,
+            code="INVALID_FALSE_CLAIM",
         )
     if undecided:
         details["undecided_leaves"] = undecided[:20]
@@ -722,7 +759,8 @@ def _check_oriented_paving(problem: Problem, paving: Paving, depth: int) -> Repo
         if node.status == "unresolved":
             continue
         if node.p is None:
-            return _invalid(f"{where}: candidate-free outside leaf does not miss the prior")
+            return _invalid(f"{where}: candidate-free outside leaf does not miss the prior",
+                            code="INVALID_FALSE_CLAIM")
         p0 = paving.candidates[node.p]
         bc = _boundary_ok(p0, problem.model.boundary)
         if bc:
@@ -746,7 +784,8 @@ def _check_oriented_paving(problem: Problem, paving: Paving, depth: int) -> Repo
                    for (tl, th), (plo, phi) in zip(theta_hull, problem.box, strict=True)):
                 return _invalid(f"{where}: an inside leaf must lie in the prior")
             if outside:
-                return _invalid(f"{where}: labelled inside but proved disjoint from C_y")
+                return _invalid(f"{where}: labelled inside but proved disjoint from C_y",
+                                code="INVALID_FALSE_CLAIM")
             if not all_inside:
                 undecided.append(where)
                 continue
@@ -754,7 +793,8 @@ def _check_oriented_paving(problem: Problem, paving: Paving, depth: int) -> Repo
             inside_hi = th_k if inside_hi is None else max(inside_hi, th_k)
         else:
             if all_inside:
-                return _invalid(f"{where}: labelled outside but proved inside C_y")
+                return _invalid(f"{where}: labelled outside but proved inside C_y",
+                                code="INVALID_FALSE_CLAIM")
             if not outside:
                 undecided.append(where)
 
@@ -773,9 +813,11 @@ def _check_oriented_paving(problem: Problem, paving: Paving, depth: int) -> Repo
         "compatible_set_empty": outer_lo is None,
     }
     if paving.lower is not None and (lower_cert is None or paving.lower > lower_cert):
-        return Report(Verdict.INVALID, ("claim.lower exceeds the certified lower bound",), details)
+        return Report(Verdict.INVALID, ("claim.lower exceeds the certified lower bound",), details,
+                      code="INVALID_FALSE_CLAIM")
     if paving.upper < upper_cert:
-        return Report(Verdict.INVALID, ("claim.upper is below the certified upper bound",), details)
+        return Report(Verdict.INVALID, ("claim.upper is below the certified upper bound",), details,
+                      code="INVALID_FALSE_CLAIM")
     if undecided:
         details["undecided_leaves"] = undecided[:20]
         return Report(Verdict.INCONCLUSIVE,
@@ -808,7 +850,10 @@ def check_certificate(cert: Certificate | dict[str, Any], depth: int = DEFAULT_D
         try:
             cert = parse_certificate(cert)
         except CertificateError as e:
-            return _invalid(f"malformed certificate: {e}")
+            unsupported = (isinstance(cert, dict) and isinstance(cert.get("kind"), str)
+                           and cert["kind"] not in {"witness", "pair", "box", "paving"})
+            return _invalid(f"malformed certificate: {e}",
+                            code="UNSUPPORTED_MODEL" if unsupported else "INVALID_MALFORMED")
     if cert.kind == "witness":
         w = cert.witnesses[0]
         return check_witness(cert.problem, w.theta, w.p, depth)

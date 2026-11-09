@@ -36,6 +36,8 @@ def test_wrapper_pair_and_horizon():
     result = design_ode(model, [(1, 'u', 1)], '1/100', [(0, 1), (0, 1)], [0, 1],
                         estimate=['1/2', '1/2'], starts=1, max_iter=10)
     assert result.identification.status == 'certified_pair'
+    assert result.typed().lower == result.identification.lower
+    assert result.typed().upper is None
     assert result.ranking
     with pytest.raises(ValueError, match='horizon'):
         design_ode(model, [(1, 'u', 1)], '1/100', [(0, 1), (0, 1)], [2])

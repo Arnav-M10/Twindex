@@ -25,6 +25,7 @@ def linear(**kwargs):
 def test_one_call_pair_report_and_replay(tmp_path):
     r = linear(estimate=['1/2', '1/2'], output=tmp_path)
     assert r.status == 'certified_pair' and r.lower > Q(9, 10)
+    assert r.typed().lower == r.lower and r.typed().upper is None
     assert r.numerical_audit.certified is False
     replay = check_certificate(json.loads(r.paths['certificate'].read_text()))
     assert replay.verdict is Verdict.VALID
@@ -56,6 +57,7 @@ def test_failed_generation_clears_stale_proofs(tmp_path, monkeypatch):
     monkeypatch.setattr(solver, 'simulate', fail)
     r = linear(estimate=[0, 1], output=tmp_path)
     assert r.status == 'inconclusive' and r.certificate is None and r.lower is None
+    assert r.typed().verdict is Verdict.INCONCLUSIVE
     assert not (tmp_path / 'certificate.json').exists()
     assert not (tmp_path / 'observations.png').exists()
     assert 'INCONCLUSIVE' in r.paths['report'].read_text()

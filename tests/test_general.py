@@ -34,6 +34,7 @@ def test_ridge_has_global_numerical_twins_and_scaled_nullspace():
     assert sum(direction) == pytest.approx(0, abs=1e-8)
     assert all(p["observed_gap"] > 0.99 for p in report.parameters)
     assert report.evidence == "numerical_only" and not report.certified
+    assert report.typed().evidence == "numerical_only"
     encoded = json.dumps(report.to_dict(), allow_nan=False)
     assert '"verdict"' not in encoded
     assert '"twindex-numerical-audit"' in encoded
@@ -249,6 +250,7 @@ def test_certified_bridge_replays_without_mutating_report():
     attempts = result.certified[0]["attempts"]
     cert = attempts[-1]["certificate"]
     assert check_certificate(cert).verdict is Verdict.VALID
+    assert result.typed()[0].lower == F(cert["claim"]["gap"])
     assert F(cert["claim"]["gap"]) > 0
     assert cert["problem"]["model"]["boundary"] == ["1/10", "1/5"]
     json.dumps(result.to_dict(), allow_nan=False)
@@ -263,6 +265,7 @@ def test_certified_bridge_replays_without_mutating_report():
     assert all(a.get("replay", {}).get("verdict") != "VALID"
                for a in bad.certified[0]["attempts"])
     assert bad.certified[0]["status"] == "not_certified"
+    assert bad.typed()[0].verdict is not Verdict.VALID
     with pytest.raises(ValueError, match="target_map"):
         certify_audit(report, problem, theta_map=lambda t: t)
     mapped = certify_audit(report, problem, theta_map=lambda t: t, target_map=[0], n=12)
