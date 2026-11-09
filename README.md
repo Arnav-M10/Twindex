@@ -113,7 +113,7 @@ proves statements about $`\mathcal{C}_y`$ for four problem classes:
 
 | problem | equation | proof |
 |---|---|---|
-| ODE systems | $`u' = F(t, u; \theta)`$, $`u(0) = u_0(\theta)`$, any polynomial $`F`$ and $`u_0`$ | [Theorem 11](docs/THEORY.md#73-polynomial-ode-systems) |
+| ODE systems | $`u' = F(t, u; \theta)`$, $`u(0) = u_0(\theta)`$, with $`F`$ built from $`+, -, \times, \div`$, powers, $`\exp`$, $`\sin`$, $`\cos`$ | [Theorems 11, 12](docs/THEORY.md#73-polynomial-ode-systems) |
 | 1-D boundary value problem | $`-u'' + q(x;\theta) f(u) = g`$ on $`(0,1)`$ | [Theorems 1–8](docs/THEORY.md) |
 | 2-D elliptic | $`-\Delta u + q(x,y;\theta) f(u) = g`$ on $`(0,1)^2`$ | [Theorem 9](docs/THEORY.md#71-two-space-dimensions-unit-square) |
 | heat equation | $`u_t - u_{xx} + q(x;\theta) f(u) = g`$ on $`(0,1)\times(0,1]`$ | [Theorem 10](docs/THEORY.md#72-time-dependent-problems-heat-equation) |
@@ -122,15 +122,29 @@ proves statements about $`\mathcal{C}_y`$ for four problem classes:
 |---|---|---|
 | `witness` | one parameter $`\theta \in \mathcal{C}_y`$ | all |
 | `pair` | twins $`\theta, \theta' \in \mathcal{C}_y`$, so every estimator $`T`$ satisfies $`\sup_{\vartheta \in \mathcal{C}_y} \lvert T(y) - \vartheta_k \rvert \ge \tfrac12 \lvert \theta_k - \theta'_k \rvert`$ | all |
-| `box` | a whole box of parameters lies inside $`\mathcal{C}_y`$, or misses it entirely | 1-D |
-| `paving` | a covering of $`\Theta`$ with certified two-sided bounds $`L \le \mathrm{diam}_k \mathcal{C}_y \le U`$ | 1-D |
+| `box` | a whole box of parameters lies inside $`\mathcal{C}_y`$, or misses it entirely | 1-D, polynomial ODEs |
+| `paving` | a covering of $`\Theta`$ that proves an upper bound $`\mathrm{diam}_k \mathcal{C}_y \le U`$; together with a pair, $`L \le \mathrm{diam}_k \mathcal{C}_y \le U`$ | 1-D, polynomial ODEs |
 
-**ODE systems.** $`F`$ and $`u_0`$ are polynomials with any signs and any number
-of states, so mass-action kinetics, SIR/SEIR, compartment pharmacokinetics,
-Lotka–Volterra, FitzHugh–Nagumo and the Lorenz system are all in scope. Models are
-plain strings such as `"beta*S*I - gamma*I"`, parsed by a closed grammar in
-exact arithmetic, so `0.1` means $`1/10`$. An unknown initial value is just
-another parameter.
+So Twindex proves both directions. A pair proves that the data **cannot**
+determine a parameter better than $`\pm L/2`$. A paving proves that they **do**
+determine it to within $`U`$: certified identifiability, not just ambiguity.
+
+**ODE systems.** Right-hand sides are written as plain strings, with any signs
+and any number of states:
+
+- polynomials, as in mass-action kinetics, SIR/SEIR, compartment
+  pharmacokinetics, Lotka–Volterra, FitzHugh–Nagumo and Lorenz;
+- division, as in Michaelis–Menten, Hill, Monod and Holling responses, and
+  frequency-dependent incidence $`\beta S I / N`$;
+- $`\exp`$, as in Arrhenius rates;
+- $`\sin`$ and $`\cos`$, as in seasonal and periodic forcing.
+
+Non-polynomial terms are rewritten as an exactly equivalent polynomial system
+with auxiliary states, and the checker proves the rewrite faithful
+([Theorem 12](docs/THEORY.md#74-elementary-right-hand-sides-certified-polynomialization)).
+Strings such as `"-Vmax*S/(Km + S)"` are parsed by a closed grammar in exact
+arithmetic, so `0.1` means $`1/10`$. An unknown initial value is just another
+parameter.
 
 **The 1-D boundary value problem** is the most fully developed backend:
 
@@ -299,9 +313,14 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 
 * **Exact, replayable certificates.** Plain JSON that anyone can re-check with
   `twindex check`. Floats are rejected everywhere, even inside JSON.
-* **ODE models.** Any polynomial vector field, any number of states, affine
-  observables, exact model strings, and state scaling for models with very
-  different units. `twindex ode` and `identify_ode` run the whole workflow.
+* **ODE models.** Polynomial and elementary vector fields (division, powers,
+  exp, sin, cos), any number of states, affine observables, per-measurement
+  noise, exact model strings, and state scaling for mixed units. `twindex ode`
+  and `identify_ode` run the whole workflow, and seven tested templates cover
+  epidemics, pharmacokinetics, enzymes, gene circuits and ecology.
+* **Certified identifiability.** `twindex ode-sivia` pavings prove upper bounds
+  $`U`$ on polynomial ODE models. Paired with twins, they bracket how well the
+  data determine a parameter.
 * **PDE models.** 1-D boundary value problems with Bernstein coefficients of any
   degree, polynomial sources, odd-power nonlinearities
   $`f(u) = \sum_m a_m u^m`$ and inhomogeneous boundary values, plus 2-D elliptic
@@ -469,9 +488,11 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 
 * Exact certificates cover polynomial ODE systems, 1-D steady problems, 2-D
   elliptic problems on the unit square and the 1-D heat equation. The PDE
-  barrier argument needs $`q \ge 0`$ and a nondecreasing $`f`$; ODE right-hand
-  sides may be any polynomial. Boxes and pavings are 1-D only. Other models get
-  numerical audits, not proofs.
+  barrier argument needs $`q \ge 0`$ and a nondecreasing $`f`$. ODE right-hand
+  sides may be any elementary expression in the supported grammar; logarithms,
+  square roots and non-integer powers are not supported yet. Boxes and pavings
+  cover 1-D problems and polynomial ODEs. Other models get numerical audits,
+  not proofs.
 * ODE certificates are proved on a finite horizon. Stiff systems are not yet
   benchmarked, and long horizons need many segments.
 * Bounded (worst-case) noise, not a statistical model. A certificate speaks
