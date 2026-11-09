@@ -47,6 +47,10 @@ def _shared_verdict(raw):
         cert = type("C", (), {"gap": gap})
     if len(ws) == 1:
         return decide_witness(backend, *ws[0]).verdict
+    expr = (raw.get("claim") or {}).get("target_expr")
+    if expr is not None:
+        return decide_pair(backend, ws[0], ws[1], cert.gap, expr,
+                           backend.problem.model.params).verdict
     return decide_pair(backend, ws[0], ws[1], cert.gap).verdict
 
 

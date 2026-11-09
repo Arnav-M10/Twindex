@@ -26,6 +26,7 @@ from typing import Any, Protocol
 from .checker import Report, Verdict, check_witness
 from .ir import Enclosure, Observation, SharedProblem
 from .model import Problem, barrier
+from .mpoly import ExpressionError, evaluate_rational
 from .ode import ODECandidate, ODEProblem, check_witness_ode
 from .poly import Poly
 from .rational import format_rational, parse_rational
@@ -85,8 +86,13 @@ def decide_witness(backend: PointwiseBackend, theta: Sequence[Fraction | int | s
 
 
 def decide_pair(backend: PointwiseBackend, w1: tuple[Sequence[Fraction], Any],
-                w2: tuple[Sequence[Fraction], Any], claimed_gap: Fraction | int | str) -> Report:
-    """Shared verdict for 'two compatible parameters differ by >= gap in the target'."""
+                w2: tuple[Sequence[Fraction], Any], claimed_gap: Fraction | int | str,
+                target_expr: str | None = None, names: Sequence[str] = ()) -> Report:
+    """Shared verdict for 'two compatible parameters differ by >= gap in the target'.
+
+    The target is the prior coordinate ``target``, or the exact rational
+    expression ``target_expr`` over the parameter ``names``.
+    """
     try:
         gap = parse_rational(claimed_gap)
         t1 = tuple(parse_rational(v) for v in w1[0])
@@ -94,17 +100,31 @@ def decide_pair(backend: PointwiseBackend, w1: tuple[Sequence[Fraction], Any],
     except (TypeError, ValueError, IndexError) as err:
         return Report(Verdict.INVALID, (f"pair: {err}",))
     k = backend.shared().target
-    if gap < 0 or len(t1) <= k or len(t2) <= k or abs(t1[k] - t2[k]) < gap:
+    if target_expr is not None:
+        if len(names) != len(t1) or len(names) != len(t2):
+            return Report(Verdict.INVALID, ("parameter names do not match theta",),
+                          code="INVALID_MALFORMED")
+        try:
+            actual = abs(evaluate_rational(target_expr, dict(zip(names, t1, strict=True)))
+                         - evaluate_rational(target_expr, dict(zip(names, t2, strict=True))))
+        except ExpressionError as err:
+            return Report(Verdict.INVALID, (f"target expression: {err}",),
+                          code="INVALID_MALFORMED")
+    elif len(t1) <= k or len(t2) <= k:
         return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",),
-                      code=("INVALID_MALFORMED" if len(t1) <= k or len(t2) <= k
-                            else "INVALID_FALSE_CLAIM"))
+                      code="INVALID_MALFORMED")
+    else:
+        actual = abs(t1[k] - t2[k])
+    if gap < 0 or actual < gap:
+        return Report(Verdict.INVALID, ("claimed gap exceeds the exact gap or is negative",),
+                      code="INVALID_FALSE_CLAIM")
     r1, r2 = decide_witness(backend, t1, w1[1]), decide_witness(backend, t2, w2[1])
-    details = {"witnesses": [r1.to_dict(), r2.to_dict()], "actual_gap": _fmt(abs(t1[k] - t2[k]))}
+    details = {"witnesses": [r1.to_dict(), r2.to_dict()], "actual_gap": _fmt(actual)}
     for worst in (Verdict.INVALID, Verdict.INCONCLUSIVE):
         if worst in (r1.verdict, r2.verdict):
             return Report(worst, tuple(m for r in (r1, r2) if r.verdict is worst
                                        for m in r.reasons), details)
-    gap_text = _fmt(abs(t1[k] - t2[k]))
+    gap_text = _fmt(actual)
     return Report(Verdict.VALID, (f"twins certified; target differs by {gap_text}",), details)
 
 
