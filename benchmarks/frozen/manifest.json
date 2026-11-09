@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "source_commit": "2a377bc57f7449828357a363f538d34357a4d80d",
+  "cases": [
+    {
+      "name": "linear",
+      "file": "linear.json",
+      "sha256": "00c9450b3be6707b6409116567fa885213bc6d836f95b4be488d87436527e024",
+      "source": "examples/study/ode/linear_localization_pair.json",
+      "expected_replay": "VALID",
+      "search": true
+    },
+    {
+      "name": "decay",
+      "file": "decay.json",
+      "sha256": "a90a035f83c45e43bec3843898648cbe04406a6345a4eb25439e38a9ec2f1015",
+      "source": "examples/study/ode/decay_localization_pair.json",
+      "expected_replay": "VALID",
+      "search": true
+    },
+    {
+      "name": "mm",
+      "file": "mm.json",
+      "sha256": "0f07e3d59f1a3c860ac34d73185487da36350233e737389dd90453a072b9257a",
+      "source": "examples/study/ode/mm_localization_pair.json",
+      "expected_replay": "VALID",
+      "search": true
+    },
+    {
+      "name": "pk2",
+      "file": "pk2.json",
+      "sha256": "b4587a93b405babce758ec47034ed73016548b517a1f0d995a720d71caf32231",
+      "source": "examples/study/ode/pk_pair.json",
+      "expected_replay": "VALID",
+      "search": true
+    },
+    {
+      "name": "sir",
+      "file": "sir.json",
+      "sha256": "7289e336f8bf5c0ece5c1a2580a534c4ed9ea35fdf72ce5744905a2bc65e3498",
+      "source": "examples/study/ode/sir_pair.json",
+      "expected_replay": "VALID",
+      "search": true
+    },
+    {
+      "name": "pde",
+      "file": "pde.json",
+      "sha256": "d0dbb79ea6515b1c5100144f83de3ddea2d0680305fdfb7b8ac4ed6d03ed72f5",
+      "source": "examples/regression_pair.json",
+      "expected_replay": "VALID",
+      "search": true
+    },
+    {
+      "name": "invalid",
+      "file": "invalid.json",
+      "sha256": "f62456d7adf81bc44a00c9b61b87a378f96562b06d2ffc0967b4f16e4a7ca979",
+      "source": "examples/invalid_gap.json",
+      "expected_replay": "INVALID",
+      "search": false
+    },
+    {
+      "name": "inconclusive",
+      "file": "inconclusive.json",
+      "sha256": "476a572f613dd169477c94ddb79dbc94706d9509eebf104941a139b522b5d372",
+      "source": "examples/inconclusive.json",
+      "expected_replay": "INCONCLUSIVE",
+      "search": false
+    }
+  ]
+}

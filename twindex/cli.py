@@ -89,6 +89,8 @@ def main(argv=None):
     ode_paving.add_argument('--max-leaves', type=int, default=64)
     ode_paving.add_argument('--min-width', default='1/100')
     ode_paving.add_argument('--depth', type=int, default=6)
+    from .branching import POLICIES
+    ode_paving.add_argument('--branching-policy', choices=POLICIES, default='widest')
     args = parser.parse_args(argv)
     if args.command == 'ode-sivia':
         from pathlib import Path
@@ -98,7 +100,9 @@ def main(argv=None):
         try:
             _, problem, _, _ = parse_certificate_ode(read_certificate_json(args.certificate))
             cert, replay = sivia_ode(problem, max_leaves=args.max_leaves,
-                                     min_width=args.min_width, depth=args.depth)
+                                     min_width=args.min_width, depth=args.depth,
+                                     telemetry=Path(args.output).parent / 'search_telemetry.json',
+                                     branching_policy=args.branching_policy)
             Path(args.output).write_text(json.dumps(cert, indent=2) + '\n')
         except (ValueError, RuntimeError, OSError, ImportError) as error:
             print(f'ODE upper-bound generation failed: {error}')

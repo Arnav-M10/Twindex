@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "implementation_sha256": "e4a80a9568694c9fea42ef186b28819f1b0aaf196f790476becf9554785f6eb4",
+  "corpus_source_commit": "2a377bc57f7449828357a363f538d34357a4d80d",
+  "environment": {
+    "python": "3.11.17 (main, Oct  1 2026, 00:48:48) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "platform": "macOS-26.7-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 15
+  },
+  "budget": {
+    "max_leaves": 8,
+    "timeout_seconds": 1e-06
+  },
+  "results": [
+    {
+      "case": "linear",
+      "mode": "search",
+      "policy": "widest",
+      "lower": null,
+      "upper": null,
+      "certificate_bytes": null,
+      "peak_rss_bytes": null,
+      "status": "TIMEOUT",
+      "error": "worker killed at wall-clock limit",
+      "worker_wall_seconds": 0.002334041055291891
+    }
+  ]
+}

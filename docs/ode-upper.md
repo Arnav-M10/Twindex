@@ -107,7 +107,7 @@ noise bound. Failure of a sufficient test is INCONCLUSIVE.
 Every split is checked to partition its parent at a strict interior point,
 starting with the exact prior. Thus the union of unresolved leaves contains
 the entire compatible set once every outside leaf verifies. Their target hull
-width is U. The schema is in [DESIGN §6.4](DESIGN.md#64-polynomial-ode-exclusion-and-upper-bounds-box_ode-paving_ode).
+width is U. The schema is in [DESIGN §6.4](DESIGN.md#64-ode-exclusion-and-upper-bounds-box_ode-paving_ode).
 
 ## Elementary lifting over a box
 
@@ -137,3 +137,23 @@ require further work. Paving
 cost can grow exponentially with parameter dimension. A coarse or failed search
 can leave U equal to the full prior width; that does not imply ambiguity or
 uniqueness. Lower bounds continue to require a separate certified pair.
+
+Search diagnostics are separate from proof: `sivia_ode(..., telemetry=path_or_dict)`
+records exact box counts, volumes, retained target hull/U checkpoints, rejection
+reasons, generation/verification/final-replay times, certificate bytes and stopping
+conditions. `twindex ode-sivia` writes `search_telemetry.json` beside its output.
+`identify_ode` accepts the same telemetry destination and writes it in its output
+directory. Identification records checked L (or null), never U; it does not run a
+box partition, so box counts/volumes are null. Intermediate hulls are search
+observations; only the final replayed certificate proves U. RSS is the process
+lifetime high-water mark in bytes, or null where `resource` is unavailable.
+
+`branching_policy` selects `widest` (the default), `normalized-width` (width
+relative to the prior), `target-weighted` (twice the target's normalized score),
+or `sensitivity-guided` (largest noise-normalized observable change between axis
+endpoints through the midpoint). The last uses numerical simulations, adds probe
+cost and falls back to normalized widths on failed/nonfinite probes. All policies
+retain unresolved boxes and emit the same exact midpoint partition schema. They
+promise neither convergence nor an improvement in U. The same policies are
+available in `search.sivia` for the 1-D PDE. CLI: `ode-sivia --branching-policy`.
+Equal-budget results, including failures, are in `benchmarks/`.
