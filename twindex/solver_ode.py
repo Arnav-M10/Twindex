@@ -143,7 +143,8 @@ def ode_forward(problem):
         for t, name, _ in problem.measurements:
             u = dense(float(t))
             obs = problem.model.observable(name)
-            values.append(sum(float(c) * np.prod(u**np.array(e))
+            user = u[:len(obs.names)]          # observables use the user's states only
+            values.append(sum(float(c) * np.prod(user**np.array(e))
                               for e, c in obs.terms.items()))
         return np.array(values)
     return forward

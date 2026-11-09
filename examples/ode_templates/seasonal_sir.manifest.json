@@ -1,0 +1,47 @@
+{
+  "model": "seasonal_sir.json",
+  "nominal": [
+    "1/2",
+    "1/2"
+  ],
+  "box": [
+    [
+      "1/10",
+      "2"
+    ],
+    [
+      "0",
+      "9/10"
+    ]
+  ],
+  "target": "amp",
+  "units": {
+    "S": "fraction",
+    "I": "fraction",
+    "beta": "1/week",
+    "amp": "dimensionless"
+  },
+  "time_unit": "weeks (forcing period 2 pi weeks)",
+  "measurement_times": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "candidate_times": [
+    "2",
+    "4"
+  ],
+  "epsilon": "1/1000",
+  "future_noise": "1/1000",
+  "observable": "I",
+  "assumptions": "SIR with sinusoidally forced transmission and recovery rate 1/5 per week; discrepancy bound assumed.",
+  "data_construction": "Rounded numerical integration of nominal parameters; synthetic, not exact trajectory values.",
+  "fit_options": {
+    "segments": 4,
+    "degree": 12,
+    "max_segments": 32,
+    "max_degree": 18
+  }
+}

@@ -11,17 +11,19 @@ from twindex.measurement import rank_measurement_times
 from twindex.ode import ODEModel
 
 
-@pytest.mark.parametrize('name', ['sir', 'pk2', 'enzyme'])
+@pytest.mark.parametrize('name', ['sir', 'pk2', 'enzyme', 'michaelis_menten', 'hill_repression',
+                                  'predator_prey_holling', 'seasonal_sir'])
 def test_templates_end_to_end(name):
     root = Path('examples/ode_templates')
     md = json.loads((root / f'{name}.manifest.json').read_text())
     model = read_ode_model(root / md['model'])
-    assert set(md['units']) == set(model.states + model.params)
+    assert set(md['units']) == set(model.user_states + model.params)
     result = design_ode(model, None, md['epsilon'], md['box'], md['candidate_times'],
                         md['target'], nominal=md['nominal'],
                         measurement_times=md['measurement_times'], observable=md['observable'],
                         future_noise=md['future_noise'], starts=1, max_iter=8,
-                        fit_options=dict(segments=2, degree=10, max_segments=4, max_degree=14))
+                        fit_options=md.get('fit_options', dict(segments=2, degree=10,
+                                                               max_segments=4, max_degree=14)))
     assert result.identification.report.verdict is Verdict.VALID
     assert check_certificate(result.identification.certificate).verdict is Verdict.VALID
     assert 'Synthetic numerical integration' in result.data_construction

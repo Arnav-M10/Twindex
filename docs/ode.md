@@ -121,6 +121,20 @@ checker, then works unchanged. The solver picks state scales automatically,
 because auxiliary states such as $1/(K_m + S)$ live on very different scales
 from the original ones.
 
+Ready-made templates with units, priors, schedules and stated assumptions live in
+`examples/ode_templates/`. Each is tested end to end, from synthetic data to a
+certificate that replays VALID.
+
+| template | field | non-polynomial terms |
+|---|---|---|
+| `sir` | epidemiology | none |
+| `pk2` | pharmacokinetics | none |
+| `enzyme` | biochemistry (mass action) | none |
+| `michaelis_menten` | enzyme kinetics, the classic $V_{max}/K_m$ ridge | division |
+| `hill_repression` | gene regulation | division, square |
+| `predator_prey_holling` | ecology (Rosenzweig–MacArthur) | division |
+| `seasonal_sir` | seasonal epidemics | sine forcing |
+
 ## Early-epidemic data cannot determine R₀
 
 ```python
