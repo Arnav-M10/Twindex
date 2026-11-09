@@ -30,7 +30,7 @@ theme:
 nav:
   - Home: index.md
   - Live demo: demo/index.html
-  - For judges (2-minute tour): judges.md
+  - Two-minute tour: tour.md
   - Getting started: getting-started.md
   - Tutorial: tutorial.md
   - Audit measured data: audit.md

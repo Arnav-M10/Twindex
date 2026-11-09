@@ -50,7 +50,7 @@ All notable changes to this project are documented here. The format follows
 - ODE templates (SIR, two-compartment PK, enzyme-complex mass action) with
   manifests, the `twindex.design.design_ode` experiment-design wrapper,
   `notebooks/ode_discovery.ipynb`, and a field-applicability page (Codex).
-- A judge and newcomer tour (`docs/judges.md`).
+- A two-minute tour for newcomers (`docs/tour.md`).
 
 ### Changed
 - The ODE checker rounds every per-segment upper bound up to a multiple of

@@ -1,4 +1,4 @@
-# For judges and first-time visitors
+# A two-minute tour
 
 **Twindex proves when data cannot tell two explanations apart, and it tells you
 which measurement would.** Every claim is an exact certificate that anyone can

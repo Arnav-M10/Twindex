@@ -50,5 +50,5 @@ $ twindex search --output pair.json      # local twin search around theta = 500
 $ twindex sivia pair.json --output paving.json --max-leaves 64
 ```
 
-The search is a heuristic and the checker is the judge: every generated
+The search is a heuristic and the checker decides: every generated
 certificate is replayed exactly before it is written.

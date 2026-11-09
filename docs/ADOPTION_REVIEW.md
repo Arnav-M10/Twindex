@@ -8,7 +8,7 @@ delivery plan, not an extension of the binding DESIGN contract.
 1. Ship one complete discovery loop: see two compatible explanations, replay
    their certificate, then see a measurement that distinguishes those twins.
    Combine proposals 1 and 5; experimental design supplies the payoff.
-2. Provide a reproducible notebook and a two-minute judge script (proposal 6).
+2. Provide a reproducible notebook and a two-minute demo script (proposal 6).
    These are also the fallback if the browser runtime fails to load.
 3. Add three tested templates: SIR, two-compartment PK, and mass-action reaction
    kinetics. Include units, initial conditions, priors, observable definitions,
@@ -37,7 +37,7 @@ before parsing. A cancellation or timeout is no mathematical verdict.
 A hosted Streamlit/Gradio search service is a fallback if local search proves
 too slow. It introduces deployment and compute availability work; it still needs
 independent certificate replay. Colab is a useful editable tutorial and fallback,
-but the primary judge interaction should not depend on notebook startup. This is
+but the primary demo interaction should not depend on notebook startup. This is
 an engineering recommendation, not a measured browser performance claim.
 
 ## Evidence and real-data interpretation
