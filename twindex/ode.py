@@ -33,7 +33,13 @@ from math import comb
 from typing import Any
 
 from .checker import Report, Verdict
-from .elementary import Lifted, derived_values, initial_enclosure, lift_system
+from .elementary import (
+    Lifted,
+    UndecidedInitial,
+    derived_values,
+    initial_enclosure,
+    lift_system,
+)
 from .model import ProblemError
 from .mpoly import ExpressionError, MPoly, parse_expression
 from .poly import Poly, bernstein_coeffs, sup_abs_bound
@@ -176,6 +182,8 @@ class ODEModel:
         if self.lifted is not None:
             try:
                 aux = initial_enclosure(self.lifted, self.states, u0, vals)
+            except UndecidedInitial as err:
+                raise InitialUndecided(str(err)) from None
             except ExpressionError as err:
                 raise ProblemError(str(err)) from None
             out += [aux[a] for a in self.lifted.aux]
@@ -425,6 +433,8 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
         return Report(Verdict.INVALID, ("candidate does not reach the last measurement time",))
     try:
         f, u0 = m.specialise(th)
+    except InitialUndecided as err:
+        return Report(Verdict.INCONCLUSIVE, (f"initial state: {err}",))
     except ProblemError as err:
         return Report(Verdict.INVALID, (f"initial state: {err}",))
     jac = [[f[i].diff(s) for s in m.states] for i in range(n)]
@@ -436,6 +446,8 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
     params: list[tuple[Fraction, Fraction]] = []
     try:
         enc = m.initial_enclosure(th)
+    except InitialUndecided as err:
+        return Report(Verdict.INCONCLUSIVE, (f"initial state: {err}",))
     except ProblemError as err:
         return Report(Verdict.INVALID, (f"initial state: {err}",))
     e = _up(max(max(abs(cand.pieces[0][i](0) - lo), abs(cand.pieces[0][i](0) - hi)) / w[i]
@@ -525,6 +537,10 @@ LIMITS_ODE = {"states": 50, "params": 200, "segments": 2000, "degree": 120,
 _PROBLEM_ODE_KEYS = {"model", "measurements", "epsilon", "box", "target", "noise"}
 _MODEL_ODE_KEYS = {"states", "params", "rhs", "initial", "observables"}
 _WITNESS_ODE_KEYS = {"theta", "breaks", "pieces", "delta", "scales"}
+
+
+class InitialUndecided(ProblemError):
+    """An initial value could not be enclosed (not a disproof): INCONCLUSIVE."""
 
 
 class CertificateODEError(ValueError):
