@@ -8,12 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - **Independent ODE reference checker** (`twindex_ref/ode.py`): replays
-  polynomial `witness_ode` and `pair_ode` certificates, including derived
-  targets, from THEORY Theorem 11 without production code. It uses its own
-  expression parser, centred-form residual bounds and interval Jacobians.
+  `witness_ode` and `pair_ode` certificates, polynomial and elementary
+  (lifted), including derived targets, from THEORY Theorems 11 and 12 without
+  production code. It uses its own expression parser, lifting, centred-form
+  residual bounds, interval Jacobians and series enclosures of `exp`, `sin`
+  and `cos`.
   Differential CI covers the shipped ODE certificates, the corpus and
   generated decay problems with an analytic enclosure oracle. It confirms 21
-  shipped ODE certificates as VALID, including the 1978 influenza pairs.
+  shipped ODE certificates as VALID, including the 1978 influenza pairs and
+  the lifted Michaelis-Menten models, with no opposite verdicts across 45 ODE
+  certificates.
 
 ### Fixed
 - The weekly proof-mutation campaign had failed closed since 0.9.0: the ODE

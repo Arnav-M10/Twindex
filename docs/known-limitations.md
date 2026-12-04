@@ -78,6 +78,6 @@ L, and failing to find a pair proves nothing.
   agent, an adversarial certificate corpus, mutation testing and, for 1-D and
   polynomial ODE certificates, an independent reference checker. It has
   **not** yet had an independent expert proof audit. The reference checker
-  does not cover elementary (lifted) ODE models, ODE boxes and pavings, 2-D or
-  heat certificates, or oriented pavings. It shares the barrier and tube
-  theorems with the main checker.
+  does not cover ODE boxes and pavings, 2-D or heat certificates, or oriented
+  pavings. It shares the barrier, tube and lifting theorems with the main
+  checker.

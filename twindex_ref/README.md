@@ -12,7 +12,8 @@ TWINDEX_REF_STUDIES=1 PYTHONPATH=. python -m pytest -q -s tests/test_reference_c
 
 `check_certificate(decoded_json, cells=16)` returns plain dictionaries containing
 exact `Fraction` quantities. Supported envelopes are versions 1 and 2, ordinary
-1-D `witness`, `pair`, and axis-aligned `paving`. Other kinds and transformed
+1-D `witness`, `pair`, and axis-aligned `paving`, plus `witness_ode` and
+`pair_ode` (see "ODE reference" below). Other kinds and transformed
 pavings return `UNSUPPORTED`; these are counted explicitly, never as successes.
 JSON decoding itself uses Python's standard library in the harness; the reference
 performs its own schema walk and lexical rational parsing. It is intended for
@@ -57,9 +58,9 @@ Both implementations rely on the same barrier theorem (and, for ODEs, Theorem 11
 monotonicity assumptions, certificate contract, Python interpreter, integer and
 `fractions.Fraction` arithmetic, and standard JSON decoder. This is independent
 implementation evidence, **not an independent proof of the theorem**, independent
-arithmetic, or external human review. The optional polynomial ODE reference is
-implemented in `twindex_ref/ode.py` (below). Elementary lifting, ODE boxes
-and pavings, 2-D PDEs, heat, oriented pavings and box certificate envelopes
+arithmetic, or external human review. The ODE reference is implemented in
+`twindex_ref/ode.py` (below), including elementary lifting.
+ODE boxes and pavings, 2-D PDEs, heat, oriented pavings and box certificate envelopes
 remain outside the reference's scope.
 
 ## Review and reproducibility log
@@ -122,13 +123,13 @@ trusted parser passed. Current shipped inventory is 84 (4 VALID, 5 INVALID,
 36 INCONCLUSIVE, 39 UNSUPPORTED). All 91 adversarial corpus entries were offered
 to the reference; only overlapping kinds participate in verdict comparisons.
 
-## Polynomial ODE reference (2026-12-04)
+## ODE reference (2026-12-04)
 
-`twindex_ref/ode.py` replays `witness_ode` and `pair_ode` certificates whose
-right-hand sides are polynomials, from THEORY section 7.3 (Theorem 11) alone.
-Elementary models that production lifts (`exp`, `sin`, `cos`, division by a
-non-constant) and anything its parser does not accept return `UNSUPPORTED`.
-Implementation choices that differ from `twindex.ode`:
+`twindex_ref/ode.py` replays `witness_ode` and `pair_ode` certificates from
+THEORY sections 7.3 and 7.4 (Theorems 11 and 12) alone, for polynomial and
+elementary right-hand sides (`exp`, `sin`, `cos`, division, negative integer
+powers). Anything its parser does not accept returns `UNSUPPORTED`.
+Implementation choices that differ from `twindex.ode` and `twindex.elementary`:
 
 * Expressions are read by a recursive-descent parser with its own tokenizer,
   not Python's `ast`. It accepts the closed grammar (numbers, names, `+ - * /`,
@@ -150,6 +151,19 @@ Implementation choices that differ from `twindex.ode`:
   tube variables instead.
 * Propagated bounds are rounded up to multiples of `2**-128` (production:
   `2**-96`). Rounding up only weakens bounds, so it is sound.
+* Lifting is re-derived from Theorem 12: atoms innermost first, left to right,
+  deduplicated by argument structure, sine and cosine created as a pair, and
+  parameter-only reciprocals as exact derived constants. The auxiliary order
+  must match the witness for coverage, but not for soundness: a mismatched
+  order gives large initial errors and INCONCLUSIVE, never VALID or INVALID.
+  INVALID requires the tube around the reference's own lifted system to
+  validate.
+* `exp(x)` for `x >= 0` is the positive Taylor sum plus the geometric tail
+  `x^k/k! / (1 - x/(k+1))`, and `exp(-x) = 1/exp(x)`. `sin` and `cos` use the
+  alternating-series bound (the error is at most the first omitted term once
+  terms decrease). Production uses a Lagrange remainder with a `3^ceil(x)`
+  factor. Endpoints are rounded outward to multiples of `2**-192`. An interval
+  initial value charges its farther endpoint to `E_0`.
 * Measurements on a break use the earlier segment, as production does, so that
   exact deviations can be compared. Either choice is sound.
 
@@ -158,8 +172,13 @@ every measurement and the exact pair gap. An analytic test uses `u' = -a u`,
 whose data equal `exp(-a t)` to within `1e-30`, and checks that the
 candidate's deviation from the true solution lies within the certified bound.
 
-Initial replay on 2026-12-04 over 28 shipped ODE certificates: 21 VALID, 1
-INVALID and 1 INCONCLUSIVE agree with production. 5 influenza pairs are VALID
-in production and INCONCLUSIVE in the reference at the default 16 cells; all 5
-become VALID at 64 cells. 2 Michaelis-Menten certificates are lifted and so
-UNSUPPORTED. There were no opposite VALID/INVALID verdicts.
+Replay on 2026-12-04 covered 45 ODE certificates: 28 shipped, the corpus and
+the frozen benchmarks. 26 VALID, 11 INVALID and 3 INCONCLUSIVE verdicts agree
+with production, including the lifted Michaelis-Menten certificates and the
+corpus's lifted cases. Five influenza pairs are VALID in production and
+INCONCLUSIVE in the reference at the default 16 cells; all five become VALID at
+64 cells. There were no opposite VALID/INVALID verdicts. Tests also check the
+series bounds against 60 digits of `e`, against `math` across the supported
+range, and against `sin^2 + cos^2 = 1`. Decay problems rewritten with a
+derived reciprocal, `exp` of a parameter or a state reciprocal must still
+agree.
