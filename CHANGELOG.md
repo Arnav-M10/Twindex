@@ -16,7 +16,7 @@ All notable changes to this project are documented here. The format follows
   residual bounds, interval Jacobians and series enclosures of `exp`, `sin`
   and `cos`.
   Differential CI covers the shipped ODE certificates, the corpus and
-  generated decay problems with an analytic enclosure oracle. It confirms 21
+  generated decay problems with an analytic enclosure oracle. It confirms 23
   shipped ODE certificates as VALID, including the 1978 influenza pairs and
   the lifted Michaelis-Menten models, with no opposite verdicts across 45 ODE
   certificates.
