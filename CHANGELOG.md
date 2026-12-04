@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- The weekly proof-mutation campaign had failed closed since 0.9.0: the ODE
+  pair gap check was rewritten for derived targets and its mutation anchor no
+  longer matched. The anchor now targets the new check, and a mutant for the
+  shared verifier (`twindex.forward`) was added; the campaign also runs
+  `tests/test_forward.py`. 10/10 mutants are killed.
+
 ## [0.9.0] - 2026-11-09
 
 ### Added
