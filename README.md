@@ -232,7 +232,7 @@ it uses and a fresh replay.
   trees and corrupted initial data. Property tests run alongside, and a
   mutation campaign checks that injected comparison bugs are caught.
 - **Independent reference checker.** `twindex_ref` is a separate,
-  deliberately different implementation for 1-D and polynomial ODE
+  deliberately different implementation for 1-D and ODE
   certificates that imports nothing from Twindex. It is cross-checked against the main checker on every
   shipped certificate and on 4,000 generated cases.
 - **Resource budgets.** File size, JSON depth, duplicate keys and expression

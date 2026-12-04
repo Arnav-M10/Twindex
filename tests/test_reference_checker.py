@@ -356,10 +356,15 @@ def test_ode_reference_mutations_are_rejected():
 
 def test_ode_reference_scope_is_explicit():
     cert = decay_certificate()
-    for rhs in ("-a*u/(1+u)", "-a*exp(u)", "-a*u**-1"):
+    for rhs in ("-a*log(u)", "-a*u**0.5", "-a*abs(u)", "-a*u**(1+1)", "-a*u if u else 0"):
+        outside = copy.deepcopy(cert)
+        outside["problem"]["model"]["rhs"] = [rhs]
+        assert ref.check_certificate(outside)["verdict"] == "UNSUPPORTED", rhs
+    for rhs in ("-a*u/(1+u)", "-a*exp(u)", "-a*u**-1", "-a*sin(t)*cos(u)"):
         lifted = copy.deepcopy(cert)
         lifted["problem"]["model"]["rhs"] = [rhs]
-        assert ref.check_certificate(lifted)["verdict"] == "UNSUPPORTED", rhs
+        # Lifted models are in scope; this witness lacks the auxiliary states.
+        assert differential(lifted)["verdict"] == "INVALID", rhs
     # Same polynomial in a different spelling parses to the same field.
     spelled = copy.deepcopy(cert)
     spelled["problem"]["model"]["rhs"] = ["-(a*u) + 0*u**2 + (2*a*u - 2*a*u)/7"]
@@ -377,3 +382,76 @@ def test_generated_ode(a, segments, degree, noise, offset, pair, delta):
                              Q(offset, 1000))
     result = differential(cert)
     assert result["verdict"] in ("VALID", "INVALID", "INCONCLUSIVE")
+
+
+E_60 = Q("2.718281828459045235360287471352662497757247093699959574966967")
+
+
+def test_reference_series_enclosures():
+    import math
+
+    from twindex_ref import ode
+    lo, hi = ode.exp_bounds(Q(1))
+    assert lo <= E_60 - Q(1, 10**59) and E_60 + Q(1, 10**59) <= hi and hi - lo < Q(1, 10**50)
+    assert ode.exp_bounds(Q(0)) == (1, 1)
+    for x in [Q(k, 7) for k in range(-64 * 7, 64 * 7 + 1, 37)]:
+        lo, hi = ode.exp_bounds(x)
+        assert lo <= hi and hi - lo <= max(hi * Q(1, 10**25), Q(1, 2**180))
+        assert abs(float(lo) / math.exp(float(x)) - 1) < 1e-12
+    for x in [Q(k, 9) for k in range(-180, 181, 7)]:
+        s, c = ode.trig_bounds(x, "sin"), ode.trig_bounds(x, "cos")
+        assert s[1] - s[0] < Q(1, 10**50) and c[1] - c[0] < Q(1, 10**50)
+        assert abs(float(s[0]) - math.sin(float(x))) < 1e-12
+        assert abs(float(c[0]) - math.cos(float(x))) < 1e-12
+        # Pythagoras holds inside the enclosures.
+        def square(iv):
+            lo, hi = iv
+            return (Q(0) if lo <= 0 <= hi else min(lo * lo, hi * hi)), max(lo * lo, hi * hi)
+        sq, cq = square(s), square(c)
+        assert sq[0] + cq[0] <= 1 <= sq[1] + cq[1]
+
+
+def lifted_decay(form, a=Q(1, 2)):
+    """The decay problem written with a lifted right-hand side; the solution is unchanged."""
+    from twindex_ref import ode
+    cert = decay_certificate(a)
+    model, wit = cert["problem"]["model"], cert["witnesses"][0]
+    if form == "reciprocal":         # u' = -u/b with b = 1/a: a derived constant
+        model.update(params=["b"], rhs=["-u/b"])
+        wit["theta"] = [str(1 / a)]
+    elif form == "exp":              # u' = -exp(c)*u, exp(c) = 1/2: a constant aux state
+        assert a == Q(1, 2)
+        c = Q("-0.693147180559945309417232121458176568075500134360255254120680")  # log(1/2)
+        model.update(params=["c"], rhs=["-exp(c)*u"])
+        cert["problem"]["box"] = [["-2", "2"]]
+        lo, hi = ode.exp_bounds(c)
+        assert abs((lo + hi) / 2 - a) < Q(1, 10**50)
+        wit["theta"] = [str(c)]
+        # The decay candidate at rate 1/2 is within 1e-50 of the one at exp(c).
+        for seg in wit["pieces"]:
+            seg.append([str((lo + hi) / 2)])
+    elif form == "rational":         # u' = -a*u*(1+u)/(1+u): reciprocal of a state
+        model.update(rhs=["-a*u*(1+u)/(1+u)"])
+        for seg in wit["pieces"]:     # crude constant candidate for 1/(1+u) per segment
+            seg.append([str(1 / (1 + Q(seg[0][0])))])
+        wit["delta"] = "1/10"
+        cert["problem"]["epsilon"] = "1/2"
+    return cert
+
+
+def test_lifted_reference_agrees_on_rewritten_models():
+    for form in ("reciprocal", "exp"):
+        result = differential(lifted_decay(form))
+        assert result["verdict"] == "VALID", form
+        for row in result["measurements"]:
+            assert row["deviation"] <= row["error_bound"] + Q(1, 10**30)
+    # A crude constant candidate for 1/(1+u): the reference must not contradict
+    # production, whatever each decides.
+    assert differential(lifted_decay("rational"))["verdict"] in (
+        "VALID", "INCONCLUSIVE", "INVALID")
+    bad = lifted_decay("exp")
+    bad["witnesses"][0]["pieces"][0][1] = ["1"]      # wrong exp(c) on the first segment
+    assert differential(bad)["verdict"] != "VALID"
+    zero = lifted_decay("reciprocal")
+    zero["witnesses"][0]["theta"] = ["0"]            # u' = -u/0: undefined model
+    assert differential(zero)["verdict"] == "INVALID"

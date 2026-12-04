@@ -4,9 +4,10 @@ Implements THEORY section 7.3 (Theorem 11, tube validation) from the statement,
 without production code. See README.md, "Polynomial ODE reference", for the
 implementation choices that differ from ``twindex.ode``.
 
-Scope: polynomial right-hand sides only. Elementary models (``exp``, ``sin``,
-``cos``, division by non-constants), which production lifts to auxiliary states,
-are reported as UNSUPPORTED, as is any expression this parser does not accept.
+Elementary right-hand sides (``exp``, ``sin``, ``cos``, division by any
+expression, negative integer powers) are polynomialized from THEORY section 7.4
+(Theorem 12) in ``lift``; their irrational initial values are enclosed by this
+module's own series bounds. Anything the parser does not accept is UNSUPPORTED.
 """
 
 import re
@@ -73,7 +74,12 @@ def parse(text):
         if k == "name":
             take()
             if peek() == ("op", "("):
-                raise Unsupported("function call")
+                if v not in ("exp", "sin", "cos"):
+                    raise Unsupported("function call")
+                take()
+                inner = expr()
+                take("op", ")")
+                return ("call", v, inner)
             return ("var", v)
         take("op", "(")
         inner = expr()
@@ -149,6 +155,8 @@ def to_poly(tree, names):
         tag = node[0]
         if tag == "num":
             return {zero: node[1]} if node[1] else {}
+        if tag == "call":
+            raise Unsupported("function in a polynomial")
         if tag == "var":
             if node[1] not in names:
                 raise Unsupported("unknown name")
@@ -189,6 +197,8 @@ def value(tree, env):
 
     def go(node):
         tag = node[0]
+        if tag == "call":
+            raise Malformed("functions are not rational")
         if tag == "num":
             return bits(node[1])
         if tag == "var":
@@ -345,6 +355,160 @@ def up(q):
     return Q(-((-q.numerator * ROUND) // q.denominator), ROUND)
 
 
+# -- Theorem 12: polynomialization, and enclosures of exp, sin, cos ------------------
+GRID = 1 << 192
+MAX_LIFTED = 50
+
+
+def down_g(q):
+    return Q((q.numerator * GRID) // q.denominator, GRID)
+
+
+def up_g(q):
+    return Q(-((-q.numerator * GRID) // q.denominator), GRID)
+
+
+def exp_bounds(x):
+    """lo <= exp(x) <= hi. Positive series for x >= 0 with a geometric tail bound;
+    exp(x) = 1/exp(-x) for x < 0."""
+    if x < 0:
+        lo, hi = exp_bounds(-x)
+        return down_g(1 / hi), up_g(1 / lo)
+    total, term, k = Q(0), Q(1), 0          # term = x**k / k!
+    while True:
+        total += term
+        k += 1
+        term = term * x / k
+        if k > 2 * x + 2 and term < Q(1, 1 << 200):
+            break
+    # sum_{j>=k} x^j/j! <= term * sum_i (x/(k+1))^i = term / (1 - x/(k+1)).
+    return down_g(total), up_g(total + term / (1 - x / (k + 1)))
+
+
+def trig_bounds(x, kind):
+    """Alternating series: once |a_n| decreases, the error is at most the next term."""
+    start = 1 if kind == "sin" else 0
+    total, n = Q(0), start
+    term = x if start else Q(1)             # a_n = (-1)^j x^n / n!, n = 2j + start
+    sign = 1
+    while True:
+        total += sign * term
+        term = term * x * x / ((n + 1) * (n + 2))
+        n += 2
+        sign = -sign
+        if n > abs(x) + 1 and abs(term) < Q(1, 1 << 200):
+            break
+    lo, hi = down_g(total - abs(term)), up_g(total + abs(term))
+    return max(lo, Q(-1)), min(hi, Q(1))
+
+
+class Undecided(Exception):
+    """An initial value cannot be enclosed: INCONCLUSIVE, never a disproof."""
+
+
+def atom_interval(kind, x):
+    lo, hi = x
+    if kind == "inv":
+        require(not (lo == hi == 0))                 # undefined at t = 0: INVALID
+        if lo <= 0 <= hi:
+            raise Undecided("denominator may vanish")
+        return (1 / lo, 1 / lo) if lo == hi else (down_g(1 / hi), up_g(1 / lo))
+    if max(abs(lo), abs(hi)) > 64:
+        raise Undecided("argument out of range")
+    if kind == "exp":                                # increasing
+        return exp_bounds(lo)[0], exp_bounds(hi)[1]
+    mid, rad = (lo + hi) / 2, (hi - lo) / 2          # |sin'|, |cos'| <= 1
+    m = trig_bounds(mid, kind)
+    return max(m[0] - rad, Q(-1)), min(m[1] + rad, Q(1))
+
+
+def lift(trees, states, params):
+    """Return (aux, derived, rhs polys, atom list) over t, states, aux, params, derived.
+
+    Atoms are created innermost first, left to right, deduplicated by argument
+    structure; sin and cos of one argument are created together (sin first).
+    A reciprocal of a parameter-only expression is a derived constant 1/D(theta).
+    """
+    aux, kinds, args = [], {}, {}
+    derived, dargs = [], {}
+    by_key = {}
+    dynamic_names = {"t", *states}
+
+    def has_var(n):
+        return n[0] == "var" or any(has_var(c) for c in n[1:] if type(c) is tuple)
+
+    def dynamic(n):
+        if n[0] == "var":
+            return n[1] in dynamic_names
+        return any(dynamic(c) for c in n[1:] if type(c) is tuple)
+
+    def atom(kind, arg):
+        if kind == "inv" and not dynamic(arg):
+            key = ("const", arg)
+            if key not in by_key:
+                by_key[key] = f"~d{len(derived)}"
+                derived.append(by_key[key])
+                dargs[by_key[key]] = arg
+            return ("var", by_key[key])
+        for k in (("sin", "cos") if kind in ("sin", "cos") else (kind,)):
+            if (k, arg) not in by_key:
+                name = f"~{k}{len(aux)}"
+                by_key[(k, arg)] = name
+                aux.append(name)
+                kinds[name], args[name] = k, arg
+                dynamic_names.add(name)
+        if len(states) + len(aux) > MAX_LIFTED:
+            raise Unsupported("too many lifted states")
+        return ("var", by_key[(kind, arg)])
+
+    def norm(n):
+        tag = n[0]
+        if tag in ("num", "var"):
+            return n
+        if tag == "call":
+            return atom(n[1], norm(n[2]))
+        if tag == "pow":
+            inner = norm(n[1])
+            if abs(n[2]) > 64:
+                raise Unsupported("exponent range")
+            if n[2] >= 0:
+                return ("pow", inner, n[2])
+            if not has_var(inner):
+                return ("pow", ("/", ("num", Q(1)), inner), -n[2])
+            return ("pow", atom("inv", inner), -n[2])
+        if tag == "/":
+            num, den = norm(n[1]), norm(n[2])
+            return ("/", num, den) if not has_var(den) else ("*", num, atom("inv", den))
+        if tag == "neg":
+            return ("neg", norm(n[1]))
+        return (tag, norm(n[1]), norm(n[2]))
+
+    normalized = [norm(t) for t in trees]
+    names = ["t", *states, *aux, *params, *derived]
+    f = {s: to_poly(n, names) for s, n in zip(states, normalized, strict=True)}
+    for name in aux:                     # creation order: arguments use earlier atoms only
+        g = to_poly(args[name], names)
+        gdot = differentiate(g, 0)
+        for x in (*states, *aux):
+            dg = differentiate(g, names.index(x))
+            if dg:
+                gdot = m_add(gdot, m_mul(dg, f[x]))
+        z = {tuple(int(v == name) for v in names): Q(1)}
+        kind = kinds[name]
+        if kind == "inv":
+            f[name] = {e: -c for e, c in m_mul(m_mul(z, z), gdot).items()}
+        elif kind == "exp":
+            f[name] = m_mul(z, gdot)
+        else:
+            other = by_key[("cos" if kind == "sin" else "sin", args[name])]
+            w = {tuple(int(v == other) for v in names): Q(1)}
+            f[name] = m_mul(w, gdot) if kind == "sin" else {
+                e: -c for e, c in m_mul(w, gdot).items()}
+    atoms = [(name, kinds[name], to_poly(args[name], names)) for name in aux]
+    dpolys = [(name, to_poly(dargs[name], names)) for name in derived]
+    return aux, derived, [f[x] for x in (*states, *aux)], atoms, dpolys, names
+
+
 # -- certificate ---------------------------------------------------------------------
 def ident(name):
     require(type(name) is str and name.isidentifier() and name != "t"
@@ -377,7 +541,14 @@ def load_problem(pr):
     require(type(obs) is dict and 0 < len(obs) <= 1000
             and all(type(k) is str and k and type(v) is str for k, v in obs.items()))
     full = ["t", *states, *params]
-    f = [to_poly(parse(r), full) for r in rhs]
+    trees = [parse(r) for r in rhs]
+    try:
+        f = [to_poly(tree, full) for tree in trees]
+        lifted = None
+    except Unsupported:
+        lifted = lift(trees, states, params)
+        f = lifted[2]
+        full = lifted[5]
     u0 = [to_poly(parse(v), params) for v in initial]
     observables = {}
     for name, text in obs.items():
@@ -403,8 +574,33 @@ def load_problem(pr):
     if "noise" in pr:
         noise = [rational(v) for v in array(pr["noise"], len(rows))]
         require(len(noise) == len(rows) and all(v > 0 for v in noise))
-    return dict(states=states, params=params, f=f, u0=u0, observables=observables,
-                meas=rows, eps=eps, box=box, target=target, noise=noise, full=full)
+    all_states = states + (lifted[0] if lifted else [])
+    return dict(states=states, all_states=all_states, params=params, f=f, u0=u0,
+                observables=observables, meas=rows, eps=eps, box=box, target=target,
+                noise=noise, full=full, lifted=lifted)
+
+
+def specialise(pr, theta):
+    """Right-hand sides over (t, all states) and initial enclosures for fixed theta."""
+    env = dict(zip(pr["params"], theta, strict=True))
+    u0 = {s: sum(substitute(v, pr["params"], [], env).values(), Q(0))
+          for s, v in zip(pr["states"], pr["u0"], strict=True)}
+    enclosure = [(u0[s], u0[s]) for s in pr["states"]]
+    if pr["lifted"]:
+        aux, derived, _, atoms, dpolys, names = pr["lifted"]
+        for name, d in dpolys:              # exact constants 1/D(theta), in order
+            value = sum(substitute(d, names, [], env).values(), Q(0))
+            require(value != 0)
+            env[name] = 1 / value
+        box = {"t": (Q(0), Q(0)), **{s: (v, v) for s, v in u0.items()},
+               **{k: (v, v) for k, v in env.items()}}
+        for name, kind, arg in atoms:
+            box[name] = atom_interval(kind, i_poly(arg, [box.get(v, (Q(0), Q(0)))
+                                                         for v in names]))
+            enclosure.append(box[name])
+    keep = ["t", *pr["all_states"]]
+    f = [substitute(fi, pr["full"], keep, env) for fi in pr["f"]]
+    return f, enclosure
 
 
 def load_witness(obj, n, nparams):
@@ -451,17 +647,19 @@ def segment_bounds(f, jac, b0, h, ps, delta, w, cells):
 
 
 def check_witness(pr, wit, cells):
-    states, n = pr["states"], len(pr["states"])
+    n = len(pr["all_states"])
     theta, breaks, pieces = wit["theta"], wit["breaks"], wit["pieces"]
     delta, w = wit["delta"], wit["scales"]
     require(all(lo <= v <= hi for v, (lo, hi) in zip(theta, pr["box"], strict=True)))
     require(breaks[-1] >= max(t for t, _, _ in pr["meas"]))
-    env = dict(zip(pr["params"], theta, strict=True))
-    f = [substitute(fi, pr["full"], ["t", *states], env) for fi in pr["f"]]
-    u0 = [sum((c for c in substitute(v, pr["params"], [], env).values()), Q(0))
-          for v in pr["u0"]]
+    try:
+        f, u0 = specialise(pr, theta)
+    except Undecided:
+        return dict(verdict="INCONCLUSIVE", segments=[], theta=theta)
     jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in f]
-    e = up(max(abs(pieces[0][i][0] - u0[i]) / w[i] for i in range(n)))
+    # An interval initial value charges its farther endpoint (THEORY 7.4).
+    e = up(max(max(abs(pieces[0][i][0] - lo), abs(pieces[0][i][0] - hi)) / w[i]
+               for i, (lo, hi) in enumerate(u0)))
     starts, segrows = [], []
     for k, ps in enumerate(pieces):
         if k:
@@ -504,7 +702,8 @@ def check(obj, cells):
     pr = load_problem(obj["problem"])
     need = 1 if kind == "witness_ode" else 2
     require(type(obj["witnesses"]) is list and len(obj["witnesses"]) == need)
-    wits = [load_witness(wobj, len(pr["states"]), len(pr["params"])) for wobj in obj["witnesses"]]
+    wits = [load_witness(wobj, len(pr["all_states"]), len(pr["params"]))
+            for wobj in obj["witnesses"]]
     if kind == "pair_ode":
         keys(obj["claim"], {"gap"}, {"target_expr"})
         gap = rational(obj["claim"]["gap"])
