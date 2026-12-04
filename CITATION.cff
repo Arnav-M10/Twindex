@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Mittal
     given-names: Arnav
-version: 0.9.1
+version: 0.9.2
 date-released: 2026-12-04
 license: MIT
 repository-code: "https://github.com/Arnav-M10/Twindex"

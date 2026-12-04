@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-04
+
 ### Added
 - **Graded meshes for stiff ODEs**: when uniform meshes end INCONCLUSIVE,
   `fit_witness_ode` builds a checker-guided graded mesh (`adaptive_segments`,
