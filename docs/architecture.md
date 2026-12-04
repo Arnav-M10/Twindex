@@ -126,11 +126,16 @@ how wide the true range is. A failed search proves nothing. See
 ## Independent reference checker
 
 `twindex_ref/` is a second, deliberately different implementation for 1-D
-witness, pair and axis-paving certificates:
+witness, pair and axis-paving certificates, and for polynomial ODE
+`witness_ode` and `pair_ode` certificates (including derived targets):
 
-- it has its own rational and schema parsing;
+- it has its own rational and schema parsing, and its own recursive-descent
+  expression parser instead of Python's `ast`;
 - it stores polynomials as sparse exponent maps;
-- it bounds polynomials with exact interval Horner on a uniform grid;
+- it bounds 1-D residuals with exact interval Horner on a uniform grid;
+- it bounds ODE residuals with an exact centred (Taylor-shift) form on a
+  uniform grid instead of Bernstein subdivision, and bounds the Jacobian's
+  log-norm by interval evaluation over the tube instead of the tube expansion;
 - it keeps its own ledger of paving leaves.
 
 It imports nothing from `twindex`, which a test enforces.
@@ -139,7 +144,7 @@ shipped certificate, on the adversarial corpus and on 4,000 generated cases.
 The reference checker may be weaker, returning INCONCLUSIVE where the main
 checker returns VALID. The two must never disagree in the opposite
 VALID/INVALID direction, and none have. Both still rely on the same barrier
-theorem, so this cross-checks the implementation, not the theorem. The
+and tube theorems, so this cross-checks the implementation, not the theorems. The
 differential testing has already found one real schema bug: a decoded version
 `2.0` was accepted.
 

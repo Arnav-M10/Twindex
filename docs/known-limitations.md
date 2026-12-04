@@ -75,7 +75,9 @@ L, and failing to find a pair proves nothing.
 - **Arbitrary code.** `twindex audit-model module:function` imports and runs
   your Python code. Use it only on code you trust.
 - **Expert review.** The trusted core has had adversarial review by a second AI
-  agent, an adversarial certificate corpus, mutation testing and, for 1-D
-  certificates, an independent reference checker. It has **not** yet had an
-  independent expert proof audit. The reference checker covers only the 1-D
-  kinds, and it shares the barrier theorem with the main checker.
+  agent, an adversarial certificate corpus, mutation testing and, for 1-D and
+  polynomial ODE certificates, an independent reference checker. It has
+  **not** yet had an independent expert proof audit. The reference checker
+  does not cover elementary (lifted) ODE models, ODE boxes and pavings, 2-D or
+  heat certificates, or oriented pavings. It shares the barrier and tube
+  theorems with the main checker.
