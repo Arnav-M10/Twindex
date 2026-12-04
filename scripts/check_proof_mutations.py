@@ -22,16 +22,18 @@ MUTANTS = [
     ('elliptic2d', 'if dev + s > problem.epsilon:', 'if dev + s >= problem.epsilon:'),
     ('parabolic', 'if dev + s > problem.epsilon:', 'if dev + s >= problem.epsilon:'),
     ('ode', 'if dev + ebound > eps_i:', 'if dev + ebound >= eps_i:'),
-    ('ode', 'abs(t1[k] - t2[k]) < gap:', 'abs(t1[k] - t2[k]) > gap:'),
+    ('ode', 'if gap < 0 or actual < gap:', 'if gap < 0 or actual > gap:'),
     ('ode_bounds', 'if abs(val-y) - error > problem.bound(i):',
      'if abs(val-y) - error >= problem.bound(i):'),
     ('ode_bounds', 'if upper < width:', 'if upper > width:'),
+    ('forward', 'if gap < 0 or actual < gap:', 'if gap < 0 or actual > gap:'),
 ]
 
 
 def run_tests(directory: Path) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, '-m', 'pytest', '-q', '-x', 'tests/test_adversarial_corpus.py'],
+        [sys.executable, '-m', 'pytest', '-q', '-x', 'tests/test_adversarial_corpus.py',
+         'tests/test_forward.py'],
         cwd=directory, env={**os.environ, 'PYTHONPATH': str(directory),
                             'PYTHONDONTWRITEBYTECODE': '1'},
         capture_output=True, text=True, timeout=90,
@@ -45,6 +47,10 @@ def main() -> int:
                         ignore=shutil.ignore_patterns('__pycache__'))
         (work / 'tests').mkdir()
         shutil.copy(ROOT / 'tests/test_adversarial_corpus.py', work / 'tests')
+        # test_forward.py replays the shipped examples through twindex.forward.
+        shutil.copy(ROOT / 'tests/test_forward.py', work / 'tests')
+        shutil.copytree(ROOT / 'examples', work / 'examples',
+                        ignore=shutil.ignore_patterns('__pycache__'))
         shutil.copytree(ROOT / 'tests/adversarial', work / 'tests/adversarial')
         baseline = run_tests(work)
         if baseline.returncode:
