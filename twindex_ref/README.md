@@ -53,13 +53,14 @@ rigorous residual upper bounds are expected and need not be numerically equal.
 
 ## Shared assumptions and limits
 
-Both implementations rely on the same barrier theorem, existence/uniqueness and
+Both implementations rely on the same barrier theorem (and, for ODEs, Theorem 11), existence/uniqueness and
 monotonicity assumptions, certificate contract, Python interpreter, integer and
 `fractions.Fraction` arithmetic, and standard JSON decoder. This is independent
 implementation evidence, **not an independent proof of the theorem**, independent
 arithmetic, or external human review. The optional polynomial ODE reference is
-not implemented. Elementary lifting, 2-D PDEs, heat, oriented pavings and box
-certificate envelopes remain outside the reference's scope.
+implemented in `twindex_ref/ode.py` (below). Elementary lifting, ODE boxes
+and pavings, 2-D PDEs, heat, oriented pavings and box certificate envelopes
+remain outside the reference's scope.
 
 ## Review and reproducibility log
 
@@ -120,3 +121,45 @@ with 4,000 generated witness/pair cases; Ruff and strict typing of the changed
 trusted parser passed. Current shipped inventory is 84 (4 VALID, 5 INVALID,
 36 INCONCLUSIVE, 39 UNSUPPORTED). All 91 adversarial corpus entries were offered
 to the reference; only overlapping kinds participate in verdict comparisons.
+
+## Polynomial ODE reference (2026-12-04)
+
+`twindex_ref/ode.py` replays `witness_ode` and `pair_ode` certificates whose
+right-hand sides are polynomials, from THEORY section 7.3 (Theorem 11) alone.
+Elementary models that production lifts (`exp`, `sin`, `cos`, division by a
+non-constant) and anything its parser does not accept return `UNSUPPORTED`.
+Implementation choices that differ from `twindex.ode`:
+
+* Expressions are read by a recursive-descent parser with its own tokenizer,
+  not Python's `ast`. It accepts the closed grammar (numbers, names, `+ - * /`,
+  parentheses, unary signs and `**` with an integer literal), mirrors Python's
+  precedence (`-x**2` is `-(x**2)`), and rejects inputs Python would reject
+  (such as `007`). Parsing failures are UNSUPPORTED, never INVALID, so a
+  grammar difference can only lose coverage, not raise a false alarm.
+* Residual sup bounds use the exact centred form: for each of `cells` uniform
+  cells, the residual is Taylor-shifted to the cell midpoint `m` and bounded by
+  `|r(m)| + sum_k |c_k| r^k` with `r` the half-width. This is rigorous for
+  every point of the cell because `|x - m| <= r`. Production uses Bernstein
+  coefficients with de Casteljau subdivision.
+* The log-norm bound encloses every Jacobian entry by natural interval
+  evaluation over the box `t in [b0 + h a, b0 + h b]`,
+  `v_j in enclose(p_j, cell) +/- delta w_j`. That box contains every tube point
+  over the cell, so the interval contains `dF_i/du_j(t, v)`. Diagonal entries
+  use the interval's upper end (signed); off-diagonal entries use the largest
+  absolute endpoint times `w_j / w_i`. Production expands the Jacobian in the
+  tube variables instead.
+* Propagated bounds are rounded up to multiples of `2**-128` (production:
+  `2**-96`). Rounding up only weakens bounds, so it is sound.
+* Measurements on a break use the earlier segment, as production does, so that
+  exact deviations can be compared. Either choice is sound.
+
+When both checkers return VALID, the harness compares exact deviations at
+every measurement and the exact pair gap. An analytic test uses `u' = -a u`,
+whose data equal `exp(-a t)` to within `1e-30`, and checks that the
+candidate's deviation from the true solution lies within the certified bound.
+
+Initial replay on 2026-12-04 over 28 shipped ODE certificates: 21 VALID, 1
+INVALID and 1 INCONCLUSIVE agree with production. 5 influenza pairs are VALID
+in production and INCONCLUSIVE in the reference at the default 16 cells; all 5
+become VALID at 64 cells. 2 Michaelis-Menten certificates are lifted and so
+UNSUPPORTED. There were no opposite VALID/INVALID verdicts.

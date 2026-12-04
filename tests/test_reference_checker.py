@@ -38,6 +38,14 @@ def differential(cert, *, depth=6, cells=16):
                     Q(row["deviation"]) for row in m["details"]["sensors"]]
             if cert["kind"] == "pair":
                 assert other["actual_gap"] == Q(main.details["actual_gap"])
+        elif cert["kind"] in ("witness_ode", "pair_ode"):
+            refs = other.get("witnesses", [other])
+            mains = main.details.get("witnesses", [main.to_dict()])
+            for r, m in zip(refs, mains, strict=True):
+                assert [row["deviation"] for row in r["measurements"]] == [
+                    Q(row["deviation"]) for row in m["details"]["measurements"]]
+            if cert["kind"] == "pair_ode":
+                assert other["actual_gap"] == Q(main.details["actual_gap"])
         else:
             assert other["certified_upper"] == Q(main.details["certified_upper"])
             lo = main.details["certified_lower"]
@@ -266,3 +274,106 @@ def test_legacy_version_one_model():
     cert['witnesses'] = [{'theta': ['0'] * 4, 'p': ['0', '1/2', '-1/2']}]
     report = differential(cert)
     assert report['verdict'] == 'VALID' and report['rho'] == 0
+
+
+# -- polynomial ODE reference (Theorem 11) -------------------------------------------------
+def decay_certificate(a=Q(1, 2), segments=2, degree=8, pair=False, delta="1/1000",
+                      noise=Q(1, 100), offset=Q(0)):
+    """u' = -a u, u(0) = 1, observed at t = 1/2 and 1; Taylor candidates per segment."""
+    h = Q(1, segments)
+
+    def candidate(rate):
+        pieces, start = [], Q(1)
+        for _ in range(segments):
+            coeffs, term = [], start
+            for j in range(degree + 1):
+                coeffs.append(term)
+                term = term * (-rate * h) / (j + 1)
+            pieces.append([[str(c) for c in coeffs]])
+            start = sum(coeffs, Q(0))
+        return pieces
+
+    rates = [a, a + Q(1, 1000)] if pair else [a]
+    witnesses = [{"theta": [str(r)], "breaks": [str(h * k) for k in range(segments + 1)],
+                  "pieces": candidate(r), "delta": delta} for r in rates]
+    # Data: exact Taylor value of exp(-a t) to high order, plus an offset.
+    def truth(t):
+        return sum((Q(-a * t) ** j / Q(__import__("math").factorial(j)) for j in range(40)),
+                   Q(0))
+    cert = {"format": "twindex-certificate", "version": 2,
+            "kind": "pair_ode" if pair else "witness_ode",
+            "problem": {"model": {"states": ["u"], "params": ["a"], "rhs": ["-a*u"],
+                                  "initial": ["1"], "observables": {"u": "u"}},
+                        "measurements": [[str(t), "u", str(truth(t) + offset)]
+                                         for t in (Q(1, 2), Q(1))],
+                        "epsilon": str(noise), "box": [["0", "2"]]},
+            "witnesses": witnesses}
+    if pair:
+        cert["claim"] = {"gap": "1/1000"}
+    return cert
+
+
+def test_ode_reference_decay_and_analytic_enclosure():
+    cert = decay_certificate()
+    result = differential(cert)
+    assert result["verdict"] == "VALID"
+    # Analytic oracle: the data are exp(-t/2) to within 1e-30 (40 Taylor terms),
+    # so |candidate - true solution| ~ deviation must lie inside the certified bound.
+    # A wrong sign or a dropped term in the propagation would break this.
+    for row in result["measurements"]:
+        assert 0 < row["deviation"] <= row["error_bound"] + Q(1, 10**30)
+    # A deliberately poor candidate (degree 2) is still enclosed by its own bound.
+    coarse = differential(decay_certificate(degree=2, delta="1/10", noise=Q(1, 10)))
+    for row in coarse["measurements"]:
+        assert row["deviation"] <= row["error_bound"] + Q(1, 10**30)
+    for seg in result["segments"]:
+        assert seg["mu"] <= Q(-1, 2) + Q(1, 100)      # dissipative: mu ~ -a
+    assert differential(decay_certificate(offset=Q(1, 50)))["verdict"] == "INVALID"
+
+
+def test_ode_reference_mutations_are_rejected():
+    base = decay_certificate(pair=True)
+    assert differential(base)["verdict"] == "VALID"
+    mutations = {
+        "gap": lambda c: c["claim"].update(gap="1/999"),
+        "box": lambda c: c["witnesses"][0].update(theta=["3"]),
+        "short": lambda c: c["witnesses"][0].update(breaks=["0", "1/4", "1/2"]),
+        "delta": lambda c: c["witnesses"][0].update(delta="0"),
+        "version": lambda c: c.update(version=2.0),
+        "extra": lambda c: c.update(extra=1),
+        "target": lambda c: c["problem"].update(target=True),
+        "observable": lambda c: c["problem"]["measurements"][0].__setitem__(1, "v"),
+        "float": lambda c: c["problem"].update(epsilon=0.01),
+        "noise": lambda c: c["problem"].update(noise=["1/100"]),
+        "scales": lambda c: c["witnesses"][0].update(scales=["0"]),
+        "affine": lambda c: c["problem"]["model"].update(observables={"u": "u*u"}),
+    }
+    for name, mutate in mutations.items():
+        bad = copy.deepcopy(base)
+        mutate(bad)
+        assert differential(bad)["verdict"] == "INVALID", name
+
+
+def test_ode_reference_scope_is_explicit():
+    cert = decay_certificate()
+    for rhs in ("-a*u/(1+u)", "-a*exp(u)", "-a*u**-1"):
+        lifted = copy.deepcopy(cert)
+        lifted["problem"]["model"]["rhs"] = [rhs]
+        assert ref.check_certificate(lifted)["verdict"] == "UNSUPPORTED", rhs
+    # Same polynomial in a different spelling parses to the same field.
+    spelled = copy.deepcopy(cert)
+    spelled["problem"]["model"]["rhs"] = ["-(a*u) + 0*u**2 + (2*a*u - 2*a*u)/7"]
+    assert differential(spelled)["verdict"] == "VALID"
+
+
+@settings(max_examples=int(os.environ.get("TWINDEX_REF_EXAMPLES", "200")) // 4, deadline=None,
+          derandomize=True)
+@given(a=st.integers(0, 16), segments=st.integers(1, 4), degree=st.integers(1, 10),
+       noise=st.integers(1, 40), offset=st.integers(-40, 40), pair=st.booleans(),
+       delta=st.sampled_from(["1/10", "1/1000", "1/100000"]))
+def test_generated_ode(a, segments, degree, noise, offset, pair, delta):
+    """Low-degree candidates, tight and loose tubes, data on and off the boundary."""
+    cert = decay_certificate(Q(a, 8), segments, degree, pair, delta, Q(noise, 1000),
+                             Q(offset, 1000))
+    result = differential(cert)
+    assert result["verdict"] in ("VALID", "INVALID", "INCONCLUSIVE")
