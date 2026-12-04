@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Graded meshes for stiff ODEs**: when uniform meshes end INCONCLUSIVE,
+  `fit_witness_ode` builds a checker-guided graded mesh (`adaptive_segments`,
+  default 4 × `max_segments`; 0 disables). It bisects only the segments whose Theorem 11
+  tube test fails, and also tries state-magnitude weights. Only the untrusted
+  search changes; every result is replayed by the unchanged exact checker.
+- **Stiff-system benchmark** (`studies/stiff_benchmark.py`, docs page *Stiff
+  and long-horizon ODEs*):
+  - boundary layers now certify up to stiffness 1e5 (1e3 before);
+  - scaled Robertson kinetics certify up to k2 = 3e5 (k2 = 30 before);
+  - Van der Pol certifies on short horizons.
+
+  The classical Robertson problem and long Van der Pol horizons remain
+  INCONCLUSIVE, with the diagnosed cause recorded.
+
 ## [0.9.1] - 2026-12-04
 
 ### Added

@@ -28,7 +28,11 @@ L, and failing to find a pair proves nothing.
   - Observables must be affine in the states.
   - Proofs hold on a finite horizon.
   - Stiff systems, long horizons and chaotic dynamics may give INCONCLUSIVE or
-    need many segments; there is no stiff-system benchmark yet.
+    need many segments. The [stiff benchmark](stiff.md) certifies boundary
+    layers up to stiffness 1e5 and scaled Robertson kinetics up to
+    k2 = 3e5. It does **not** certify the classical Robertson problem, or Van
+    der Pol beyond a few time units, because the diagonally weighted max-norm
+    log-norm grows too fast.
 - **ODE upper bounds:**
   - Pavings split axis-aligned boxes at the widest coordinate and use midpoint
     candidates, so their cost grows quickly with the number of parameters.

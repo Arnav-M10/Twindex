@@ -44,6 +44,7 @@ nav:
   - Evidence reports: report.md
   - ODE systems: ode.md
   - ODE certified upper bounds: ode-upper.md
+  - Stiff and long-horizon ODEs: stiff.md
   - Models and measurement design: applicability.md
   - Examples: examples.md
   - Theory: THEORY.md

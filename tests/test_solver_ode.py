@@ -4,7 +4,7 @@ from fractions import Fraction as Q
 import pytest
 
 from twindex.checker import Verdict
-from twindex.ode import ODEModel, ODEProblem, check_pair_ode
+from twindex.ode import ODEModel, ODEProblem, check_pair_ode, check_witness_ode
 from twindex.solver_ode import candidate_ode, find_pair_ode, fit_witness_ode, ode_forward
 
 
@@ -68,3 +68,39 @@ def test_explicit_weights_and_observable_adapter():
 def test_candidate_controls_rejected_before_integration(kwargs):
     with pytest.raises(ValueError):
         candidate_ode(linear_problem().model, [0, 1], 1, **kwargs)
+
+
+def boundary_layer_problem(lam):
+    """x' = -lam (x - y), y' = -y: a layer of width 1/lam at t = 0, then x ~ y ~ exp(-t)."""
+    model = ODEModel(['x', 'y'], ['lam'], ['-lam*(x - y)', '-y'], [0, 1], {'x': 'x'})
+    # Exact solution: x = lam/(lam-1) (exp(-t) - exp(-lam t)); exp(-lam t) < 1e-100 here.
+    data = ((Q(1, 4), 'x', Q('0.7788787')), (Q(1, 2), 'x', Q('0.6065914')))
+    return ODEProblem(model, data, Q(1, 1000), ((Q(lam, 2), Q(2 * lam)),))
+
+
+def test_graded_mesh_certifies_a_stiff_boundary_layer():
+    """Uniform meshes fail inside the layer; checker-guided bisection grades the mesh."""
+    lam = 10000
+    prob = boundary_layer_problem(lam)
+    uniform = dict(segments=8, degree=14, max_segments=32, max_degree=26)
+    _, rep = fit_witness_ode(prob, [lam], adaptive_segments=0, **uniform)
+    assert rep.verdict is Verdict.INCONCLUSIVE
+    cand, rep = fit_witness_ode(prob, [lam], adaptive_segments=256, **uniform)
+    assert rep.verdict is Verdict.VALID
+    assert check_witness_ode(prob, [lam], cand).verdict is Verdict.VALID   # full replay
+    widths = [b - a for a, b in zip(cand.breaks[:-1], cand.breaks[1:], strict=True)]
+    # Graded: finest at the layer (t = 0), coarsening away from it. Degree-26
+    # pieces resolve exp(-lam t) on segments a few multiples of 1/lam wide.
+    assert widths[0] == min(widths) <= Q(1, 256)
+    assert max(widths) >= 8 * min(widths)
+    assert widths == sorted(widths)
+    assert len(widths) <= 256
+
+
+def test_graded_mesh_respects_its_budget():
+    prob = boundary_layer_problem(10000)
+    _, rep = fit_witness_ode(prob, [10000], segments=8, degree=14, max_segments=8,
+                             max_degree=14, adaptive_segments=9)
+    assert rep.verdict is Verdict.INCONCLUSIVE
+    with pytest.raises(ValueError):
+        fit_witness_ode(prob, [10000], adaptive_segments=5000)
