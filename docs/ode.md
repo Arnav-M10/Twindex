@@ -206,6 +206,15 @@ If this bound stays inside the tube, the true solution exists and obeys it
 (THEORY Theorem 11). For states with very different units, pass `scales`, which
 switches to the weighted norm $\max_i |e_i|/w_i$.
 
+`fit_witness_ode` first tries uniform meshes. If those end INCONCLUSIVE, it
+builds a **graded mesh**: it walks the segments with the checker's own bounds
+and bisects only the ones whose tube test fails. This puts short segments where
+the solution moves fast, such as boundary layers and relaxation jumps, and also
+tries state-magnitude weights. `adaptive_segments` caps the mesh size (default
+four times `max_segments`, at most 2000; 0 disables it). The graded certificate is replayed by the same exact
+checker. [Stiff and long-horizon ODEs](stiff.md) measures what this certifies
+and where Theorem 11 itself stops.
+
 Prior art covers related ground. Guaranteed bounded-error estimation with
 validated integration and set inversion
 (T. Raïssi, N. Ramdani and Y. Candau, [Automatica, 2004](https://www.sciencedirect.com/science/article/pii/S0005109804001529)) and structural

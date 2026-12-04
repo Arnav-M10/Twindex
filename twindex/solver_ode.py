@@ -11,7 +11,17 @@ from numpy.polynomial import chebyshev as cheb
 
 from .checker import Verdict
 from .general import audit_model
-from .ode import ODECandidate, ODEModel, ODEProblem, check_pair_ode, check_witness_ode
+from .model import ProblemError
+from .ode import (
+    ODECandidate,
+    ODEModel,
+    ODEProblem,
+    _propagate,
+    _segment_bounds,
+    _up,
+    check_pair_ode,
+    check_witness_ode,
+)
 from .poly import Poly
 from .rational import parse_rational
 from .solver2 import _exact_shifted_cheb_to_monomial
@@ -51,22 +61,89 @@ def simulate(model: ODEModel, theta, horizon, rtol=1e-12, atol=1e-14):
     return sol.sol
 
 
-def _pieces(model, dense, horizon, segments, degree, bits):
-    breaks = tuple(horizon * k / segments for k in range(segments + 1))
+def _fit_segment(model, dense, a, b, degree, bits):
+    """Dyadic Chebyshev fit of every state on [a, b], as exact local monomials in tau."""
     x = np.cos(np.pi * np.arange(degree + 1) / degree)
     scale = 1 << bits
-    pieces = []
-    for a, b in zip(breaks[:-1], breaks[1:], strict=True):
-        vals = np.atleast_2d(dense(float(a) + float(b - a) * (x + 1) / 2))
-        if not np.all(np.isfinite(vals)):
-            raise RuntimeError("nonfinite dense solution")
-        row = []
-        for i in range(len(model.states)):
-            c = cheb.chebfit(x, vals[i], degree)
-            row.append(Poly(_exact_shifted_cheb_to_monomial(
-                [Fraction(round(float(v) * scale), scale) for v in c])))
-        pieces.append(tuple(row))
+    vals = np.atleast_2d(dense(float(a) + float(b - a) * (x + 1) / 2))
+    if not np.all(np.isfinite(vals)):
+        raise RuntimeError("nonfinite dense solution")
+    row = []
+    for i in range(len(model.states)):
+        c = cheb.chebfit(x, vals[i], degree)
+        row.append(Poly(_exact_shifted_cheb_to_monomial(
+            [Fraction(round(float(v) * scale), scale) for v in c])))
+    return tuple(row)
+
+
+def _pieces(model, dense, horizon, segments, degree, bits):
+    breaks = tuple(horizon * k / segments for k in range(segments + 1))
+    pieces = [_fit_segment(model, dense, a, b, degree, bits)
+              for a, b in zip(breaks[:-1], breaks[1:], strict=True)]
     return breaks, tuple(pieces)
+
+
+def _adaptive_candidate(problem, theta, dense, horizon, start, degree, delta, scales,
+                        bits, depth, budget):
+    """Checker-guided graded mesh for stiff or fast transients (untrusted).
+
+    Walks the segments in order with the checker's own per-segment bounds
+    (THEORY Theorem 11) and bisects any segment whose tube test fails, so short
+    segments concentrate where the log-norm or the residual is large (boundary
+    layers, relaxation jumps). Returns a candidate, or None when ``budget``
+    segments do not suffice. The caller replays the result with the full checker.
+    """
+    model = problem.model
+    n = len(model.states)
+    try:
+        f, _ = model.specialise(theta)
+        enc = model.initial_enclosure(theta)
+    except ProblemError:
+        return None
+    jac = [[f[i].diff(s) for s in model.states] for i in range(n)]
+    w = tuple(scales) if scales is not None else (Fraction(1),) * n
+    segs = [(horizon * k / start, horizon * (k + 1) / start) for k in range(start)]
+    pieces: list[tuple[Poly, ...]] = []
+    floor = horizon / start / (1 << 12)   # at most 12 bisections of any starting segment
+    e_end = None                          # propagated error at the end of the last good segment
+    stalled = None                        # (start, h-dependent tube part) of the last bisection
+    k = 0
+    while k < len(segs):
+        a, b = segs[k]
+        h = b - a
+        ps = _fit_segment(model, dense, a, b, degree, bits)
+        if k == 0:
+            e = _up(max(max(abs(ps[i](0) - lo), abs(ps[i](0) - hi)) / w[i]
+                        for i, (lo, hi) in enumerate(enc)))
+        else:
+            e = _up(e_end + max(abs(ps[i](0) - pieces[-1][i](1)) / w[i] for i in range(n)))
+        if e >= delta:
+            return None      # the tube condition tends to e < delta as h -> 0: hopeless
+        rho, mu = (_up(v) for v in _segment_bounds(f, jac, a, h, ps, delta, w, depth))
+        mup = max(mu, Fraction(0))
+        need = (e + rho * h) / (1 - mup * h) if mup * h < 1 else None
+        if need is not None and need < delta:
+            pieces.append(ps)
+            e_end = _up(_propagate(e, rho, mu, h))
+            stalled = None
+            k += 1
+            continue
+        if len(segs) >= budget or h <= floor:
+            return None
+        # Bisection can only shrink the h-dependent part of the tube quantity; the
+        # entry error e is fixed. If halving no longer shrinks that part, the
+        # residual has hit the candidate's rounding floor.
+        excess = None if need is None else need - e
+        if excess is not None and stalled is not None and stalled[0] == a \
+                and excess > stalled[1] * 9 / 10:
+            return None
+        if excess is not None:
+            stalled = (a, excess)
+        mid = a + h / 2
+        segs[k:k + 1] = [(a, mid), (mid, b)]
+    breaks = (segs[0][0], *(b for _, b in segs))
+    kwargs = {} if scales is None else {"scales": tuple(scales)}
+    return ODECandidate(breaks, tuple(pieces), delta, **kwargs)
 
 
 def candidate_ode(model: ODEModel, theta, horizon, segments=8, degree=14,
@@ -90,8 +167,18 @@ def _auto_scales(dense, horizon, n):
 
 
 def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=None,
-                    *, max_segments=128, max_degree=26, bits=52, depth=6, scales=None):
+                    *, max_segments=128, max_degree=26, bits=52, depth=6, scales=None,
+                    adaptive_segments=None):
     """Checker-guided tube, segment and degree refinement; return (candidate, report).
+
+    Uniform meshes are tried first. If they end INCONCLUSIVE because a tube
+    test failed (not at the measurements) and ``adaptive_segments`` > 0
+    (default ``4 * max_segments``, at most 2000), a graded mesh of at most
+    that many segments is built by bisecting the
+    segments whose tube test fails (stiff transients),
+    at the largest degree tried, with state-magnitude weights and then unit
+    weights (only the given weights if ``scales`` is set); 0 disables this
+    fallback.
 
     ``scales='auto'`` tries state-magnitude diagonal weights after unit weights.
     INVALID from exact measurement exclusion stops search for this theta. Exhausted
@@ -103,6 +190,9 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
     _integer(degree, "degree", 1, 120)
     _integer(max_degree, "max_degree", degree, 120)
     _integer(bits, "bits", 8, 100)
+    if adaptive_segments is None:
+        adaptive_segments = min(2000, 4 * max_segments)
+    _integer(adaptive_segments, "adaptive_segments", 0, 2000)
     radii = tuple(parse_rational(d) for d in (
         [Fraction(1, 10**k) for k in (8, 6, 5, 4, 3, 2)] if deltas is None else deltas))
     if not radii or any(d <= 0 for d in radii):
@@ -118,6 +208,7 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
     else:
         weights = [scales]
     best = None
+    tubes_held = False      # some uniform mesh passed every tube test (Theorem 11)
     while True:
         breaks, pieces = _pieces(problem.model, dense, horizon, segments, degree, bits)
         for w in weights:
@@ -128,10 +219,39 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
                 best = (cand, rep)
                 if rep.verdict in (Verdict.VALID, Verdict.INVALID):
                     return best
+                tubes_held = tubes_held or "measurements" in rep.details
         if segments == max_segments and degree == max_degree:
-            return best
+            break
         segments = min(max_segments, 2 * segments)
         degree = min(max_degree, degree + 4)
+    # The graded mesh only bisects segments whose tube test fails. When a
+    # uniform mesh already passed every tube, the remaining question is at the
+    # measurements, which grading cannot settle.
+    if not adaptive_segments or best is None or tubes_held:
+        return best
+    start = min(segments, adaptive_segments)
+    if scales is None:
+        # Stiff couplings between states of very different size make the
+        # unweighted log-norm huge, so magnitude weights are tried first.
+        weights = [_auto_scales(dense, horizon, len(problem.model.states)), None]
+    # Tubes below 1e-7 sit at the rounding floor of 52-bit candidates and
+    # essentially never validate after bisection, so the fallback skips them.
+    graded_radii = [d for d in radii if d >= Fraction(1, 10**7)] or [max(radii)]
+    for w in weights:
+        ws = None if w is None else tuple(parse_rational(v) for v in w)
+        for d in graded_radii:
+            cand = _adaptive_candidate(problem, tuple(parse_rational(v) for v in theta),
+                                       dense, horizon, start, degree, d, ws, bits, depth,
+                                       adaptive_segments)
+            if cand is None:
+                continue
+            rep = check_witness_ode(problem, theta, cand, depth)
+            if rep.verdict in (Verdict.VALID, Verdict.INVALID):
+                return cand, rep
+            # Every tube held; the measurements themselves are undecided at this
+            # error level, which other radii or weights would not change.
+            return cand, rep
+    return best
 
 
 def ode_forward(problem):

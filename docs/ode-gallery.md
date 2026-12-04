@@ -62,7 +62,7 @@ These weights are heuristic; the exact checker verifies their effect.
 numerical null directions, rationalizes proposals, then certifies them
 independently. Its numerical audit remains numerical evidence even when a pair
 passes replay. Integration errors raise; exhausted sufficient bounds return
-INCONCLUSIVE. The implementation makes no stiff-system performance claim.
+INCONCLUSIVE. Stiff behaviour is measured separately in [Stiff and long-horizon ODEs](stiff.md).
 
 `examples/study/ode/benchmark.json` records generation plus replay wall time,
 segment counts, degree and success for these two examples. Timings depend on the
