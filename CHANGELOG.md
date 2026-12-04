@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-04
+
 ### Added
 - **Independent ODE reference checker** (`twindex_ref/ode.py`): replays
   `witness_ode` and `pair_ode` certificates, polynomial and elementary
