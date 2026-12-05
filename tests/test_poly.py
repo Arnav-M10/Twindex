@@ -98,3 +98,40 @@ def test_sup_bound_is_tight_on_known_cases():
 def test_sup_bound_depth_validation():
     with pytest.raises(ValueError):
         sup_abs_bound(Poly([1, 1]), -1)
+
+
+def _fraction_sup_upper(p, depth):
+    """The pre-0.9.3 Fraction de Casteljau implementation, kept as an oracle."""
+    from fractions import Fraction
+    if not p.coeffs:
+        return Fraction(0)
+    best = max(p(0), p(1))
+    n = max(p.degree(), 0)
+    a = list(p.coeffs) + [Fraction(0)] * (n + 1 - len(p.coeffs))
+    scaled = [a[k] / comb(n, k) for k in range(n + 1)]
+    b0 = [sum((comb(i, k) * scaled[k] for k in range(i + 1)), Fraction(0)) for i in range(n + 1)]
+
+    def split(b):
+        left, right, row = [b[0]], [b[-1]], list(b)
+        while len(row) > 1:
+            row = [(row[i] + row[i + 1]) / 2 for i in range(len(row) - 1)]
+            left.append(row[0])
+            right.append(row[-1])
+        return left, right[::-1]
+
+    def go(b, d):
+        nonlocal best
+        best = max(best, b[0], b[-1])
+        top = max(b)
+        if top <= best or d == 0:
+            return top
+        left, right = split(b)
+        return max(go(left, d - 1), go(right, d - 1))
+
+    return max(best, go(b0, depth))
+
+
+@given(polys, st.integers(min_value=0, max_value=6))
+def test_integer_sup_upper_bound_equals_fraction_version(p, depth):
+    from twindex.ode import sup_upper_bound
+    assert sup_upper_bound(p, depth) == _fraction_sup_upper(p, depth)

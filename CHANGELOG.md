@@ -13,6 +13,13 @@ All notable changes to this project are documented here. The format follows
   shipped ODE pavings, the 20 corpus rows and 440 boxes from the bounds test
   suites, and an analytic test pins the exclusion boundary exactly.
 
+### Changed
+- **Faster exact Bernstein bounds** (trusted checker): Bernstein coefficients
+  and the signed de Casteljau bound now run on integer numerators over one
+  common denominator instead of `Fraction` sums. Values are identical, and all
+  63 shipped and adversarial ODE reports are byte-identical. ODE workflows are
+  about 2x faster: the full test suite went from 374 s to 212 s.
+
 ## [0.9.2] - 2026-12-04
 
 ### Added
