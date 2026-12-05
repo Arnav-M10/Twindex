@@ -1,0 +1,40 @@
+"""Read certificate files, including gzip-compressed ones (untrusted convenience).
+
+Decompression only turns bytes into text; the trusted decoder
+(:func:`twindex.certificate.loads_certificate_json`) and checker then treat that
+text exactly as they treat an uncompressed file. Keeping gzip here keeps it out
+of the trusted core. The size budget applies to the decompressed text, so a
+small compressed file cannot expand past it.
+"""
+from __future__ import annotations
+
+import gzip
+from pathlib import Path
+from typing import Any
+
+from . import certificate
+from .certificate import CertificateError, loads_certificate_json, read_certificate_json
+
+__all__ = ["read_certificate_file"]
+
+
+def read_certificate_file(path: str | Path) -> Any:
+    """Decode a certificate from ``.json`` or gzip-compressed ``.json.gz``."""
+    p = Path(path)
+    with open(p, "rb") as f:
+        gzipped = f.read(2) == b"\x1f\x8b"
+    if not gzipped:
+        return read_certificate_json(p)
+    limit = certificate.MAX_CERTIFICATE_BYTES
+    try:
+        with gzip.open(p, "rb") as f:
+            raw = f.read(limit + 1)
+    except (OSError, EOFError) as error:          # BadGzipFile is an OSError
+        raise CertificateError(f"corrupt gzip certificate: {error}") from error
+    if len(raw) > limit:
+        raise CertificateError(f"certificate larger than {limit} bytes")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise CertificateError("certificate is not UTF-8 text") from error
+    return loads_certificate_json(text)

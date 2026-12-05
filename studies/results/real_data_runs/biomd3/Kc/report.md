@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with Kc = 0.05 and one with Kc = 5, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine Kc from these data to better than ±2.475 in the worst case. This says Kc is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.9.3; certificate SHA-256 `dfcb02ffa7dd9f85e1563d001033e43248e155a5e54d7582279278a340b87955`.
+Twindex 0.10.0; certificate SHA-256 `dfcb02ffa7dd9f85e1563d001033e43248e155a5e54d7582279278a340b87955`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
@@ -16,7 +16,7 @@ Twindex 0.9.3; certificate SHA-256 `dfcb02ffa7dd9f85e1563d001033e43248e155a5e54d
 
 Polynomial ODE; affine observables; exact parameter-dependent initial values; weighted tube proves existence over the candidate horizon.
 Noise is deterministic and bounded componentwise, not a statistical interval.
-Fallback absolute noise bound epsilon: 1/100.
+Absolute noise bound for every measurement: 1/100.
 
 Target: Kc (index 2). Prior: `[3/10, 30], [1/10, 10], [1/20, 5]`.
 

@@ -4,11 +4,11 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with theta2 = 0.4834 and one with theta2 = 0.6798, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine theta2 from these data to better than ±0.09819 in the worst case. This says theta2 is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.9.3; certificate SHA-256 `8fce3991e1a122874b5b1ab9d7cbdafd93271c64cce386eaad509f7facd2b3c8`.
+Twindex 0.10.0; certificate SHA-256 `12bd3f401909e37de69f2f3addee5ee95eec6200f54ace9e365cda923a780ed7`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- twins certified; theta2 differs by 6136712769/31250000000 across data-compatible parameters
+- twins certified; theta2 differs by 196374808691/1000000000000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -16,7 +16,7 @@ Twindex 0.9.3; certificate SHA-256 `8fce3991e1a122874b5b1ab9d7cbdafd93271c64cce3
 
 Polynomial ODE; affine observables; exact parameter-dependent initial values; weighted tube proves existence over the candidate horizon.
 Noise is deterministic and bounded componentwise, not a statistical interval.
-Fallback absolute noise bound epsilon: 16/5.
+Absolute noise bound for every measurement: 16/5.
 
 Target: theta2 (index 1). Prior: `[1, 60], [1/100, 10]`.
 
@@ -43,7 +43,7 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-**Certified L = 6136712769/31250000000.** The target diameter is at least this exact checked gap.
+**Certified L = 196374808691/1000000000000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 

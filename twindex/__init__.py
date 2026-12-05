@@ -31,6 +31,8 @@ _LAZY = {
     "design_ode": ".design", "read_ode_model": ".identify", "read_ode_data": ".identify",
     "audit_model": ".general", "certify_audit": ".general",
     "write_report": ".report", "rank_measurement_times": ".measurement",
+    # model import (need python-libsbml; PEtab also pyyaml)
+    "sbml_to_model": ".sbml", "petab_to_problem": ".petab",
 }
 
 __all__ = ["__version__", "identify_ode", "check", *_LAZY]
@@ -43,11 +45,11 @@ def __getattr__(name: str) -> Any:
 
 
 def check(certificate: Any, depth: int = 6) -> Any:
-    """Replay a certificate (a path to JSON, or an already decoded dict) exactly."""
+    """Replay a certificate (a path to JSON or JSON.gz, or a decoded dict) exactly."""
     checker = import_module(".checker", __name__)
     if isinstance(certificate, dict):
         return checker.check_certificate(certificate, depth)
-    cert = import_module(".certificate", __name__).read_certificate_json(certificate)
+    cert = import_module(".certificate_files", __name__).read_certificate_file(certificate)
     return checker.check_certificate(cert, depth)
 
 

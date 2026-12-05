@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with c = 0.9183 and one with c = 1.5, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine c from these data to better than ±0.2906 in the worst case. This says c is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.9.3; certificate SHA-256 `41bdb9b20ce90cf476b104f7d98cff93798d1770f7f41d5c238b0984963b4c2d`.
+Twindex 0.10.0; certificate SHA-256 `41bdb9b20ce90cf476b104f7d98cff93798d1770f7f41d5c238b0984963b4c2d`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
@@ -16,7 +16,7 @@ Twindex 0.9.3; certificate SHA-256 `41bdb9b20ce90cf476b104f7d98cff93798d1770f7f4
 
 Polynomial ODE; affine observables; exact parameter-dependent initial values; weighted tube proves existence over the candidate horizon.
 Noise is deterministic and bounded componentwise, not a statistical interval.
-Fallback absolute noise bound epsilon: 10.
+Absolute noise bound for every measurement: 10.
 
 Target: c (index 2). Prior: `[1/5, 1], [1/100, 1/20], [2/5, 3/2], [1/100, 1/20], [20, 50], [1, 15]`.
 

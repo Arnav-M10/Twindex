@@ -1,44 +1,80 @@
 # Real data
 
-Twindex on published datasets, run with the ordinary `twindex ode` workflow.
-Every certificate below was replayed by the production checker **and** by the
+Twindex on published datasets and published models, run with the ordinary
+`twindex ode` workflow (and `twindex import-petab` for PEtab problems). Every
+certificate below was replayed by the production checker **and** by the
 independent reference checker (`twindex_ref`, which imports nothing from
 twindex). The two never disagreed.
 
-Reproduce: `PYTHONPATH=. python studies/real_data.py` (about 20 minutes).
+Reproduce: `PYTHONPATH=. python studies/real_data.py` (20–60 minutes), then
+`PYTHONPATH=. python studies/real_data.py --pave` for the upper bound.
 Inputs, data provenance and the reasons for each noise bound are in
-[`examples/real_data/`](https://github.com/Arnav-M10/Twindex/tree/main/examples/real_data);
+[`examples/real_data/`](https://github.com/Arnav-M10/Twindex/tree/main/examples/real_data)
+and [`examples/petab/`](https://github.com/Arnav-M10/Twindex/tree/main/examples/petab);
 certificates and reports in `studies/results/real_data_runs/`.
 
-| Case | Target | Noise bound | Result | Proved twins | Numerical estimate (not proved) | Time |
-|---|---|---|---|---|---|---|
-| BOD, 6 points | rate θ₂ | ±4.6 mg/L | not pinned down | 0.199 and 1.887 | 0.198 – 1.888 | 5 s |
-| BOD, 6 points | rate θ₂ | ±3.2 mg/L | not pinned down | 0.483 and 0.680 | 0.483 – 0.680 | 5 s |
-| Theophylline, subject 3 | absorption ka (1/h) | ±1 mg/L | not pinned down | 1.374 and 3.772 | 1.373 – 3.774 | 47 s |
-| Lynx–hare 1900–1910 | lynx death rate c (1/yr) | ±10 thousand pelts | not pinned down | 0.918 and 1.500 | 0.918 – 1.5 (prior edge) | 81 s |
-| Lynx–hare 1900–1920 | lynx death rate c | ±10 thousand pelts | INCONCLUSIVE | — | 0.60 – 1.5 | 283 s |
-| BIOMD0000000003 (simulated data) | VM1, VM3, Kc | ±0.01 | none pinned down | each spans its whole prior box | — | 5–11 min, all three |
+## Results
+
+| Case | Target | Noise bound | Proved | Numerical estimate (not proved) | Time |
+|---|---|---|---|---|---|
+| BOD, 6 points | rate θ₂ | ±4.6 mg/L | 0.199 **and** 1.887 both fit | 0.198 – 1.888 | 5 s |
+| BOD, 6 points | rate θ₂ | ±3.2 mg/L | 0.483 **and** 0.680 both fit; **every fit lies in [0.449, 0.752]** | 0.483 – 0.680 | 5 s + 6 min |
+| Theophylline, subject 3 | absorption ka (1/h) | ±1 mg/L | 1.374 **and** 3.439 both fit | 1.373 – 3.440 | 39 s |
+| Lynx–hare 1900–1910 | lynx death rate c (1/yr) | ±10 thousand pelts | 0.918 **and** 1.500 both fit | 0.918 – 1.5 (prior edge) | 77 s |
+| Lynx–hare 1900–1920 | lynx death rate c | ±10 thousand pelts | INCONCLUSIVE | 0.60 – 1.5 | 5 min |
+| COVID-19, California, March 2020 ([PEtab](https://github.com/Arnav-M10/Twindex/tree/main/examples/petab)) | R0 | 2 σ (σ ≈ 172 cases) | R0 = 1.50 **and** 5.00 both fit | 1.5 – 5.0 (whole prior) | 12 s |
+| COVID-19, New York, March 2020 (PEtab) | R0 | 2 σ (σ ≈ 639 cases) | R0 = 1.50 **and** 5.00 both fit | 1.5 – 5.0 (whole prior) | 12 s |
+| HIV-1, Perelson et al. 1996 (PEtab) | virion clearance c (1/day) | ±0.35 log10 | 1.23 **and** 2.12 both fit | — | 1.7 min, both |
+| same | infected-cell death δ (1/day) | ±0.35 log10 | 0.35 **and** 1.01 both fit | — | |
+| same | published c = 2.06, δ = 0.53 | ±0.2 log10 | **proved not to fit** | — | 5 s |
+| BIOMD0000000003 (simulated data) | VM1, VM3, Kc | ±0.01 | each spans its whole prior box | — | 5–33 min, all three |
+
+"Both fit" means each parameter set provably reproduces every measurement
+within its bound: a proved lower bound on how uncertain the target is. "Every
+fit lies in" is a proved upper bound: no value outside the interval, anywhere
+in the prior, fits.
 
 ## What the results say
 
-**Proved twins nearly reach the numerical estimates.** In every certified case
-the two proved parameter sets sit within 0.2% of the widest pair a
-floating-point search found. The certificate is a lower bound on how
-uncertain the target is, and here that bound is essentially the whole range the
-numerical search could find. The difference is that the proved range cannot
-be an artefact of solver tolerances or a lucky optimiser.
+**Proved twins nearly reach the numerical estimates.** In every case with a
+numerical estimate, the two proved parameter sets sit within 0.2% of the widest
+pair a floating-point search found. The proved range cannot be an artefact of
+solver tolerances or a lucky optimiser.
+
+**Both directions, on real data.** For BOD at ±3.2 mg/L the rate constant is
+bracketed from both sides: 0.483 and 0.680 provably fit, and nothing outside
+[0.449, 0.752] does (a 4,000-box paving over the prior 0.01 – 10, replayed by
+both checkers; the certificate is stored gzipped). θ₂ = 1, for example, is
+proved impossible.
 
 **The noise bound is the assumption that matters.** On BOD the best possible
 fit already misses one point by 2.96 mg/L. At ±3.2 the rate constant is
-narrowly constrained (0.48 – 0.68); at ±4.6 it ranges over almost a factor of
-ten. A certificate makes that dependence explicit: you state the bound, and the
-proof holds for exactly that bound.
+narrowly constrained; at ±4.6 it ranges over almost a factor of ten. A
+certificate makes that dependence explicit: you state the bound, and the proof
+holds for exactly that bound.
+
+**Early COVID-19 counts do not determine R0.** Bertozzi et al. (*PNAS*, 2020)
+fit an SIR model to the first days of confirmed cases. Within two of the
+problem's own standard deviations, R0 = 1.5 and R0 = 5 both fit, in both
+states: the whole published prior range. The twins differ in γ by a factor of
+eight: early counts fix the growth rate γ(R0 − 1), not R0. This is the textbook
+caveat, now with a proof attached to the actual data.
+
+**HIV-1 (Perelson et al., *Science*, 1996).** With ±0.35 log10 (a factor of
+2.2), the infected-cell death rate ranges at least from 0.35 to 1.01 per day,
+an infected-cell half-life from about 0.7 to 2 days (the paper's headline was
+1.6 days). At ±0.2 log10 the published estimates c = 2.06, δ = 0.53 are proved
+not to fit: the model fixes the initial viral load at 1.86 million copies/mL,
+while the first measurement is 1.03 million (0.26 log10 apart), and at day 1.03
+the model misses by 1.95 million against an allowed 1.53 million. Numerically,
+even freeing the initial viral load leaves a misfit of 0.217 log10, so ±0.2 is
+probably too tight for this model; that last statement is not proved.
 
 **Theophylline: absorption is not identified from one subject's curve.** With
 a ±1 mg/L error and a physiological prior on the initial concentration
-(volume of distribution 0.28 – 0.85 L/kg), absorption rates from 1.4/h to
-3.8/h both reproduce all 11 concentrations. The two fits trade absorption
-against elimination (ke 0.125 vs 0.062/h) and initial concentration.
+(volume of distribution 0.28 – 0.85 L/kg), absorption rates from 1.37/h to
+3.44/h both reproduce all 11 concentrations. The two fits trade absorption
+against elimination (ke 0.125 vs 0.067/h) and initial concentration.
 
 **Lynx–hare: a decade of pelts does not fix the lynx death rate.** Rates
 from 0.92 to 1.50 per year both fit the first 11 years within ±10 thousand
@@ -49,12 +85,27 @@ be wider still.
 identifiability from measurements: five early measurements of C barely depend
 on the phosphatase and kinase rates, and Twindex proves it for each parameter.
 Before direct rational tubes (THEORY §7.5) this ran 2.5 hours and proved
-nothing.
+nothing. (Timings vary with machine load; 5 minutes on an idle laptop.)
+
+## PEtab coverage
+
+`twindex import-petab` reads 11 of the 35 problems in
+[Benchmark-Models-PEtab](https://github.com/Benchmarking-Initiative/Benchmark-Models-PEtab).
+The others are refused with a reason: pre-equilibration (5), time-dependent
+inputs (`piecewise` or `time`, 5), parameters changed by rules (4), events or
+rate rules (3), estimated observable offsets (3), fitted non-integer Hill
+exponents (2), a noise model that is not rational in the parameters (1), and
+steady-state measurement times (1).
 
 ## Where it does not work yet
 
-The full 20 years of lynx–hare data are INCONCLUSIVE. The tube bound charges
-worst-case error growth on every segment; for an oscillator that growth
-compounds every cycle, although the true error mostly rotates. With the maximum
-2,000 segments the proof reaches about year 12. Long oscillatory horizons are
-listed in [known limitations](known-limitations.md).
+* The full 20 years of lynx–hare data are INCONCLUSIVE. The tube bound charges
+  worst-case error growth on every segment; for an oscillator that growth
+  compounds every cycle, although the true error mostly rotates. With the
+  maximum 2,000 segments the proof reaches about year 12.
+* A paving over Perelson's original PEtab bounds (10⁻⁵ – 10⁵) is impractical:
+  extreme rates make the model very stiff. We narrowed the box to c ∈ [0.1, 100],
+  δ ∈ [0.01, 10]. Even there, a paving that would prove *no* parameters fit at
+  ±0.2 log10 did not resolve in 4,000 boxes.
+
+Both are listed in [known limitations](known-limitations.md).

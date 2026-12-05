@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `twindex import-petab`: turn a PEtab v1 problem (SBML model plus condition,
+  observable, measurement and parameter tables) into a Twindex model and data
+  file for one condition. Estimated parameters become free with the PEtab bounds
+  as their prior; `--eps` or `--sigmas` turns PEtab's standard deviations into
+  a hard noise bound you choose; log observables become outward-rounded linear
+  intervals; `--fix` holds parameters at nominal values. Unsupported features
+  are refused with a reason. 11 of the 35 Benchmark-Models-PEtab problems
+  import. Python: `twindex.petab_to_problem`.
+- `examples/petab/`: Bertozzi et al. 2020 (early COVID-19, New York and
+  California) and Perelson et al. 1996 (HIV-1), from Benchmark-Models-PEtab.
+- `twindex.sbml_to_model` in the Python API; SBML initial assignments are kept
+  symbolic, so initial values can depend on free parameters.
+
+### Changed
+
+- `twindex ode` needs no `--eps` when the CSV has a per-row `noise` column,
+  and its summary and report describe per-row bounds instead of a single ±eps.
+- Wide positive prior ranges (two or more decades) are sampled log-uniformly
+  for numerical search starts, including the geometric midpoint.
+- Log-norm weights are also tried at each state's own magnitude, so models
+  with states in the thousands or millions (viral loads, case counts) certify.
+
 ## [0.10.0] - 2026-12-05
 
 ### Added

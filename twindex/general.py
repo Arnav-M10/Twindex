@@ -142,7 +142,21 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
 
     rng = np.random.default_rng(seed)
     z0 = (theta0[active] - lo[active]) / width[active]
-    initial = [z0] + [rng.random(nfree) for _ in range(starts - 1)]
+    # Positive ranges spanning two or more decades (rate constants, initial
+    # amounts) are sampled log-uniformly: a uniform draw on [1e-2, 1e2] almost
+    # never lands below 1. Only the starting points change; the search itself
+    # still works in prior-width units.
+    a, b = lo[active], hi[active]
+    wide = (a > 0) & (b >= 100 * np.where(a > 0, a, 1))
+
+    def draw(u):
+        z = u.copy()
+        z[wide] = (a[wide] * (b[wide] / a[wide]) ** u[wide] - a[wide]) / (b[wide] - a[wide])
+        return np.clip(z, 0, 1)
+
+    initial = [z0] + [draw(rng.random(nfree)) for _ in range(starts - 1)]
+    if estimate is None and np.any(wide):
+        initial.insert(1, draw(np.full(nfree, 0.5)))   # the geometric midpoint
     fitted = []
     for z in initial:
         accept(z)

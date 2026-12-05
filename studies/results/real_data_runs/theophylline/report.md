@@ -2,13 +2,13 @@
 
 Exact replay: **VALID**.
 
-**In plain words:** two parameter sets, one with ka = 1.374 and one with ka = 3.772, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine ka from these data to better than ±1.199 in the worst case. This says ka is *at least* this uncertain; it does not say how uncertain it actually is.
+**In plain words:** two parameter sets, one with ka = 1.374 and one with ka = 3.439, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine ka from these data to better than ±1.033 in the worst case. This says ka is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.9.3; certificate SHA-256 `3c263027efd0968060fdfc20b90d6e6cc32d0f2810e28efb6c78d426f61e535c`.
+Twindex 0.10.0; certificate SHA-256 `8cec10594fcca08efc9bd36837094f241ff903b5118997db7137166cbadb51e3`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- twins certified; ka differs by 119932543953/50000000000 across data-compatible parameters
+- twins certified; ka differs by 258210936251/125000000000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -16,7 +16,7 @@ Twindex 0.9.3; certificate SHA-256 `3c263027efd0968060fdfc20b90d6e6cc32d0f2810e2
 
 Polynomial ODE; affine observables; exact parameter-dependent initial values; weighted tube proves existence over the candidate horizon.
 Noise is deterministic and bounded componentwise, not a statistical interval.
-Fallback absolute noise bound epsilon: 1.
+Absolute noise bound for every measurement: 1.
 
 Target: ka (index 0). Prior: `[1/100, 5], [1/100, 5], [53/10, 16]`.
 
@@ -47,7 +47,7 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-**Certified L = 119932543953/50000000000.** The target diameter is at least this exact checked gap.
+**Certified L = 258210936251/125000000000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 

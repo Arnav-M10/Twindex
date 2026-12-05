@@ -259,7 +259,8 @@ def _lognorm_scales(problem, theta, dense, horizon, samples=65):
     ``A_ii + sum_j |A_ij| w_j / w_i``; its maximum over rows and sample times is
     convex in ``log w``, so a smoothed minimisation finds good weights. Only the
     exact checker's verdict on the resulting candidate matters; these weights
-    are untrusted. Returns None if the Jacobian cannot be sampled.
+    are untrusted. Returns a list of one or two weight vectors (see the end),
+    or None if the Jacobian cannot be sampled.
     """
     from scipy.optimize import minimize
     try:
@@ -306,9 +307,18 @@ def _lognorm_scales(problem, theta, dense, horizon, samples=65):
         res = minimize(lambda z, b=beta: worst(np.concatenate([[0.0], z]), b), y[1:],
                        method='L-BFGS-B', bounds=[(-40, 40)] * (n - 1))
         y = np.concatenate([[0.0], res.x])
-    w = np.exp(y - y.max())
-    w = np.maximum(w, 1e-12)
-    return tuple(Fraction(f'{v:.6g}') for v in w)
+    # The optimum fixes the weights only up to a common factor. Two choices:
+    # largest weight 1 (states of order one), and every state's tube at least
+    # proportional to its own magnitude (states in the thousands or millions,
+    # where a unit-scale tube is far below the candidate's own rounding).
+    unit = np.maximum(np.exp(y - y.max()), 1e-12)
+    magnitude = np.max(np.abs(x), axis=1)
+    magnitude = np.maximum(magnitude, max(1e-6, float(np.max(magnitude)) * 1e-3))
+    sized = np.exp(y) * float(np.max(magnitude / np.exp(y)))
+    out = [tuple(Fraction(f'{v:.6g}') for v in unit)]
+    if np.max(np.abs(np.log(sized / unit))) > np.log(10):
+        out.append(tuple(Fraction(f'{v:.6g}') for v in sized))
+    return out
 
 
 def _rational_candidates(problem, theta, dense, horizon, segments, degree, max_segments,
@@ -386,7 +396,7 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
         if len(problem.model.states) > 1:
             optimal = _lognorm_scales(problem, theta, dense, horizon)
             if optimal is not None:
-                weights.insert(1, optimal)
+                weights[1:1] = optimal
     else:
         weights = [scales]
     best = None
@@ -424,7 +434,7 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
         if len(problem.model.states) > 1:
             optimal = _lognorm_scales(problem, theta, dense, horizon)
             if optimal is not None:
-                weights.insert(0, optimal)
+                weights[0:0] = optimal
     elif isinstance(scales, str):
         # Graded meshes are for stiff transients: weighted norms first.
         weights = [w for w in weights if w is not None] + [None]
