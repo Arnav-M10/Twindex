@@ -75,19 +75,35 @@ def main(argv=None):
     report_parser.add_argument('certificate')
     report_parser.add_argument('--output', required=True)
     report_parser.add_argument('--depth', type=int, default=6)
-    ode_parser = commands.add_parser('ode', help='fit and certify a polynomial ODE model')
-    ode_parser.add_argument('model', help='JSON certificate problem.model object')
-    ode_parser.add_argument('data', help='CSV with exact t,observable,y columns')
-    ode_parser.add_argument('--eps', '--epsilon', required=True)
-    ode_parser.add_argument('--box', action='append', required=True, help='parameter=lo,hi')
-    ode_parser.add_argument('--target', required=True, help='parameter name')
-    ode_parser.add_argument('--estimate',
-                            help='exact values in model parameter order, comma separated')
-    ode_parser.add_argument('--output', required=True)
-    ode_parser.add_argument('--starts', type=int, default=2)
-    ode_parser.add_argument('--max-iter', type=int, default=60)
-    ode_parser.add_argument('--seed', type=int, default=0)
-    ode_parser.add_argument('--depth', type=int, default=6)
+    ode_parser = commands.add_parser(
+        'ode', help='can the data pin down a parameter? fit, seek twins, certify',
+        description=('Fit an ODE model to measurements, look for two very different '
+                     'parameter sets that both fit within the noise bound ("twins"), '
+                     'and write an exact certificate anyone can re-check.'),
+        epilog=('example:\n  twindex ode model.json data.csv --eps 1/100 \\\n'
+                '      --box k10=0,1 --box k12=0,1 --box k21=0,1 --target k10\n\n'
+                'Exit code 0: proved (VALID); 1: disproved or bad input; '
+                '2: undecided (INCONCLUSIVE).'),
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    ode_parser.add_argument('model', help='model JSON: states, params, rhs, initial, observables')
+    ode_parser.add_argument('data', help='CSV with columns t,observable,y (exact decimals or a/b)')
+    ode_parser.add_argument('--eps', '--epsilon', required=True,
+                            help='noise bound: every measurement is within +-EPS of the truth')
+    ode_parser.add_argument('--box', action='append', required=True, metavar='NAME=LO,HI',
+                            help='prior range for one parameter; give one per parameter')
+    ode_parser.add_argument('--target', required=True,
+                            help='the parameter whose uncertainty you want certified')
+    ode_parser.add_argument('--estimate', metavar='V1,V2,...',
+                            help='optional starting values in model parameter order')
+    ode_parser.add_argument('--output', default='twindex-out',
+                            help='folder for certificate, report and plot (default: twindex-out)')
+    ode_parser.add_argument('--starts', type=int, default=2,
+                            help='numerical fitting restarts (more = slower, more thorough)')
+    ode_parser.add_argument('--max-iter', type=int, default=60,
+                            help='optimizer iterations per start')
+    ode_parser.add_argument('--seed', type=int, default=0, help='random seed for the search')
+    ode_parser.add_argument('--depth', type=int, default=6,
+                            help='exact-bound subdivision depth (higher = tighter, slower)')
     ode_paving = commands.add_parser('ode-sivia', help='certify a full-prior ODE upper bound')
     ode_paving.add_argument('certificate', help='ODE witness/pair supplying the exact problem')
     ode_paving.add_argument('--output', required=True)
@@ -147,11 +163,21 @@ def main(argv=None):
             for item in args.box:
                 name, sep, endpoints = item.partition('=')
                 pair = endpoints.split(',')
-                if not sep or name not in model.params or name in bounds or len(pair) != 2:
-                    raise ValueError('--box must specify each model parameter exactly once')
+                if not sep or len(pair) != 2:
+                    raise ValueError(f'--box {item!r} must look like NAME=LO,HI')
+                if name not in model.params:
+                    raise ValueError(f'--box names {name!r}, which is not a model parameter '
+                                     f'(parameters: {", ".join(model.params)})')
+                if name in bounds:
+                    raise ValueError(f'--box gives {name!r} twice')
                 bounds[name] = tuple(pair)
-            if set(bounds) != set(model.params):
-                raise ValueError('--box must specify each model parameter exactly once')
+            missing = [name for name in model.params if name not in bounds]
+            if missing:
+                raise ValueError('--box is missing for ' + ', '.join(missing) +
+                                 ' (give one --box NAME=LO,HI per parameter)')
+            if args.target not in model.params:
+                raise ValueError(f'--target {args.target!r} is not a model parameter '
+                                 f'(parameters: {", ".join(model.params)})')
             estimate = None if args.estimate is None else args.estimate.split(',')
             measurements, noise = read_ode_data(args.data, with_noise=True)
             result = identify_ode(
@@ -162,11 +188,7 @@ def main(argv=None):
         except (ValueError, RuntimeError, OSError, ImportError) as error:
             print(f'ODE workflow failed (nothing proved): {error}')
             return 2
-        lower = ('none' if result.lower is None else
-                 f'{result.lower} (about {float(result.lower):.6g})')
-        written = os.path.join(args.output, 'report.md')
-        print(f'{result.report.verdict.value}: {result.status}; '
-              f'certified L = {lower}; No U claimed. Wrote {written}')
+        print(explain_ode(result, model.params, args.target, args.eps, args.output))
         return (0 if result.report.verdict is Verdict.VALID else
                 1 if result.report.verdict is Verdict.INVALID else 2)
     if args.command == 'report':
@@ -283,6 +305,50 @@ def main(argv=None):
         parser.error(str(exc))
     print(f"wrote VALID pair to {args.output}; gap = {cert['claim']['gap']}")
     return 0
+
+
+
+def _short(value):
+    from fractions import Fraction
+    return f'{float(Fraction(value)):.4g}'
+
+
+def explain_ode(result, params, target, eps, output):
+    """Plain-language summary of an ODE identification run (for people, not parsing)."""
+    verdict = result.report.verdict.value
+    cert = result.certificate or {}
+    thetas = [w['theta'] for w in cert.get('witnesses', [])]
+    files = (f"Files: {os.path.join(output, 'report.md')} (read this), "
+             f"{os.path.join(output, 'certificate.json')}\n"
+             f"Re-check the proof anywhere: twindex check "
+             f"{os.path.join(output, 'certificate.json')}")
+    def row(theta):
+        return '    ' + ', '.join(f'{n} = {_short(v)}' for n, v in zip(params, theta, strict=True))
+    if result.status == 'certified_pair':
+        lines = [f'{verdict}: proved that these data cannot pin down {target}.',
+                 f'  These two parameter sets both fit every measurement within +-{eps}:',
+                 row(thetas[0]), row(thetas[1]),
+                 f'  So any method that estimates {target} from these data can be off by at '
+                 f'least {_short(result.lower) } / 2 = {_short(result.lower / 2)} '
+                 f'in the worst case (exact gap {result.lower}).',
+                 '  This is a lower bound on the uncertainty; it does not say how large '
+                 'the uncertainty could be.']
+    elif result.status == 'witness_only':
+        lines = [f'{verdict}: one parameter set provably fits the data, but no twin was found.',
+                 row(thetas[0]) if thetas else '',
+                 f'  This does NOT prove {target} is determined: the search may have missed a '
+                 'twin. Try more --starts, a wider --box, or `twindex ode-sivia` on the '
+                 'certificate for a certified upper bound.']
+    elif result.status == 'incompatible':
+        lines = [f'{verdict}: the attempted parameter set provably does not fit the data.',
+                 '  This rules out that one point only, not the whole prior. Check --eps '
+                 '(too small?), units, and the --estimate.']
+    else:
+        reason = result.report.reasons[0] if result.report.reasons else 'no reason given'
+        lines = [f'{verdict}: nothing was proved either way ({reason}).',
+                 '  Common fixes: a larger --eps if the noise bound is unrealistically tight, '
+                 'a narrower --box, more --starts, or a shorter time horizon.']
+    return '\n'.join([line for line in lines if line] + [files])
 
 
 if __name__ == "__main__":

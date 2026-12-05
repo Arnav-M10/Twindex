@@ -86,14 +86,59 @@ def test_model_schema_reused(tmp_path):
             read_ode_model(path)
 
 
-def test_cli_pk_quickstart(tmp_path):
+def test_cli_pk_quickstart(tmp_path, capsys):
     folder = Path('examples/ode_quickstart')
     assert main(['ode', str(folder / 'model.json'), str(folder / 'data.csv'),
                  '--eps', '1/100', '--box', 'k10=0,1', '--box', 'k12=0,1',
                  '--box', 'k21=0,1', '--target', 'k10', '--output', str(tmp_path),
                  '--starts', '1', '--max-iter', '20']) == 0
-    assert check_certificate(json.loads((tmp_path / 'certificate.json').read_text())
-                             ).verdict is Verdict.VALID
+    cert = json.loads((tmp_path / 'certificate.json').read_text())
+    assert check_certificate(cert).verdict is Verdict.VALID
+    out = capsys.readouterr().out
+    # Plain-language summary: verdict, both twins, the worst-case consequence, files.
+    assert out.startswith('VALID: proved that these data cannot pin down k10.')
+    assert out.count('k10 = ') == 2 and 'within +-1/100' in out
+    gap = Q(cert['claim']['gap'])
+    assert f'exact gap {gap}' in out and f'{float(gap / 2):.4g} in the worst case' in out
+    assert f'twindex check {tmp_path / "certificate.json"}' in out
+
+
+@pytest.mark.parametrize('boxes,message', [
+    (['k10=0,1', 'k1=0,1'], "'k1', which is not a model parameter (parameters: k10, k12, k21)"),
+    (['k10=0,1'], '--box is missing for k12, k21'),
+    (['k10=0,1', 'k10=0,2', 'k12=0,1', 'k21=0,1'], "--box gives 'k10' twice"),
+    (['k10=0'], "--box 'k10=0' must look like NAME=LO,HI"),
+])
+def test_cli_explains_box_mistakes(tmp_path, capsys, boxes, message):
+    folder = Path('examples/ode_quickstart')
+    argv = ['ode', str(folder / 'model.json'), str(folder / 'data.csv'), '--eps', '1/100',
+            '--target', 'k10', '--output', str(tmp_path)]
+    for box in boxes:
+        argv += ['--box', box]
+    assert main(argv) == 2
+    assert message in capsys.readouterr().out
+
+
+def test_cli_explains_target_and_other_outcomes(tmp_path, capsys):
+    from types import SimpleNamespace
+
+    from twindex.checker import Report
+    from twindex.cli import explain_ode
+    folder = Path('examples/ode_quickstart')
+    assert main(['ode', str(folder / 'model.json'), str(folder / 'data.csv'), '--eps', '1/100',
+                 '--box', 'k10=0,1', '--box', 'k12=0,1', '--box', 'k21=0,1',
+                 '--target', 'K10', '--output', str(tmp_path)]) == 2
+    assert "--target 'K10' is not a model parameter" in capsys.readouterr().out
+    one = {'witnesses': [{'theta': ['1/2']}]}
+    cases = [('witness_only', Verdict.VALID, one, 'no twin was found'),
+             ('incompatible', Verdict.INVALID, None, 'does not fit the data'),
+             ('inconclusive', Verdict.INCONCLUSIVE, None, 'nothing was proved either way')]
+    for status, verdict, cert, phrase in cases:
+        result = SimpleNamespace(status=status, lower=None, certificate=cert,
+                                 report=Report(verdict, ('why',)))
+        text = explain_ode(result, ('a',), 'a', '1/10', 'out')
+        assert text.startswith(verdict.value) and phrase in text
+        assert 'twindex check out/certificate.json' in text
 
 
 @pytest.mark.parametrize('data,expected', [('1', 0), ('3', 1)])
