@@ -2,27 +2,32 @@
 
 Twindex certifies compatibility for the equations and discrepancy bounds you
 supply. A VALID pair proves a lower bound on a parameter coordinate's compatible
-range. It does not validate the mechanism, imply confidence coverage, prove
-uniqueness, or give a global upper bound for ODE systems.
+range. It does not validate the mechanism, imply confidence coverage or prove
+uniqueness. A certified upper bound on that range needs a separate ODE paving
+([ODE certified upper bounds](ode-upper.md)); so far these close in practice
+only for one or two parameters.
 
 | Field | Starting model | Certified scope and limits |
 | --- | --- | --- |
 | Epidemic dynamics | SIR, with R0 and gamma | Polynomial mass action, fractions, fixed initial conditions; prevalence observation assumed. Counts of bed confinement need an explicit observation assumption. |
 | Pharmacokinetics | Two-compartment PK | Linear elimination/exchange, normalized amounts; fixed bolus and no time-varying dosing. Concentration requires a stated volume conversion. |
-| Reaction kinetics | Enzyme-complex mass action | Explicit substrate, free enzyme, complex and product; no reduced rational Michaelis–Menten rate. |
+| Reaction kinetics | Enzyme-complex mass action, or reduced Michaelis–Menten | Mass action is polynomial; the reduced rate `Vmax*S/(Km+S)` is certified through exact lifting (THEORY Theorem 12). |
 | Stationary diffusion/reaction | 1-D or rectangular 2-D elliptic backend | Polynomial coefficients and monotone reaction with the documented boundary assumptions. |
 | Transient diffusion | Heat backend | Polynomial candidates, exact initial data and zero lateral boundaries. |
 | Other simulators, PINNs, FEM | Numerical audit adapter | Numerical evidence only, unless an explicit supported certification bridge is used. |
 
 These are mathematical applicability mappings, not validated industry models.
-Arbitrary event-driven, delay, stochastic and rational ODE systems are outside
-the certified polynomial backend. The numerical audit accepts arbitrary forward
+Event-driven (dosing, switching), delay and stochastic ODE systems are outside
+the certified backend; rational, `exp`, `sin` and `cos` right-hand sides are
+covered by lifting. Stiff systems and long horizons often end INCONCLUSIVE
+([Stiff and long-horizon ODEs](stiff.md)). The numerical audit accepts arbitrary forward
 models and must retain its evidence-only label.
 
-## Three editable templates
+## Editable templates
 
-The repository's `examples/ode_templates/` contains `sir.json`, `pk2.json` and
-`enzyme.json`. Each uses the certificate model schema, with a separate
+The repository's `examples/ode_templates/` contains seven templates: `sir`,
+`pk2`, `enzyme`, `michaelis_menten`, `hill_repression`, `predator_prey_holling`
+and `seasonal_sir` (see [ODE systems](ode.md)). Each uses the certificate model schema, with a separate
 `NAME.manifest.json` recording units, prior, nominal vector, assumed noise,
 schedule, future noise and data construction. Priors follow model parameter
 order. SIR uses days, PK hours, enzyme minutes; these are separate examples.
