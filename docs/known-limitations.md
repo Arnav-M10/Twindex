@@ -76,6 +76,13 @@ L, and failing to find a pair proves nothing.
 - **Arithmetic cost.** Exact arithmetic is slow for high-degree candidates and
   many segments. Search time and certificate size are not yet benchmarked
   systematically.
+- **Imported models can be out of reach.** `twindex import-sbml` translates
+  models faithfully, but that does not make them tractable. On BIOMD0000000003
+  (Goldbeter's mitotic oscillator: 3 states and 3 free parameters, rational
+  rate laws), synthetic data at the nominal parameters and `--target all`, the
+  ODE workflow ran for 2.5 hours and returned INCONCLUSIVE for every
+  parameter. Expect the current workflow to succeed on small models such as the
+  bundled templates, not yet on typical BioModels entries.
 - **Arbitrary code.** `twindex audit-model module:function` imports and runs
   your Python code. Use it only on code you trust.
 - **Expert review.** The trusted core has had adversarial review by a second AI
