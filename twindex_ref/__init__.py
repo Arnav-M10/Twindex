@@ -262,6 +262,82 @@ def paving(pr, obj, cells):
                         for s in ("inside", "outside", "unresolved")})
 
 
+def tight_sup(p, cells):
+    """min of interval Horner and the centred (Taylor-shift) form; both are sound.
+
+    Interval Horner tightens only linearly in the cell width where monomial
+    coefficients cancel (near x = 1 for Bernstein-basis products); the centred
+    form tightens quadratically there.
+    """
+    from twindex_ref.ode import sup_abs
+    dense = [p.get(i, Q(0)) for i in range(max(p, default=-1) + 1)]
+    return min(sup_bound(p, cells), sup_abs(dense, cells))
+
+
+def box_claim(pr, obj, cells):
+    """1-D box: every theta in centre +- half_width is compatible ('inside') or none is.
+
+    Constant candidates use r(theta) = r(c) + sum_j (theta_j - c_j) b_j f(p), an
+    exact identity because r is affine in theta. Corner boxes use THEORY
+    Theorem 6 (monotone ordering). Affine-sensitivity families stay undecided.
+    """
+    b = obj["box"]
+    keys(b, {"center", "half_width"}, {"p", "sensitivities", "corners"})
+    require(("p" in b) != ("corners" in b))
+    require(not ("corners" in b and "sensitivities" in b))
+    keys(obj["claim"], {"status"})
+    status = obj["claim"]["status"]
+    require(status in ("inside", "outside"))
+    n = len(pr["box"])
+    c, h = vector(b["center"], n), vector(b["half_width"], n)
+    require(len(c) == n and len(h) == n and all(v >= 0 for v in h))
+    require(all(lo <= cj - hj and cj + hj <= hi
+                for (lo, hi), cj, hj in zip(pr["box"], c, h, strict=True)))
+    if "corners" in b:
+        require(type(b["corners"]) is list and len(b["corners"]) == 2)
+        p_lo, p_hi = (poly(q) for q in b["corners"])
+        boundary_ok(pr, p_lo)
+        boundary_ok(pr, p_hi)
+        alpha, beta = pr["boundary"]
+        if alpha < 0 or beta < 0:
+            return {"verdict": "INVALID"}
+        # g >= 0 on [0, 1]: proved by interval lower bounds, disproved by a sample.
+        lows = [interval(pr["source"], Q(j, cells), Q(j + 1, cells))[0] for j in range(cells)]
+        if any(evaluate(pr["source"], Q(j, cells)) < 0 for j in range(cells + 1)):
+            return {"verdict": "INVALID"}
+        if min(lows, default=Q(0)) < 0 and pr["source"]:
+            return {"verdict": "INCONCLUSIVE"}
+        lo = [cj - hj for cj, hj in zip(c, h, strict=True)]
+        hi = [cj + hj for cj, hj in zip(c, h, strict=True)]
+        rho_lo = tight_sup(residual(pr, p_lo, lo), cells)
+        rho_hi = tight_sup(residual(pr, p_hi, hi), cells)
+        rows, inside, outside = [], True, False
+        for x, y in zip(pr["xs"], pr["ys"], strict=True):
+            bar = x * (1 - x) / 2
+            low, high = evaluate(p_hi, x) - rho_hi * bar, evaluate(p_lo, x) + rho_lo * bar
+            inside = inside and y - pr["eps"] <= low and high <= y + pr["eps"]
+            outside = outside or low > y + pr["eps"] or high < y - pr["eps"]
+            rows.append({"range": (low, high)})
+    else:
+        p = poly(b["p"])
+        boundary_ok(pr, p)
+        if "sensitivities" in b:
+            require(type(b["sensitivities"]) is list and len(b["sensitivities"]) in (0, n))
+            sens = [poly(q) for q in b["sensitivities"]]
+            for q in sens:
+                require(evaluate(q, Q(0)) == 0 and evaluate(q, Q(1)) == 0)
+            if sens:
+                return {"verdict": "INCONCLUSIVE"}
+        f = add(*(scale(power(p, k), a) for k, a in pr["terms"].items() if a))
+        rho = tight_sup(residual(pr, p, c), cells) + sum(
+            (hj * tight_sup(multiply(basis, f), cells)
+             for hj, basis in zip(h, pr["basis"], strict=True) if hj), Q(0))
+        inside, outside, rows = sensors(pr, p, rho)
+    proved, disproved = (inside, outside) if status == "inside" else (outside, inside)
+    verdict = "VALID" if proved else "INVALID" if disproved else "INCONCLUSIVE"
+    return dict(verdict=verdict, sensors=rows)
+
+
 def check_certificate(obj, cells=16):
     """Return plain exact quantities. Unsupported backends are explicitly skipped."""
     try:
@@ -275,10 +351,11 @@ def check_certificate(obj, cells=16):
                 return ode.check(obj, cells)
             except ode.Unsupported:
                 return {"verdict": "UNSUPPORTED"}
-        if kind not in ("witness", "pair", "paving") or "transform" in obj:
+        if kind not in ("witness", "pair", "paving", "box") or "transform" in obj:
             return {"verdict": "UNSUPPORTED"}
         required = {"format", "version", "kind", "problem"}
-        required |= {"paving", "candidates", "claim"} if kind == "paving" else {"witnesses"}
+        required |= ({"paving", "candidates", "claim"} if kind == "paving" else
+                     {"box", "claim"} if kind == "box" else {"witnesses"})
         if kind == "pair":
             required.add("claim")
         keys(obj, required, {"provenance"})
@@ -288,6 +365,8 @@ def check_certificate(obj, cells=16):
         pr = problem(obj["problem"], version)
         if kind == "paving":
             return paving(pr, obj, cells)
+        if kind == "box":
+            return box_claim(pr, obj, cells)
         expected = 1 if kind == "witness" else 2
         require(type(obj["witnesses"]) is list and len(obj["witnesses"]) == expected)
         # Parse both witnesses even if one is mathematically inconclusive.

@@ -50,6 +50,8 @@ def differential(cert, *, depth=6, cells=16):
             assert other["upper"] == Q(main.details["upper"])
             assert other["outside_leaves"] == main.details["outside_leaves"]
             assert other["unresolved_leaves"] == main.details["unresolved_leaves"]
+        elif cert["kind"] == "box":
+            pass                      # verdict agreement is the claim; bounds differ
         elif cert["kind"] == "box_ode":
             assert other["excluded_by"] == main.details["excluded_by"]
         else:
@@ -538,3 +540,50 @@ def test_box_ode_reference_vanishing_denominator_is_undecided():
     assert differential(cert)["verdict"] == "INCONCLUSIVE"
     cert["box"] = [["-1", "1"]]
     assert differential(cert)["verdict"] == "INCONCLUSIVE"
+
+
+@settings(max_examples=int(os.environ.get("TWINDEX_REF_EXAMPLES", "200")), deadline=None,
+          derandomize=True)
+@given(a=st.integers(-4, 4), b=st.integers(-4, 4), centre=st.integers(0, 8),
+       half=st.integers(0, 4), data=st.integers(-10, 10), eps=st.integers(1, 12),
+       inside=st.booleans(), corners=st.booleans(), source=st.integers(-2, 2))
+def test_generated_box(a, b, centre, half, data, eps, inside, corners, source):
+    cert = zero_certificate()
+    cert.pop("witnesses")
+    pr = cert["problem"]
+    pr["box"] = [["0", "4"]]
+    pr["data"], pr["epsilon"] = [str(Q(data, 8))], str(Q(eps, 8))
+    pr["model"]["source"] = [str(source)]
+    c, h = Q(centre, 2), min(Q(half, 4), Q(centre, 2), 4 - Q(centre, 2))
+    p = ["0", str(a), str(b - a), str(-b)]
+    box = {"center": [str(c)], "half_width": [str(h)]}
+    if corners:
+        box["corners"] = [p, ["0", str(a + 1), str(b - a - 1), str(-b)]]
+    else:
+        box["p"] = p
+    cert.update(kind="box", box=box, claim={"status": "inside" if inside else "outside"})
+    result = differential(cert)
+    if source < 0 and corners:
+        # Theorem 6 needs g >= 0; a negative constant source is disproved.
+        assert result["verdict"] == "INVALID"
+
+
+def test_box_reference_replays_and_rejects_mutations():
+    for name in ("box_inside", "box_outside"):
+        base = json.loads((ROOT / f"examples/{name}.json").read_text())
+        assert differential(base)["verdict"] == "VALID"
+        flipped = copy.deepcopy(base)
+        other = "outside" if name == "box_inside" else "inside"
+        flipped["claim"]["status"] = other
+        assert differential(flipped)["verdict"] in ("INVALID", "INCONCLUSIVE")
+        for edit in (lambda c: c["box"].update(half_width=["-1"] * 4),
+                     lambda c: c["box"].update(center=["1000"] * 4),
+                     lambda c: c["box"].update(corners=[c["box"]["p"]] * 2),
+                     lambda c: c["box"].pop("p"),
+                     lambda c: c["box"].update(p=["1"]),
+                     lambda c: c["claim"].update(status="maybe")):
+            cert = copy.deepcopy(base)
+            edit(cert)
+            assert differential(cert)["verdict"] == "INVALID"
+    assert differential(json.loads((ROOT / "examples/box_inside.json").read_text()),
+                        cells=1)["verdict"] in ("VALID", "INCONCLUSIVE")

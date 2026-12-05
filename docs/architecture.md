@@ -126,7 +126,7 @@ how wide the true range is. A failed search proves nothing. See
 ## Independent reference checker
 
 `twindex_ref/` is a second, deliberately different implementation for 1-D
-witness, pair and axis-paving certificates, and for ODE `witness_ode`,
+witness, pair, box and axis-paving certificates, and for ODE `witness_ode`,
 `pair_ode`, `box_ode` and `paving_ode` certificates, both polynomial and
 elementary (lifted), including derived targets:
 
