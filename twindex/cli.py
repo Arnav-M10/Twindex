@@ -107,6 +107,17 @@ def main(argv=None):
     ode_parser.add_argument('--seed', type=int, default=0, help='random seed for the search')
     ode_parser.add_argument('--depth', type=int, default=6,
                             help='exact-bound subdivision depth (higher = tighter, slower)')
+    sbml = commands.add_parser(
+        'import-sbml', help='convert an SBML model (supported subset) into a model file',
+        description='Write a Twindex model file from SBML: species, parameters and reactions '
+                    'with mass-action or rational kinetic laws. Events, rules and other '
+                    'unsupported constructs are refused, never approximated. Needs '
+                    "pip install 'twindex[sbml]'.")
+    sbml.add_argument('sbml', help='the SBML file (.xml or .sbml)')
+    sbml.add_argument('--params', metavar='P1,P2', help='free parameters (default: all global '
+                      'parameters); the rest are fixed at their SBML values')
+    sbml.add_argument('--observe', metavar='S1,S2', help='observed species (default: all)')
+    sbml.add_argument('--output', default='model.json', help='model file to write')
     template = commands.add_parser(
         'template', help='write a ready-made ODE example (model + data) to try `twindex ode`',
         description='With no name, list the templates. With a name, write model.json and '
@@ -164,6 +175,25 @@ def main(argv=None):
               f'hull = {replay.details["hull"]}; empty = {replay.details["empty"]}')
         return 0
 
+    if args.command == 'import-sbml':
+        from .sbml import sbml_to_model
+        try:
+            model, notes = sbml_to_model(
+                args.sbml, params=None if args.params is None else args.params.split(','),
+                observe=None if args.observe is None else args.observe.split(','))
+            with open(args.output, 'w') as handle:
+                handle.write(json.dumps(model, indent=2) + '\n')
+        except (ValueError, OSError, ImportError) as error:
+            print(f'SBML import failed: {describe_error(error)}')
+            return 2
+        print(f"Wrote {args.output}: {len(model['states'])} states "
+              f"({', '.join(model['states'])}), free parameters: "
+              f"{', '.join(model['params']) or 'none'}.")
+        for note in notes:
+            print(f'  {note}')
+        print('Read the model file before trusting results: certificates are about it, '
+              'not about the SBML.')
+        return 0
     if args.command == 'template':
         return run_template(args.name, args.output)
     if args.command == 'ode':

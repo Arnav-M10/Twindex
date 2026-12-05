@@ -67,6 +67,33 @@ Checking each of 3 parameters; one search per parameter.
 line has its own certificate under `OUTPUT/<parameter>/`. An optional `--estimate`
 is a comma-separated vector of exact values in model parameter order.
 
+## Importing SBML
+
+```sh
+pip install "twindex[ode,sbml]"
+twindex import-sbml model.xml --params k1,k2 --observe S --output model.json
+```
+
+The importer reads a subset of SBML: constant compartments, species
+(concentrations or amounts), global and reaction-local parameters (named
+`REACTION_PARAM`), reactions with constant stoichiometry, kinetic laws built
+from `+ - * /`, integer powers (including integer-valued exponent parameters
+such as Hill coefficients), `exp`, `sin` and `cos`, assignment rules
+(inlined), function definitions and initial assignments. Events, rate and
+algebraic rules, `time`, `piecewise`, logarithms and non-integer powers are
+refused with a message naming the construct, never approximated.
+
+Parameters not listed in `--params` are fixed at their SBML values. The
+written `"prior"` is a **guess** (value/10 to value×10), and the importer says
+so when it prints. Replace it with ranges you can defend. Certificates are
+about the written model file, not the SBML, so read it before relying on a
+result.
+
+On eight early BioModels entries (BIOMD 1, 3, 5, 10, 12, 22, 28, 35) the
+importer accepted six; their trajectories agree with libRoadRunner to a
+relative 2×10⁻⁷ over t ∈ [0, 10]. BIOMD 1 (events) and 12 (`ln(2)` in a rate
+law) were refused.
+
 The output contains `certificate.json`, `replay.json`, `report.md`,
 `observations.png`, `numerical-audit.json` when available, and `result.json`.
 Replay independently with `twindex check out/certificate.json`. If integration
