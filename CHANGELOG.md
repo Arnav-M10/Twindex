@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-05
+
 ### Added
 
 - `twindex import-petab`: turn a PEtab v1 problem (SBML model plus condition,
