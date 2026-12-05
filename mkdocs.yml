@@ -41,6 +41,7 @@ nav:
   - Two dimensions: two-dimensions.md
   - Time-dependent problems: time-dependent.md
   - ODE twin gallery: ode-gallery.md
+  - R0 day by day vs profile likelihood: flu-profile.md
   - Evidence reports: report.md
   - ODE systems: ode.md
   - ODE certified upper bounds: ode-upper.md

@@ -19,6 +19,9 @@ All notable changes to this project are documented here. The format follows
 - Twins gallery (docs/ode-gallery.md): five models, each a figure and a
   certificate that both checkers replay VALID.
 - Related work now states the set-membership prior art plainly, with DOIs.
+- R0 day by day vs profile likelihood (docs/flu-profile.md,
+  studies/flu_profile.py): on the 1978 flu data both methods agree R0 is
+  unidentifiable through day 5; the page explains where and why they differ.
 
 ### Changed
 
