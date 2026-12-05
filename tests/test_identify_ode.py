@@ -1,5 +1,6 @@
 """Public one-call workflow, exact CSV input and honest failure semantics."""
 import json
+import os
 from fractions import Fraction as Q
 from pathlib import Path
 
@@ -138,7 +139,7 @@ def test_cli_explains_target_and_other_outcomes(tmp_path, capsys):
                                  report=Report(verdict, ('why',)))
         text = explain_ode(result, ('a',), 'a', '1/10', 'out')
         assert text.startswith(verdict.value) and phrase in text
-        assert 'twindex check out/certificate.json' in text
+        assert f"twindex check {os.path.join('out', 'certificate.json')}" in text
 
 
 @pytest.mark.parametrize('data,expected', [('1', 0), ('3', 1)])
