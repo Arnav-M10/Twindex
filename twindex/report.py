@@ -1,6 +1,7 @@
 """Untrusted, certificate-first evidence reports across the supported backends."""
 import hashlib
 import json
+from fractions import Fraction
 from pathlib import Path
 
 from . import __version__
@@ -94,9 +95,11 @@ def write_report(source, output, *, forward=None, numerical_audit=None, depth=6)
              '', f'Twindex {__version__}; certificate SHA-256 `{digest}`.', '',
              '[Certificate](certificate.json) · [Exact replay details](replay.json)', '',
              *[f'- {reason}' for reason in replay.reasons], '',
-             '**No U claimed.** A small lower bound or failed search proves no uniqueness.', '']
+             '**No U claimed** (no upper bound on the uncertainty). A small lower bound '
+             'or a failed search proves nothing about uniqueness.', '']
+    lines[4:4] = _plain_summary(cert, replay)
     if isinstance(cert, dict) and cert.get('kind') in ('box_ode', 'paving_ode'):
-        lines = [line for line in lines if not line.startswith('**No U claimed.')]
+        lines = [line for line in lines if not line.startswith('**No U claimed')]
         if replay.verdict is Verdict.VALID and cert['kind'] == 'paving_ode':
             lines += [f'**Certified U = {replay.details["upper"]}.**', '',
                       f'Target outer hull: {replay.details["hull"]}.',
@@ -138,8 +141,9 @@ def write_report(source, output, *, forward=None, numerical_audit=None, depth=6)
                   'The target diameter is at least this exact checked gap.', '']
     else:
         lines += ['No certified pair lower bound is reported.', '']
-    lines += ['## Observations', '', '| Location / observable | Exact data |', '| --- | --- |']
-    lines += [f'| {loc.replace("|", " / ")} | {format_rational(y)} |'
+    lines += ['## Observations', '', '| Location / observable | Value | Exact data |',
+              '| --- | --- | --- |']
+    lines += [f'| {loc.replace("|", " / ")} | {float(y):.6g} | {format_rational(y)} |'
               for loc, y in zip(locations, data, strict=True)]
     lines += ['', '![Observations and candidate samples](observations.png)', '',
               'Curves and samples are candidate polynomial values. '
@@ -346,3 +350,31 @@ def _misfit_panel(ax, problem, witnesses, reports):
            else 'Misfit at each measurement')
     ax.title.set_fontsize(9)
     ax.legend(fontsize=7)
+
+
+def _plain_summary(cert, replay):
+    """A few sentences, without notation, saying what a VALID ODE certificate shows."""
+    if not isinstance(cert, dict) or replay.verdict is not Verdict.VALID:
+        return ['**In plain words:** the exact checker did not accept this certificate, '
+                'so this report proves nothing.', ''] if replay.verdict is Verdict.INVALID \
+            else []
+    if cert.get('kind') not in ('pair_ode', 'witness_ode'):
+        return []
+    try:
+        params = cert['problem']['model']['params']
+        target = params[int(cert['problem']['target'])]
+        values = [float(Fraction(w['theta'][int(cert['problem']['target'])]))
+                  for w in cert['witnesses']]
+    except (KeyError, IndexError, TypeError, ValueError):
+        return []
+    if cert['kind'] == 'pair_ode' and len(values) == 2:
+        gap = abs(values[0] - values[1])
+        return [f'**In plain words:** two parameter sets, one with {target} = {values[0]:.4g} '
+                f'and one with {target} = {values[1]:.4g}, both reproduce every measurement '
+                'within its noise bound, and the exact checker verified this. So no method '
+                f'can determine {target} from these data to better than ±{gap / 2:.4g} in the '
+                f'worst case. This says {target} is *at least* this uncertain; it does not '
+                'say how uncertain it actually is.', '']
+    return [f'**In plain words:** one parameter set ({target} = {values[0]:.4g}) provably '
+            'reproduces every measurement within its noise bound. One fit says nothing '
+            f'about whether other values of {target} also fit.', '']
