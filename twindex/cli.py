@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+from fractions import Fraction
 from importlib.resources import files
 
 from .certificate import (
@@ -264,7 +265,6 @@ def main(argv=None):
             return 0 if report.search["feasible_samples"] else 2
 
         # Replay and examples work without the optional numpy dependency.
-        from fractions import Fraction
 
         from .search import find_pair, make_problem, sivia
 
@@ -379,7 +379,6 @@ def describe_error(error):
 
 
 def _short(value):
-    from fractions import Fraction
     return f'{float(Fraction(value)):.4g}'
 
 
