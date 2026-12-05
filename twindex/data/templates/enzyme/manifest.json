@@ -1,0 +1,48 @@
+{
+  "model": "enzyme.json",
+  "nominal": [
+    "1",
+    "1/5",
+    "1/10"
+  ],
+  "box": [
+    [
+      "1/2",
+      "3/2"
+    ],
+    [
+      "1/10",
+      "3/10"
+    ],
+    [
+      "1/20",
+      "1/5"
+    ]
+  ],
+  "target": "kon",
+  "units": {
+    "S": "mM",
+    "E": "mM",
+    "C": "mM",
+    "P": "mM",
+    "kon": "mM^-1 minute^-1",
+    "koff": "minute^-1",
+    "kcat": "minute^-1"
+  },
+  "time_unit": "minute",
+  "measurement_times": [
+    "0",
+    "1/2",
+    "1"
+  ],
+  "candidate_times": [
+    "1/4",
+    "3/4",
+    "1"
+  ],
+  "epsilon": "1/100",
+  "future_noise": "1/100",
+  "observable": "product",
+  "data_construction": "Rounded numerical integration of nominal parameters; synthetic, not exact trajectory values.",
+  "assumptions": "Fixed initial conditions, closed deterministic compartment model; discrepancy bound assumed."
+}

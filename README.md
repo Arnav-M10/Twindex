@@ -279,6 +279,18 @@ for example `python3.11 -m venv .venv && .venv/bin/pip install twindex`.
 
 ## Quick start
 
+**Try a ready-made model in two commands.**
+
+```console
+$ twindex template michaelis_menten
+Wrote michaelis_menten/model.json and michaelis_menten/data.csv: Michaelis-Menten substrate depletion (Vmax/Km ridge).
+...
+Next, run:
+  twindex ode michaelis_menten/model.json michaelis_menten/data.csv --eps 1/500 --box Vmax=1/10,4 --box Km=1,20 --target Vmax --output michaelis_menten/out
+```
+
+`twindex template` with no name lists all seven (SIR, PK, enzyme, predator–prey, …).
+
 **Replay a certificate.**
 
 ```console

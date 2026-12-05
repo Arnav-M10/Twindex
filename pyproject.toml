@@ -69,4 +69,4 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.setuptools.package-data]
-twindex = ["data/*.json"]
+twindex = ["data/*.json", "data/templates/*/*.json", "data/templates/*/*.csv"]

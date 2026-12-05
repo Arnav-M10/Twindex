@@ -1,0 +1,46 @@
+{
+  "model": "pk2.json",
+  "nominal": [
+    "1/5",
+    "1/10",
+    "1/10"
+  ],
+  "box": [
+    [
+      "1/10",
+      "3/10"
+    ],
+    [
+      "1/20",
+      "1/5"
+    ],
+    [
+      "1/20",
+      "1/5"
+    ]
+  ],
+  "target": "k10",
+  "units": {
+    "central": "normalized amount",
+    "peripheral": "normalized amount",
+    "k10": "hour^-1",
+    "k12": "hour^-1",
+    "k21": "hour^-1"
+  },
+  "time_unit": "hour",
+  "measurement_times": [
+    "0",
+    "1/2",
+    "1"
+  ],
+  "candidate_times": [
+    "1/4",
+    "3/4",
+    "1"
+  ],
+  "epsilon": "1/100",
+  "future_noise": "1/100",
+  "observable": "central",
+  "data_construction": "Rounded numerical integration of nominal parameters; synthetic, not exact trajectory values.",
+  "assumptions": "Fixed initial conditions, closed deterministic compartment model; discrepancy bound assumed."
+}

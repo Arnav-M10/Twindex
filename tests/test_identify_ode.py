@@ -235,3 +235,15 @@ def test_cli_missing_file_is_plain(tmp_path, capsys):
                  '--box', 'k10=0,1', '--box', 'k12=0,1', '--box', 'k21=0,1',
                  '--target', 'k10', '--output', str(tmp_path / 'o')]) == 2
     assert f"file not found: {tmp_path / 'nope.csv'}" in capsys.readouterr().out
+
+
+def test_failure_message_suggests_eps_from_best_fit():
+    from types import SimpleNamespace
+
+    from twindex.cli import misfit_hint
+    audit = SimpleNamespace(local={'max_scaled_misfit': 3.0})
+    hint = misfit_hint(SimpleNamespace(numerical_audit=audit), '1/100')
+    assert '3 times the noise bound' in hint and '--eps 0.033' in hint
+    inside = SimpleNamespace(local={'max_scaled_misfit': 0.5})
+    assert misfit_hint(SimpleNamespace(numerical_audit=inside), '1/100') == ''
+    assert misfit_hint(SimpleNamespace(numerical_audit=None), '1/100') == ''

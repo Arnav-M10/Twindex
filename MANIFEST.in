@@ -5,7 +5,7 @@ recursive-include docs/assets *.svg *.png
 recursive-include scripts *.py
 recursive-include examples *.json *.md *.py
 recursive-include tests *.py
-recursive-include twindex/data *.json
+recursive-include twindex/data *.json *.csv
 # notebook and study inputs that the distributed tests and docs need
 include notebooks/README.md notebooks/pinn_twin.ipynb
 recursive-include notebooks/pinn_twin_evidence *.json

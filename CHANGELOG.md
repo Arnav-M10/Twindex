@@ -7,6 +7,16 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+
+- `twindex template [NAME]`: lists the seven bundled ODE templates, or writes
+  one (model.json + synthetic data.csv) and prints the exact `twindex ode`
+  command to run on it. Templates ship in the wheel.
+- `twindex[ode]` install extra (numpy, scipy, matplotlib) for the whole ODE workflow.
+- Twins gallery (docs/ode-gallery.md): five models, each a figure and a
+  certificate that both checkers replay VALID.
+- Related work now states the set-membership prior art plainly, with DOIs.
+
+### Added
 - **Independent reference for ODE boxes and pavings**: `twindex_ref` now
   replays `box_ode` and `paving_ode` certificates (Theorem 11 uniformly over a
   parameter box, polynomial and lifted). It agrees with production on the three
