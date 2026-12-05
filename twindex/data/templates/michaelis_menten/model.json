@@ -1,0 +1,18 @@
+{
+  "states": [
+    "S"
+  ],
+  "params": [
+    "Vmax",
+    "Km"
+  ],
+  "rhs": [
+    "-Vmax*S/(Km + S)"
+  ],
+  "initial": [
+    "1"
+  ],
+  "observables": {
+    "S": "S"
+  }
+}

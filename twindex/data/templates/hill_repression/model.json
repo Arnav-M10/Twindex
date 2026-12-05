@@ -1,0 +1,18 @@
+{
+  "states": [
+    "p"
+  ],
+  "params": [
+    "beta",
+    "K"
+  ],
+  "rhs": [
+    "beta/(1 + (p/K)**2) - p"
+  ],
+  "initial": [
+    "0"
+  ],
+  "observables": {
+    "p": "p"
+  }
+}

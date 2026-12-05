@@ -1,0 +1,22 @@
+{
+  "states": [
+    "central",
+    "peripheral"
+  ],
+  "params": [
+    "k10",
+    "k12",
+    "k21"
+  ],
+  "rhs": [
+    "-(k10+k12)*central+k21*peripheral",
+    "k12*central-k21*peripheral"
+  ],
+  "initial": [
+    "1",
+    "0"
+  ],
+  "observables": {
+    "central": "central"
+  }
+}

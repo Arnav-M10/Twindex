@@ -104,6 +104,12 @@ def main(argv=None):
     ode_parser.add_argument('--seed', type=int, default=0, help='random seed for the search')
     ode_parser.add_argument('--depth', type=int, default=6,
                             help='exact-bound subdivision depth (higher = tighter, slower)')
+    template = commands.add_parser(
+        'template', help='write a ready-made ODE example (model + data) to try `twindex ode`',
+        description='With no name, list the templates. With a name, write model.json and '
+                    'data.csv and print the exact `twindex ode` command to run on them.')
+    template.add_argument('name', nargs='?', help='template name (omit to list them)')
+    template.add_argument('--output', help='folder to write into (default: ./NAME)')
     ode_paving = commands.add_parser('ode-sivia', help='certify a full-prior ODE upper bound')
     ode_paving.add_argument('certificate', help='ODE witness/pair supplying the exact problem')
     ode_paving.add_argument('--output', required=True)
@@ -155,6 +161,8 @@ def main(argv=None):
               f'hull = {replay.details["hull"]}; empty = {replay.details["empty"]}')
         return 0
 
+    if args.command == 'template':
+        return run_template(args.name, args.output)
     if args.command == 'ode':
         from .identify import identify_ode, read_ode_data, read_ode_model
         try:
@@ -308,6 +316,52 @@ def main(argv=None):
 
 
 
+TEMPLATE_TITLES = {
+    'enzyme': 'enzyme kinetics with an explicit complex (mass action)',
+    'hill_repression': 'gene repression with a Hill function',
+    'michaelis_menten': 'Michaelis-Menten substrate depletion (Vmax/Km ridge)',
+    'pk2': 'two-compartment pharmacokinetics',
+    'predator_prey_holling': 'Rosenzweig-MacArthur predator-prey, prey observed',
+    'seasonal_sir': 'SIR epidemic with seasonal forcing',
+    'sir': 'SIR epidemic, early prevalence, target R0',
+}
+
+
+def run_template(name, output):
+    """List the bundled ODE templates, or write one and print the command to run."""
+    root = files('twindex').joinpath('data', 'templates')
+    names = sorted(entry.name for entry in root.iterdir() if entry.is_dir())
+    if name is None:
+        print('ODE templates (twindex template NAME writes one):')
+        for n in names:
+            print(f'  {n:<22} {TEMPLATE_TITLES.get(n, "")}')
+        return 0
+    if name not in names:
+        print(f'unknown template {name!r}; choose one of: {", ".join(names)}')
+        return 1
+    folder = output or name
+    os.makedirs(folder, exist_ok=True)
+    source = root.joinpath(name)
+    for file in ('model.json', 'data.csv'):
+        with open(os.path.join(folder, file), 'w') as handle:
+            handle.write(source.joinpath(file).read_text())
+    md = json.loads(source.joinpath('manifest.json').read_text())
+    params = json.loads(source.joinpath('model.json').read_text())['params']
+    boxes = ' '.join(f'--box {p}={lo},{hi}' for p, (lo, hi) in zip(params, md['box'],
+                                                                    strict=True))
+    model_path, data_path = os.path.join(folder, 'model.json'), os.path.join(folder, 'data.csv')
+    print(f"Wrote {model_path} and {data_path}: {TEMPLATE_TITLES.get(name, name)}.")
+    nominal = ', '.join(f'{p}={v}' for p, v in zip(params, md['nominal'], strict=True))
+    print(f"Data are synthetic: the model integrated at {nominal}, "
+          f"observing {md['observable']} at t = {', '.join(md['measurement_times'])} "
+          f"({md.get('time_unit', 'time units')}).")
+    print(f"Assumptions: {md['assumptions']}")
+    print('Next, run:')
+    print(f"  twindex ode {model_path} {data_path} --eps {md['epsilon']} {boxes} "
+          f"--target {md['target']} --output {os.path.join(folder, 'out')}")
+    return 0
+
+
 def describe_error(error):
     """Turn common environment errors into the action that fixes them."""
     if isinstance(error, ImportError):
@@ -327,6 +381,18 @@ def describe_error(error):
 def _short(value):
     from fractions import Fraction
     return f'{float(Fraction(value)):.4g}'
+
+
+def misfit_hint(result, eps):
+    """Say how far the best numerical fit is from the noise bound, if it is outside it."""
+    audit = getattr(result, 'numerical_audit', None)
+    misfit = None if audit is None else audit.local.get('max_scaled_misfit')
+    if misfit is None or misfit <= 1:
+        return ''
+    suggested = float(Fraction(eps)) * misfit * 1.1
+    return (f'  The best numerical fit found misses some measurement by {misfit:.3g} times '
+            f'the noise bound. If that noise level is plausible, retry with '
+            f'--eps {suggested:.2g} (this is a hint, not a proof that smaller eps fails).')
 
 
 def explain_ode(result, params, target, eps, output):
@@ -356,14 +422,16 @@ def explain_ode(result, params, target, eps, output):
                  'twin. Try more --starts, a wider --box, or `twindex ode-sivia` on the '
                  'certificate for a certified upper bound.']
     elif result.status == 'incompatible':
-        lines = [f'{verdict}: the attempted parameter set provably does not fit the data.',
+        lines = [f'{verdict}: no fit found. The attempted parameter set provably does not '
+                 'fit the data.',
                  '  This rules out that one point only, not the whole prior. Check --eps '
-                 '(too small?), units, and the --estimate.']
+                 '(too small?), units, and the --estimate.', misfit_hint(result, eps)]
     else:
         reason = result.report.reasons[0] if result.report.reasons else 'no reason given'
         lines = [f'{verdict}: nothing was proved either way ({reason}).',
                  '  Common fixes: a larger --eps if the noise bound is unrealistically tight, '
-                 'a narrower --box, more --starts, or a shorter time horizon.']
+                 'a narrower --box, more --starts, or a shorter time horizon.',
+                 misfit_hint(result, eps)]
     return '\n'.join([line for line in lines if line] + [files])
 
 

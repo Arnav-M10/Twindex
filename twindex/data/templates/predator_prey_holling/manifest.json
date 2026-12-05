@@ -1,0 +1,41 @@
+{
+  "model": "predator_prey_holling.json",
+  "nominal": [
+    "2",
+    "1/2"
+  ],
+  "box": [
+    [
+      "1/2",
+      "5"
+    ],
+    [
+      "0",
+      "2"
+    ]
+  ],
+  "target": "a",
+  "units": {
+    "N": "prey (scaled)",
+    "P": "predator (scaled)",
+    "a": "attack rate",
+    "h": "handling time"
+  },
+  "time_unit": "prey generations",
+  "measurement_times": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "candidate_times": [
+    "2",
+    "4"
+  ],
+  "epsilon": "1/100",
+  "future_noise": "1/100",
+  "observable": "N",
+  "assumptions": "Rosenzweig-MacArthur model (logistic prey, Holling type II predation, conversion 1/2, predator mortality 1/5); only prey observed; discrepancy bound assumed.",
+  "data_construction": "Rounded numerical integration of nominal parameters; synthetic, not exact trajectory values."
+}
