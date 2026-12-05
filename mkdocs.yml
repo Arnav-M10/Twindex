@@ -32,6 +32,7 @@ nav:
   - Live demo: demo/index.html
   - Two-minute tour: tour.md
   - Getting started: getting-started.md
+  - Use it on your own model: workflows.md
   - Tutorial: tutorial.md
   - Audit measured data: audit.md
   - Audit any forward model: general.md

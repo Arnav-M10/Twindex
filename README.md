@@ -583,6 +583,7 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 | [Getting started](https://arnav-m10.github.io/Twindex/getting-started/) | install, check, search |
 | [Tutorial](https://arnav-m10.github.io/Twindex/tutorial/) | certify your own twins in five minutes |
 | [ODE systems](https://arnav-m10.github.io/Twindex/ode/) | your ODE model and data in one command |
+| [Use it on your own model](https://arnav-m10.github.io/Twindex/workflows/) | PEtab, SBML or equations in; choosing a noise bound; reading and sharing results |
 | [Real data](https://arnav-m10.github.io/Twindex/real-data/) | COVID-19, HIV, BOD, theophylline, lynx–hare and BioModels, each certificate replayed by two checkers |
 | [ODE gallery](https://arnav-m10.github.io/Twindex/ode-gallery/) | twins pictures for Michaelis–Menten, predator–prey, PK, enzyme, SIR; more certified pairs |
 | [Evidence reports](https://arnav-m10.github.io/Twindex/report/) | shareable Markdown and figures |
