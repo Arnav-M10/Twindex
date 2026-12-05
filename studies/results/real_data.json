@@ -470,5 +470,59 @@
     ]
    }
   }
+ },
+ "carotenoid_bruno": {
+  "case": "carotenoid_bruno",
+  "data": "Bruno_JExpBot2016",
+  "eps": "--sigmas 2",
+  "target": "init_b10_1",
+  "seconds": 136.3,
+  "exit_code": 0,
+  "summary": [
+   "VALID: proved that these data cannot pin down init_b10_1.",
+   "  These two parameter sets both fit every measurement within its own noise bound (CSV 'noise' column):",
+   "    init_b10_1 = 3.813, k5 = 1000, kb1 = 1.023e-05, kb2 = 0.004829, kc1 = 1.016e-05, kc2 = 1.002e-05, kc4 = 1e-05",
+   "    init_b10_1 = 4.66, k5 = 1.026e-05, kb1 = 1.028e-05, kb2 = 0.007058, kc1 = 1.003e-05, kc2 = 1e-05, kc4 = 1e-05",
+   "  So any method that estimates init_b10_1 from these data can be off by at least 0.847 / 2 = 0.4235 in the worst case (exact gap 423509127679/500000000000).",
+   "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
+   "Files: studies/results/real_data_runs/carotenoid_bruno/report.md (read this), studies/results/real_data_runs/carotenoid_bruno/certificate.json",
+   "Re-check the proof anywhere: twindex check studies/results/real_data_runs/carotenoid_bruno/certificate.json"
+  ],
+  "certificates": {
+   "certificate.json": {
+    "reference_cells": 16,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; init_b10_1 differs by 423509127679/500000000000 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "423509127679/500000000000"
+    },
+    "twins": [
+     [
+      "11916238089/3125000000",
+      "1000",
+      "10230401/1000000000000",
+      "193175541/40000000000",
+      "10156639/1000000000000",
+      "10017557/1000000000000",
+      "1/100000"
+     ],
+     [
+      "2330107221919/500000000000",
+      "1282861/125000000000",
+      "1284887/125000000000",
+      "1411593573/200000000000",
+      "626819/62500000000",
+      "1/100000",
+      "1/100000"
+     ]
+    ]
+   }
+  },
+  "numerical_range_estimate": [
+   3.8127810633542363,
+   4.660647184833566
+  ]
  }
 }

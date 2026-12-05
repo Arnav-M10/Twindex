@@ -95,9 +95,11 @@ L, and failing to find a pair proves nothing.
   100/day, 4,000 boxes were not enough to prove that no parameters fit at
   ±0.2 log10, although every box contradicts the first measurement: each box
   must first be bounded over the whole time horizon.
-- **PEtab coverage.** `import-petab` reads 11 of the 35 Benchmark-Models-PEtab
-  problems; pre-equilibration, time-dependent inputs, events and estimated
-  observable offsets are not supported yet (see [real data](real-data.md)).
+- **PEtab coverage.** `import-petab` turns 8 of the 35 Benchmark-Models-PEtab
+  problems into Twindex problems; pre-equilibration, time-dependent inputs,
+  events, observable offsets and scales, and non-affine observables are not
+  supported yet. Of the 8, four gave certified results within 15 minutes; models
+  with 10 or more free parameters did not finish (see [real data](real-data.md)).
 - **Arbitrary code.** `twindex audit-model module:function` imports and runs
   your Python code. Use it only on code you trust.
 - **Expert review.** The trusted core has had adversarial review by a second AI

@@ -58,6 +58,11 @@ def _power(base, exponent, up):
     return value * (1 + _PAD) if up else value * (1 - _PAD)
 
 
+def _power_syntax(text):
+    """PEtab math writes powers as ``^``; Twindex expressions use ``**``."""
+    return text.replace('^', '**')
+
+
 def _substitute(text, values):
     if not values:
         return text
@@ -232,7 +237,7 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
         if t is None or t < 0 or y is None:
             raise PEtabError(f'{where}: time and measurement must be finite numbers '
                              '(steady-state times "inf" are not supported)')
-        formula = obs['observableFormula']
+        formula = _power_syntax(obs['observableFormula'])
         local = _placeholders(formula, 'observable', obs_id,
                               m.get('observableParameters', ''), where)
         local = {k: str(resolve(v, where)) for k, v in local.items()}
@@ -249,7 +254,7 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
         if eps is not None:
             bound = eps
         else:
-            noise = obs.get('noiseFormula', '')
+            noise = _power_syntax(obs.get('noiseFormula', ''))
             local = _placeholders(noise, 'noise', obs_id, m.get('noiseParameters', ''), where)
             local = {k: str(resolve(v, where) if not estimated(v) else nominal(v))
                      for k, v in local.items()}
@@ -276,6 +281,15 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
         radix = 10 if transform == 'log10' else math.e
         lo, hi = y * _power(radix, -bound, up=False), y * _power(radix, bound, up=True)
         rows.append((t, obs_id, (lo + hi) / 2, (hi - lo) / 2))
+
+    from .model import ProblemError
+    from .ode import ODEModel
+    try:
+        ODEModel(model['states'], model['params'], model['rhs'], model['initial'],
+                 observables=model['observables'])
+    except (ProblemError, ValueError) as error:
+        raise PEtabError(f'the imported model is outside what Twindex certifies: {error}'
+                         ) from error
 
     notes.insert(0, f'Condition {condition}: {len(rows)} measurements; free parameters '
                  f'{", ".join(names) or "none"} with PEtab bounds as the prior.')

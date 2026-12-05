@@ -14,8 +14,8 @@ All notable changes to this project are documented here. The format follows
   as their prior; `--eps` or `--sigmas` turns PEtab's standard deviations into
   a hard noise bound you choose; log observables become outward-rounded linear
   intervals; `--fix` holds parameters at nominal values. Unsupported features
-  are refused with a reason. 11 of the 35 Benchmark-Models-PEtab problems
-  import. Python: `twindex.petab_to_problem`.
+  are refused with a reason. 8 of the 35 Benchmark-Models-PEtab problems
+  import; the imported model is validated before anything is written. Python: `twindex.petab_to_problem`.
 - `examples/petab/`: Bertozzi et al. 2020 (early COVID-19, New York and
   California) and Perelson et al. 1996 (HIV-1), from Benchmark-Models-PEtab.
 - `twindex.sbml_to_model` in the Python API; SBML initial assignments are kept
