@@ -94,7 +94,7 @@ box = [tuple(spec['prior'][p]) for p in model.params]
 
 result = tw.identify_ode(model, measurements, epsilon=max(noise), box=box,
                          target='R0_CA', noise=noise, output='out_ca')
-print(result.status, float(result.lower))          # certified_pair 3.4965
+print(result.status, round(float(result.lower), 1))  # certified_pair 3.5
 print(tw.check('out_ca/certificate.json').verdict)  # Verdict.VALID
 ```
 
