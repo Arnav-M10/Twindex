@@ -90,8 +90,9 @@ def main(argv=None):
     ode_parser.add_argument('data', help='CSV with columns t,observable,y (exact decimals or a/b)')
     ode_parser.add_argument('--eps', '--epsilon', required=True,
                             help='noise bound: every measurement is within +-EPS of the truth')
-    ode_parser.add_argument('--box', action='append', required=True, metavar='NAME=LO,HI',
-                            help='prior range for one parameter; give one per parameter')
+    ode_parser.add_argument('--box', action='append', default=[], metavar='NAME=LO,HI',
+                            help='prior range for one parameter; needed for each parameter '
+                                 'not in the model file\'s "prior"')
     ode_parser.add_argument('--target', required=True,
                             help='the parameter whose uncertainty you want certified')
     ode_parser.add_argument('--estimate', metavar='V1,V2,...',
@@ -167,7 +168,7 @@ def main(argv=None):
     if args.command == 'ode':
         from .identify import identify_ode, read_ode_data, read_ode_model
         try:
-            model = read_ode_model(args.model)
+            model, prior = read_ode_model(args.model, with_prior=True)
             bounds = {}
             for item in args.box:
                 name, sep, endpoints = item.partition('=')
@@ -183,10 +184,12 @@ def main(argv=None):
                 if name in bounds:
                     raise ValueError(f'--box gives {name!r} twice')
                 bounds[name] = tuple(pair)
+            bounds = {**prior, **bounds}  # --box overrides the model file's prior
             missing = [name for name in model.params if name not in bounds]
             if missing:
                 raise ValueError('--box is missing for ' + ', '.join(missing) +
-                                 ' (give one --box NAME=LO,HI per parameter)')
+                                 ' (give one --box NAME=LO,HI per parameter, or a "prior" '
+                                 'in the model file)')
             if args.target not in model.params:
                 raise ValueError(f'--target {args.target!r} is not a model parameter '
                                  f'(parameters: {", ".join(model.params)})')
@@ -345,13 +348,14 @@ def run_template(name, output):
     folder = output or name
     os.makedirs(folder, exist_ok=True)
     source = root.joinpath(name)
-    for file in ('model.json', 'data.csv'):
-        with open(os.path.join(folder, file), 'w') as handle:
-            handle.write(source.joinpath(file).read_text())
     md = json.loads(source.joinpath('manifest.json').read_text())
-    params = json.loads(source.joinpath('model.json').read_text())['params']
-    boxes = ' '.join(f'--box {p}={lo},{hi}' for p, (lo, hi) in zip(params, md['box'],
-                                                                    strict=True))
+    model = json.loads(source.joinpath('model.json').read_text())
+    params = model['params']
+    model['prior'] = {p: list(ab) for p, ab in zip(params, md['box'], strict=True)}
+    with open(os.path.join(folder, 'model.json'), 'w') as handle:
+        handle.write(json.dumps(model, indent=2) + '\n')
+    with open(os.path.join(folder, 'data.csv'), 'w') as handle:
+        handle.write(source.joinpath('data.csv').read_text())
     model_path, data_path = os.path.join(folder, 'model.json'), os.path.join(folder, 'data.csv')
     print(f"Wrote {model_path} and {data_path}: {TEMPLATE_TITLES.get(name, name)}.")
     nominal = ', '.join(f'{p}={v}' for p, v in zip(params, md['nominal'], strict=True))
@@ -359,8 +363,11 @@ def run_template(name, output):
           f"observing {md['observable']} at t = {', '.join(md['measurement_times'])} "
           f"({md.get('time_unit', 'time units')}).")
     print(f"Assumptions: {md['assumptions']}")
+    print('Prior ranges (the "prior" in model.json; override with --box NAME=LO,HI): '
+          + ', '.join(f'{p} in [{lo}, {hi}]' for p, (lo, hi) in zip(params, md['box'],
+                                                                   strict=True)))
     print('Next, run:')
-    print(f"  twindex ode {model_path} {data_path} --eps {md['epsilon']} {boxes} "
+    print(f"  twindex ode {model_path} {data_path} --eps {md['epsilon']} "
           f"--target {md['target']} --output {os.path.join(folder, 'out')}")
     return 0
 

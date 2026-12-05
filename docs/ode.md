@@ -47,8 +47,11 @@ twindex ode ode_quickstart/model.json ode_quickstart/data.csv \
 From a clone of the repository, use `examples/ode_quickstart/` as the path instead.
 
 The checked-in CSV observes the central compartment of a two-compartment
-pharmacokinetic model over the first unit of time. `--box` is required exactly
-once for each named parameter; order does not matter. An optional `--estimate`
+pharmacokinetic model over the first unit of time. Each parameter needs a
+prior range: either `--box NAME=LO,HI` (once per parameter, any order) or a
+`"prior": {"k10": ["0", "1"], ...}` entry in the model file, which `--box`
+overrides. The prior is a CLI default only; it is not part of the model or the
+certificate. `twindex template NAME` writes model files with a prior filled in. An optional `--estimate`
 is a comma-separated vector of exact values in model parameter order.
 
 The output contains `certificate.json`, `replay.json`, `report.md`,

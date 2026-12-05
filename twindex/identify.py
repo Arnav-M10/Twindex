@@ -53,12 +53,22 @@ class ODEIdentification:
         }
 
 
-def read_ode_model(path):
-    """Read exactly the certificate problem.model schema, with the same limits."""
+def read_ode_model(path, *, with_prior=False):
+    """Read exactly the certificate problem.model schema, with the same limits.
+
+    A model file may also carry ``"prior": {"NAME": ["LO", "HI"], ...}``, default
+    parameter ranges for the CLI. It is not part of the model or certificate.
+    ``with_prior=True`` returns ``(model, prior)`` with prior a dict of string pairs.
+    """
     from .ode import _MODEL_ODE_KEYS, _okeys
 
-    md = _okeys(json.loads(Path(path).read_text(encoding='utf-8')),
-                _MODEL_ODE_KEYS, _MODEL_ODE_KEYS, 'model')
+    raw = json.loads(Path(path).read_text(encoding='utf-8'))
+    prior = raw.pop('prior', {}) if isinstance(raw, dict) else {}
+    if (not isinstance(prior, dict) or not all(
+            isinstance(v, list) and len(v) == 2 and all(isinstance(e, (str, int)) for e in v)
+            for v in prior.values())):
+        raise ValueError('prior must look like {"NAME": ["LO", "HI"], ...}')
+    md = _okeys(raw, _MODEL_ODE_KEYS, _MODEL_ODE_KEYS, 'model')
     states = _ostrs(md['states'], 'states', LIMITS_ODE['states'])
     params = _olist(md['params'], 'params', LIMITS_ODE['params'], nonempty=False)
     if not all(isinstance(p, str) for p in params):
@@ -69,7 +79,14 @@ def read_ode_model(path):
     if (not isinstance(obs, dict) or not obs or len(obs) > 1000
             or not all(isinstance(v, str) for v in obs.values())):
         raise ValueError('observables must be a nonempty object of strings')
-    return ODEModel(states, params, rhs, initial, obs)
+    model = ODEModel(states, params, rhs, initial, obs)
+    if not with_prior:
+        return model
+    unknown = sorted(set(prior) - set(model.params))
+    if unknown:
+        raise ValueError(f'prior names {unknown[0]!r}, which is not a model parameter '
+                         f'(parameters: {", ".join(model.params)})')
+    return model, {k: tuple(str(e) for e in v) for k, v in prior.items()}
 
 
 def read_ode_data(path, *, with_noise=False):

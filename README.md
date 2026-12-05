@@ -47,7 +47,7 @@ point, replays and verifies.
 ```console
 $ pip install "twindex[ode]"
 $ twindex template sir
-$ twindex ode sir/model.json sir/data.csv --eps 1/100 --box R0=1,3 --box gamma=1/10,2/5 --target R0 --output sir/out
+$ twindex ode sir/model.json sir/data.csv --eps 1/100 --target R0 --output sir/out
 VALID: proved that these data cannot pin down R0.
   These two parameter sets both fit every measurement within +-1/100:
     R0 = 1, gamma = 0.1
@@ -303,8 +303,9 @@ for example `python3.11 -m venv .venv && .venv/bin/pip install twindex`.
 $ twindex template michaelis_menten
 Wrote michaelis_menten/model.json and michaelis_menten/data.csv: Michaelis-Menten substrate depletion (Vmax/Km ridge).
 ...
+Prior ranges (the "prior" in model.json; override with --box NAME=LO,HI): Vmax in [1/10, 4], Km in [1, 20]
 Next, run:
-  twindex ode michaelis_menten/model.json michaelis_menten/data.csv --eps 1/500 --box Vmax=1/10,4 --box Km=1,20 --target Vmax --output michaelis_menten/out
+  twindex ode michaelis_menten/model.json michaelis_menten/data.csv --eps 1/500 --target Vmax --output michaelis_menten/out
 ```
 
 `twindex template` with no name lists all seven (SIR, PK, enzyme, predator–prey, …).

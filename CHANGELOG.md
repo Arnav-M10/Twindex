@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows
 - `twindex template [NAME]`: lists the seven bundled ODE templates, or writes
   one (model.json + synthetic data.csv) and prints the exact `twindex ode`
   command to run on it. Templates ship in the wheel.
+- Model files may carry `"prior": {"NAME": ["LO", "HI"]}` default ranges, so
+  `twindex ode` needs no `--box` flags; `--box` still overrides. Templates
+  write it.
 - `twindex[ode]` install extra (numpy, scipy, matplotlib) for the whole ODE workflow.
 - Twins gallery (docs/ode-gallery.md): five models, each a figure and a
   certificate that both checkers replay VALID.

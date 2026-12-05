@@ -265,3 +265,21 @@ def test_input_errors_point_to_the_fix(tmp_path):
     data.write_text('t,observable,y,sigma\n0,I,1,1\n')
     with pytest.raises(ValueError, match='t,observable,y'):
         read_ode_data(data)
+
+
+def test_model_file_prior_gives_default_boxes(tmp_path):
+    model = json.loads(Path('examples/ode_quickstart/model.json').read_text())
+    model['prior'] = {'k10': ['0', '1'], 'k12': ['0', '1'], 'k21': [0, 1]}
+    path = tmp_path / 'm.json'
+    path.write_text(json.dumps(model))
+    parsed, prior = read_ode_model(path, with_prior=True)
+    assert prior == {'k10': ('0', '1'), 'k12': ('0', '1'), 'k21': ('0', '1')}
+    assert read_ode_model(path).params == parsed.params  # prior is ignored by default
+    model['prior'] = {'k99': ['0', '1']}
+    path.write_text(json.dumps(model))
+    with pytest.raises(ValueError, match="prior names 'k99'"):
+        read_ode_model(path, with_prior=True)
+    model['prior'] = {'k10': '0,1'}
+    path.write_text(json.dumps(model))
+    with pytest.raises(ValueError, match='prior must look like'):
+        read_ode_model(path, with_prior=True)
