@@ -1,5 +1,6 @@
 """`twindex template`: packaged copies match the examples and the printed command works."""
 import json
+import os
 import shlex
 from importlib.resources import files
 from pathlib import Path
@@ -39,7 +40,7 @@ def test_template_writes_files_and_a_command_that_works(tmp_path, capsys):
     assert (folder / 'model.json').exists() and (folder / 'data.csv').exists()
     assert 'synthetic' in out
     command = out.strip().splitlines()[-1].strip()
-    argv = shlex.split(command)
+    argv = shlex.split(command, posix=os.name != 'nt')  # keep Windows backslashes
     assert argv[:2] == ['twindex', 'ode']
     assert main(argv[1:] + ['--starts', '1', '--max-iter', '20']) == 0
     assert 'VALID: proved that these data cannot pin down k10.' in capsys.readouterr().out
