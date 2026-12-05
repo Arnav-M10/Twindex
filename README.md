@@ -540,10 +540,12 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
   barrier argument needs $`q \ge 0`$ and a nondecreasing $`f`$. ODE right-hand
   sides may be any elementary expression in the supported grammar; logarithms,
   square roots and non-integer powers are not supported yet. Boxes and pavings
-  cover 1-D problems and polynomial ODEs. Other models get numerical audits,
+  cover 1-D problems and polynomial or lifted ODEs. Other models get numerical audits,
   not proofs.
-* ODE certificates are proved on a finite horizon. Stiff systems are not yet
-  benchmarked, and long horizons need many segments.
+* ODE certificates are proved on a finite horizon. Moderately stiff systems
+  certify with graded meshes; classical Robertson kinetics and long Van der Pol
+  horizons stay INCONCLUSIVE ([stiff benchmark](https://arnav-m10.github.io/Twindex/stiff/)).
+  ODE upper bounds (pavings) close in practice only for one or two parameters.
 * Bounded (worst-case) noise, not a statistical model. A certificate speaks
   about the data $`y`$ it declares.
 * The search is a heuristic. A VALID result is a proof; failing to find twins
