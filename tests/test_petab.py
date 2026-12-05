@@ -177,3 +177,17 @@ def test_fix_holds_an_estimated_parameter_at_nominal(tmp_path):
         '2*3', '(2)*(3)', '(2*3)', '6')
     with pytest.raises(PEtabError, match='not PEtab parameters'):
         petab_to_problem(write_problem(tmp_path), condition='A', eps=1, fix=['nope'])
+
+
+def test_workflow_guide_python_example_runs(tmp_path, capsys):
+    """docs/workflows.md's Python block runs as written and prints what it promises."""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    text = (root / 'docs/workflows.md').read_text()
+    code = re.findall(r'```python\n(.*?)```', text, re.S)[0]
+    code = code.replace("'examples/", f"'{root}/examples/")
+    code = code.replace("'out_ca", f"'{tmp_path}/out_ca")
+    exec(compile(code, 'workflows.md', 'exec'), {})  # noqa: S102
+    out = capsys.readouterr().out
+    assert 'certified_pair 3.4965' in out and 'Verdict.VALID' in out
