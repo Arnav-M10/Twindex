@@ -12,6 +12,9 @@ All notable changes to this project are documented here. The format follows
   parameter box, polynomial and lifted). It agrees with production on the three
   shipped ODE pavings, the 20 corpus rows and 440 boxes from the bounds test
   suites, and an analytic test pins the exclusion boundary exactly.
+- **Independent reference for 1-D boxes**: `twindex_ref` replays `box`
+  certificates (constant candidates and Theorem 6 corner boxes). It agrees on
+  all shipped and corpus boxes and on generated ones.
 
 ### Changed
 - **Faster exact Bernstein bounds** (trusted checker): Bernstein coefficients

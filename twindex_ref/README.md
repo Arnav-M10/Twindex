@@ -12,7 +12,7 @@ TWINDEX_REF_STUDIES=1 PYTHONPATH=. python -m pytest -q -s tests/test_reference_c
 
 `check_certificate(decoded_json, cells=16)` returns plain dictionaries containing
 exact `Fraction` quantities. Supported envelopes are versions 1 and 2, ordinary
-1-D `witness`, `pair`, and axis-aligned `paving`, plus `witness_ode`,
+1-D `witness`, `pair`, `box` and axis-aligned `paving`, plus `witness_ode`,
 `pair_ode`, `box_ode` and `paving_ode` (see "ODE reference" below). Other kinds and transformed
 pavings return `UNSUPPORTED`; these are counted explicitly, never as successes.
 JSON decoding itself uses Python's standard library in the harness; the reference
@@ -60,8 +60,9 @@ monotonicity assumptions, certificate contract, Python interpreter, integer and
 implementation evidence, **not an independent proof of the theorem**, independent
 arithmetic, or external human review. The ODE reference is implemented in
 `twindex_ref/ode.py` (below), including elementary lifting.
-2-D PDEs, heat, oriented pavings and 1-D box certificate envelopes remain
-outside the reference's scope.
+2-D PDEs, heat and oriented pavings remain outside the reference's scope, as
+do affine-sensitivity families (in boxes and paving leaves), which stay
+INCONCLUSIVE.
 
 ## Review and reproducibility log
 
@@ -122,6 +123,25 @@ with 4,000 generated witness/pair cases; Ruff and strict typing of the changed
 trusted parser passed. Current shipped inventory is 84 (4 VALID, 5 INVALID,
 36 INCONCLUSIVE, 39 UNSUPPORTED). All 91 adversarial corpus entries were offered
 to the reference; only overlapping kinds participate in verdict comparisons.
+
+## 1-D boxes (2026-12-04)
+
+`box` claims say that every parameter in `centre +- half_width` is compatible
+(`inside`) or that none is (`outside`). For a constant candidate the reference
+uses the exact identity `r(theta) = r(c) + sum_j (theta_j - c_j) b_j f(p)`
+(the residual is affine in theta), so `rho = sup|r(c)| + sum_j h_j sup|b_j f(p)|`.
+Corner boxes use THEORY Theorem 6: `alpha, beta >= 0` and `g >= 0` (proved by
+interval lower bounds on cells, disproved by a negative sample), then each
+sensor lies in `[p_hi(x) - rho_hi b(x), p_lo(x) + rho_lo b(x)]`. Affine
+sensitivity families have their schema checked and stay INCONCLUSIVE.
+
+Box sup bounds take the smaller of interval Horner and the centred form from
+`ode.py`. Interval Horner alone tightens only linearly in the cell width where
+monomial coefficients cancel, as they do near `x = 1` for Bernstein-basis
+products: the shipped `box_inside` example stayed INCONCLUSIVE even at 1024
+cells. Both bounds are sound, so their minimum is too. All 9 shipped and
+corpus boxes agree with production, and generated plain and corner boxes
+(4,000 in the nightly run) never give opposite verdicts.
 
 ## ODE reference (2026-12-04)
 
