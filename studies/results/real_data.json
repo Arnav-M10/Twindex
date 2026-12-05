@@ -1,0 +1,310 @@
+{
+ "bod": {
+  "case": "bod",
+  "data": "bod",
+  "eps": "46/10",
+  "target": "theta2",
+  "seconds": 4.6,
+  "exit_code": 0,
+  "summary": [
+   "VALID: proved that these data cannot pin down theta2.",
+   "  These two parameter sets both fit every measurement within +-46/10:",
+   "    theta1 = 32.08, theta2 = 0.1986",
+   "    theta1 = 15.2, theta2 = 1.887",
+   "  So any method that estimates theta2 from these data can be off by at least 1.688 / 2 = 0.8442 in the worst case (exact gap 1688386973777/1000000000000).",
+   "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
+   "Files: studies/results/real_data_runs/bod/report.md (read this), studies/results/real_data_runs/bod/certificate.json",
+   "Re-check the proof anywhere: twindex check studies/results/real_data_runs/bod/certificate.json"
+  ],
+  "certificates": {
+   "certificate.json": {
+    "reference_cells": 16,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; theta2 differs by 1688386973777/1000000000000 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "1688386973777/1000000000000"
+    },
+    "twins": [
+     [
+      "16040403549819/500000000000",
+      "3103622461/15625000000"
+     ],
+     [
+      "15201717772951/1000000000000",
+      "1887018811281/1000000000000"
+     ]
+    ]
+   }
+  },
+  "numerical_range_estimate": [
+   0.1982990664454959,
+   1.888376117273685
+  ]
+ },
+ "bod_eps32": {
+  "case": "bod_eps32",
+  "data": "bod",
+  "eps": "32/10",
+  "target": "theta2",
+  "seconds": 4.8,
+  "exit_code": 0,
+  "summary": [
+   "VALID: proved that these data cannot pin down theta2.",
+   "  These two parameter sets both fit every measurement within +-32/10:",
+   "    theta1 = 20.64, theta2 = 0.4834",
+   "    theta1 = 18.16, theta2 = 0.6798",
+   "  So any method that estimates theta2 from these data can be off by at least 0.1964 / 2 = 0.09819 in the worst case (exact gap 6136712769/31250000000).",
+   "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
+   "Files: studies/results/real_data_runs/bod_eps32/report.md (read this), studies/results/real_data_runs/bod_eps32/certificate.json",
+   "Re-check the proof anywhere: twindex check studies/results/real_data_runs/bod_eps32/certificate.json"
+  ],
+  "certificates": {
+   "certificate.json": {
+    "reference_cells": 16,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; theta2 differs by 6136712769/31250000000 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "6136712769/31250000000"
+    },
+    "twins": [
+     [
+      "4128099852169/200000000000",
+      "15107016727/31250000000"
+     ],
+     [
+      "9081727648563/500000000000",
+      "2655466187/3906250000"
+     ]
+    ]
+   }
+  },
+  "numerical_range_estimate": [
+   0.48337682534485105,
+   0.6799482053323854
+  ]
+ },
+ "theophylline": {
+  "case": "theophylline",
+  "data": "theophylline",
+  "eps": "1",
+  "target": "ka",
+  "seconds": 47.3,
+  "exit_code": 0,
+  "summary": [
+   "VALID: proved that these data cannot pin down ka.",
+   "  These two parameter sets both fit every measurement within +-1:",
+   "    ka = 1.374, ke = 0.1248, G0 = 11.19",
+   "    ka = 3.772, ke = 0.06221, G0 = 8.239",
+   "  So any method that estimates ka from these data can be off by at least 2.399 / 2 = 1.199 in the worst case (exact gap 119932543953/50000000000).",
+   "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
+   "Files: studies/results/real_data_runs/theophylline/report.md (read this), studies/results/real_data_runs/theophylline/certificate.json",
+   "Re-check the proof anywhere: twindex check studies/results/real_data_runs/theophylline/certificate.json"
+  ],
+  "certificates": {
+   "certificate.json": {
+    "reference_cells": 64,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; ka differs by 119932543953/50000000000 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "119932543953/50000000000"
+    },
+    "twins": [
+     [
+      "1373721958021/1000000000000",
+      "124836531901/1000000000000",
+      "1398947849593/125000000000"
+     ],
+     [
+      "3772372837081/1000000000000",
+      "31106101933/500000000000",
+      "514923083601/62500000000"
+     ]
+    ]
+   }
+  },
+  "numerical_range_estimate": [
+   1.372641024850021,
+   3.773692955840994
+  ]
+ },
+ "lynx_hare_1900_1910": {
+  "case": "lynx_hare_1900_1910",
+  "data": "lynx_hare",
+  "eps": "10",
+  "target": "c",
+  "seconds": 81.1,
+  "exit_code": 0,
+  "summary": [
+   "VALID: proved that these data cannot pin down c.",
+   "  These two parameter sets both fit every measurement within +-10:",
+   "    a = 0.4372, b = 0.02254, c = 0.9183, d = 0.02517, H0 = 40, L0 = 4.908",
+   "    a = 0.3369, b = 0.01987, c = 1.5, d = 0.04342, H0 = 37.11, L0 = 1.447",
+   "  So any method that estimates c from these data can be off by at least 0.5812 / 2 = 0.2906 in the worst case (exact gap 116233824331/200000000000).",
+   "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
+   "Files: studies/results/real_data_runs/lynx_hare_1900_1910/report.md (read this), studies/results/real_data_runs/lynx_hare_1900_1910/certificate.json",
+   "Re-check the proof anywhere: twindex check studies/results/real_data_runs/lynx_hare_1900_1910/certificate.json"
+  ],
+  "certificates": {
+   "certificate.json": {
+    "reference_cells": 64,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; c differs by 116233824331/200000000000 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "116233824331/200000000000"
+    },
+    "twins": [
+     [
+      "218610421103/500000000000",
+      "36061309/1600000000",
+      "918348905681/1000000000000",
+      "3146825951/125000000000",
+      "40",
+      "2453919959863/500000000000"
+     ],
+     [
+      "336871028937/1000000000000",
+      "1986886521/100000000000",
+      "187439753417/125000000000",
+      "21712304503/500000000000",
+      "37112071907293/1000000000000",
+      "72332259271/50000000000"
+     ]
+    ]
+   }
+  },
+  "numerical_range_estimate": [
+   0.9183489056814831,
+   1.5
+  ]
+ },
+ "lynx_hare_1900_1920": {
+  "case": "lynx_hare_1900_1920",
+  "data": "lynx_hare",
+  "eps": "10",
+  "target": "c",
+  "seconds": 282.5,
+  "exit_code": 2,
+  "summary": [
+   "INCONCLUSIVE: nothing was proved either way (segment 74: error bound does not stay inside the tube).",
+   "  Common fixes: a larger --eps if the noise bound is unrealistically tight, a narrower --box, more --starts, or a shorter time horizon.",
+   "Files: studies/results/real_data_runs/lynx_hare_1900_1920/report.md (read this), studies/results/real_data_runs/lynx_hare_1900_1920/certificate.json",
+   "Re-check the proof anywhere: twindex check studies/results/real_data_runs/lynx_hare_1900_1920/certificate.json"
+  ],
+  "certificates": {
+   "certificate.json": {
+    "reference_cells": 64,
+    "kind": "witness_ode",
+    "production": "INCONCLUSIVE",
+    "production_reason": "segment 74: error bound does not stay inside the tube",
+    "reference": "INCONCLUSIVE",
+    "claim": null,
+    "twins": [
+     [
+      "120299793637/250000000000",
+      "12415882463/500000000000",
+      "926018042839/1000000000000",
+      "27532941933/1000000000000",
+      "34914283880673/1000000000000",
+      "3861868871429/1000000000000"
+     ]
+    ]
+   }
+  },
+  "numerical_range_estimate": [
+   0.601908478059505,
+   1.5
+  ]
+ },
+ "biomd3": {
+  "case": "biomd3",
+  "data": "biomd3",
+  "eps": "1/100",
+  "target": "all",
+  "seconds": 648.3,
+  "exit_code": 0,
+  "summary": [
+   "Checking each of 3 parameters; one search per parameter.",
+   "  VM1  NOT PINNED DOWN (proved): 0.3 and 30 both fit (gap 29.7)",
+   "  VM3  NOT PINNED DOWN (proved): 0.1 and 10 both fit (gap 9.9)",
+   "  Kc   NOT PINNED DOWN (proved): 0.05 and 5 both fit (gap 4.95)",
+   "A proved twin is a lower bound on that parameter's uncertainty. \"No twin found\" proves nothing: the search may have missed one.",
+   "Per-parameter certificates and reports: studies/results/real_data_runs/biomd3/<parameter>/"
+  ],
+  "certificates": {
+   "Kc/certificate.json": {
+    "reference_cells": 16,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; Kc differs by 99/20 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "99/20"
+    },
+    "twins": [
+     [
+      "3/10",
+      "1/10",
+      "1/20"
+     ],
+     [
+      "3/10",
+      "1/10",
+      "5"
+     ]
+    ]
+   },
+   "VM1/certificate.json": {
+    "reference_cells": 16,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; VM1 differs by 297/10 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "297/10"
+    },
+    "twins": [
+     [
+      "3/10",
+      "1/10",
+      "5"
+     ],
+     [
+      "30",
+      "1/10",
+      "5"
+     ]
+    ]
+   },
+   "VM3/certificate.json": {
+    "reference_cells": 16,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; VM3 differs by 99/10 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "99/10"
+    },
+    "twins": [
+     [
+      "3/10",
+      "1/10",
+      "5"
+     ],
+     [
+      "3/10",
+      "10",
+      "5"
+     ]
+    ]
+   }
+  }
+ }
+}

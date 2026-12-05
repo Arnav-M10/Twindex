@@ -1,0 +1,2 @@
+{"states": ["y"], "params": ["theta1", "theta2"], "rhs": ["theta2*(theta1 - y)"], "initial": ["0"],
+ "observables": {"y": "y"}, "prior": {"theta1": ["1", "60"], "theta2": ["1/100", "10"]}}
