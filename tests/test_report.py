@@ -85,7 +85,12 @@ def test_ode_physical_curves_observable_groups_and_tubes(tmp_path, monkeypatch):
     monkeypatch.setattr(Figure, 'savefig', capture)
     assert write_report(cert, tmp_path).verdict is Verdict.VALID
     fig = saved[-1]
-    assert len(fig.axes) == 3  # two observables plus parameter plane
+    assert len(fig.axes) == 4  # two observables, misfit panel, parameter plane
+    misfit = fig.axes[2]
+    assert misfit.get_ylabel() == 'misfit / noise bound'
+    assert misfit.get_title() == 'Both twins stay inside the grey band at every measurement'
+    for container in misfit.containers:  # each twin's points lie inside [-1, 1]
+        assert all(abs(y) <= 1 for y in container.lines[0].get_ydata())
     for ax, name in zip(fig.axes[:2], ('I', 'total'), strict=True):
         assert ax.get_xlabel() == 'Time t' and ax.get_ylabel() == name
         assert sum(len(line.get_xdata()) > 100 for line in ax.lines) == 2

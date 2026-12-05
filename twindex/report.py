@@ -239,14 +239,16 @@ def _plot_ode(path, problem, witnesses, replay, overlays, target, audit):
 
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
+    from matplotlib.patches import Rectangle
 
     from .measurement import observable_error, observable_value
 
     names = list(dict.fromkeys(name for _, name, _ in problem.measurements))
-    fig = Figure(figsize=(10, max(4.8, 3 * len(names))), layout='constrained')
-    FigureCanvasAgg(fig)
     plane = len(problem.box) >= 2
-    axes = fig.subplots(len(names) + int(plane), 1, squeeze=False)[:, 0]
+    rows = len(names) + 1 + int(plane)
+    fig = Figure(figsize=(10, max(4.8, 3 * rows)), layout='constrained')
+    FigureCanvasAgg(fig)
+    axes = fig.subplots(rows, 1, squeeze=False)[:, 0]
     reports = replay.details.get('witnesses', [replay.to_dict()] * len(witnesses))
     for ax, name in zip(axes[:len(names)], names, strict=True):
         indices = [i for i, (_, n, _) in enumerate(problem.measurements) if n == name]
@@ -275,6 +277,7 @@ def _plot_ode(path, problem, witnesses, replay, overlays, target, audit):
                         label=f'Numerical forward {j+1}')
         ax.set(xlabel='Time t', ylabel=name)
         ax.legend(fontsize=7)
+    _misfit_panel(axes[len(names)], problem, witnesses, reports)
     if plane:
         ax = axes[-1]
         k = problem.target
@@ -293,9 +296,14 @@ def _plot_ode(path, problem, witnesses, replay, overlays, target, audit):
                 points += [row[end]['theta'] for end in ('low', 'high') if row.get(end)]
             ax.scatter([p[k] for p in points], [p[j] for p in points], marker='x',
                        color='gray', label='Other good numerical fits (not proved)')
+        (ka, kb), (ja, jb) = problem.box[k], problem.box[j]
+        ax.add_patch(Rectangle((float(ka), float(ja)), float(kb - ka), float(jb - ja),
+                               fill=False, ls='--', color='gray', label='Prior box'))
+        for axis, (lo, hi) in (('x', (ka, kb)), ('y', (ja, jb))):
+            if lo > 0 and hi / lo >= 50:  # values spanning decades read better on a log axis
+                getattr(ax, f'set_{axis}scale')('log')
         ax.set(xlabel=problem.model.params[k], ylabel=problem.model.params[j])
         ax.legend(fontsize=7)
-        fig.set_size_inches(10, max(4.8, 3 * (len(names) + 1)))
     if replay.verdict is Verdict.VALID:
         params = ' and '.join(f'{target} = {float(th[problem.target]):.4g}' for th, _ in witnesses)
         title = (f'{params} both fit every measurement (proved)' if len(witnesses) == 2
@@ -308,3 +316,33 @@ def _plot_ode(path, problem, witnesses, replay, overlays, target, audit):
         note = 'Nothing is proved by this figure.'
     fig.suptitle(f'{title}\n{note}', fontsize=11)
     fig.savefig(path, dpi=150)
+
+
+def _misfit_panel(ax, problem, witnesses, reports):
+    """Each twin's misfit at every measurement, in units of that measurement's noise bound.
+
+    A point whose proved error bar stays inside the grey band [-1, 1] fits that
+    measurement. The plotted values are floats for display only.
+    """
+    from .measurement import observable_error, observable_value
+
+    count = len(problem.measurements)
+    ax.axhspan(-1, 1, color='0.85', label='Within the noise bound')
+    for j, ((_, cand), detail) in enumerate(zip(witnesses, reports, strict=True)):
+        xs, ys, errs = [], [], []
+        for i, (t, name, y) in enumerate(problem.measurements):
+            bound = problem.bound(i)
+            xs.append(i + (j - (len(witnesses) - 1) / 2) * 0.15)
+            ys.append(float((observable_value(problem.model, cand, name, t) - y) / bound))
+            errs.append(float(observable_error(problem.model, cand, name, t, detail) / bound)
+                        if detail['verdict'] == 'VALID' else 0.0)
+        ax.errorbar(xs, ys, yerr=errs, fmt='o', color=f'C{j}', capsize=3,
+                    label=f'Twin {j+1} misfit ± proved error')
+    labels = [f'{name}\nt={float(t):.3g}' for t, name, _ in problem.measurements]
+    ax.set_xticks(range(count), labels if count <= 12 else None, fontsize=7)
+    ax.set(ylabel='misfit / noise bound',
+           title='Both twins stay inside the grey band at every measurement'
+           if len(witnesses) == 2 and all(d['verdict'] == 'VALID' for d in reports)
+           else 'Misfit at each measurement')
+    ax.title.set_fontsize(9)
+    ax.legend(fontsize=7)
