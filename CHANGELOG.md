@@ -17,6 +17,12 @@ All notable changes to this project are documented here. The format follows
   all shipped and corpus boxes and on generated ones.
 
 ### Changed
+- **`twindex ode` speaks plainly**: it now prints the two parameter sets that
+  both fit the data, what that means for any estimate (worst-case error at
+  least half the certified gap), and how to re-check the proof; undecided and
+  witness-only runs say what to try next. Every option has help text, the
+  help shows an example, `--output` defaults to `twindex-out`, and `--box` or
+  `--target` typos name the offending parameter and list the valid ones.
 - **Faster exact Bernstein bounds** (trusted checker): Bernstein coefficients
   and the signed de Casteljau bound now run on integer numerators over one
   common denominator instead of `Fraction` sums. Values are identical, and all

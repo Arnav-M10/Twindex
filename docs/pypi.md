@@ -32,7 +32,10 @@ $ twindex check pair.json
 pair.json: VALID: ... every estimator of theta_0 has worst-case error >= 500 on these data
 
 $ twindex ode model.json data.csv --eps 1/100 --box k10=0,1 --box k12=0,1 --box k21=0,1 --target k10 --output out/
-VALID: certified_pair; certified L = ... (about 0.287761); No U claimed. Wrote out/report.md
+VALID: proved that these data cannot pin down k10.
+  These two parameter sets both fit every measurement within +-1/100:
+  ...
+  So any method that estimates k10 from these data can be off by at least 0.2878 / 2 = 0.1439 in the worst case
 
 $ twindex report pair.json --output evidence/
 ```

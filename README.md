@@ -297,7 +297,14 @@ CSV with columns `t,observable,y`
 
 ```console
 $ twindex ode model.json data.csv --eps 1/100 --box k10=0,1 --box k12=0,1 --box k21=0,1 --target k10 --output out/
-VALID: certified_pair; certified L = 287760532313/1000000000000 (about 0.287761); No U claimed. Wrote out/report.md
+VALID: proved that these data cannot pin down k10.
+  These two parameter sets both fit every measurement within +-1/100:
+    k10 = 0.002907, k12 = 0.763, k21 = 0.4125
+    k10 = 0.2907, k12 = 0.4102, k21 = 0.3792
+  So any method that estimates k10 from these data can be off by at least 0.2878 / 2 = 0.1439 in the worst case (exact gap 287760532313/1000000000000).
+  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.
+Files: out/report.md (read this), out/certificate.json
+Re-check the proof anywhere: twindex check out/certificate.json
 ```
 
 The elimination rate of this two-compartment pharmacokinetic model cannot be
