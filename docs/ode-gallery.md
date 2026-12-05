@@ -1,13 +1,70 @@
 # Certified ODE twins
 
-Twindex's polynomial ODE backend checks two parameter vectors against the same
-bounded-noise observations. A valid pair proves a lower bound **L** on the target
-parameter diameter. No upper bound **U** is claimed. A failed search proves no
-uniqueness. Initial values are exact polynomials in the parameters; uncertain
-initial values must be included as parameters.
+Each picture below is a real certificate. Two very different parameter values
+reproduce every measurement within its noise bound, and the exact checker
+proves it. So no fitting method can tell them apart from these data. Data are
+synthetic (numerical integration of each template's nominal parameters, from
+`examples/ode_templates/`); the flu example in the [live demo](demo/index.html)
+uses real outbreak counts.
 
-The numerical generator needs `pip install 'twindex[general]'`. Replay needs only
-Python's standard library:
+Re-check any of them with only Python's standard library:
+
+```sh
+twindex check examples/gallery/*.json
+```
+
+## Michaelis–Menten: Vmax and Km slide together
+
+![Vmax = 0.643 and Vmax = 1.566 both fit](assets/gallery/michaelis_menten.png)
+
+Substrate depletion `S' = -Vmax*S/(Km + S)` observed at five times, noise
+±0.002. With S well below Km, only the ratio Vmax/Km is pinned down:
+(Vmax, Km) = (0.643, 2.94) and (1.57, 8.27) both fit. Certified Vmax gap
+**0.92**. [Certificate](https://github.com/Arnav-M10/Twindex/blob/main/examples/gallery/michaelis_menten.json)
+
+## Predator–prey: the attack rate is invisible from prey counts
+
+![a = 1.23 and a = 5 both fit](assets/gallery/predator_prey_holling.png)
+
+Rosenzweig–MacArthur dynamics with Holling type II predation, observing prey
+only, noise ±0.01. Attack rate a = 1.23 (handling time 0.005) and a = 5
+(handling time 1) both fit. Certified gap **3.77** across a prior of
+[0.5, 5]. [Certificate](https://github.com/Arnav-M10/Twindex/blob/main/examples/gallery/predator_prey_holling.json)
+
+## Two-compartment pharmacokinetics: elimination vs distribution
+
+![k10 = 0.1 and k10 = 0.263 both fit](assets/gallery/pk2.png)
+
+Observing the central compartment over the first hour, noise ±0.01:
+elimination k10 = 0.10 and k10 = 0.26 both fit, because distribution into the
+peripheral compartment can mimic elimination early on. Certified k10 gap
+**0.163**. [Certificate](https://github.com/Arnav-M10/Twindex/blob/main/examples/gallery/pk2.json)
+
+## Enzyme mass action: binding rate unseen in product
+
+![kon = 0.5 and kon = 1.5 both fit](assets/gallery/enzyme.png)
+
+Explicit substrate–enzyme–complex–product kinetics, observing product only
+over one time unit, noise ±0.01. Binding rate kon = 0.5 and kon = 1.5 both
+fit. Certified gap **1**. [Certificate](https://github.com/Arnav-M10/Twindex/blob/main/examples/gallery/enzyme.json)
+
+## SIR: three early counts say nothing about R0
+
+![R0 = 1 and R0 = 3 both fit](assets/gallery/sir.png)
+
+An extreme but common case: three prevalence values in the first day, with
+noise (±0.01) as large as the signal. Every R0 in the prior [1, 3] is
+consistent, and the certificate proves the two ends both fit. Certified gap
+**2**. [Certificate](https://github.com/Arnav-M10/Twindex/blob/main/examples/gallery/sir.json)
+
+Regenerate this gallery with `PYTHONPATH=. python scripts/make_gallery.py`.
+
+## More certified pairs
+
+A valid pair proves a lower bound on the target parameter's uncertainty; it
+claims no upper bound, and a failed search proves nothing. Uncertain initial
+values must be included as parameters. The numerical generator needs
+`pip install 'twindex[general]'`; replay needs only the standard library:
 
 ```sh
 twindex check examples/study/ode/sir_pair.json examples/study/ode/pk_pair.json

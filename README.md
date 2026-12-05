@@ -52,6 +52,11 @@ evidence report.
   <sub><b><a href="https://arnav-m10.github.io/Twindex/demo/">Live demo</a>:</b> real 1978 outbreak data. Before the peak, R₀ = 2.52 and R₀ = 20 both fit every count, and the proof replays VALID in your browser.</sub>
 </p>
 
+<p align="center">
+  <a href="https://arnav-m10.github.io/Twindex/ode-gallery/"><img src="docs/assets/gallery/michaelis_menten.png" alt="Michaelis-Menten: Vmax = 0.643 and Vmax = 1.566 both fit every measurement (proved)" width="70%"></a><br>
+  <sub><b><a href="https://arnav-m10.github.io/Twindex/ode-gallery/">Twins gallery</a>:</b> Michaelis–Menten, predator–prey, pharmacokinetics, enzyme kinetics and SIR, each a replayable certificate.</sub>
+</p>
+
 > [!IMPORTANT]
 > The first figure above is a real certificate (`examples/theta500_pair.json`). Two
 > coefficient fields that differ by up to 1000 produce solutions that **both fit the
@@ -528,7 +533,7 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 | [Getting started](https://arnav-m10.github.io/Twindex/getting-started/) | install, check, search |
 | [Tutorial](https://arnav-m10.github.io/Twindex/tutorial/) | certify your own twins in five minutes |
 | [ODE systems](https://arnav-m10.github.io/Twindex/ode/) | your ODE model and data in one command |
-| [ODE gallery](https://arnav-m10.github.io/Twindex/ode-gallery/) | SIR, pharmacokinetics, FitzHugh–Nagumo, scaling |
+| [ODE gallery](https://arnav-m10.github.io/Twindex/ode-gallery/) | twins pictures for Michaelis–Menten, predator–prey, PK, enzyme, SIR; more certified pairs |
 | [Evidence reports](https://arnav-m10.github.io/Twindex/report/) | shareable Markdown and figures |
 | [Audit](https://arnav-m10.github.io/Twindex/audit/) | your data, your model, a certified answer |
 | [Any model](https://arnav-m10.github.io/Twindex/general/) | numerical audits of arbitrary simulators |
