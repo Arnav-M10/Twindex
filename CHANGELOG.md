@@ -27,6 +27,9 @@ All notable changes to this project are documented here. The format follows
   bad CSV header shows the columns found. `--box R0=[1,3]` and CSV headers
   `time,obs,value` are accepted. Failed fits report how far the best numerical
   fit is from the noise bound.
+- `report.md` for ODE certificates opens with a plain-words summary (which two
+  values both fit, and what that does and does not imply); observations show
+  decimals next to the exact values.
 - ODE report figure: a misfit panel shows each twin's (model − data) at every
   measurement in units of the noise bound, with its proved error bar, against
   the ±1 band, so "both fit" is visible even when the curves overlap. The

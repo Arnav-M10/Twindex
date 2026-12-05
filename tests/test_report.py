@@ -98,3 +98,13 @@ def test_ode_physical_curves_observable_groups_and_tubes(tmp_path, monkeypatch):
                    or c.__class__.__name__ == 'PolyCollection' for c in ax.collections) == 2
     assert 'both fit every measurement (proved)' in fig._suptitle.get_text()
     assert 'not an upper bound' in fig._suptitle.get_text()
+
+
+def test_ode_report_starts_with_plain_words(tmp_path):
+    write_report(ROOT / 'examples/gallery/sir.json', tmp_path)
+    text = (tmp_path / 'report.md').read_text()
+    head = text.split('## ')[0]
+    assert ('**In plain words:** two parameter sets, one with R0 = 1 and one with R0 = 3, '
+            'both reproduce every measurement') in head
+    assert 'better than ±1 in the worst case' in head and '*at least*' in head
+    assert '| t=0, I | 0.01 | 1/100 |' in text
