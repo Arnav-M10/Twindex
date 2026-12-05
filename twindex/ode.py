@@ -155,7 +155,8 @@ class ODEModel:
         for n, e in self.observables:
             if n == name:
                 return e
-        raise ProblemError(f"unknown observable {name!r}")
+        raise ProblemError(f"unknown observable {name!r}; the model defines: "
+                           + ", ".join(n for n, _ in self.observables))
 
     def specialise(
         self, theta: Sequence[Fraction]

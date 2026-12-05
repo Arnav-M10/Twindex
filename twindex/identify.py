@@ -78,11 +78,19 @@ def read_ode_data(path, *, with_noise=False):
     A noise-bearing CSV requires with_noise=True to prevent silently dropping bounds."""
     with open(path, newline='', encoding='utf-8-sig') as stream:
         reader = csv.DictReader(stream)
-        fields = reader.fieldnames
+        found = reader.fieldnames
+        # Common header spellings; 'sigma' is deliberately absent (a statistical
+        # standard deviation is not a hard noise bound).
+        aliases = {'time': 't', 'obs': 'observable', 'output': 'observable',
+                   'variable': 'observable', 'value': 'y', 'measurement': 'y'}
+        fields = None if found is None else [aliases.get(f.strip().lower(), f.strip().lower())
+                                             for f in found]
         if (fields is None or len(fields) != len(set(fields))
                 or set(fields) not in ({'t', 'observable', 'y'},
                                        {'t', 'observable', 'y', 'noise'})):
-            raise ValueError('CSV must have columns t,observable,y[,noise]')
+            raise ValueError('CSV must have columns t,observable,y[,noise] (one row per '
+                             f'measurement); found columns: {", ".join(found or [])}')
+        reader.fieldnames = fields
         has_noise = "noise" in fields
         if has_noise and not with_noise:
             raise ValueError("noise column requires with_noise=True")

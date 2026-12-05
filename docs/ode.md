@@ -24,7 +24,7 @@ expressions. Here is a two-compartment pharmacokinetic model:
 }
 ```
 
-`data.csv` has the columns `t,observable,y`. Decimals are read exactly, so
+`data.csv` has the columns `t,observable,y` (one row per measurement; `time`, `obs` and `value` are accepted as header spellings, case-insensitive). Decimals are read exactly, so
 `0.1` means `1/10`, and rational strings such as `1/8` also work. Noise is an
 absolute bound shared by all observations. To get both example files without
 cloning the repository, run:

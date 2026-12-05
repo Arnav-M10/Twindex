@@ -247,3 +247,21 @@ def test_failure_message_suggests_eps_from_best_fit():
     inside = SimpleNamespace(local={'max_scaled_misfit': 0.5})
     assert misfit_hint(SimpleNamespace(numerical_audit=inside), '1/100') == ''
     assert misfit_hint(SimpleNamespace(numerical_audit=None), '1/100') == ''
+
+
+def test_input_errors_point_to_the_fix(tmp_path):
+    from twindex.elementary import _parse
+    from twindex.mpoly import ExpressionError
+    for text, hint in [('S^2', 'use [*][*] for powers'), ('log(S)', "function 'log' is not")]:
+        with pytest.raises(ExpressionError, match=hint):
+            _parse(text, ['S'])
+    data = tmp_path / 'd.csv'
+    data.write_text('Time,Obs,Value\n0,I,1/100\n1,I,0.02\n')
+    rows = read_ode_data(data)
+    assert rows[0] == (Q(0), 'I', Q(1, 100)) and rows[1][2] == Q(1, 50)
+    data.write_text('when,I,0.01\n')
+    with pytest.raises(ValueError, match='found columns: when, I, 0.01'):
+        read_ode_data(data)
+    data.write_text('t,observable,y,sigma\n0,I,1,1\n')
+    with pytest.raises(ValueError, match='t,observable,y'):
+        read_ode_data(data)
