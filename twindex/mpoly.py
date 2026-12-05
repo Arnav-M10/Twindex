@@ -365,3 +365,16 @@ def evaluate_rational(text: str, values: Mapping[str, Fraction]) -> Fraction:
         return walk(tree.body)
     except RecursionError:
         raise ExpressionError("target expression nests too deeply") from None
+
+
+def syntax_hint(text: str) -> str:
+    """A short suggestion for common expression mistakes ('' if none applies)."""
+    import re
+    if "^" in text:
+        return "; use ** for powers, e.g. x**2"
+    unknown = sorted({f for f in re.findall(r"([A-Za-z_]\w*)\s*\(", text)
+                      if f not in ("exp", "sin", "cos")})
+    if unknown:
+        return (f"; function {unknown[0]!r} is not supported (supported: exp, sin, cos, "
+                "+ - * /, and ** with integer exponents)")
+    return ""

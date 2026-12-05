@@ -171,7 +171,10 @@ def main(argv=None):
             bounds = {}
             for item in args.box:
                 name, sep, endpoints = item.partition('=')
-                pair = endpoints.split(',')
+                name, endpoints = name.strip(), endpoints.strip()
+                if endpoints[:1] in '[(' and endpoints[-1:] in '])' and endpoints:
+                    endpoints = endpoints[1:-1]  # accept R0=[1,3] as well as R0=1,3
+                pair = [e.strip() for e in endpoints.split(',')]
                 if not sep or len(pair) != 2:
                     raise ValueError(f'--box {item!r} must look like NAME=LO,HI')
                 if name not in model.params:

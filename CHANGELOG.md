@@ -16,6 +16,14 @@ All notable changes to this project are documented here. The format follows
   certificate that both checkers replay VALID.
 - Related work now states the set-membership prior art plainly, with DOIs.
 
+### Changed
+
+- Input errors name the fix: `^` suggests `**`, unsupported functions list the
+  supported ones, an unknown observable lists the model's observables, and a
+  bad CSV header shows the columns found. `--box R0=[1,3]` and CSV headers
+  `time,obs,value` are accepted. Failed fits report how far the best numerical
+  fit is from the noise bound.
+
 ### Added
 - **Independent reference for ODE boxes and pavings**: `twindex_ref` now
   replays `box_ode` and `paving_ode` certificates (Theorem 11 uniformly over a

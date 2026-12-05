@@ -27,7 +27,7 @@ from fractions import Fraction
 from math import factorial
 from typing import Any
 
-from .mpoly import ExpressionError, MPoly
+from .mpoly import ExpressionError, MPoly, syntax_hint
 
 __all__ = ["Lifted", "lift_system", "exp_interval", "sin_interval", "cos_interval",
            "UndefinedInitial", "UndecidedInitial"]
@@ -178,7 +178,7 @@ def _parse(text: str, names: Sequence[str]) -> Node:
         if (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FUNCS
                 and len(n.args) == 1 and not n.keywords):
             return (n.func.id, walk(n.args[0]))
-        raise ExpressionError(f"unsupported syntax in {text!r}")
+        raise ExpressionError(f"unsupported syntax in {text!r}{syntax_hint(text)}")
 
     try:
         return walk(tree.body)
