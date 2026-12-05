@@ -175,9 +175,30 @@ def bernstein_coeffs(p: Poly, n: int | None = None) -> list[Fraction]:
         n = max(d, 0)
     if n < d:
         raise ValueError(f"Bernstein degree {n} is below polynomial degree {d}")
+    nums, den = _bernstein_numerators(p, n)
+    return [Fraction(v, den) for v in nums]
+
+
+def _bernstein_numerators(p: Poly, n: int | None = None) -> tuple[list[int], int]:
+    """Integers ``B_i`` and ``D > 0`` with ``B_i / D`` the Bernstein coefficients.
+
+    Same formula as :func:`bernstein_coeffs`, evaluated in integers: with ``D``
+    the common denominator of ``a_k / C(n, k)`` and ``N_k = D a_k / C(n, k)``,
+    ``B_i = sum_{k <= i} C(i, k) N_k`` exactly.
+    """
+    d = p.degree()
+    if n is None:
+        n = max(d, 0)
+    if n < d:
+        raise ValueError(f"Bernstein degree {n} is below polynomial degree {d}")
     a = list(p.coeffs) + [Fraction(0)] * (n + 1 - len(p.coeffs))
-    scaled = [a[k] / comb(n, k) for k in range(n + 1)]
-    return [sum((comb(i, k) * scaled[k] for k in range(i + 1)), Fraction(0)) for i in range(n + 1)]
+    scaled, den = _common_denominator([a[k] / comb(n, k) for k in range(n + 1)])
+    out = []
+    row = [1]                                    # C(i, k), k = 0..i
+    for i in range(n + 1):
+        out.append(sum(c * v for c, v in zip(row, scaled[:i + 1], strict=True)))
+        row = [1, *(row[k] + row[k + 1] for k in range(i)), 1]
+    return out, den
 
 
 def _common_denominator(fs: list[Fraction]) -> tuple[list[int], int]:
@@ -223,7 +244,7 @@ def sup_abs_bound(p: Poly, depth: int = 6) -> Fraction:
         raise ValueError("depth must be nonnegative")
     if p.degree() <= 0:
         return abs(p.coeffs[0]) if p.coeffs else Fraction(0)
-    nums, den = _common_denominator(bernstein_coeffs(p))
+    nums, den = _bernstein_numerators(p)
     # lower bound: attained values at 0 and 1
     best_lower = max(Fraction(abs(nums[0]), den), Fraction(abs(nums[-1]), den))
     # max-heap on piece upper bound: entries (-upper, tiebreak, level, nums, den)
@@ -268,7 +289,7 @@ def nonneg_status(p: Poly, depth: int = 8) -> bool | None:
     if p.degree() <= 0:
         const = p.coeffs[0] if p.coeffs else Fraction(0)
         return const >= 0
-    nums, _den = _common_denominator(bernstein_coeffs(p))
+    nums, _den = _bernstein_numerators(p)
     stack: list[tuple[list[int], int]] = [(nums, 0)]
     undecided = False
     while stack:

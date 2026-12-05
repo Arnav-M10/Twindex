@@ -42,7 +42,7 @@ from .elementary import (
 )
 from .model import ProblemError
 from .mpoly import ExpressionError, MPoly, evaluate_rational, parse_expression
-from .poly import Poly, bernstein_coeffs, sup_abs_bound
+from .poly import Poly, _bernstein_numerators, _split_half, sup_abs_bound
 from .rational import format_rational, parse_rational
 
 __all__ = ["ODEModel", "ODEProblem", "ODECandidate", "check_witness_ode", "check_pair_ode",
@@ -302,31 +302,25 @@ def _segment(breaks: Sequence[Fraction], t: Fraction) -> int:
     raise ProblemError(f"time {t} lies outside the candidate's breaks")
 
 
-def _split(b: list[Fraction]) -> tuple[list[Fraction], list[Fraction]]:
-    left, right, row = [b[0]], [b[-1]], list(b)
-    while len(row) > 1:
-        row = [(row[i] + row[i + 1]) / 2 for i in range(len(row) - 1)]
-        left.append(row[0])
-        right.append(row[-1])
-    return left, right[::-1]
-
-
 def sup_upper_bound(p: Poly, depth: int = 6) -> Fraction:
     """Certified upper bound on max_{[0,1]} p (signed): Bernstein enclosure + de Casteljau."""
     if not p.coeffs:
         return Fraction(0)
     best = max(p(0), p(1))
 
-    def go(b: list[Fraction], d: int) -> Fraction:
+    # Integer numerators over a common denominator: the same values as exact
+    # Fraction de Casteljau, without a gcd per addition.
+    def go(c: list[int], den: int, d: int) -> Fraction:
         nonlocal best
-        best = max(best, b[0], b[-1])
-        top = max(b)
+        best = max(best, Fraction(c[0], den), Fraction(c[-1], den))
+        top = Fraction(max(c), den)
         if top <= best or d == 0:
             return top
-        left, right = _split(b)
-        return max(go(left, d - 1), go(right, d - 1))
+        left, right = _split_half(c)
+        scale = den << (len(c) - 1)
+        return max(go(left, scale, d - 1), go(right, scale, d - 1))
 
-    return max(best, go(bernstein_coeffs(p), depth))
+    return max(best, go(*_bernstein_numerators(p), depth))
 
 
 def _tube_expand(f: MPoly, tpoly: Poly, ps: Sequence[Poly], deltas: Sequence[Fraction]
