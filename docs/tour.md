@@ -80,7 +80,7 @@ See [where Twindex applies](applicability.md) for the exact mathematical scope.
 ## Try it yourself
 
 ```console
-$ pip install "twindex[general,report]"
+$ pip install "twindex[ode]"
 $ twindex example theta500_pair > pair.json && twindex check pair.json
 ```
 

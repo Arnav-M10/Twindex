@@ -64,7 +64,7 @@ Regenerate this gallery with `PYTHONPATH=. python scripts/make_gallery.py`.
 A valid pair proves a lower bound on the target parameter's uncertainty; it
 claims no upper bound, and a failed search proves nothing. Uncertain initial
 values must be included as parameters. The numerical generator needs
-`pip install 'twindex[general]'`; replay needs only the standard library:
+`pip install 'twindex[ode]'`; replay needs only the standard library:
 
 ```sh
 twindex check examples/study/ode/sir_pair.json examples/study/ode/pk_pair.json

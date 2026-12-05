@@ -66,7 +66,7 @@ twindex check upper.json --json
 twindex report upper.json --output upper-report
 ```
 
-Generation requires `twindex[general]`; replay uses only the Python standard
+Generation requires `twindex[ode]`; replay uses only the Python standard
 library. Numerical candidates propose exclusions; exact replay decides each one.
 The generated numbers may differ from the saved example because its candidates
 are exact analytic polynomials. Reports give exact hull endpoints, width and

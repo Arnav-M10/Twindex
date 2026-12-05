@@ -5,7 +5,7 @@
 **1. Install.**
 
 ```bash
-pip install "twindex[general,report]"
+pip install "twindex[ode]"
 ```
 
 **2. Describe the model and the data.** `model.json` holds plain polynomial
