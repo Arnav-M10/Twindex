@@ -91,5 +91,5 @@ def test_ode_physical_curves_observable_groups_and_tubes(tmp_path, monkeypatch):
         assert sum(len(line.get_xdata()) > 100 for line in ax.lines) == 2
         assert sum(c.__class__.__name__ == 'FillBetweenPolyCollection'
                    or c.__class__.__name__ == 'PolyCollection' for c in ax.collections) == 2
-    assert 'fit every measurement (certified)' in fig._suptitle.get_text()
-    assert 'No U claimed' in fig._suptitle.get_text()
+    assert 'both fit every measurement (proved)' in fig._suptitle.get_text()
+    assert 'not an upper bound' in fig._suptitle.get_text()
