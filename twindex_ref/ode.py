@@ -12,6 +12,7 @@ module's own series bounds. Anything the parser does not accept is UNSUPPORTED.
 
 import re
 from fractions import Fraction as Q
+from math import comb
 
 from twindex_ref import Malformed, keys, rational, require
 
@@ -724,3 +725,241 @@ def check(obj, cells):
     verdict = next((v for v in ("INVALID", "INCONCLUSIVE")
                     if any(r["verdict"] == v for r in reports)), "VALID")
     return dict(verdict=verdict, witnesses=reports, actual_gap=actual)
+
+
+# -- uniform-in-theta replay: box_ode and paving_ode (THEORY 7.3 over a box) ---------
+MAX_EXPANSION = 20000     # s-monomials per expansion; larger boxes are INCONCLUSIVE
+
+
+def expand_box(poly, names, tpoly, ps, centre, radius):
+    """poly with t = tpoly(tau), states = ps(tau), parameter j = centre_j + radius_j s_j.
+
+    Returns {s-exponent: polynomial in tau}. Names missing from ``ps``/``centre``
+    (none, by construction) would be a schema error. |s_j| <= 1 on the box.
+    """
+    nstates, npar = len(ps), len(centre)
+    zero = (0,) * npar
+    out = {}
+    for e, c in poly.items():
+        term = {zero: [c]}
+        for idx, k in enumerate(e):
+            if not k:
+                continue
+            if idx == 0:
+                base = [Q(1)]
+                for _ in range(k):
+                    base = u_mul(base, tpoly)
+                term = {a: u_mul(p, base) for a, p in term.items()}
+            elif idx <= nstates:
+                base = [Q(1)]
+                for _ in range(k):
+                    base = u_mul(base, ps[idx - 1])
+                term = {a: u_mul(p, base) for a, p in term.items()}
+            else:
+                j = idx - 1 - nstates
+                nxt = {}
+                for m in range(k + 1):
+                    # binomial: (c + r s)^k = sum C(k,m) c^(k-m) r^m s^m
+                    coef = Q(comb(k, m)) * centre[j] ** (k - m) * radius[j] ** m
+                    if not coef:
+                        continue
+                    for a, p in term.items():
+                        b = list(a)
+                        b[j] += m
+                        b = tuple(b)
+                        nxt[b] = u_add(nxt.get(b, []), [coef * x for x in p])
+                term = nxt
+            if len(term) > MAX_EXPANSION:
+                raise Undecided("uniform expansion too large")
+        for a, p in term.items():
+            out[a] = u_add(out.get(a, []), p)
+        if len(out) > MAX_EXPANSION:
+            raise Undecided("uniform expansion too large")
+    return out
+
+
+def total_sup(expansion, cells):
+    """sup over tau in [0,1], |s| <= 1 of |sum_a p_a(tau) s^a| <= sum_a sup |p_a|."""
+    return sum((sup_abs(p, cells) for p in expansion.values()), Q(0))
+
+
+def box_atom(kind, x):
+    """As atom_interval, but a vanishing denominator over a box is undecided, not
+    a false claim: the box claim is about the set, as in production."""
+    if kind == "inv" and x[0] <= 0 <= x[1]:
+        raise Undecided("denominator may vanish on the box")
+    return atom_interval(kind, x)
+
+
+def box_parameters(pr, box):
+    """Intervals for parameters and derived constants 1/D(theta), in name order."""
+    intervals = list(box)
+    if pr["lifted"]:
+        _, derived, _, _, dpolys, names = pr["lifted"]
+        env = {"t": (Q(0), Q(0))}
+        env.update(zip(pr["params"], box, strict=True))
+        for name, d in dpolys:
+            lo, hi = i_poly(d, [env.get(v, (Q(0), Q(0))) for v in names])
+            env[name] = box_atom("inv", (lo, hi))
+            intervals.append(env[name])
+    return intervals
+
+
+def check_box(pr, box, cand, cells):
+    """VALID iff every theta in box is excluded; never claims compatibility."""
+    n = len(pr["all_states"])
+    breaks, pieces, delta, w = cand["breaks"], cand["pieces"], cand["delta"], cand["scales"]
+    require(len(box) == len(pr["box"]) and all(
+        a <= lo <= hi <= b for (lo, hi), (a, b) in zip(box, pr["box"], strict=True)))
+    require(breaks[-1] >= max(t for t, _, _ in pr["meas"]))
+    try:
+        intervals = box_parameters(pr, box)
+        centre = [(lo + hi) / 2 for lo, hi in intervals]
+        radius = [(hi - lo) / 2 for lo, hi in intervals]
+        if pr["lifted"]:
+            # Interval initial values for user and auxiliary states (THEORY 7.4).
+            names = pr["lifted"][5]
+            env = {"t": (Q(0), Q(0))}
+            env.update(zip([*pr["params"], *pr["lifted"][1]], intervals, strict=True))
+            u0 = []
+            for s, v in zip(pr["states"], pr["u0"], strict=True):
+                env[s] = i_poly(v, box)
+                u0.append(env[s])
+            for name, kind, arg in pr["lifted"][3]:
+                env[name] = box_atom(kind, i_poly(arg, [env.get(v, (Q(0), Q(0)))
+                                                             for v in names]))
+                u0.append(env[name])
+            e = max(max(abs(pieces[0][i][0] - lo), abs(pieces[0][i][0] - hi)) / w[i]
+                    for i, (lo, hi) in enumerate(u0))
+        else:
+            e = Q(0)
+            for i, v in enumerate(pr["u0"]):
+                poly = {(0, *ex): c for ex, c in v.items()}
+                ex = expand_box(poly, ["t", *pr["params"]], [Q(0)], [], centre, radius)
+                zero = (0,) * len(centre)
+                ex[zero] = u_add(ex.get(zero, []), [pieces[0][i][0]], -1)
+                err = sum((abs(sum(p, Q(0))) if a == zero else sum(abs(x) for x in p)
+                           for a, p in ex.items()), Q(0))
+                e = max(e, err / w[i])
+    except Undecided:
+        return dict(verdict="INCONCLUSIVE", segments=[])
+    e = up(e)
+    names = pr["full"]
+    jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in pr["f"]]
+    starts, segrows = [], []
+    for k, ps in enumerate(pieces):
+        if k:
+            e = up(e + max(abs(ps[i][0] - sum(pieces[k - 1][i], Q(0))) / w[i]
+                           for i in range(n)))
+        b0, h = breaks[k], breaks[k + 1] - breaks[k]
+        tpoly = [b0, h]
+        rho = Q(0)
+        try:
+            for i in range(n):
+                ex = expand_box(pr["f"][i], names, tpoly, ps, centre, radius)
+                zero = (0,) * len(centre)
+                deriv = [j * c / h for j, c in enumerate(ps[i])][1:]
+                ex[zero] = u_add(deriv, ex.get(zero, []), -1)
+                rho = max(rho, total_sup(ex, cells) / w[i])
+        except Undecided:
+            return dict(verdict="INCONCLUSIVE", segments=segrows)
+        mu = None
+        for j in range(cells):
+            a, b = Q(j, cells), Q(j + 1, cells)
+            ibox = [(b0 + h * a, b0 + h * b)]
+            for i in range(n):
+                lo, hi = enclose(ps[i], a, b)
+                ibox.append((lo - delta * w[i], hi + delta * w[i]))
+            ibox += intervals
+            for i in range(n):
+                row = Q(0)
+                for q in range(n):
+                    lo, hi = i_poly(jac[i][q], ibox)
+                    row += hi if i == q else max(-lo, hi) * w[q] / w[i]
+                mu = row if mu is None else max(mu, row)
+        rho, mu = up(rho), up(mu)
+        mup = max(mu, Q(0))
+        segrows.append({"rho": rho, "mu": mu, "entry_error": e})
+        if mup * h >= 1 or not (e + rho * h) / (1 - mup * h) < delta:
+            return dict(verdict="INCONCLUSIVE", segments=segrows)
+        starts.append((e, rho, mu))
+        e = up(e / (1 - mu * h) + rho * h / (1 - mup * h))
+    rows = []
+    for idx, (t, name, y) in enumerate(pr["meas"]):
+        k = next(i for i in range(len(breaks) - 1) if breaks[i] <= t <= breaks[i + 1])
+        s = t - breaks[k]
+        e0, rho, mu = starts[k]
+        bound = e0 / (1 - mu * s) + rho * s / (1 - max(mu, Q(0)) * s)
+        tau = s / (breaks[k + 1] - breaks[k])
+        obs = pr["observables"][name]
+        val = sum((c * (u_eval(pieces[k][ex.index(1)], tau) if any(ex) else 1)
+                   for ex, c in obs.items()), Q(0))
+        weight = sum((abs(c) * w[ex.index(1)] for ex, c in obs.items() if any(ex)), Q(0))
+        dev, err = abs(val - y), weight * bound
+        rows.append({"deviation": dev, "error_bound": err})
+        eps = pr["eps"] if pr["noise"] is None else pr["noise"][idx]
+        if dev - err > eps:
+            return dict(verdict="VALID", excluded_by=idx, segments=segrows, measurements=rows)
+    return dict(verdict="INCONCLUSIVE", segments=segrows, measurements=rows)
+
+
+def load_candidate(obj, pr):
+    keys(obj, {"breaks", "pieces", "delta"}, {"scales"})
+    theta = [lo for lo, _ in pr["box"]]
+    return load_witness({**obj, "theta": [str(v) for v in theta]},
+                        len(pr["all_states"]), len(pr["params"]))
+
+
+def check_bounds(obj, cells):
+    kind = obj["kind"]
+    fields = {"box", "candidate"} if kind == "box_ode" else {"candidates", "paving"}
+    keys(obj, {"format", "version", "kind", "problem", "claim"} | fields, {"provenance"})
+    require(obj["format"] == "twindex-certificate" and type(obj["version"]) is int
+            and obj["version"] == 2 and type(obj.get("provenance", {})) is dict)
+    pr = load_problem(obj["problem"])
+    if kind == "box_ode":
+        keys(obj["claim"], {"status"})
+        require(obj["claim"]["status"] == "outside")
+        raw = array(obj["box"], len(pr["box"]), nonempty=False)
+        require(len(raw) == len(pr["box"]))
+        box = [tuple(rational(v) for v in array(ab, 2)) for ab in raw]
+        require(all(len(ab) == 2 and ab[0] <= ab[1] for ab in box))
+        return check_box(pr, box, load_candidate(obj["candidate"], pr), cells)
+    keys(obj["claim"], {"upper"})
+    upper = rational(obj["claim"]["upper"])
+    require(upper >= 0)
+    require(type(obj["candidates"]) is list and len(obj["candidates"]) <= 10000)
+    cands = [load_candidate(c, pr) for c in obj["candidates"]]
+    target = pr["target"]
+    retained, leaves = [], []
+    stack, visited = [(obj["paving"], [tuple(ab) for ab in pr["box"]], 0)], 0
+    while stack:
+        node, box, level = stack.pop()
+        visited += 1
+        require(visited <= 200000 and level <= 200 and type(node) is dict)
+        if "split" in node:
+            keys(node, {"split", "at", "children"})
+            axis, at = node["split"], rational(node["at"])
+            require(type(axis) is int and 0 <= axis < len(box)
+                    and box[axis][0] < at < box[axis][1])
+            require(type(node["children"]) is list and len(node["children"]) == 2)
+            lo, hi = list(box), list(box)
+            lo[axis], hi[axis] = (box[axis][0], at), (at, box[axis][1])
+            stack += [(node["children"][0], lo, level + 1), (node["children"][1], hi, level + 1)]
+        elif node.get("status") == "unresolved":
+            keys(node, {"status"})
+            retained.append(box[target])
+        else:
+            keys(node, {"status", "candidate"})
+            idx = node["candidate"]
+            require(node["status"] == "outside" and type(idx) is int
+                    and 0 <= idx < len(cands))
+            leaves.append((box, idx))
+    reports = [check_box(pr, box, cands[idx], cells) for box, idx in leaves]
+    width = (max(b for _, b in retained) - min(a for a, _ in retained)) if retained else Q(0)
+    result = dict(upper=width, outside_leaves=len(leaves), unresolved_leaves=len(retained),
+                  leaf_verdicts=[r["verdict"] for r in reports])
+    if any(r["verdict"] != "VALID" for r in reports):
+        return dict(result, verdict="INCONCLUSIVE")
+    require(upper >= width)
+    return dict(result, verdict="VALID")

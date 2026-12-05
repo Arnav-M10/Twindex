@@ -12,8 +12,8 @@ TWINDEX_REF_STUDIES=1 PYTHONPATH=. python -m pytest -q -s tests/test_reference_c
 
 `check_certificate(decoded_json, cells=16)` returns plain dictionaries containing
 exact `Fraction` quantities. Supported envelopes are versions 1 and 2, ordinary
-1-D `witness`, `pair`, and axis-aligned `paving`, plus `witness_ode` and
-`pair_ode` (see "ODE reference" below). Other kinds and transformed
+1-D `witness`, `pair`, and axis-aligned `paving`, plus `witness_ode`,
+`pair_ode`, `box_ode` and `paving_ode` (see "ODE reference" below). Other kinds and transformed
 pavings return `UNSUPPORTED`; these are counted explicitly, never as successes.
 JSON decoding itself uses Python's standard library in the harness; the reference
 performs its own schema walk and lexical rational parsing. It is intended for
@@ -60,8 +60,8 @@ monotonicity assumptions, certificate contract, Python interpreter, integer and
 implementation evidence, **not an independent proof of the theorem**, independent
 arithmetic, or external human review. The ODE reference is implemented in
 `twindex_ref/ode.py` (below), including elementary lifting.
-ODE boxes and pavings, 2-D PDEs, heat, oriented pavings and box certificate envelopes
-remain outside the reference's scope.
+2-D PDEs, heat, oriented pavings and 1-D box certificate envelopes remain
+outside the reference's scope.
 
 ## Review and reproducibility log
 
@@ -182,3 +182,30 @@ series bounds against 60 digits of `e`, against `math` across the supported
 range, and against `sin^2 + cos^2 = 1`. Decay problems rewritten with a
 derived reciprocal, `exp` of a parameter or a state reciprocal must still
 agree.
+
+### ODE boxes and pavings (2026-12-04)
+
+`box_ode` and `paving_ode` apply Theorem 11 uniformly over a parameter box, as
+DESIGN section 6.4 states. `check_box` writes each parameter (and each derived
+constant `1/D(theta)`, enclosed over the box) as `centre + radius * s` with
+`|s| <= 1`, expands the residual exactly in `tau` and `s`, and bounds it by the
+sum over `s`-monomials of each coefficient's centred-form supremum. The
+log-norm reuses the interval Jacobian with the parameters as intervals. Initial
+errors are exact `s`-expansions for polynomial models and interval enclosures
+for lifted ones. A box is VALID (excluded) only if some measurement's deviation
+minus its uniform error bound exceeds the noise bound; nothing is ever claimed
+compatible. A denominator that may vanish on the box is INCONCLUSIVE, as in
+production. `check_bounds` walks the paving tree with its own ledger (split
+inside the parent, two children, candidate indices) and accepts the claimed
+upper bound only if every outside leaf is excluded and the unresolved leaves'
+target hull is no wider than the claim.
+
+When both return VALID, the harness compares the hull width and the leaf counts
+for pavings and the excluding measurement for boxes. Replay agrees on all three
+shipped ODE pavings (upper bounds 7/16, 67/128, 3/128, including the lifted
+Michaelis-Menten paving) and on all 20 corpus `box_ode`/`paving_ode` rows.
+Wrapping production's `check_box_ode` in the bounds test suites gave 440 boxes:
+296 INCONCLUSIVE, 140 VALID and 2 INVALID agree, and the reference raised no
+verdict production contradicts. An analytic test uses `u' = a`, `u(0) = 0`, for
+which the error bound at `t = 1` is exactly the box radius, so the box is
+excluded iff it lies strictly outside `[y - eps, y + eps]`.

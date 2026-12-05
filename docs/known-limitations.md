@@ -80,8 +80,7 @@ L, and failing to find a pair proves nothing.
   your Python code. Use it only on code you trust.
 - **Expert review.** The trusted core has had adversarial review by a second AI
   agent, an adversarial certificate corpus, mutation testing and, for 1-D and
-  polynomial ODE certificates, an independent reference checker. It has
+  ODE certificates, an independent reference checker. It has
   **not** yet had an independent expert proof audit. The reference checker
-  does not cover ODE boxes and pavings, 2-D or heat certificates, or oriented
-  pavings. It shares the barrier, tube and lifting theorems with the main
+  does not cover 2-D or heat certificates, or oriented pavings. It shares the barrier, tube and lifting theorems with the main
   checker.
