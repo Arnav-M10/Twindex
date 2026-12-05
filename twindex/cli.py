@@ -186,7 +186,7 @@ def main(argv=None):
                 estimate=estimate, output=args.output, starts=args.starts, noise=noise,
                 max_iter=args.max_iter, seed=args.seed, fit_options={'depth': args.depth})
         except (ValueError, RuntimeError, OSError, ImportError) as error:
-            print(f'ODE workflow failed (nothing proved): {error}')
+            print(f'ODE workflow failed (nothing proved): {describe_error(error)}')
             return 2
         print(explain_ode(result, model.params, args.target, args.eps, args.output))
         return (0 if result.report.verdict is Verdict.VALID else
@@ -198,7 +198,7 @@ def main(argv=None):
         try:
             result = write_report(args.certificate, args.output, depth=args.depth)
         except (OSError, ValueError, ImportError) as error:
-            print(f'Report failed: {error}')
+            print(f'Report failed: {describe_error(error)}')
             return 1
         print(f'{result.verdict.value}: wrote {args.output}/report.md')
         return (0 if result.verdict is Verdict.VALID else
@@ -306,6 +306,22 @@ def main(argv=None):
     print(f"wrote VALID pair to {args.output}; gap = {cert['claim']['gap']}")
     return 0
 
+
+
+def describe_error(error):
+    """Turn common environment errors into the action that fixes them."""
+    if isinstance(error, ImportError):
+        missing = getattr(error, 'name', None) or str(error)
+        for package in ('numpy', 'scipy', 'matplotlib'):
+            if package in missing:
+                return (f'this command needs {package}, which is not installed. '
+                        "Install the ODE extras with: pip install 'twindex[ode]'")
+        return str(error)
+    if isinstance(error, FileNotFoundError):
+        return f'file not found: {error.filename}'
+    if isinstance(error, IsADirectoryError):
+        return f'expected a file but got a folder: {error.filename}'
+    return str(error)
 
 
 def _short(value):

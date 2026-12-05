@@ -25,7 +25,7 @@ labelled as evidence rather than proof.
 
 ```console
 $ pip install twindex                      # exact checker + CLI, zero dependencies
-$ pip install "twindex[general,report]"    # + ODE workflow, audits and evidence reports
+$ pip install "twindex[ode]"                # + ODE workflow, audits and evidence reports
 
 $ twindex example theta500_pair > pair.json
 $ twindex check pair.json

@@ -266,9 +266,10 @@ notebook runs in seconds on a CPU.
 ## Installation
 
 ```console
-$ pip install twindex              # exact checker + CLI, zero dependencies
+$ pip install "twindex[ode]"       # ODE workflow: fit, find twins, certify, report (most users)
+$ pip install twindex              # exact checker + CLI only, zero dependencies
 $ pip install "twindex[search]"    # + numerical search, audits and fitting (numpy)
-$ pip install "twindex[general]"   # + any-model audits and the ODE workflow (numpy, scipy)
+$ pip install "twindex[general]"   # + any-model audits (numpy, scipy)
 $ pip install "twindex[report]"    # + Markdown and PNG evidence reports
 ```
 

@@ -218,3 +218,20 @@ def test_cli_accepts_noise_column(tmp_path):
                  '--output', str(tmp_path / 'out')]) == 0
     cert = json.loads((tmp_path / 'out/certificate.json').read_text())
     assert cert['problem']['noise'] == ['1/5']
+
+
+def test_cli_errors_name_the_fix():
+    from twindex.cli import describe_error
+    missing = ModuleNotFoundError("No module named 'scipy'", name='scipy')
+    assert "pip install 'twindex[ode]'" in describe_error(missing)
+    assert describe_error(FileNotFoundError(2, 'No such file', 'data.csv')) == \
+        'file not found: data.csv'
+    assert describe_error(ValueError('plain')) == 'plain'
+
+
+def test_cli_missing_file_is_plain(tmp_path, capsys):
+    folder = Path('examples/ode_quickstart')
+    assert main(['ode', str(folder / 'model.json'), str(tmp_path / 'nope.csv'), '--eps', '1/100',
+                 '--box', 'k10=0,1', '--box', 'k12=0,1', '--box', 'k21=0,1',
+                 '--target', 'k10', '--output', str(tmp_path / 'o')]) == 2
+    assert f"file not found: {tmp_path / 'nope.csv'}" in capsys.readouterr().out
