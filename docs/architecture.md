@@ -126,9 +126,9 @@ how wide the true range is. A failed search proves nothing. See
 ## Independent reference checker
 
 `twindex_ref/` is a second, deliberately different implementation for 1-D
-witness, pair and axis-paving certificates, and for ODE `witness_ode` and
-`pair_ode` certificates, both polynomial and elementary (lifted), including
-derived targets:
+witness, pair and axis-paving certificates, and for ODE `witness_ode`,
+`pair_ode`, `box_ode` and `paving_ode` certificates, both polynomial and
+elementary (lifted), including derived targets:
 
 - it has its own rational and schema parsing, and its own recursive-descent
   expression parser instead of Python's `ast`;
@@ -140,7 +140,9 @@ derived targets:
 - it lifts elementary right-hand sides itself (Theorem 12) and encloses
   `exp`, `sin` and `cos` with its own series bounds (a geometric tail for
   `exp`, alternating-series bounds for `sin` and `cos`);
-- it keeps its own ledger of paving leaves.
+- it bounds ODE boxes by expanding in normalized parameter deviations and
+  summing per-monomial centred-form bounds;
+- it keeps its own ledger of paving leaves, for 1-D and ODE pavings.
 
 It imports nothing from `twindex`, which a test enforces.
 `tests/test_reference_checker.py` and a CI workflow run both checkers on every

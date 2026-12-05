@@ -46,6 +46,12 @@ def differential(cert, *, depth=6, cells=16):
                     Q(row["deviation"]) for row in m["details"]["measurements"]]
             if cert["kind"] == "pair_ode":
                 assert other["actual_gap"] == Q(main.details["actual_gap"])
+        elif cert["kind"] == "paving_ode":
+            assert other["upper"] == Q(main.details["upper"])
+            assert other["outside_leaves"] == main.details["outside_leaves"]
+            assert other["unresolved_leaves"] == main.details["unresolved_leaves"]
+        elif cert["kind"] == "box_ode":
+            assert other["excluded_by"] == main.details["excluded_by"]
         else:
             assert other["certified_upper"] == Q(main.details["certified_upper"])
             lo = main.details["certified_lower"]
@@ -455,3 +461,80 @@ def test_lifted_reference_agrees_on_rewritten_models():
     zero = lifted_decay("reciprocal")
     zero["witnesses"][0]["theta"] = ["0"]            # u' = -u/0: undefined model
     assert differential(zero)["verdict"] == "INVALID"
+
+
+def ramp_box(lo, hi, y, eps):
+    """u' = a, u(0) = 0, one datum at t = 1; candidate u = c t with c the box centre.
+
+    The candidate's residual is |c - a| <= r = (hi - lo)/2 and the Jacobian is 0, so
+    the certified error at t = 1 is exactly r. The box is excluded iff it lies
+    strictly outside [y - eps, y + eps] (analytic oracle, no implementation used).
+    """
+    c, r = (lo + hi) / 2, (hi - lo) / 2
+    return {"format": "twindex-certificate", "version": 2, "kind": "box_ode",
+            "problem": {"model": {"states": ["u"], "params": ["a"], "rhs": ["a"],
+                                  "initial": ["0"], "observables": {"u": "u"}},
+                        "measurements": [["1", "u", str(y)]], "epsilon": str(eps),
+                        "box": [["-16", "16"]], "target": 0},
+            "box": [[str(lo), str(hi)]], "claim": {"status": "outside"},
+            "candidate": {"breaks": ["0", "1"], "pieces": [[["0", str(c)]]],
+                          "delta": str(r + 1), "scales": ["1"]}}
+
+
+@settings(max_examples=int(os.environ.get("TWINDEX_REF_EXAMPLES", "200")), deadline=None,
+          derandomize=True)
+@given(lo=st.integers(-32, 32), width=st.integers(0, 16), y=st.integers(-32, 32),
+       eps=st.integers(1, 8))
+def test_box_ode_reference_matches_analytic_exclusion(lo, width, y, eps):
+    lo, hi, y, eps = Q(lo, 4), Q(lo + width, 4), Q(y, 4), Q(eps, 8)
+    result = differential(ramp_box(lo, hi, y, eps))
+    excluded = lo > y + eps or hi < y - eps
+    assert result["verdict"] == ("VALID" if excluded else "INCONCLUSIVE")
+
+
+def test_paving_ode_reference_replays_and_rejects_mutations():
+    base = json.loads((ROOT / "examples/study/ode/decay_localization_upper.json").read_text())
+    result = differential(base)
+    assert result["verdict"] == "VALID" and result["upper"] == Q(7, 16)
+    first_outside = base["paving"]
+    while "split" in first_outside:
+        first_outside = first_outside["children"][0]
+    assert first_outside["status"] == "outside"
+
+    def mutate(edit):
+        cert = copy.deepcopy(base)
+        edit(cert)
+        return differential(cert)["verdict"]
+
+    def leaf(cert):
+        node = cert["paving"]
+        while "split" in node:
+            node = node["children"][0]
+        return node
+
+    # False claims and broken geometry are INVALID in both checkers.
+    assert mutate(lambda c: c["claim"].update(upper="7/17")) == "INVALID"
+    assert mutate(lambda c: c["paving"].update(at="9")) == "INVALID"
+    assert mutate(lambda c: c["paving"]["children"].pop()) == "INVALID"
+    assert mutate(lambda c: leaf(c).update(candidate=len(c["candidates"]))) == "INVALID"
+    assert mutate(lambda c: leaf(c).update(status="inside")) == "INVALID"
+    # A wrong candidate or a moved datum can only make an exclusion fail.
+    assert mutate(lambda c: c["candidates"][leaf(c)["candidate"]]["pieces"][0][0]
+                  .__setitem__(0, "3")) == "INCONCLUSIVE"
+    assert mutate(lambda c: c["problem"]["measurements"][0].__setitem__(2, "1/8")) \
+        == "INCONCLUSIVE"
+    # Dropping an exclusion to "unresolved" stays VALID only if the hull still fits.
+    widened = copy.deepcopy(base)
+    leaf(widened).clear()
+    leaf(widened)["status"] = "unresolved"
+    result = differential(widened)
+    assert result["verdict"] == "INVALID" and result.get("upper") is None
+
+
+def test_box_ode_reference_vanishing_denominator_is_undecided():
+    cert = ramp_box(Q(0), Q(0), Q(1000), Q(1, 10))
+    cert["problem"]["model"]["rhs"] = ["1/a"]
+    # 1/a is undefined on the whole box: no exclusion proof, but not a false claim.
+    assert differential(cert)["verdict"] == "INCONCLUSIVE"
+    cert["box"] = [["-1", "1"]]
+    assert differential(cert)["verdict"] == "INCONCLUSIVE"

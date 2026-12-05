@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Independent reference for ODE boxes and pavings**: `twindex_ref` now
+  replays `box_ode` and `paving_ode` certificates (Theorem 11 uniformly over a
+  parameter box, polynomial and lifted). It agrees with production on the three
+  shipped ODE pavings, the 20 corpus rows and 440 boxes from the bounds test
+  suites, and an analytic test pins the exclusion boundary exactly.
+
 ## [0.9.2] - 2026-12-04
 
 ### Added

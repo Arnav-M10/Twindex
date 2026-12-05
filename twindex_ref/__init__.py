@@ -267,9 +267,11 @@ def check_certificate(obj, cells=16):
     try:
         require(type(obj) is dict)
         kind = obj.get("kind")
-        if kind in ("witness_ode", "pair_ode"):
+        if kind in ("witness_ode", "pair_ode", "box_ode", "paving_ode"):
             from twindex_ref import ode
             try:
+                if kind in ("box_ode", "paving_ode"):
+                    return ode.check_bounds(obj, cells)
                 return ode.check(obj, cells)
             except ode.Unsupported:
                 return {"verdict": "UNSUPPORTED"}
