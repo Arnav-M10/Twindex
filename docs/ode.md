@@ -94,6 +94,48 @@ importer accepted six; their trajectories agree with libRoadRunner to a
 relative 2×10⁻⁷ over t ∈ [0, 10]. BIOMD 1 (events) and 12 (`ln(2)` in a rate
 law) were refused.
 
+Initial assignments stay symbolic, so an initial value such as
+`S(0) = N − I0` keeps its dependence on a free parameter.
+
+## Importing PEtab problems
+
+[PEtab](https://petab.readthedocs.io) is the community format for ODE
+parameter estimation: an SBML model plus tables of conditions, observables,
+measurements and parameters. One command turns a PEtab problem into a Twindex
+model and data file:
+
+```sh
+pip install "twindex[ode,petab]"
+twindex import-petab examples/petab/Bertozzi_PNAS2020/problem.yaml \
+    --condition u_CA --sigmas 2 --output covid_ca
+twindex ode covid_ca/model.json covid_ca/data.csv --target R0_CA
+```
+
+* **One condition per problem.** Pick it with `--condition` when there are
+  several. The condition table's values are applied; a column set to an
+  estimated parameter makes that parameter free under its PEtab name.
+* **Parameters.** Estimated parameters are free, with the PEtab bounds as the
+  prior; everything else is fixed at its nominal value. Bounds spanning six or
+  more decades are often placeholders, and the importer says so; narrow them
+  with `--box` on `twindex ode`.
+* **Noise.** PEtab gives a standard deviation; a certificate needs a hard
+  bound. Choose `--eps E` (a bound in the observable's transformed units, e.g.
+  log10 units for a log10 observable) or `--sigmas K` (K standard deviations,
+  the noise formula evaluated at nominal values). Either way the choice is
+  yours to defend, and the report states it.
+* **Log-scale observables** become linear intervals `[y·10^−E, y·10^E]`,
+  rounded outward, and are written as a per-row `noise` column. `twindex ode`
+  then needs no `--eps`.
+* **Refused, never approximated:** pre-equilibration, steady-state (`inf`)
+  times, observable parameters that differ between measurements, noise
+  formulas that are not rational in the parameters, and every SBML construct
+  the SBML importer refuses.
+
+Two problems from the
+[Benchmark-Models-PEtab](https://github.com/Benchmarking-Initiative/Benchmark-Models-PEtab)
+collection ship in `examples/petab/`; their results are in
+[Real data](real-data.md).
+
 The output contains `certificate.json`, `replay.json`, `report.md`,
 `observations.png`, `numerical-audit.json` when available, and `result.json`.
 Replay independently with `twindex check out/certificate.json`. If integration

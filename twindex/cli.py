@@ -9,8 +9,8 @@ from .certificate import (
     CertificateError,
     dump_certificate,
     load_certificate,
-    read_certificate_json,
 )
+from .certificate_files import read_certificate_file
 from .checker import Report, Verdict, check_certificate
 
 
@@ -88,8 +88,9 @@ def main(argv=None):
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ode_parser.add_argument('model', help='model JSON: states, params, rhs, initial, observables')
     ode_parser.add_argument('data', help='CSV with columns t,observable,y (exact decimals or a/b)')
-    ode_parser.add_argument('--eps', '--epsilon', required=True,
-                            help='noise bound: every measurement is within +-EPS of the truth')
+    ode_parser.add_argument('--eps', '--epsilon',
+                            help='noise bound: every measurement is within +-EPS of the truth '
+                                 '(omit when the CSV has a per-row "noise" column)')
     ode_parser.add_argument('--box', action='append', default=[], metavar='NAME=LO,HI',
                             help='prior range for one parameter; needed for each parameter '
                                  'not in the model file\'s "prior"')
@@ -118,6 +119,24 @@ def main(argv=None):
                       'parameters); the rest are fixed at their SBML values')
     sbml.add_argument('--observe', metavar='S1,S2', help='observed species (default: all)')
     sbml.add_argument('--output', default='model.json', help='model file to write')
+    petab = commands.add_parser(
+        'import-petab', help='convert a PEtab problem (model + data) for `twindex ode`',
+        description='Write model.json and data.csv from a PEtab v1 problem (problem.yaml), for '
+                    'one simulation condition. Estimated parameters become free, with the '
+                    'PEtab bounds as their prior; the rest are fixed at nominal values. '
+                    'PEtab gives a noise standard deviation; Twindex needs a hard bound, so '
+                    "choose --eps or --sigmas. Needs pip install 'twindex[petab]'.")
+    petab.add_argument('problem', help='the PEtab problem file (problem.yaml)')
+    petab.add_argument('--condition', help='simulation condition id (needed if there are '
+                       'several)')
+    noise = petab.add_mutually_exclusive_group(required=True)
+    noise.add_argument('--eps', help='noise bound for every measurement, in the observable\'s '
+                       'transformed units (log10 units for log10 observables)')
+    noise.add_argument('--sigmas', help='noise bound = this many PEtab standard deviations '
+                       '(noise formula at nominal values)')
+    petab.add_argument('--fix', metavar='P1,P2', help='estimated parameters to hold at their '
+                       'nominal values (e.g. a Hill exponent, which must be fixed)')
+    petab.add_argument('--output', default='.', help='folder for model.json and data.csv')
     template = commands.add_parser(
         'template', help='write a ready-made ODE example (model + data) to try `twindex ode`',
         description='With no name, list the templates. With a name, write model.json and '
@@ -138,7 +157,7 @@ def main(argv=None):
             parser.error('--depth must be nonnegative')
         from .inspection import inspect_certificate
         try:
-            result = inspect_certificate(read_certificate_json(args.certificate), depth=args.depth)
+            result = inspect_certificate(read_certificate_file(args.certificate), depth=args.depth)
         except (OSError, CertificateError) as error:
             result = {'kind': None, 'theorem_ids': [], 'sha256': None,
                       'replay': Report(Verdict.INVALID, (str(error),)).to_dict()}
@@ -162,7 +181,7 @@ def main(argv=None):
         from .ode import parse_certificate_ode
         from .search_ode_bounds import sivia_ode
         try:
-            _, problem, _, _ = parse_certificate_ode(read_certificate_json(args.certificate))
+            _, problem, _, _ = parse_certificate_ode(read_certificate_file(args.certificate))
             cert, replay = sivia_ode(problem, max_leaves=args.max_leaves,
                                      min_width=args.min_width, depth=args.depth,
                                      telemetry=Path(args.output).parent / 'search_telemetry.json',
@@ -194,6 +213,8 @@ def main(argv=None):
         print('Read the model file before trusting results: certificates are about it, '
               'not about the SBML.')
         return 0
+    if args.command == 'import-petab':
+        return run_import_petab(args)
     if args.command == 'template':
         return run_template(args.name, args.output)
     if args.command == 'ode':
@@ -226,6 +247,12 @@ def main(argv=None):
                                  f'(parameters: {", ".join(model.params)})')
             estimate = None if args.estimate is None else args.estimate.split(',')
             measurements, noise = read_ode_data(args.data, with_noise=True)
+            if noise is not None and args.eps is not None:
+                print('note: --eps is ignored; the CSV\'s "noise" column sets every bound')
+            if noise is None and args.eps is None:
+                raise ValueError('give --eps (the noise bound), or a "noise" column in the CSV')
+            if noise is not None:
+                args.eps = str(max(noise))   # unused by the proof: each row has its own bound
             if args.target == 'all':
                 return run_all_targets(model, measurements, noise, bounds, estimate, args)
             result = identify_ode(
@@ -236,7 +263,8 @@ def main(argv=None):
         except (ValueError, RuntimeError, OSError, ImportError) as error:
             print(f'ODE workflow failed (nothing proved): {describe_error(error)}')
             return 2
-        print(explain_ode(result, model.params, args.target, args.eps, args.output))
+        print(explain_ode(result, model.params, args.target, args.eps, args.output,
+                          per_row=noise is not None))
         return (0 if result.report.verdict is Verdict.VALID else
                 1 if result.report.verdict is Verdict.INVALID else 2)
     if args.command == 'report':
@@ -258,7 +286,7 @@ def main(argv=None):
         rows = []
         for path in args.files:
             try:
-                report = check_certificate(read_certificate_json(path), args.depth)
+                report = check_certificate(read_certificate_file(path), args.depth)
             except (OSError, CertificateError) as exc:
                 report = Report(Verdict.INVALID, (str(exc),))
             rows.append({"file": path, **report.to_dict()})
@@ -413,12 +441,48 @@ def describe_error(error):
             if package in missing:
                 return (f'this command needs {package}, which is not installed. '
                         "Install the ODE extras with: pip install 'twindex[ode]'")
+        for package, extra in (('yaml', 'petab'), ('libsbml', 'sbml')):
+            if package in missing:
+                return (f'this command needs {package}, which is not installed. '
+                        f"Install it with: pip install 'twindex[{extra}]'")
         return str(error)
     if isinstance(error, FileNotFoundError):
         return f'file not found: {error.filename}'
     if isinstance(error, IsADirectoryError):
         return f'expected a file but got a folder: {error.filename}'
     return str(error)
+
+
+def run_import_petab(args):
+    from .petab import petab_to_problem
+    try:
+        model, rows, notes = petab_to_problem(args.problem, condition=args.condition,
+                                              eps=args.eps, sigmas=args.sigmas,
+                                              fix=args.fix.split(',') if args.fix else ())
+        os.makedirs(args.output, exist_ok=True)
+        model_path = os.path.join(args.output, 'model.json')
+        data_path = os.path.join(args.output, 'data.csv')
+        with open(model_path, 'w') as handle:
+            handle.write(json.dumps(model, indent=2) + '\n')
+        with open(data_path, 'w') as handle:
+            handle.write('t,observable,y,noise\n')
+            handle.writelines(f'{t},{name},{y},{bound}\n' for t, name, y, bound in rows)
+    except (ValueError, OSError, ImportError, KeyError) as error:
+        print(f'PEtab import failed: {describe_error(error)}')
+        return 2
+    print(f"Wrote {model_path} ({len(model['states'])} states, parameters "
+          f"{', '.join(model['params']) or 'none'}) and {data_path} ({len(rows)} rows).")
+    for note in notes:
+        print(f'  {note}')
+    target = model['params'][0] if model['params'] else 'PARAM'
+    print('Next: twindex ode ' + ' '.join(shlex_quote(x) for x in (model_path, data_path))
+          + f' --target {target}   (or --target all)')
+    return 0
+
+
+def shlex_quote(text):
+    import shlex
+    return text if os.name == 'nt' else shlex.quote(text)
 
 
 def run_all_targets(model, measurements, noise, bounds, estimate, args):
@@ -454,19 +518,23 @@ def _short(value):
     return f'{float(Fraction(value)):.4g}'
 
 
-def misfit_hint(result, eps):
+def misfit_hint(result, eps, per_row=False):
     """Say how far the best numerical fit is from the noise bound, if it is outside it."""
     audit = getattr(result, 'numerical_audit', None)
     misfit = None if audit is None else audit.local.get('max_scaled_misfit')
     if misfit is None or misfit <= 1:
         return ''
+    if per_row:
+        return (f'  The best numerical fit found misses some measurement by {misfit:.3g} times '
+                f'its noise bound. If that is plausible, scale the noise column by about '
+                f'{misfit * 1.1:.2g} (a hint, not a proof that smaller bounds fail).')
     suggested = float(Fraction(eps)) * misfit * 1.1
     return (f'  The best numerical fit found misses some measurement by {misfit:.3g} times '
             f'the noise bound. If that noise level is plausible, retry with '
             f'--eps {suggested:.2g} (this is a hint, not a proof that smaller eps fails).')
 
 
-def explain_ode(result, params, target, eps, output):
+def explain_ode(result, params, target, eps, output, per_row=False):
     """Plain-language summary of an ODE identification run (for people, not parsing)."""
     verdict = result.report.verdict.value
     cert = result.certificate or {}
@@ -479,7 +547,8 @@ def explain_ode(result, params, target, eps, output):
         return '    ' + ', '.join(f'{n} = {_short(v)}' for n, v in zip(params, theta, strict=True))
     if result.status == 'certified_pair':
         lines = [f'{verdict}: proved that these data cannot pin down {target}.',
-                 f'  These two parameter sets both fit every measurement within +-{eps}:',
+                 '  These two parameter sets both fit every measurement within '
+                 + ("its own noise bound (CSV 'noise' column):" if per_row else f'+-{eps}:'),
                  row(thetas[0]), row(thetas[1]),
                  f'  So any method that estimates {target} from these data can be off by at '
                  f'least {_short(result.lower) } / 2 = {_short(result.lower / 2)} '
@@ -496,13 +565,13 @@ def explain_ode(result, params, target, eps, output):
         lines = [f'{verdict}: no fit found. The attempted parameter set provably does not '
                  'fit the data.',
                  '  This rules out that one point only, not the whole prior. Check --eps '
-                 '(too small?), units, and the --estimate.', misfit_hint(result, eps)]
+                 '(too small?), units, and the --estimate.', misfit_hint(result, eps, per_row)]
     else:
         reason = result.report.reasons[0] if result.report.reasons else 'no reason given'
         lines = [f'{verdict}: nothing was proved either way ({reason}).',
                  '  Common fixes: a larger --eps if the noise bound is unrealistically tight, '
                  'a narrower --box, more --starts, or a shorter time horizon.',
-                 misfit_hint(result, eps)]
+                 misfit_hint(result, eps, per_row)]
     return '\n'.join([line for line in lines if line] + [files])
 
 

@@ -90,6 +90,14 @@ L, and failing to find a pair proves nothing.
   data with Lotka–Volterra, 10 years certify in seconds but 20 years fail
   around year 12 even with the maximum 2,000 segments
   (`examples/real_data/`).
+- **Pavings over wide boxes of stiff models.** An upper bound needs every box
+  of the prior resolved. On Perelson's HIV model with clearance rates up to
+  100/day, 4,000 boxes were not enough to prove that no parameters fit at
+  ±0.2 log10, although every box contradicts the first measurement: each box
+  must first be bounded over the whole time horizon.
+- **PEtab coverage.** `import-petab` reads 11 of the 35 Benchmark-Models-PEtab
+  problems; pre-equilibration, time-dependent inputs, events and estimated
+  observable offsets are not supported yet (see [real data](real-data.md)).
 - **Arbitrary code.** `twindex audit-model module:function` imports and runs
   your Python code. Use it only on code you trust.
 - **Expert review.** The trusted core has had adversarial review by a second AI

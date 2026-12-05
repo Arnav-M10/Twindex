@@ -2,7 +2,7 @@
 
 Exact replay: **INCONCLUSIVE**.
 
-Twindex 0.9.3; certificate SHA-256 `fd43164d3f0e0ceb419ebdf512f6252daccb087005f491ef9d6421ce7db7cd6e`.
+Twindex 0.10.0; certificate SHA-256 `fd43164d3f0e0ceb419ebdf512f6252daccb087005f491ef9d6421ce7db7cd6e`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
@@ -14,7 +14,7 @@ Twindex 0.9.3; certificate SHA-256 `fd43164d3f0e0ceb419ebdf512f6252daccb087005f4
 
 Polynomial ODE; affine observables; exact parameter-dependent initial values; weighted tube proves existence over the candidate horizon.
 Noise is deterministic and bounded componentwise, not a statistical interval.
-Fallback absolute noise bound epsilon: 10.
+Absolute noise bound for every measurement: 10.
 
 Target: c (index 2). Prior: `[1/5, 1], [1/100, 1/20], [2/5, 3/2], [1/100, 1/20], [20, 50], [1, 15]`.
 

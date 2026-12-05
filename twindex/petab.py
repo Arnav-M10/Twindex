@@ -1,0 +1,294 @@
+"""Import a PEtab (v1) parameter-estimation problem as a Twindex model and data file.
+
+PEtab is the community format for ODE parameter estimation (SBML model plus
+condition, observable, measurement and parameter tables). This importer is
+untrusted convenience, like the SBML importer it builds on: it writes a model
+file and a CSV that you can read, and only the certificate checker is trusted.
+
+One simulation condition becomes one Twindex problem. Estimated parameters
+become free parameters with the PEtab bounds as their prior box; all other
+parameters are fixed at their PEtab nominal values.
+
+PEtab describes noise statistically (a standard deviation). Twindex needs a
+hard bound, so you choose one: ``eps`` (a bound in the observable's transformed
+units, e.g. log10 units for log10 observables) or ``sigmas`` (that many
+standard deviations, using the problem's noise formula at nominal values).
+Log-transformed observables are turned into linear intervals, rounded outward.
+"""
+from __future__ import annotations
+
+import csv
+import math
+import re
+from fractions import Fraction
+from pathlib import Path
+
+from .sbml import SBMLError, sbml_to_model
+
+__all__ = ['PEtabError', 'petab_to_problem']
+
+_PAD = Fraction(1, 10**9)  # relative outward margin for float powers (error ~1e-16)
+
+
+class PEtabError(ValueError):
+    """The PEtab problem uses something outside the supported subset."""
+
+
+def _table(path):
+    with open(path, newline='', encoding='utf-8-sig') as stream:
+        return [{k.strip(): (v or '').strip() for k, v in row.items() if k}
+                for row in csv.DictReader(stream, delimiter='\t')]
+
+
+def _number(text):
+    try:
+        return Fraction(str(text).strip())
+    except (ValueError, ZeroDivisionError):
+        return None
+
+
+def _files(problem, key, base):
+    value = problem.get(key) or []
+    return [base / v for v in ([value] if isinstance(value, str) else value)]
+
+
+def _power(base, exponent, up):
+    """base**exponent as an exact rational, rounded outward (up or down)."""
+    value = Fraction(repr(float(base) ** float(exponent)))
+    return value * (1 + _PAD) if up else value * (1 - _PAD)
+
+
+def _substitute(text, values):
+    if not values:
+        return text
+    pattern = re.compile(r'\b(' + '|'.join(map(re.escape, values)) + r')\b')
+    return pattern.sub(lambda m: f'({values[m.group(1)]})', text)
+
+
+def _placeholders(text, kind, obs_id, given, where):
+    """Values for observableParameter{n}_{obs} / noiseParameter{n}_{obs} placeholders."""
+    names = sorted(set(re.findall(rf'\b{kind}Parameter(\d+)_{re.escape(obs_id)}\b', text)),
+                   key=int)
+    parts = [p.strip() for p in given.split(';')] if given else []
+    if len(parts) < len(names):
+        raise PEtabError(f'{where}: {kind}Parameters gives {len(parts)} values, '
+                         f'the formula needs {len(names)}')
+    return {f'{kind}Parameter{n}_{obs_id}': parts[int(n) - 1] for n in names}
+
+
+def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
+    """Return ``(model, rows, notes)`` for one PEtab simulation condition.
+
+    ``rows`` are ``(t, observable, y, noise)`` exact rationals for a Twindex
+    data CSV with a per-row noise column. Give exactly one of ``eps`` (a bound in
+    transformed units) or ``sigmas`` (a multiple of the PEtab noise standard
+    deviation at nominal parameter values). ``fix`` names estimated parameters to
+    hold at their nominal values instead (e.g. a Hill exponent).
+    """
+    import yaml
+
+    if (eps is None) == (sigmas is None):
+        raise PEtabError('give exactly one of eps (a noise bound) or sigmas (a multiple of '
+                         "the problem's noise standard deviation)")
+    eps = None if eps is None else Fraction(str(eps))
+    sigmas = None if sigmas is None else Fraction(str(sigmas))
+    if (eps is not None and eps <= 0) or (sigmas is not None and sigmas <= 0):
+        raise PEtabError('the noise bound must be positive')
+    path = Path(path)
+    spec = yaml.safe_load(path.read_text())
+    if str(spec.get('format_version', '1')).split('.')[0] != '1':
+        raise PEtabError(f'PEtab format {spec.get("format_version")} is not supported '
+                         '(PEtab v1 only)')
+    base = path.parent
+    problem = spec['problems'][0]
+    if len(spec['problems']) > 1:
+        raise PEtabError('multi-problem PEtab files are not supported')
+    sbml_files = _files(problem, 'sbml_files', base)
+    if len(sbml_files) != 1:
+        raise PEtabError('exactly one SBML model is supported')
+    param_file = spec['parameter_file']
+    params = {r['parameterId']: r for f in ([param_file] if isinstance(param_file, str)
+                                            else param_file) for r in _table(base / f)}
+    conditions = {r['conditionId']: r for f in _files(problem, 'condition_files', base)
+                  for r in _table(f)}
+    observables = {r['observableId']: r for f in _files(problem, 'observable_files', base)
+                   for r in _table(f)}
+    measurements = [r for f in _files(problem, 'measurement_files', base) for r in _table(f)]
+
+    used = sorted({m['simulationConditionId'] for m in measurements})
+    if condition is None:
+        if len(used) != 1:
+            raise PEtabError('the problem has several conditions; choose one with '
+                             f'--condition ({", ".join(used)})')
+        condition = used[0]
+    if condition not in conditions:
+        raise PEtabError(f'unknown condition {condition!r} (conditions: '
+                         f'{", ".join(conditions)})')
+    rows_in = [m for m in measurements if m['simulationConditionId'] == condition]
+    if not rows_in:
+        raise PEtabError(f'condition {condition!r} has no measurements')
+    if any(m.get('preequilibrationConditionId') for m in rows_in):
+        raise PEtabError('pre-equilibration is not supported')
+
+    fix = set(fix)
+    unknown = fix - set(params)
+    if unknown:
+        raise PEtabError(f'--fix: not PEtab parameters: {", ".join(sorted(unknown))}')
+
+    def estimated(pid):
+        return (pid in params and params[pid].get('estimate', '0') == '1'
+                and pid not in fix)
+
+    def nominal(pid):
+        value = _number(params[pid].get('nominalValue', ''))
+        if value is None:
+            raise PEtabError(f'parameter {pid!r} has no numeric nominal value')
+        return value
+
+    def resolve(text, where):
+        """A table entry: a number, or a parameter id fixed at its nominal value."""
+        value = _number(text)
+        if value is not None:
+            return value
+        if text in params and not estimated(text):
+            return nominal(text)
+        raise PEtabError(f'{where}: {text!r} must be a number or a fixed parameter')
+
+    import libsbml
+    model_sbml = libsbml.readSBMLFromFile(str(sbml_files[0])).getModel()
+    if model_sbml is None:
+        raise PEtabError(f'{sbml_files[0]}: no SBML model')
+    sbml_params = {p.getId() for p in model_sbml.getListOfParameters()}
+    sbml_species = {s.getId() for s in model_sbml.getListOfSpecies()}
+
+    values, rename, free = {}, {}, []
+    for column, entry in conditions[condition].items():
+        if column in ('conditionId', 'conditionName') or entry == '':
+            continue
+        if column not in sbml_params and column not in sbml_species:
+            raise PEtabError(f'condition column {column!r} is not an SBML parameter or species '
+                             '(compartment and other overrides are not supported)')
+        if estimated(entry):
+            if column in sbml_params:
+                rename[column] = entry
+                free.append(column)
+            else:
+                values[column] = entry
+                free.append(entry)
+        else:
+            values[column] = str(resolve(entry, f'condition {condition}, {column}'))
+    for pid in params:
+        if pid in sbml_params and pid not in values and pid not in rename:
+            if estimated(pid):
+                free.append(pid)
+            else:
+                values[pid] = str(nominal(pid))
+    try:
+        model, notes = sbml_to_model(sbml_files[0], params=free, observe=[],
+                                     values=values, rename=rename)
+    except SBMLError as error:
+        raise PEtabError(f'SBML model: {error}') from error
+
+    stale = ('Prior ranges were GUESSED', 'No prior guessed', 'Fixed at their SBML values')
+    notes = [n for n in notes if not n.startswith(stale)]
+    fixed_here = sorted(k for k in values if k in sbml_params)
+    if fixed_here:
+        notes.append('Fixed by the PEtab tables (nominal or condition values): '
+                     + ', '.join(fixed_here) + '.')
+    names = [rename.get(p, p) for p in free]
+    prior = {}
+    for name in names:
+        row = params[name]
+        lo, hi = _number(row.get('lowerBound', '')), _number(row.get('upperBound', ''))
+        if lo is None or hi is None or not lo < hi:
+            raise PEtabError(f'parameter {name!r} needs numeric bounds lowerBound < upperBound')
+        prior[name] = [str(lo), str(hi)]
+    model['prior'] = prior
+    broad = [n for n, (lo, hi) in prior.items()
+             if Fraction(lo) > 0 and Fraction(hi) / Fraction(lo) >= 10**6]
+    if broad:
+        notes.append(f'Very wide PEtab bounds for {", ".join(broad)} (six or more decades) are '
+                     'often placeholders. Extreme values make the model stiff and the search '
+                     'slow; narrow them with --box NAME=LO,HI to a range you can defend.')
+
+    fixed_values = {p: str(nominal(p)) for p in params if not estimated(p)}
+    sbml_fixed = {p.getId(): str(Fraction(repr(p.getValue())))
+                  for p in model_sbml.getListOfParameters()
+                  if p.isSetValue() and p.getId() not in free and p.getId() not in values}
+    known = {**sbml_fixed, **{k: v for k, v in values.items() if _number(v) is not None},
+             **fixed_values}
+    states = set(model['states'])
+
+    model['observables'] = {}
+    rows, transforms = [], {}
+    for i, m in enumerate(rows_in):
+        where = f'measurement row {i + 1}'
+        obs_id = m['observableId']
+        if obs_id not in observables:
+            raise PEtabError(f'{where}: unknown observable {obs_id!r}')
+        obs = observables[obs_id]
+        t = _number(m['time'])
+        y = _number(m['measurement'])
+        if t is None or t < 0 or y is None:
+            raise PEtabError(f'{where}: time and measurement must be finite numbers '
+                             '(steady-state times "inf" are not supported)')
+        formula = obs['observableFormula']
+        local = _placeholders(formula, 'observable', obs_id,
+                              m.get('observableParameters', ''), where)
+        local = {k: str(resolve(v, where)) for k, v in local.items()}
+        expr = _substitute(_substitute(formula, local), {k: v for k, v in known.items()
+                                                         if k not in states})
+        expr = _substitute(expr, {old: new for old, new in rename.items()}) if rename else expr
+        if model['observables'].setdefault(obs_id, expr) != expr:
+            raise PEtabError(f'{obs_id!r}: observable parameters differ between measurements, '
+                             'which a single Twindex observable cannot express')
+        transform = obs.get('observableTransformation') or 'lin'
+        if transform not in ('lin', 'log', 'log10'):
+            raise PEtabError(f'{obs_id!r}: unsupported transformation {transform!r}')
+        transforms[obs_id] = transform
+        if eps is not None:
+            bound = eps
+        else:
+            noise = obs.get('noiseFormula', '')
+            local = _placeholders(noise, 'noise', obs_id, m.get('noiseParameters', ''), where)
+            local = {k: str(resolve(v, where) if not estimated(v) else nominal(v))
+                     for k, v in local.items()}
+            text = _substitute(_substitute(noise, local), {
+                **known, **{p: str(nominal(p)) for p in params if estimated(p)}})
+            from .mpoly import evaluate_rational
+            try:
+                sigma = evaluate_rational(text, {})
+            except ValueError as error:
+                raise PEtabError(f'{where}: noise formula {noise!r} is not a rational '
+                                 f'expression of parameters ({error})') from error
+            if sigma <= 0:
+                raise PEtabError(f'{where}: noise standard deviation must be positive')
+            bound = sigmas * sigma
+        if transform == 'lin':
+            rows.append((t, obs_id, y, bound))
+            continue
+        if y <= 0:
+            raise PEtabError(f'{where}: a {transform} observable needs a positive measurement')
+        if bound > 10:
+            raise PEtabError(f'{where}: a noise bound of {float(bound):.3g} {transform} units '
+                             '(more than ten decades) is not meaningful; the noise parameter\'s '
+                             'nominal value may be a placeholder. Give --eps instead.')
+        radix = 10 if transform == 'log10' else math.e
+        lo, hi = y * _power(radix, -bound, up=False), y * _power(radix, bound, up=True)
+        rows.append((t, obs_id, (lo + hi) / 2, (hi - lo) / 2))
+
+    notes.insert(0, f'Condition {condition}: {len(rows)} measurements; free parameters '
+                 f'{", ".join(names) or "none"} with PEtab bounds as the prior.')
+    if eps is not None:
+        notes.append(f'Noise bound: every measurement within +-{eps} '
+                     '(in transformed units for log observables).')
+    else:
+        notes.append(f'Noise bound: {sigmas} x the PEtab noise standard deviation at nominal '
+                     'values. A standard deviation is not a hard bound: choose the multiple '
+                     'you are willing to defend.')
+    logs = sorted(o for o, tr in transforms.items() if tr != 'lin')
+    if logs:
+        notes.append(f'Log-scale observables ({", ".join(logs)}): each bound was turned into '
+                     'a linear interval, rounded outward; the CSV stores its centre and '
+                     'half-width.')
+    return model, rows, notes

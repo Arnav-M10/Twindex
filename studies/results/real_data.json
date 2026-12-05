@@ -4,14 +4,14 @@
   "data": "bod",
   "eps": "46/10",
   "target": "theta2",
-  "seconds": 4.6,
+  "seconds": 5.2,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down theta2.",
    "  These two parameter sets both fit every measurement within +-46/10:",
    "    theta1 = 32.08, theta2 = 0.1986",
    "    theta1 = 15.2, theta2 = 1.887",
-   "  So any method that estimates theta2 from these data can be off by at least 1.688 / 2 = 0.8442 in the worst case (exact gap 1688386973777/1000000000000).",
+   "  So any method that estimates theta2 from these data can be off by at least 1.688 / 2 = 0.8442 in the worst case (exact gap 84419348281/50000000000).",
    "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
    "Files: studies/results/real_data_runs/bod/report.md (read this), studies/results/real_data_runs/bod/certificate.json",
    "Re-check the proof anywhere: twindex check studies/results/real_data_runs/bod/certificate.json"
@@ -21,26 +21,26 @@
     "reference_cells": 16,
     "kind": "pair_ode",
     "production": "VALID",
-    "production_reason": "twins certified; theta2 differs by 1688386973777/1000000000000 across data-compatible parameters",
+    "production_reason": "twins certified; theta2 differs by 84419348281/50000000000 across data-compatible parameters",
     "reference": "VALID",
     "claim": {
-     "gap": "1688386973777/1000000000000"
+     "gap": "84419348281/50000000000"
     },
     "twins": [
      [
-      "16040403549819/500000000000",
-      "3103622461/15625000000"
+      "1604040270071/50000000000",
+      "39726370759/200000000000"
      ],
      [
-      "15201717772951/1000000000000",
-      "1887018811281/1000000000000"
+      "1900214720477/125000000000",
+      "377403763883/200000000000"
      ]
     ]
    }
   },
   "numerical_range_estimate": [
-   0.1982990664454959,
-   1.888376117273685
+   0.19829906643887324,
+   1.888376109101229
   ]
  },
  "bod_eps32": {
@@ -55,7 +55,7 @@
    "  These two parameter sets both fit every measurement within +-32/10:",
    "    theta1 = 20.64, theta2 = 0.4834",
    "    theta1 = 18.16, theta2 = 0.6798",
-   "  So any method that estimates theta2 from these data can be off by at least 0.1964 / 2 = 0.09819 in the worst case (exact gap 6136712769/31250000000).",
+   "  So any method that estimates theta2 from these data can be off by at least 0.1964 / 2 = 0.09819 in the worst case (exact gap 196374808691/1000000000000).",
    "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
    "Files: studies/results/real_data_runs/bod_eps32/report.md (read this), studies/results/real_data_runs/bod_eps32/certificate.json",
    "Re-check the proof anywhere: twindex check studies/results/real_data_runs/bod_eps32/certificate.json"
@@ -65,15 +65,15 @@
     "reference_cells": 16,
     "kind": "pair_ode",
     "production": "VALID",
-    "production_reason": "twins certified; theta2 differs by 6136712769/31250000000 across data-compatible parameters",
+    "production_reason": "twins certified; theta2 differs by 196374808691/1000000000000 across data-compatible parameters",
     "reference": "VALID",
     "claim": {
-     "gap": "6136712769/31250000000"
+     "gap": "196374808691/1000000000000"
     },
     "twins": [
      [
-      "4128099852169/200000000000",
-      "15107016727/31250000000"
+      "20640499261779/1000000000000",
+      "483424535181/1000000000000"
      ],
      [
       "9081727648563/500000000000",
@@ -83,23 +83,38 @@
    }
   },
   "numerical_range_estimate": [
-   0.48337682534485105,
+   0.4833768252615706,
    0.6799482053323854
-  ]
+  ],
+  "paving": {
+   "seconds": 106.9,
+   "summary": [
+    "VALID: U = 30969/102400; hull = ['45979/102400', '19237/25600']; empty = False"
+   ],
+   "claim": {
+    "upper": "30969/102400"
+   },
+   "reference_cells": 16,
+   "kind": "paving_ode",
+   "production": "VALID",
+   "production_reason": "full prior covered; ODE diameter upper bound verified",
+   "reference": "VALID",
+   "twins": []
+  }
  },
  "theophylline": {
   "case": "theophylline",
   "data": "theophylline",
   "eps": "1",
   "target": "ka",
-  "seconds": 47.3,
+  "seconds": 39.0,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down ka.",
    "  These two parameter sets both fit every measurement within +-1:",
    "    ka = 1.374, ke = 0.1248, G0 = 11.19",
-   "    ka = 3.772, ke = 0.06221, G0 = 8.239",
-   "  So any method that estimates ka from these data can be off by at least 2.399 / 2 = 1.199 in the worst case (exact gap 119932543953/50000000000).",
+   "    ka = 3.439, ke = 0.06648, G0 = 8.498",
+   "  So any method that estimates ka from these data can be off by at least 2.066 / 2 = 1.033 in the worst case (exact gap 258210936251/125000000000).",
    "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
    "Files: studies/results/real_data_runs/theophylline/report.md (read this), studies/results/real_data_runs/theophylline/certificate.json",
    "Re-check the proof anywhere: twindex check studies/results/real_data_runs/theophylline/certificate.json"
@@ -109,28 +124,28 @@
     "reference_cells": 64,
     "kind": "pair_ode",
     "production": "VALID",
-    "production_reason": "twins certified; ka differs by 119932543953/50000000000 across data-compatible parameters",
+    "production_reason": "twins certified; ka differs by 258210936251/125000000000 across data-compatible parameters",
     "reference": "VALID",
     "claim": {
-     "gap": "119932543953/50000000000"
+     "gap": "258210936251/125000000000"
     },
     "twins": [
      [
-      "1373721958021/1000000000000",
-      "124836531901/1000000000000",
-      "1398947849593/125000000000"
+      "686860977417/500000000000",
+      "124836532123/1000000000000",
+      "11191582808119/1000000000000"
      ],
      [
-      "3772372837081/1000000000000",
-      "31106101933/500000000000",
-      "514923083601/62500000000"
+      "1719704722421/500000000000",
+      "33238584469/500000000000",
+      "4249086925953/500000000000"
      ]
     ]
    }
   },
   "numerical_range_estimate": [
-   1.372641024850021,
-   3.773692955840994
+   1.372641024850045,
+   3.440396270103028
   ]
  },
  "lynx_hare_1900_1910": {
@@ -138,7 +153,7 @@
   "data": "lynx_hare",
   "eps": "10",
   "target": "c",
-  "seconds": 81.1,
+  "seconds": 76.8,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down c.",
@@ -190,7 +205,7 @@
   "data": "lynx_hare",
   "eps": "10",
   "target": "c",
-  "seconds": 282.5,
+  "seconds": 313.8,
   "exit_code": 2,
   "summary": [
    "INCONCLUSIVE: nothing was proved either way (segment 74: error bound does not stay inside the tube).",
@@ -228,11 +243,11 @@
   "data": "biomd3",
   "eps": "1/100",
   "target": "all",
-  "seconds": 648.3,
+  "seconds": 1988.4,
   "exit_code": 0,
   "summary": [
    "Checking each of 3 parameters; one search per parameter.",
-   "  VM1  NOT PINNED DOWN (proved): 0.3 and 30 both fit (gap 29.7)",
+   "  VM1  NOT PINNED DOWN (proved): 0.3 and 29.97 both fit (gap 29.67)",
    "  VM3  NOT PINNED DOWN (proved): 0.1 and 10 both fit (gap 9.9)",
    "  Kc   NOT PINNED DOWN (proved): 0.05 and 5 both fit (gap 4.95)",
    "A proved twin is a lower bound on that parameter's uncertainty. \"No twin found\" proves nothing: the search may have missed one.",
@@ -265,21 +280,21 @@
     "reference_cells": 16,
     "kind": "pair_ode",
     "production": "VALID",
-    "production_reason": "twins certified; VM1 differs by 297/10 across data-compatible parameters",
+    "production_reason": "twins certified; VM1 differs by 29673/1000 across data-compatible parameters",
     "reference": "VALID",
     "claim": {
-     "gap": "297/10"
+     "gap": "29673/1000"
     },
     "twins": [
      [
       "3/10",
       "1/10",
-      "5"
+      "1/20"
      ],
      [
-      "30",
+      "29973/1000",
       "1/10",
-      "5"
+      "77487027301/40000000000"
      ]
     ]
    },
@@ -296,12 +311,161 @@
      [
       "3/10",
       "1/10",
-      "5"
+      "1/20"
      ],
      [
       "3/10",
       "10",
-      "5"
+      "1/20"
+     ]
+    ]
+   }
+  }
+ },
+ "covid_california": {
+  "case": "covid_california",
+  "data": "Bertozzi_PNAS2020",
+  "eps": "--sigmas 2",
+  "target": "R0_CA",
+  "seconds": 12.4,
+  "exit_code": 0,
+  "summary": [
+   "VALID: proved that these data cannot pin down R0_CA.",
+   "  These two parameter sets both fit every measurement within its own noise bound (CSV 'noise' column):",
+   "    I0_CA = 347.3, R0_CA = 1.502, gamma_CA = 0.2",
+   "    I0_CA = 273.9, R0_CA = 4.998, gamma_CA = 0.03163",
+   "  So any method that estimates R0_CA from these data can be off by at least 3.497 / 2 = 1.748 in the worst case (exact gap 6993/2000).",
+   "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
+   "Files: studies/results/real_data_runs/covid_california/report.md (read this), studies/results/real_data_runs/covid_california/certificate.json",
+   "Re-check the proof anywhere: twindex check studies/results/real_data_runs/covid_california/certificate.json"
+  ],
+  "certificates": {
+   "certificate.json": {
+    "reference_cells": 16,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; R0_CA differs by 6993/2000 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "6993/2000"
+    },
+    "twins": [
+     [
+      "86836897278221/250000000000",
+      "1501883502853/1000000000000",
+      "1/5"
+     ],
+     [
+      "54775507262261/200000000000",
+      "4998383502853/1000000000000",
+      "988282879/31250000000"
+     ]
+    ]
+   }
+  },
+  "numerical_range_estimate": [
+   1.5,
+   5.0
+  ]
+ },
+ "covid_new_york": {
+  "case": "covid_new_york",
+  "data": "Bertozzi_PNAS2020",
+  "eps": "--sigmas 2",
+  "target": "R0_NY",
+  "seconds": 11.6,
+  "exit_code": 0,
+  "summary": [
+   "VALID: proved that these data cannot pin down R0_NY.",
+   "  These two parameter sets both fit every measurement within its own noise bound (CSV 'noise' column):",
+   "    I0_NY = 3944, R0_NY = 1.501, gamma_NY = 0.1417",
+   "    I0_NY = 3945, R0_NY = 4.997, gamma_NY = 0.01774",
+   "  So any method that estimates R0_NY from these data can be off by at least 3.497 / 2 = 1.748 in the worst case (exact gap 6993/2000).",
+   "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
+   "Files: studies/results/real_data_runs/covid_new_york/report.md (read this), studies/results/real_data_runs/covid_new_york/certificate.json",
+   "Re-check the proof anywhere: twindex check studies/results/real_data_runs/covid_new_york/certificate.json"
+  ],
+  "certificates": {
+   "certificate.json": {
+    "reference_cells": 16,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; R0_NY differs by 6993/2000 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "6993/2000"
+    },
+    "twins": [
+     [
+      "3944448589032027/1000000000000",
+      "1500887497029/1000000000000",
+      "2834780313/20000000000"
+     ],
+     [
+      "3944839179896663/1000000000000",
+      "4997387497029/1000000000000",
+      "17740772929/1000000000000"
+     ]
+    ]
+   }
+  },
+  "numerical_range_estimate": [
+   1.5,
+   5.0
+  ]
+ },
+ "hiv_perelson": {
+  "case": "hiv_perelson",
+  "data": "Perelson_Science1996",
+  "eps": "--eps 35/100",
+  "target": "all",
+  "seconds": 103.2,
+  "exit_code": 0,
+  "summary": [
+   "Checking each of 2 parameters; one search per parameter.",
+   "  c      NOT PINNED DOWN (proved): 1.229 and 2.117 both fit (gap 0.8879)",
+   "  delta  NOT PINNED DOWN (proved): 0.3525 and 1.006 both fit (gap 0.6532)",
+   "A proved twin is a lower bound on that parameter's uncertainty. \"No twin found\" proves nothing: the search may have missed one.",
+   "Per-parameter certificates and reports: studies/results/real_data_runs/hiv_perelson/<parameter>/"
+  ],
+  "certificates": {
+   "c/certificate.json": {
+    "reference_cells": 16,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; c differs by 443961308697/500000000000 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "443961308697/500000000000"
+    },
+    "twins": [
+     [
+      "9605434449/7812500000",
+      "570774040003/1000000000000"
+     ],
+     [
+      "1058709113433/500000000000",
+      "534639385229/1000000000000"
+     ]
+    ]
+   },
+   "delta/certificate.json": {
+    "reference_cells": 16,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; delta differs by 163300578589/250000000000 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "163300578589/250000000000"
+    },
+    "twins": [
+     [
+      "1804193740179/1000000000000",
+      "176266227231/500000000000"
+     ],
+     [
+      "1322461967647/1000000000000",
+      "502867384409/500000000000"
      ]
     ]
    }

@@ -203,7 +203,7 @@ def test_per_row_noise_workflow_csv_report(tmp_path):
     assert r.report.verdict is Verdict.VALID
     assert r.certificate['problem']['noise'] == ['1/50', '1/5']
     assert r.numerical_audit.problem['epsilon'] == [0.02, 0.2]
-    assert 'Per-measurement overrides' in r.paths['report'].read_text()
+    assert '± Noise' in r.paths['report'].read_text()
     for bound in ('0', '-1', '', 'NaN'):
         path.write_text(f't,observable,y,noise\n1,u,1,{bound}\n')
         with pytest.raises(ValueError):
@@ -284,3 +284,16 @@ def test_model_file_prior_gives_default_boxes(tmp_path):
     path.write_text(json.dumps(model))
     with pytest.raises(ValueError, match='prior must look like'):
         read_ode_model(path, with_prior=True)
+
+
+def test_cli_noise_column_needs_no_eps(tmp_path, capsys):
+    (tmp_path / 'model.json').write_text(json.dumps(
+        ODEModel(['u'], ['a'], ['a'], ['0']).to_dict()))
+    (tmp_path / 'data.csv').write_text('t,observable,y,noise\n1,u,1.1,0.2\n')
+    assert main(['ode', str(tmp_path / 'model.json'), str(tmp_path / 'data.csv'),
+                 '--box', 'a=1,1', '--target', 'a', '--output', str(tmp_path / 'out')]) == 0
+    assert 'within +-' not in capsys.readouterr().out
+    (tmp_path / 'plain.csv').write_text('t,observable,y\n1,u,1.1\n')
+    assert main(['ode', str(tmp_path / 'model.json'), str(tmp_path / 'plain.csv'),
+                 '--box', 'a=1,1', '--target', 'a', '--output', str(tmp_path / 'o2')]) == 2
+    assert 'give --eps' in capsys.readouterr().out

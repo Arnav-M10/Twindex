@@ -5,7 +5,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from . import __version__
-from .certificate import parse_certificate, read_certificate_json
+from .certificate import parse_certificate
 from .checker import Verdict, check_certificate
 from .rational import format_rational, parse_rational
 
@@ -80,7 +80,8 @@ def write_report(source, output, *, forward=None, numerical_audit=None, depth=6)
     """
     if callable(source):
         source = source()
-    cert = read_certificate_json(source) if isinstance(source, (str, Path)) else source
+    from .certificate_files import read_certificate_file
+    cert = read_certificate_file(source) if isinstance(source, (str, Path)) else source
     # Freeze a JSON snapshot so source mutations cannot change a report mid-replay.
     encoded = json.dumps(cert, sort_keys=True, allow_nan=False).encode()
     cert = json.loads(encoded)
@@ -130,9 +131,10 @@ def write_report(source, output, *, forward=None, numerical_audit=None, depth=6)
                       for a, b in problem.box)
     lines += ['## Assumptions', '', assumptions,
               'Noise is deterministic and bounded componentwise, not a statistical interval.',
-              f'Fallback absolute noise bound epsilon: {problem.epsilon}.'
-              + (f' Per-measurement overrides: {problem.noise}.'
-                 if getattr(problem, 'noise', None) is not None else ''), '',
+              ('Each measurement has its own absolute noise bound (the Noise column '
+               'under Observations).' if getattr(problem, 'noise', None) is not None else
+               f'Absolute noise bound for every measurement: '
+               f'{format_rational(problem.epsilon)}.'), '',
               f'Target: {target} (index {problem.target}). Prior: `{prior}`.', '',
               'Model and initial/boundary data (exact input):', '', '```json',
               json.dumps(cert['problem'].get('model', {'model': 'V1_MODEL'}), indent=2),
@@ -142,10 +144,18 @@ def write_report(source, output, *, forward=None, numerical_audit=None, depth=6)
                   'The target diameter is at least this exact checked gap.', '']
     else:
         lines += ['No certified pair lower bound is reported.', '']
-    lines += ['## Observations', '', '| Location / observable | Value | Exact data |',
-              '| --- | --- | --- |']
-    lines += [f'| {loc.replace("|", " / ")} | {float(y):.6g} | {format_rational(y)} |'
-              for loc, y in zip(locations, data, strict=True)]
+    noise = getattr(problem, 'noise', None)
+    if noise is not None and len(noise) == len(data):
+        lines += ['## Observations', '', '| Location / observable | Value | ± Noise | Exact data |',
+                  '| --- | --- | --- | --- |']
+        lines += [f'| {loc.replace("|", " / ")} | {float(y):.6g} | {float(e):.3g} | '
+                  f'{format_rational(y)} |'
+                  for loc, y, e in zip(locations, data, noise, strict=True)]
+    else:
+        lines += ['## Observations', '', '| Location / observable | Value | Exact data |',
+                  '| --- | --- | --- |']
+        lines += [f'| {loc.replace("|", " / ")} | {float(y):.6g} | {format_rational(y)} |'
+                  for loc, y in zip(locations, data, strict=True)]
     lines += ['', '![Observations and candidate samples](observations.png)', '',
               'Curves and samples are candidate polynomial values. '
               'Data bars show the applicable absolute noise bounds. '

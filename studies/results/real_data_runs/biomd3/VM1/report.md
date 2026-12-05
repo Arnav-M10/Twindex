@@ -2,13 +2,13 @@
 
 Exact replay: **VALID**.
 
-**In plain words:** two parameter sets, one with VM1 = 0.3 and one with VM1 = 30, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine VM1 from these data to better than ±14.85 in the worst case. This says VM1 is *at least* this uncertain; it does not say how uncertain it actually is.
+**In plain words:** two parameter sets, one with VM1 = 0.3 and one with VM1 = 29.97, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine VM1 from these data to better than ±14.84 in the worst case. This says VM1 is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.9.3; certificate SHA-256 `830f20be4c3064dd6a64f47801d3a3201555896d3dd85caa3a3242190120addc`.
+Twindex 0.10.0; certificate SHA-256 `74f59a2c8efa278088230013b2c667a7bbd5db448e0cddc8ef7049f5c9fa509e`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- twins certified; VM1 differs by 297/10 across data-compatible parameters
+- twins certified; VM1 differs by 29673/1000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -16,7 +16,7 @@ Twindex 0.9.3; certificate SHA-256 `830f20be4c3064dd6a64f47801d3a3201555896d3dd8
 
 Polynomial ODE; affine observables; exact parameter-dependent initial values; weighted tube proves existence over the candidate horizon.
 Noise is deterministic and bounded componentwise, not a statistical interval.
-Fallback absolute noise bound epsilon: 1/100.
+Absolute noise bound for every measurement: 1/100.
 
 Target: VM1 (index 0). Prior: `[3/10, 30], [1/10, 10], [1/20, 5]`.
 
@@ -52,7 +52,7 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-**Certified L = 297/10.** The target diameter is at least this exact checked gap.
+**Certified L = 29673/1000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 
