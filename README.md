@@ -11,7 +11,7 @@
   <a href="https://pypi.org/project/twindex/"><img alt="Python" src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg"></a>
   <a href="https://arnav-m10.github.io/Twindex/"><img alt="Docs" src="https://img.shields.io/badge/docs-online-informational.svg"></a>
   <img alt="Typed core" src="https://img.shields.io/badge/core-mypy%20--strict-2f81f7.svg">
-  <a href="https://colab.research.google.com/github/Arnav-M10/Twindex/blob/main/notebooks/pinn_twin.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
+  <a href="https://colab.research.google.com/github/Arnav-M10/Twindex/blob/main/notebooks/ode_discovery.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
   <a href="https://arnav-m10.github.io/Twindex/demo/"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-check%20a%20proof%20in%20your%20browser-6B9BFF.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
 </p>
@@ -31,7 +31,8 @@
 ---
 
 <p align="center">
-  <img src="docs/assets/hero.png" alt="Two very different coefficients q(x) give solutions that both fit the same sensor measurements within the noise" width="100%">
+  <a href="https://arnav-m10.github.io/Twindex/demo/"><img src="docs/assets/demo.gif" alt="Live demo: sliding through the 1978 flu outbreak, two R0 values fit the early counts, then the proof is checked VALID in the browser" width="90%"></a><br>
+  <sub><b><a href="https://arnav-m10.github.io/Twindex/demo/">Live demo</a>:</b> real 1978 outbreak data. Before the peak, R₀ = 2.52 and R₀ = 20 both fit every count, and the proof replays VALID in your browser.</sub>
 </p>
 
 Least squares, Bayesian inference and physics-informed neural networks will
@@ -41,28 +42,34 @@ just as well. Twindex finds such *twins* and proves it: it writes an exact
 certificate that a small checker, standard-library Python with no floating
 point, replays and verifies.
 
+**Try it in three commands:**
+
+```console
+$ pip install "twindex[ode]"
+$ twindex template sir
+$ twindex ode sir/model.json sir/data.csv --eps 1/100 --box R0=1,3 --box gamma=1/10,2/5 --target R0 --output sir/out
+VALID: proved that these data cannot pin down R0.
+  These two parameter sets both fit every measurement within +-1/100:
+    R0 = 1, gamma = 0.1
+    R0 = 3, gamma = 0.1
+  So any method that estimates R0 from these data can be off by at least 2 / 2 = 1 in the worst case (exact gap 2).
+  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.
+Files: sir/out/report.md (read this), sir/out/certificate.json
+Re-check the proof anywhere: twindex check sir/out/certificate.json
+```
+
+`twindex template` lists seven ready-made models (SIR, pharmacokinetics,
+Michaelis–Menten, enzyme kinetics, predator–prey, gene repression). For your own
+model, write it as JSON and your data as a CSV: see [Your ODE model](docs/ode.md).
+
 It works on ODE models (epidemics, pharmacokinetics, chemical kinetics, ecology,
 neuron models), on PDEs in one and two dimensions and in time, and, as a clearly
-labelled numerical audit, on any simulator you can call from Python. One command
-turns a model file and a CSV of measurements into a certificate and a shareable
-evidence report.
-
-<p align="center">
-  <a href="https://arnav-m10.github.io/Twindex/demo/"><img src="docs/assets/demo.gif" alt="Live demo: sliding through the 1978 flu outbreak, two R0 values fit the early counts, then the proof is checked VALID in the browser" width="90%"></a><br>
-  <sub><b><a href="https://arnav-m10.github.io/Twindex/demo/">Live demo</a>:</b> real 1978 outbreak data. Before the peak, R₀ = 2.52 and R₀ = 20 both fit every count, and the proof replays VALID in your browser.</sub>
-</p>
+labelled numerical audit, on any simulator you can call from Python.
 
 <p align="center">
   <a href="https://arnav-m10.github.io/Twindex/ode-gallery/"><img src="docs/assets/gallery/michaelis_menten.png" alt="Michaelis-Menten: Vmax = 0.643 and Vmax = 1.566 both fit every measurement (proved)" width="70%"></a><br>
   <sub><b><a href="https://arnav-m10.github.io/Twindex/ode-gallery/">Twins gallery</a>:</b> Michaelis–Menten, predator–prey, pharmacokinetics, enzyme kinetics and SIR, each a replayable certificate.</sub>
 </p>
-
-> [!IMPORTANT]
-> The first figure above is a real certificate (`examples/theta500_pair.json`). Two
-> coefficient fields that differ by up to 1000 produce solutions that **both fit the
-> same measurements** at all five sensors within the noise level $`\varepsilon = 10^{-3}`$. Therefore **no
-> method** can recover $`\theta_0`$ from those data with worst-case error below 500.
-> Anyone can re-check the claim with `twindex check`.
 
 **Contents:**
 [Why Twindex](#why-twindex) ·
@@ -104,6 +111,17 @@ audit, replays them against an exact problem you declare, and records separately
 whatever the checker proves. A numerical report is never upgraded silently.
 
 ## What Twindex certifies
+
+<p align="center">
+  <img src="docs/assets/hero.png" alt="Two very different coefficients q(x) give solutions that both fit the same sensor measurements within the noise" width="100%">
+</p>
+
+> [!IMPORTANT]
+> The figure above is a real certificate (`examples/theta500_pair.json`). Two
+> coefficient fields that differ by up to 1000 produce solutions that **both fit the
+> same measurements** at all five sensors within the noise level $`\varepsilon = 10^{-3}`$. Therefore **no
+> method** can recover $`\theta_0`$ from those data with worst-case error below 500.
+> Anyone can re-check the claim with `twindex check`.
 
 Given measurements $`y_i`$, a noise bound $`\varepsilon`$ and a prior $`\Theta`$,
 the **data-compatible set** is
