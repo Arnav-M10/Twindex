@@ -76,13 +76,20 @@ L, and failing to find a pair proves nothing.
 - **Arithmetic cost.** Exact arithmetic is slow for high-degree candidates and
   many segments. Search time and certificate size are not yet benchmarked
   systematically.
-- **Imported models can be out of reach.** `twindex import-sbml` translates
-  models faithfully, but that does not make them tractable. On BIOMD0000000003
-  (Goldbeter's mitotic oscillator: 3 states and 3 free parameters, rational
-  rate laws), synthetic data at the nominal parameters and `--target all`, the
-  ODE workflow ran for 2.5 hours and returned INCONCLUSIVE for every
-  parameter. Expect the current workflow to succeed on small models such as the
-  bundled templates, not yet on typical BioModels entries.
+- **Rational models are checked directly; elementary ones are lifted.**
+  Since Theorem 13 (THEORY §7.5) rational right-hand sides are certified
+  without lifting. On BIOMD0000000003 (Goldbeter's mitotic oscillator, imported
+  with `twindex import-sbml`; 3 states, 3 free parameters, synthetic data) this
+  turned `--target all` from INCONCLUSIVE after 2.5 hours into three certified
+  twin pairs in 5–11 minutes. Models with `exp`, `sin` or `cos` still use lifting,
+  which can be stiff when an argument is large; most BioModels entries remain
+  untested.
+- **Long oscillatory horizons.** The tube bound charges the worst-case
+  (log-norm) growth on every segment, so for oscillators the bound grows each
+  cycle even when the true error only rotates. On the Hudson Bay lynx–hare
+  data with Lotka–Volterra, 10 years certify in seconds but 20 years fail
+  around year 12 even with the maximum 2,000 segments
+  (`examples/real_data/`).
 - **Arbitrary code.** `twindex audit-model module:function` imports and runs
   your Python code. Use it only on code you trust.
 - **Expert review.** The trusted core has had adversarial review by a second AI

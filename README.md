@@ -445,6 +445,20 @@ and Twindex proves that it rules out both. Try it, and replay every certificate 
 [live demo](https://arnav-m10.github.io/Twindex/demo/)
 ([study](studies/flu_1978.py), [certificates](examples/study/flu_1978/)).
 
+### More real data: BOD, theophylline, lynx–hare, BioModels
+
+| Data | Proved: both fit | Numerical range |
+|---|---|---|
+| Oxygen demand (6 points, ±4.6 mg/L) | rate 0.199 **and** 1.887 | 0.198 – 1.888 |
+| Theophylline, subject 3 (±1 mg/L) | absorption 1.37/h **and** 3.77/h | 1.37 – 3.77 |
+| Lynx–hare pelts 1900–1910 (±10k) | lynx death rate 0.92 **and** 1.50/yr | 0.92 – 1.5 |
+| BIOMD0000000003 imported from SBML | VM1, VM3, Kc each across their whole box | — |
+
+Every certificate was replayed by both independent checkers, and the proved
+twins land within 0.2% of the widest pair a numerical search finds. The full
+20-year lynx–hare series is still INCONCLUSIVE (long oscillations are a known
+limit). Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
+
 ### Certified identifiability: when the data *do* pin a parameter down
 
 Twindex can also prove the positive direction. Take a Michaelis–Menten enzyme
@@ -565,6 +579,7 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 | [Getting started](https://arnav-m10.github.io/Twindex/getting-started/) | install, check, search |
 | [Tutorial](https://arnav-m10.github.io/Twindex/tutorial/) | certify your own twins in five minutes |
 | [ODE systems](https://arnav-m10.github.io/Twindex/ode/) | your ODE model and data in one command |
+| [Real data](https://arnav-m10.github.io/Twindex/real-data/) | BOD, theophylline, lynx–hare and BioModels, each certificate replayed by two checkers |
 | [ODE gallery](https://arnav-m10.github.io/Twindex/ode-gallery/) | twins pictures for Michaelis–Menten, predator–prey, PK, enzyme, SIR; more certified pairs |
 | [Evidence reports](https://arnav-m10.github.io/Twindex/report/) | shareable Markdown and figures |
 | [Audit](https://arnav-m10.github.io/Twindex/audit/) | your data, your model, a certified answer |

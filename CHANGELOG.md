@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-05
+
+### Added
+
+- Direct rational tubes (THEORY §7.5, Theorem 13): models with rational
+  right-hand sides are certified on the user's states, without lifting `1/D`
+  into stiff auxiliary states. The piece count of a witness selects the mode, so
+  existing certificates replay unchanged. Implemented independently in
+  `twindex_ref` with differential tests.
+- Real-data study (`examples/real_data/`, `studies/real_data.py`,
+  `docs/real-data.md`): biochemical oxygen demand, theophylline
+  pharmacokinetics, Hudson Bay lynx–hare and BIOMD0000000003, each certificate
+  replayed by both checkers.
+
+### Changed
+
+- BIOMD0000000003 `--target all`: three certified twin pairs in 5–11 minutes
+  (was INCONCLUSIVE after 2.5 hours).
+- Optimal log-norm weights are tried for every multi-state model; rational
+  models are simulated in their original form; faster numerical audit.
+- The twin search steps numerically found endpoints slightly inward and
+  re-fits, so twins on the edge of the noise bound are certified.
+
+### Fixed
+
+- A zero denominator such as `x/(x-x)` gives a verdict instead of a crash.
+- ODE reports with more than 12 measurements no longer fail to plot.
+- The reference checker accepts `x**(-1)` as written by `import-sbml`.
+
 ## [0.9.3] - 2026-12-05
 
 ### Added
