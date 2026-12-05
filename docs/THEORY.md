@@ -640,8 +640,38 @@ in an exact, independently replayable checker.
 * Optimal recovery for parametric PDEs: Binev et al., *SIAM/ASA JUQ* 5 (2017);
   Cohen, Dahmen, Mula & Nichols, *SIAM/ASA JUQ* 10 (2022), arXiv 2009.02687.
 * Guaranteed (set-membership) parameter estimation and set inversion: Milanese
-  & Vicino (1991); Jaulin & Walter, *Automatica* 29 (1993); Raïssi, Ramdani &
-  Candau, *Automatica* (2004).
+  & Vicino (1991); Jaulin & Walter, *Automatica* 29:1053–1064 (1993),
+  doi:10.1016/0005-1098(93)90106-4; Raïssi, Ramdani & Candau, *Automatica*
+  40:1771–1777 (2004), doi:10.1016/j.automatica.2004.05.006; Braems et al.,
+  *Inverse Probl. Sci. Eng.* 15:895–910 (2007), doi:10.1080/17415970701191907;
+  Johnson & Tucker, *Automatica* 44:2422–2426 (2008),
+  doi:10.1016/j.automatica.2008.01.032; Kieffer & Walter, *Int. J. Adapt.
+  Control Signal Process.* 25:191–207 (2011), doi:10.1002/acs.1194; Paulen,
+  Villanueva & Chachuat, *IMA J. Math. Control Inf.* 33:563–587 (2016),
+  doi:10.1093/imamci/dnu055. These compute inner and outer approximations of
+  the feasible parameter set; a Twindex pair is a special case of an inner
+  approximation (two proved points) and a paving is an outer one.
+* Set-membership and bounded-error identifiability: Jauberthie,
+  Travé-Massuyès & Verdière, *Int. J. Appl. Math. Comput. Sci.* 26:803–813
+  (2016), doi:10.1515/amcs-2016-0057; Jung et al., *Ind. Eng. Chem. Res.*
+  58:13675–13685 (2019), doi:10.1021/acs.iecr.8b05274; El Wajeh et al.,
+  *Bull. Math. Biol.* 84:130 (2022), doi:10.1007/s11538-022-01075-7 (stochastic
+  search, no guarantee of the global optimum).
+* Identifiability of derived quantities and practical identifiability:
+  Simpson & Maclaren, *PLoS Comput. Biol.* 19:e1011515 (2023),
+  doi:10.1371/journal.pcbi.1011515 (profile likelihood); Pant, Saucedo &
+  Pogudin, medRxiv (2026), doi:10.64898/2026.01.16.26344284 (structural R0).
+* Polynomial recasting of elementary ODEs (the lifting of Theorem 12):
+  Kerner, *J. Math. Phys.* 22 (1981); Savageau & Voit, *Math. Biosci.*
+  87:83–115 (1987), doi:10.1016/0025-5564(87)90035-6; Hemery, Fages & Soliman,
+  arXiv 2106.15884 (2021); Bychkov et al., arXiv 2303.10285 (quadratization).
+* Checkable certificates for continuous and nonlinear problems: Gao, Kong &
+  Clarke, arXiv 1409.6414 (2014) (dReal unsatisfiability proofs); Immler,
+  *J. Autom. Reasoning* 61:73–111 (2018), doi:10.1007/s10817-017-9448-y
+  (verified ODE solver); Qian & Platzer, arXiv 2611.25303 (2026) (Lean 4 proof
+  checking of forward reachability). Twindex applies the untrusted-search,
+  small-checker pattern to inverse claims; its checkers are not formally
+  verified.
 * Certified reduced-basis possibility regions: Sen et al., *J. Comput. Phys.*
   (2006); Nguyen, Rozza, Huynh & Patera (2011).
 * Maximum-principle a posteriori analysis for semilinear problems: Nochetto,

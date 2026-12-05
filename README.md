@@ -565,16 +565,30 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 
 ## Related work
 
-Twindex combines known ideas: optimal recovery (Micchelli–Rivlin; Foucart–Liao),
-state and parameter estimation for parametric PDEs (Cohen, Dahmen, Mula,
-Nichols), set inversion by interval analysis (Jaulin–Walter), certified
-reduced-basis possibility regions (Patera and coauthors), and maximum-principle
-a posteriori bounds (Nochetto et al.). For ODEs, guaranteed bounded-error
-estimation with validated integration (Raïssi, Ramdani and Candau, Automatica
-2004) and structural identifiability tools (DAISY, SIAN,
-StructuralIdentifiability.jl) cover related ground. What Twindex adds is a
-portable, exact certificate of ambiguity and a small checker that anyone can
-replay independently. See [THEORY §9](docs/THEORY.md#9-related-work).
+Twindex is a **certifying implementation of bounded-error (set-membership)
+parameter analysis**, and its mathematics is not new. Set inversion and
+guaranteed parameter estimation with validated ODE enclosures (Jaulin & Walter
+1993; Raïssi, Ramdani & Candau 2004; Johnson & Tucker 2008; Kieffer & Walter
+2011; Paulen, Villanueva & Chachuat 2016) already compute inner and outer
+approximations of the parameters consistent with bounded-noise data, and
+*set-membership identifiability* has a formal definition (Jauberthie,
+Travé-Massuyès & Verdière 2016). Polynomial recasting of elementary ODEs goes
+back to Savageau & Voit (1987). Structural tools (SIAN,
+StructuralIdentifiability.jl, STRIKE-GOLDD) answer a different question:
+identifiability from perfect, noise-free data. Profile likelihood (Raue et al.
+2009; Simpson & Maclaren 2023) is the statistical counterpart, without rigorous
+guarantees.
+
+What Twindex adds is how results are delivered and checked: each claim is a
+self-contained exact-rational certificate, re-verified by a small trusted
+checker and by an independent second checker, without trusting the solver that
+produced it. Twin certificates give lower bounds on the compatible range of a
+parameter or of a derived quantity such as R₀ = β/γ; pavings give upper bounds.
+We know of no earlier tool that issues independently checkable certificates for
+bounded-error inverse problems. Certificate checking for *forward* ODE
+reachability has appeared recently (Qian & Platzer 2026, with a Lean 4 checker),
+and Twindex's checkers are not formally verified. Full references:
+[THEORY §9](docs/THEORY.md#9-related-work).
 
 ## Contributing
 
