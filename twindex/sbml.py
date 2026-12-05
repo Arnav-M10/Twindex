@@ -147,15 +147,16 @@ def sbml_to_model(path, *, params=None, observe=None):
                     raise SBMLError(f'reaction {r.getId()!r} has variable stoichiometry')
                 if ref.getSpecies() in flux:
                     coef = Fraction(_exact(ref.getStoichiometry())) * sign
-                    flux[ref.getSpecies()].append(f'({coef})*({rate})')
+                    term = (f'({rate})' if abs(coef) == 1 else f'({abs(coef)})*({rate})')
+                    flux[ref.getSpecies()].append(('- ' if coef < 0 else '+ ') + term)
         if any(md.getSpecies() not in flux and md.getSpecies() not in fixed
                and md.getSpecies() not in assigned for md in r.getListOfModifiers()):
             raise SBMLError(f'reaction {r.getId()!r} has an unknown modifier')
 
     rhs = []
     for sid in states:
-        total = ' + '.join(flux[sid]) or '0'
-        rhs.append(total if scale[sid] is None else f'({total})/({scale[sid]})')
+        total = ' '.join(flux[sid]).removeprefix('+ ') or '0'
+        rhs.append(total if scale[sid] in (None, 1) else f'({total})/({scale[sid]})')
     observed = states if observe is None else list(observe)
     for name in observed:
         if name not in states:
@@ -217,12 +218,14 @@ def _formula(node, fixed, libsbml, assigned=None, _stack=()):
     kids = [node.getChild(i) for i in range(node.getNumChildren())]
 
     def sub(k):
-        return f'({_formula(k, fixed, libsbml, assigned, _stack)})'
+        text = _formula(k, fixed, libsbml, assigned, _stack)
+        return text if text.isidentifier() or text.isdigit() else f'({text})'
 
     if t == libsbml.AST_NAME:
         name = node.getName()
         if name in fixed:
-            return f'({fixed[name]})'
+            value = fixed[name]
+            return value if value.lstrip('-').isidentifier() or value.isdigit() else f'({value})'
         if name in assigned:
             if name in _stack:
                 raise SBMLError(f'assignment rules are circular through {name!r}')
@@ -239,7 +242,8 @@ def _formula(node, fixed, libsbml, assigned=None, _stack=()):
     if t == libsbml.AST_PLUS:
         return ' + '.join(sub(k) for k in kids) or '0'
     if t == libsbml.AST_TIMES:
-        return '*'.join(sub(k) for k in kids) or '1'
+        factors = [sub(k) for k in kids]
+        return '*'.join(f for f in factors if f != '1') or '1'
     if t == libsbml.AST_MINUS:
         return f'-{sub(kids[0])}' if len(kids) == 1 else f'{sub(kids[0])} - {sub(kids[1])}'
     if t == libsbml.AST_DIVIDE:
