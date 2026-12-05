@@ -94,7 +94,8 @@ def main(argv=None):
                             help='prior range for one parameter; needed for each parameter '
                                  'not in the model file\'s "prior"')
     ode_parser.add_argument('--target', required=True,
-                            help='the parameter whose uncertainty you want certified')
+                            help='the parameter whose uncertainty you want certified, '
+                                 'or "all" for a one-line verdict per parameter')
     ode_parser.add_argument('--estimate', metavar='V1,V2,...',
                             help='optional starting values in model parameter order')
     ode_parser.add_argument('--output', default='twindex-out',
@@ -190,11 +191,13 @@ def main(argv=None):
                 raise ValueError('--box is missing for ' + ', '.join(missing) +
                                  ' (give one --box NAME=LO,HI per parameter, or a "prior" '
                                  'in the model file)')
-            if args.target not in model.params:
+            if args.target != 'all' and args.target not in model.params:
                 raise ValueError(f'--target {args.target!r} is not a model parameter '
                                  f'(parameters: {", ".join(model.params)})')
             estimate = None if args.estimate is None else args.estimate.split(',')
             measurements, noise = read_ode_data(args.data, with_noise=True)
+            if args.target == 'all':
+                return run_all_targets(model, measurements, noise, bounds, estimate, args)
             result = identify_ode(
                 model, measurements, args.eps,
                 [bounds[name] for name in model.params], args.target,
@@ -386,6 +389,35 @@ def describe_error(error):
     if isinstance(error, IsADirectoryError):
         return f'expected a file but got a folder: {error.filename}'
     return str(error)
+
+
+def run_all_targets(model, measurements, noise, bounds, estimate, args):
+    """Run the ODE workflow once per parameter and print one verdict line each."""
+    from .identify import identify_ode
+    words = {'certified_pair': 'NOT PINNED DOWN (proved)',
+             'witness_only': 'no twin found (not a proof of identifiability)',
+             'incompatible': 'no fit found', 'inconclusive': 'inconclusive'}
+    print(f'Checking each of {len(model.params)} parameters; one search per parameter.')
+    width = max(len(p) for p in model.params)
+    codes = []
+    for name in model.params:
+        result = identify_ode(
+            model, measurements, args.eps, [bounds[p] for p in model.params], name,
+            estimate=estimate, output=os.path.join(args.output, name), starts=args.starts,
+            noise=noise, max_iter=args.max_iter, seed=args.seed,
+            fit_options={'depth': args.depth})
+        line = f'  {name:<{width}}  {words.get(result.status, result.status)}'
+        if result.lower is not None:
+            low, high = (th[model.params.index(name)] for th in (
+                w['theta'] for w in result.certificate['witnesses']))
+            line += f': {_short(low)} and {_short(high)} both fit (gap {_short(result.lower)})'
+        print(line)
+        codes.append(0 if result.report.verdict is Verdict.VALID else
+                     1 if result.report.verdict is Verdict.INVALID else 2)
+    print('A proved twin is a lower bound on that parameter\'s uncertainty. "No twin '
+          'found" proves nothing: the search may have missed one.')
+    print(f'Per-parameter certificates and reports: {args.output}/<parameter>/')
+    return max(codes)
 
 
 def _short(value):

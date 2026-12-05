@@ -51,7 +51,20 @@ pharmacokinetic model over the first unit of time. Each parameter needs a
 prior range: either `--box NAME=LO,HI` (once per parameter, any order) or a
 `"prior": {"k10": ["0", "1"], ...}` entry in the model file, which `--box`
 overrides. The prior is a CLI default only; it is not part of the model or the
-certificate. `twindex template NAME` writes model files with a prior filled in. An optional `--estimate`
+certificate. `twindex template NAME` writes model files with a prior filled in.
+
+`--target all` runs the search once per parameter and prints one line each,
+for example:
+
+```text
+Checking each of 3 parameters; one search per parameter.
+  k10  NOT PINNED DOWN (proved): 0.1 and 0.2626 both fit (gap 0.1626)
+  k12  NOT PINNED DOWN (proved): 0.05 and 0.2 both fit (gap 0.15)
+  k21  NOT PINNED DOWN (proved): 0.05 and 0.2 both fit (gap 0.15)
+```
+
+"No twin found" on a line proves nothing about that parameter; each proved
+line has its own certificate under `OUTPUT/<parameter>/`. An optional `--estimate`
 is a comma-separated vector of exact values in model parameter order.
 
 The output contains `certificate.json`, `replay.json`, `report.md`,

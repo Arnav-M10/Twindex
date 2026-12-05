@@ -43,3 +43,16 @@ def test_template_writes_files_and_a_command_that_works(tmp_path, capsys):
     assert argv[:2] == ['twindex', 'ode']
     assert main(argv[1:] + ['--starts', '1', '--max-iter', '20']) == 0
     assert 'VALID: proved that these data cannot pin down k10.' in capsys.readouterr().out
+
+
+def test_target_all_prints_one_line_per_parameter(tmp_path, capsys):
+    folder = tmp_path / 'pk'
+    assert main(['template', 'pk2', '--output', str(folder)]) == 0
+    capsys.readouterr()
+    assert main(['ode', str(folder / 'model.json'), str(folder / 'data.csv'), '--eps', '1/100',
+                 '--target', 'all', '--output', str(tmp_path / 'all'), '--starts', '1']) == 0
+    out = capsys.readouterr().out
+    for name in ('k10', 'k12', 'k21'):
+        assert f'  {name}  NOT PINNED DOWN (proved)' in out
+        assert (tmp_path / 'all' / name / 'certificate.json').exists()
+    assert 'proves nothing' in out
