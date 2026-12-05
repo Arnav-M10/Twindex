@@ -262,14 +262,14 @@ def _plot_ode(path, problem, witnesses, replay, overlays, target, audit):
             vals = [float(observable_value(problem.model, cand, name, t)) for t in grid]
             color = f'C{j}'
             ax.plot([float(t) for t in grid], vals, color=color,
-                    label=f'{target} = {float(theta[problem.target]):.6g} (candidate)')
+                    label=f'Twin {j+1}: {target} = {float(theta[problem.target]):.4g}')
             if detail['verdict'] == 'VALID':
                 bounds = [float(observable_error(problem.model, cand, name, t, detail))
                           for t in grid]
                 ax.fill_between([float(t) for t in grid],
                                 [v-e for v, e in zip(vals, bounds, strict=True)],
                                 [v+e for v, e in zip(vals, bounds, strict=True)],
-                                color=color, alpha=.18, label=f'Twin {j+1} proved error tube')
+                                color=color, alpha=.18, label=f'Twin {j+1}: proved error band')
             if j < len(overlays) and overlays[j] is not None:
                 ax.plot(times, [overlays[j][i] for i in indices], '.', color=color,
                         label=f'Numerical forward {j+1}')
@@ -284,21 +284,27 @@ def _plot_ode(path, problem, witnesses, replay, overlays, target, audit):
         if len(witnesses) == 2:
             a, b = [th for th, _ in witnesses]
             ax.plot([float(a[k]), float(b[k])], [float(a[j]), float(b[j])], 'k:')
-            gap = format_rational(abs(a[k] - b[k]))
-            ax.set_title(f'Target gap = {gap} (candidate parameters)', fontsize=9)
+            gap = abs(a[k] - b[k])
+            ax.set_title(f'The twins differ by {float(gap):.4g} in {target} '
+                         f'(exact: {format_rational(gap)})', fontsize=9)
         if audit is not None:
             points = [audit['local']['reference']]
             for row in audit.get('parameters', []):
                 points += [row[end]['theta'] for end in ('low', 'high') if row.get(end)]
             ax.scatter([p[k] for p in points], [p[j] for p in points], marker='x',
-                       color='gray', label='Numerical audit points')
+                       color='gray', label='Other good numerical fits (not proved)')
         ax.set(xlabel=problem.model.params[k], ylabel=problem.model.params[j])
         ax.legend(fontsize=7)
         fig.set_size_inches(10, max(4.8, 3 * (len(names) + 1)))
     if replay.verdict is Verdict.VALID:
-        params = ' and '.join(f'{target} = {float(th[problem.target]):.6g}' for th, _ in witnesses)
-        title = f'{params} fit every measurement (certified)'
+        params = ' and '.join(f'{target} = {float(th[problem.target]):.4g}' for th, _ in witnesses)
+        title = (f'{params} both fit every measurement (proved)' if len(witnesses) == 2
+                 else f'{params} fits every measurement (proved)')
+        note = (f'So the data cannot pin down {target}. This is a lower bound on its '
+                'uncertainty, not an upper bound.' if len(witnesses) == 2 else
+                'One fit proves nothing about uniqueness.')
     else:
-        title = f'Candidate replay: {replay.verdict.value}'
-    fig.suptitle(title + '\nNo U claimed', fontsize=11)
+        title = f'Exact replay: {replay.verdict.value}'
+        note = 'Nothing is proved by this figure.'
+    fig.suptitle(f'{title}\n{note}', fontsize=11)
     fig.savefig(path, dpi=150)
