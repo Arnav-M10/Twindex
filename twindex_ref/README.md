@@ -13,7 +13,9 @@ TWINDEX_REF_STUDIES=1 PYTHONPATH=. python -m pytest -q -s tests/test_reference_c
 `check_certificate(decoded_json, cells=16)` returns plain dictionaries containing
 exact `Fraction` quantities. Supported envelopes are versions 1 and 2, ordinary
 1-D `witness`, `pair`, `box` and axis-aligned `paving`, plus `witness_ode`,
-`pair_ode`, `box_ode` and `paving_ode` (see "ODE reference" below). Other kinds and transformed
+`pair_ode`, `box_ode` and `paving_ode` (see "ODE reference" below), including
+rational `witness_ode`/`pair_ode` witnesses checked by direct rational tubes
+(THEORY 7.5, Theorem 13; see "Direct rational tubes" below). Other kinds and transformed
 pavings return `UNSUPPORTED`; these are counted explicitly, never as successes.
 JSON decoding itself uses Python's standard library in the harness; the reference
 performs its own schema walk and lexical rational parsing. It is intended for
@@ -54,7 +56,7 @@ rigorous residual upper bounds are expected and need not be numerically equal.
 
 ## Shared assumptions and limits
 
-Both implementations rely on the same barrier theorem (and, for ODEs, Theorem 11), existence/uniqueness and
+Both implementations rely on the same barrier theorem (and, for ODEs, Theorems 11-13), existence/uniqueness and
 monotonicity assumptions, certificate contract, Python interpreter, integer and
 `fractions.Fraction` arithmetic, and standard JSON decoder. This is independent
 implementation evidence, **not an independent proof of the theorem**, independent
@@ -229,3 +231,64 @@ Wrapping production's `check_box_ode` in the bounds test suites gave 440 boxes:
 verdict production contradicts. An analytic test uses `u' = a`, `u(0) = 0`, for
 which the error bound at `t = 1` is exactly the box radius, so the box is
 excluded iff it lies strictly outside `[y - eps, y + eps]`.
+
+### Direct rational tubes (2026-12-05)
+
+THEORY 7.5 (Theorem 13) is implemented in `twindex_ref/ode.py` from the written
+theorem only; production's `_segment_bounds_rational`, `_tube_range`,
+`check_witness_ode` and `rational_form` were not read.
+
+* `quotient` builds `N_i / D_i` from the parse tree by the 7.5 rules (unreduced;
+  `(a ± c)/b` only when the two denominators are equal as polynomials, and
+  `(a/b)^0 = 1/1`). A tree with `exp`, `sin` or `cos` is not rational.
+* Mode selection (`direct_mode`): the model is rational but not polynomial,
+  lifting adds at least one auxiliary state, and the witness's first segment
+  has one polynomial per user state. Otherwise the lifting path runs unchanged
+  (in particular when lifting adds only derived constants such as `1/k`, where
+  the counts coincide). Box and paving certificates always lift.
+* Bounds are per cell of a uniform grid in `tau`. `D_i`, `P_ij` are enclosed on
+  each cell's tube by the intersection of two sound enclosures: natural
+  interval evaluation on the cell box, and a mean-value form
+  `G(t, p(t)) + sum_k [dG/dv_k on the box] * delta * w_k`, where `G(t, p(t))` is
+  the exact composition in `tau` bounded by the centred form. (The mean-value
+  point lies on the segment from `p(t)` to `v`, inside the tube, hence inside
+  the box.) `D_i` must be proved of one strict sign on every cell, the same
+  sign throughout; otherwise the segment is undecided and the witness is
+  INCONCLUSIVE. `L`, `U` are per cell, which is sound (the cells cover the
+  tube) and tighter than one pair per segment. Residual: centred-form sup of
+  `p_i' D_i(t, p) - N_i(t, p)` on the cell over `L_i w_i`. Log-norm:
+  `sup P_ii / L^2` if positive, else `/ U^2`; off-diagonal `sup |P_ij| / L^2 * w_j / w_i`.
+* If a segment's tube test fails at `cells`, direct mode retries with `4 * cells`
+  and `16 * cells` (every grid is sound; the first that closes is used). The
+  lifting path keeps a single grid, so its documented behaviour is unchanged.
+* A denominator that is identically zero at `theta` (for example a
+  parameter-only factor `1/(k - 1)` at `k = 1`), or zero at the initial state, is
+  INCONCLUSIVE in direct mode, since 7.5 says an unproved sign is undecided.
+  Production returns INVALID for these (as 7.4 does for lifting). The verdicts
+  are compatible (INVALID versus INCONCLUSIVE), but differ.
+
+Tests (`tests/test_reference_checker.py::test_direct_rational_*`) generate
+witnesses with production's `fit_witness_ode` for Michaelis-Menten, Hill
+repression, Holling predator-prey (2 states), `x' = -k x / (x + 1/200)` and a
+negative denominator `k x / (-x - 1/10)`. All five are VALID in both checkers
+with identical exact deviations. An analytic oracle uses the implicit solution
+`x + ln(x)/200 = 1 - t`. Mutations (measurement +1, delta 1e-30, a corrupted
+coefficient, a shifted initial value) are never VALID. Denominators that vanish
+on the tube (`(x - 1/2)/(x - 1/2)` along `x = t`, `1/(1 - x)` past its blow-up,
+`0/(x - 1/50)` where the solution crosses `1/50`) are INCONCLUSIVE in both. A
+rational-mode MM pair, a production-lifted MM witness and the shipped lifted
+MM gallery pair also replay VALID.
+
+A scratch scan (not in CI) of 168 verdict pairs (12 one-state models
+`-k x/(x + c)`, 8 two-state rational models, measurement offsets, 4 and 16
+cells) found no opposite verdicts: 55 VALID/VALID, 78 INVALID/INVALID, 18
+INCONCLUSIVE/INCONCLUSIVE, and 17 where production decided and the reference
+stayed INCONCLUSIVE. Sampling the exact residual and weighted log-norm (41
+times per segment, tube corners and centre) never exceeded production's `rho`
+or `mu`, including on a 3-state Goldbeter-type cell-cycle model (128 segments).
+
+Production defect found during this work: a model whose denominator is
+identically zero as a polynomial, such as `"-k*x/(x-x)"`, makes
+`twindex.checker.check_certificate` raise `twindex.mpoly.ExpressionError:
+division by zero` from the model constructor instead of returning a verdict.
+The reference returns INCONCLUSIVE.

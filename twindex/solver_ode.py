@@ -35,15 +35,93 @@ def _integer(value, name, lo, hi):
     return value
 
 
+def _compile(polys):
+    """Float evaluator z -> [p(z) for p in polys], z = (t, states...), vectorised."""
+    exps, rows, cols, coefs = [], [], [], []
+    for i, fi in enumerate(polys):
+        for e, c in fi.terms.items():
+            rows.append(i)
+            cols.append(len(exps))
+            exps.append(e)
+            coefs.append(float(c))
+    width = len(polys[0].names) if polys else 0
+    E = np.array(exps, dtype=float).reshape(-1, width)
+    C = np.zeros((len(polys), len(exps)))
+    C[rows, cols] = coefs
+    used = [j for j in range(width) if E.size and np.any(E[:, j])]
+    E = E[:, used]
+
+    def evaluate(z):
+        return C @ np.prod(np.asarray(z)[used] ** E, axis=1) if E.size else C.sum(axis=1)
+    return evaluate
+
+
 def _numeric_rhs(model, theta):
     f, u0 = model.specialise(tuple(parse_rational(v) for v in theta))
-    compiled = [[(np.array(e), float(c)) for e, c in fi.terms.items()] for fi in f]
+    # One exponent matrix for every monomial of every component: f = C @ prod(z**E).
+    exps, rows, cols, coefs = [], [], [], []
+    for i, fi in enumerate(f):
+        for e, c in fi.terms.items():
+            rows.append(i)
+            cols.append(len(exps))
+            exps.append(e)
+            coefs.append(float(c))
+    width = 1 + len(f)
+    E = np.array(exps, dtype=float).reshape(-1, width)
+    C = np.zeros((len(f), len(exps)))
+    C[rows, cols] = coefs
+    used = [j for j in range(width) if E.size and np.any(E[:, j])]
+    E = E[:, used]
+
+    def rhs(t, u):
+        z = np.concatenate([[t], u])[used]
+        return C @ np.prod(z ** E, axis=1) if E.size else C.sum(axis=1)
+
+    return rhs, np.array(u0, dtype=float)
+
+
+def _simulate_rational(model, theta, horizon, rtol, atol):
+    """Integrate the original rational system, then fill auxiliary states as 1/arg.
+
+    Lifting 1/D adds directions that are stiff off the invariant manifold, so
+    the original equations take far fewer steps. Returns None to fall back.
+    """
+    from scipy.integrate import solve_ivp
+
+    th = tuple(parse_rational(v) for v in theta)
+    fr = model.specialise_rational(th)
+    num, den = _compile([n for n, _ in fr]), _compile([d for _, d in fr])
+    nu = len(model.user_states)
+    u0 = np.array([float(lo) for lo, _ in model.initial_enclosure(th)[:nu]])
 
     def rhs(t, u):
         z = np.concatenate([[t], u])
-        return [sum(c * np.prod(z**e) for e, c in terms) for terms in compiled]
+        return num(z) / den(z)
 
-    return rhs, np.array(u0, dtype=float)
+    sol = solve_ivp(rhs, (0., float(horizon)), u0, method="DOP853", rtol=rtol, atol=atol,
+                    dense_output=True)
+    if not sol.success or not np.all(np.isfinite(sol.y)):
+        return None
+    vals = {k: v for k, v in zip(model.params, th, strict=True)}
+    if model.lifted.derived:
+        from .elementary import derived_values
+        vals.update(derived_values(model.lifted, vals))
+    keep = ("t", *model.states)
+    args = [_compile([arg.substitute(vals, keep)]) for _, _, arg in model.lifted.atoms]
+    n = len(model.states)
+
+    def full(t):
+        scalar = np.ndim(t) == 0
+        ts = np.atleast_1d(np.asarray(t, dtype=float))
+        user = np.atleast_2d(sol.sol(ts).reshape(nu, -1))
+        out = np.zeros((n, ts.size))
+        out[:nu] = user
+        for col, tc in enumerate(ts):
+            z = np.concatenate([[tc], out[:, col]])
+            for k, arg in enumerate(args):
+                z[1 + nu + k] = out[nu + k, col] = 1.0 / arg(z)[0]
+        return out[:, 0] if scalar else out
+    return full
 
 
 def simulate(model: ODEModel, theta, horizon, rtol=1e-12, atol=1e-14):
@@ -53,6 +131,14 @@ def simulate(model: ODEModel, theta, horizon, rtol=1e-12, atol=1e-14):
     horizon = parse_rational(horizon)
     if horizon <= 0:
         raise ValueError("horizon must be positive")
+    if getattr(model, "rational", None) is not None and all(
+            kind == "inv" for _, kind, _ in model.lifted.atoms):
+        try:
+            dense = _simulate_rational(model, theta, horizon, rtol, atol)
+        except (ProblemError, ValueError, ZeroDivisionError, FloatingPointError):
+            dense = None
+        if dense is not None:
+            return dense
     rhs, u0 = _numeric_rhs(model, theta)
     sol = solve_ivp(rhs, (0., float(horizon)), u0, method="DOP853", rtol=rtol,
                     atol=atol, dense_output=True)
@@ -166,6 +252,98 @@ def _auto_scales(dense, horizon, n):
     return tuple(Fraction(f'{max(floor, float(v)):.8g}') for v in magnitude[:n])
 
 
+def _lognorm_scales(problem, theta, dense, horizon, samples=65):
+    """Diagonal weights that (heuristically) minimise the worst weighted log-norm.
+
+    In the weighted max norm the log-norm row bound is
+    ``A_ii + sum_j |A_ij| w_j / w_i``; its maximum over rows and sample times is
+    convex in ``log w``, so a smoothed minimisation finds good weights. Only the
+    exact checker's verdict on the resulting candidate matters; these weights
+    are untrusted. Returns None if the Jacobian cannot be sampled.
+    """
+    from scipy.optimize import minimize
+    try:
+        f, _ = problem.model.specialise(tuple(parse_rational(v) for v in theta))
+    except (ProblemError, ValueError):
+        return None
+    states = problem.model.states
+    n = len(states)
+    ts = np.linspace(0, float(horizon), samples)
+    x = dense(ts)                                   # (n, samples)
+    if not np.all(np.isfinite(x)):
+        return None
+    jac = np.zeros((samples, n, n))
+    for i in range(n):
+        for j, s in enumerate(states):
+            d = f[i].diff(s)
+            names = d.names
+            for e, c in d.terms.items():
+                term = np.full(samples, float(c))
+                for name, k in zip(names, e, strict=True):
+                    if k:
+                        term = term * (ts if name == 't' else x[states.index(name)]) ** k
+                jac[:, i, j] += term
+    diag = np.einsum('sii->si', jac)
+    off = np.abs(jac)
+    off[:, range(n), range(n)] = 0
+    if not np.all(np.isfinite(off)):
+        return None
+    scale = max(1.0, float(np.max(np.abs(jac))))
+
+    def worst(y, beta):
+        ratio = np.exp(y[None, :] - y[:, None])        # w_j / w_i
+        rows = (diag + np.einsum('sij,ij->si', off, ratio)) / scale
+        m = rows.max()
+        # A mild pull toward magnitude weights: shrinking a state's weight
+        # without bound also shrinks its tube and inflates its residual term.
+        return (m + np.log(np.exp(beta * (rows - m)).sum()) / beta
+                + 1e-4 * float(np.sum((y - y_mag) ** 2)))
+
+    y0 = np.log(np.maximum(np.max(np.abs(x), axis=1), 1e-9))
+    y = y0 - y0[0]
+    y_mag = y.copy()
+    for beta in (10.0, 100.0, 1000.0):
+        res = minimize(lambda z, b=beta: worst(np.concatenate([[0.0], z]), b), y[1:],
+                       method='L-BFGS-B', bounds=[(-40, 40)] * (n - 1))
+        y = np.concatenate([[0.0], res.x])
+    w = np.exp(y - y.max())
+    w = np.maximum(w, 1e-12)
+    return tuple(Fraction(f'{v:.6g}') for v in w)
+
+
+def _rational_candidates(problem, theta, dense, horizon, segments, degree, max_segments,
+                         radii, bits, depth, scales):
+    """Direct rational tubes (THEORY Theorem 13): candidates for the user's states only.
+
+    Rational models avoid the expanding directions that lifting 1/D adds. Meshes
+    double up to ``max_segments``; returns the last (candidate, report) or None.
+    """
+    nu = len(problem.model.user_states)
+    if isinstance(scales, str) or scales is None:
+        weights = [None, _auto_scales(dense, horizon, nu)]
+    elif len(scales) == nu:
+        weights = [tuple(scales)]
+    else:
+        return None
+    best = None
+    segs, deg = segments, degree
+    while True:
+        breaks, pieces = _pieces(problem.model, dense, horizon, segs, deg, bits)
+        pieces = tuple(ps[:nu] for ps in pieces)
+        for w in weights:
+            kwargs = {} if w is None else {"scales": tuple(parse_rational(v) for v in w)}
+            for d in radii:
+                cand = ODECandidate(breaks, pieces, d, **kwargs)
+                rep = check_witness_ode(problem, theta, cand, depth)
+                best = (cand, rep)
+                if rep.verdict in (Verdict.VALID, Verdict.INVALID):
+                    return best
+        if segs >= max_segments:
+            return best
+        segs = min(max_segments, 2 * segs)
+        deg = max(6, min(deg, 10))
+
+
 def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=None,
                     *, max_segments=128, max_degree=26, bits=52, depth=6, scales=None,
                     adaptive_segments=None):
@@ -205,9 +383,18 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
         if scales != 'auto':
             raise ValueError("scales must be None, 'auto', or positive exact values")
         weights = [None, _auto_scales(dense, horizon, len(problem.model.states))]
+        if len(problem.model.states) > 1:
+            optimal = _lognorm_scales(problem, theta, dense, horizon)
+            if optimal is not None:
+                weights.insert(1, optimal)
     else:
         weights = [scales]
     best = None
+    if getattr(problem.model, "rational", None) is not None:
+        best = _rational_candidates(problem, theta, dense, horizon, segments, degree,
+                                    max(max_segments, 512), radii, bits, depth, scales)
+        if best is not None and best[1].verdict in (Verdict.VALID, Verdict.INVALID):
+            return best
     tubes_held = False      # some uniform mesh passed every tube test (Theorem 11)
     while True:
         breaks, pieces = _pieces(problem.model, dense, horizon, segments, degree, bits)
@@ -234,6 +421,13 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
         # Stiff couplings between states of very different size make the
         # unweighted log-norm huge, so magnitude weights are tried first.
         weights = [_auto_scales(dense, horizon, len(problem.model.states)), None]
+        if len(problem.model.states) > 1:
+            optimal = _lognorm_scales(problem, theta, dense, horizon)
+            if optimal is not None:
+                weights.insert(0, optimal)
+    elif isinstance(scales, str):
+        # Graded meshes are for stiff transients: weighted norms first.
+        weights = [w for w in weights if w is not None] + [None]
     # Tubes below 1e-7 sit at the rounding floor of 52-bit candidates and
     # essentially never validate after bisection, so the fallback skips them.
     graded_radii = [d for d in radii if d >= Fraction(1, 10**7)] or [max(radii)]
@@ -258,7 +452,10 @@ def ode_forward(problem):
     """Float measurement adapter for audit_model; never produces proof."""
     def forward(theta):
         exact = tuple(Fraction(str(float(v))) for v in theta)
-        dense = simulate(problem.model, exact, max(problem.horizon, Fraction(1, 10**6)))
+        # Screening only (never proof): 1e-10 is far below any noise bound and
+        # several times cheaper than the 1e-12 used to fit exact candidates.
+        dense = simulate(problem.model, exact, max(problem.horizon, Fraction(1, 10**6)),
+                         rtol=1e-10, atol=1e-13)
         values = []
         for t, name, _ in problem.measurements:
             u = dense(float(t))
@@ -268,6 +465,34 @@ def ode_forward(problem):
                               for e, c in obs.terms.items()))
         return np.array(values)
     return forward
+
+
+def _inward_proposals(problem, forward, end, ref, lo, hi):
+    """Points with the target moved toward ``ref`` and the rest re-fitted (untrusted)."""
+    from scipy.optimize import minimize
+    k = problem.target
+    data = np.array([float(y) for _, _, y in problem.measurements])
+    eps = np.array([float(problem.bound(i)) for i in range(len(data))])
+    free = [j for j in range(len(end)) if j != k and hi[j] > lo[j]]
+    out = []
+    for frac in (1e-3, 1e-2, 5e-2):
+        theta = end.copy()
+        theta[k] = end[k] + frac * (ref[k] - end[k])
+
+        def worst(z, theta=theta):
+            trial = theta.copy()
+            trial[free] = np.clip(z, lo[free], hi[free])
+            try:
+                return float(np.max(np.abs(forward(trial) - data) / eps))
+            except (RuntimeError, ValueError, FloatingPointError):
+                return np.inf
+        if free:
+            res = minimize(worst, theta[free], method='Nelder-Mead',
+                           options={'xatol': 1e-10, 'fatol': 1e-12, 'maxiter': 400})
+            theta[free] = np.clip(res.x, lo[free], hi[free])
+        if worst(theta[free]) < 1:
+            out.append(theta)
+    return out
 
 
 def find_pair_ode(problem, *, estimate=None, starts=2, max_iter=60, seed=0,
@@ -293,6 +518,13 @@ def find_pair_ode(problem, *, estimate=None, starts=2, max_iter=60, seed=0,
                              + .01 * np.array(audit.local['reference']))
     lo, hi = np.array(problem.box, dtype=float).T
     ref = np.array(audit.local['reference'])
+    # Endpoints found numerically sit exactly on the noise boundary, where exact
+    # rounding tips them outside. Step the target inward and re-fit the others
+    # (minimax misfit) so the proposal keeps a margin but stays on the ridge.
+    for key in ('low', 'high'):
+        if row.get(key):
+            proposals += _inward_proposals(problem, forward, np.array(row[key]['theta']),
+                                           ref, lo, hi)
     for direction in audit.local['null_directions_scaled']:
         for step in (-.25, .25):
             proposals.append(np.clip(ref + step * (hi - lo) * direction, lo, hi))

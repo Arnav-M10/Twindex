@@ -368,11 +368,17 @@ def test_ode_reference_scope_is_explicit():
         outside = copy.deepcopy(cert)
         outside["problem"]["model"]["rhs"] = [rhs]
         assert ref.check_certificate(outside)["verdict"] == "UNSUPPORTED", rhs
-    for rhs in ("-a*u/(1+u)", "-a*exp(u)", "-a*u**-1", "-a*sin(t)*cos(u)"):
+    for rhs in ("-a*exp(u)", "-a*sin(t)*cos(u)"):
         lifted = copy.deepcopy(cert)
         lifted["problem"]["model"]["rhs"] = [rhs]
         # Lifted models are in scope; this witness lacks the auxiliary states.
         assert differential(lifted)["verdict"] == "INVALID", rhs
+    for rhs in ("-a*u/(1+u)", "-a*u**-1"):
+        # Rational: one polynomial per user state selects Theorem 13 (THEORY 7.5).
+        # The decay candidate does not solve these models, so nothing is proved.
+        direct = copy.deepcopy(cert)
+        direct["problem"]["model"]["rhs"] = [rhs]
+        assert differential(direct)["verdict"] == "INCONCLUSIVE", rhs
     # Same polynomial in a different spelling parses to the same field.
     spelled = copy.deepcopy(cert)
     spelled["problem"]["model"]["rhs"] = ["-(a*u) + 0*u**2 + (2*a*u - 2*a*u)/7"]
@@ -587,3 +593,144 @@ def test_box_reference_replays_and_rejects_mutations():
             assert differential(cert)["verdict"] == "INVALID"
     assert differential(json.loads((ROOT / "examples/box_inside.json").read_text()),
                         cells=1)["verdict"] in ("VALID", "INCONCLUSIVE")
+
+
+# -- direct rational tubes (THEORY 7.5, Theorem 13) -------------------------------------
+HAND_RHS = "-k*x/(x + 1/200)"       # x + ln(x)/200 = 1 - t; D = x + 1/200 is small late
+
+
+def rational_witness(model, theta, times, eps, box, obs, *, data=None, **fit):
+    """A production-generated witness_ode for ``model``; data from production's simulator."""
+    from twindex.ode import ODEProblem, make_certificate_ode
+    from twindex.solver_ode import fit_witness_ode, simulate
+
+    times = [Q(t) for t in times]
+    if data is None:
+        dense = simulate(model, theta, max(times))
+        col = list(model.user_states).index(obs)
+        data = [Q(f"{dense(float(t))[col]:.6f}") for t in times]
+    problem = ODEProblem(model, tuple((t, obs, y) for t, y in zip(times, data, strict=True)),
+                         Q(eps), tuple((Q(a), Q(b)) for a, b in box))
+    cand, _ = fit_witness_ode(problem, theta, **fit)
+    return problem, cand, make_certificate_ode(problem, [(theta, cand)])
+
+
+def rational_models():
+    from twindex.identify import read_ode_model
+    from twindex.ode import ODEModel
+    tpl = ROOT / "examples/ode_templates"
+    return {
+        "michaelis_menten": (read_ode_model(tpl / "michaelis_menten.json"), ("1", "5"),
+                             [0, 1, 2, 3, 4], "1/500", [("1/10", "4"), ("1", "20")], "S", {}),
+        "hill": (read_ode_model(tpl / "hill_repression.json"), ("4", "1"),
+                 ["0", "1/2", "1", "3/2", "2"], "1/100", [("1", "10"), ("1/4", "4")], "p",
+                 dict(segments=4, degree=12, max_segments=32, max_degree=18)),
+        "holling": (read_ode_model(tpl / "predator_prey_holling.json"), ("2", "1"),
+                    [1, 2, 3], "1/100", [("1", "4"), ("1/2", "2")], "N", {}),
+        "hand": (ODEModel(["x"], ["k"], [HAND_RHS], ["1"]), ("1",), ["1/2", "1"], "1/100",
+                 [("0", "2")], "x", {}),
+        "negative_denominator": (ODEModel(["x"], ["k"], ["k*x/(-x - 1/10)"], ["1"]), ("1",),
+                                 ["1/2", "1"], "1/100", [("0", "2")], "x", {}),
+    }
+
+
+def test_direct_rational_reference_agrees_with_production():
+    for name, (model, theta, times, eps, box, obs, fit) in rational_models().items():
+        _, cand, cert = rational_witness(model, theta, times, eps, box, obs, **fit)
+        # Rational mode: one polynomial per user state, fewer than the lifted count.
+        assert len(cand.pieces[0]) == len(model.user_states) < len(model.states), name
+        assert check_certificate(cert).verdict.value == "VALID", name
+        from twindex_ref import ode
+        assert ode.direct_mode(ode.load_problem(cert["problem"]), cert["witnesses"][0]), name
+        result = differential(cert)                  # also compares exact deviations
+        assert result["verdict"] == "VALID", name
+        for row in result["measurements"]:
+            assert row["deviation"] + row["error_bound"] <= Q(eps)
+
+
+def test_direct_rational_analytic_enclosure():
+    """x' = -x/(x + 1/200), x(0) = 1 has x + ln(x)/200 = 1 - t (no implementation used).
+
+    Data set to the true solution (bisection to 1e-15): each deviation |p - x| must
+    lie inside the certified bound, up to the bisection error.
+    """
+    import math
+    model, theta, times, _, box, obs, _ = rational_models()["hand"]
+
+    def truth(t):
+        lo, hi = 1e-6, 1.0
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if mid + math.log(mid) / 200 < 1 - t else (lo, mid)
+        return Q(lo)
+    data = [truth(float(Q(t))) for t in times]
+    _, _, cert = rational_witness(model, theta, times, "1/100", box, obs, data=data)
+    result = differential(cert)
+    assert result["verdict"] == "VALID"
+    for row in result["measurements"]:
+        assert row["deviation"] <= row["error_bound"] + Q(1, 10**14)
+        assert row["error_bound"] < Q(1, 10**6)
+
+
+def test_direct_rational_reference_mutations():
+    model, theta, times, eps, box, obs, fit = rational_models()["michaelis_menten"]
+    _, _, base = rational_witness(model, theta, times, eps, box, obs, **fit)
+    hand = rational_witness(*rational_models()["hand"][:6])[2]
+    for cert in (base, hand):
+        far = copy.deepcopy(cert)
+        far["problem"]["measurements"][-1][2] = str(Q(far["problem"]["measurements"][-1][2]) + 1)
+        assert differential(far)["verdict"] == "INVALID"
+        tiny = copy.deepcopy(cert)
+        tiny["witnesses"][0]["delta"] = "1/" + "1" + "0" * 30
+        assert differential(tiny)["verdict"] != "VALID"
+        coef = copy.deepcopy(cert)
+        piece = coef["witnesses"][0]["pieces"][len(coef["witnesses"][0]["pieces"]) // 2][0]
+        piece[1] = str(Q(piece[1]) * Q(11, 10) + Q(1, 100))
+        assert differential(coef)["verdict"] != "VALID"
+        start = copy.deepcopy(cert)
+        start["witnesses"][0]["pieces"][0][0][0] = str(Q(start["witnesses"][0]["pieces"][0][0][0])
+                                                       + Q(1, 1000))
+        assert differential(start)["verdict"] != "VALID"
+    # Denominators that vanish on the tube: undecided, never VALID or INVALID.
+    for rhs, initial in (("k*(x - 1/2)/(x - 1/2)", "0"),     # x = t crosses x = 1/2
+                         ("k/(1 - x)", "0"),                 # blow-up at t = 1/2
+                         (HAND_RHS + " + 0/(x - 1/50)", "1")):  # x reaches 1/50 near t = 1
+        cert = copy.deepcopy(hand)
+        cert["problem"]["model"].update(rhs=[rhs], initial=[initial])
+        if initial == "0":
+            cert["witnesses"][0].update(breaks=["0", "1"], pieces=[[["0", "1"]]])
+        assert differential(cert)["verdict"] == "INCONCLUSIVE", rhs
+    # A parameter-only denominator that is zero at theta: undefined model, not VALID.
+    zero = copy.deepcopy(hand)
+    zero["problem"]["model"]["rhs"] = ["-k*x/(x + 1/(k - 1))"]
+    zero["witnesses"][0]["theta"] = ["1"]
+    assert differential(zero)["verdict"] != "VALID"
+
+
+def test_direct_rational_pair_and_lifted_mode_still_replay():
+    from twindex.ode import make_certificate_ode
+    from twindex.solver_ode import fit_witness_ode
+    from twindex_ref import ode
+    model, theta, times, eps, box, obs, _ = rational_models()["michaelis_menten"]
+    problem, cand, _ = rational_witness(model, theta, times, eps, box, obs)
+    other = ("201/200", "201/40")
+    cand2, _ = fit_witness_ode(problem, other)
+    assert len(cand2.pieces[0]) == 1
+    pair = make_certificate_ode(problem, [(theta, cand), (other, cand2)], gap="1/200")
+    assert differential(pair)["verdict"] == "VALID"
+    # The same model, lifted (one polynomial per lifted state): Theorems 11-12.
+    lifted, _ = fit_witness_ode(problem, theta, scales=(Q(1), Q(1, 5)))
+    assert len(lifted.pieces[0]) == 2
+    cert = make_certificate_ode(problem, [(theta, lifted)])
+    assert not ode.direct_mode(ode.load_problem(cert["problem"]), cert["witnesses"][0])
+    assert differential(cert)["verdict"] == "VALID"
+    shipped = json.loads((ROOT / "examples/gallery/michaelis_menten.json").read_text())
+    assert [len(w["pieces"][0]) for w in shipped["witnesses"]] == [2, 2]
+    assert differential(shipped)["verdict"] == "VALID"
+    # A user-state witness for a model whose lifting adds nothing stays on the lifting
+    # path (the counts cannot tell the modes apart): -x/k has only a derived constant.
+    from twindex.ode import ODEModel
+    const = ODEModel(["x"], ["k"], ["-x/k"], ["1"])
+    _, _, cert = rational_witness(const, ("2",), ["1/2", "1"], "1/100", [("1", "3")], "x")
+    assert not ode.direct_mode(ode.load_problem(cert["problem"]), cert["witnesses"][0])
+    assert differential(cert)["verdict"] == "VALID"

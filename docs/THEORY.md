@@ -619,6 +619,71 @@ the lifted solution exists there.
 Fages and Soliman (2021) and the quadratization literature. What is new here is
 that the lifting runs inside an exact, replayable certificate checker.
 
+## 7.5 Rational right-hand sides without lifting (direct rational tubes)
+
+Lifting `1/D` adds a state `z = 1/D` with `z′ = −z² Ḋ`. Off the invariant
+manifold `zD = 1` that equation can expand strongly when `D` is small: on a
+3-state cell-cycle model (BioModels BIOMD0000000003) the best weighted log-norm
+of the lifted 9-state system is about 200 near `t = 0`, while the original
+3-state system has log-norm below 0.2 throughout. Theorem 11 then needs
+segments shorter than 1/200 and loses the tube within a few of them. Rational
+models can instead be certified on the user's states alone.
+
+**Setting.** Suppose every right-hand side uses only `+ − *`, `/` and integer
+powers. Then each component is an exact quotient `F_i = N_i / D_i` of
+polynomials in `(t, u, θ)`; the checker builds `N_i, D_i` from the model string
+by the rules `a/b ± c/d = (ad ± cb)/(bd)` (or `(a ± c)/b` when `b = d`),
+`(a/b)(c/d) = ac/(bd)`, `(a/b)/(c/d) = ad/(bc)`, `(a/b)^k = a^k/b^k` and
+`(a/b)^(−k) = b^k/a^k`. The quotient is not reduced; it only has to equal `F`
+wherever `D_i ≠ 0`.
+
+**Theorem 13 (direct rational tubes).** Let a candidate for the user's states
+satisfy the hypotheses of Theorem 11 with `F = N/D`, where on segment `k`, for
+every component `i` and every `(t, v)` in the tube `|v_j − p_j(t)| ≤ δ w_j`:
+
+1. `0 < L_i ≤ D_i(t, v) ≤ U_i` (after replacing `(N_i, D_i)` by `(−N_i, −D_i)`
+   if `D_i < 0` on the whole tube);
+2. `ρ_k ≥ max_i sup_τ |p_i′ D_i(t, p) − N_i(t, p)| / (L_i w_i)`;
+3. with `P_ij = ∂_j N_i · D_i − N_i · ∂_j D_i` (so `∂F_i/∂u_j = P_ij / D_i²`),
+   `μ_k ≥ max_i ( d_i + Σ_{j≠i} (sup_tube |P_ij| / L_i²) w_j / w_i )`, where
+   `d_i = sup_tube P_ii / L_i²` if that supremum bound is positive and
+   `d_i = sup_tube P_ii / U_i²` otherwise.
+
+Then the conclusions of Theorem 11 hold for the original system: the solution
+exists on `[0, b_K]` and stays within `B_k(s)` of the candidate.
+
+*Proof.* On the tube `D_i ≥ L_i > 0`, so `F` is a smooth function there and the
+proof of Theorem 11 goes through unchanged; it only uses `F` on the tube and
+on the candidate, which lies in the tube. It remains to check the two bounds.
+At the candidate, `p_i′ − F_i = (p_i′ D_i − N_i)/D_i` and `D_i ≥ L_i`, which
+gives (2). For (3), on the tube `D_i² ∈ [L_i², U_i²]`. If `P_ii ≤ S` with
+`S > 0` then `P_ii / D_i² ≤ S / L_i²`; if `S ≤ 0` then `P_ii ≤ S ≤ 0` and
+`P_ii / D_i² ≤ S / U_i²`. Off the diagonal `|P_ij / D_i²| ≤ sup|P_ij| / L_i²`.
+So `μ_w(∂F/∂u) ≤ μ_k` on the tube, as Theorem 11 requires. ∎
+
+*Certified enclosures.* `L_i`, `U_i` and the bounds on `P_ij` come from the same
+tube expansion as §7.3: with `v = p(τ) + δ w ∘ s`, `|s_j| ≤ 1`, a polynomial
+`G(t, v) = Σ_α c_α(τ) s^α` satisfies
+`inf c_0 − Σ_{α≠0} sup|c_α| ≤ G ≤ sup c_0 + Σ_{α≠0} sup|c_α|`, with the signed
+Bernstein bounds of §6 for `c_0`. If neither `L_i > 0` nor `U_i < 0` is
+proved, the segment is INCONCLUSIVE. All other parts of the check (initial
+error, jumps, measurements, verdict rules) are those of §7.3.
+
+**Mode selection.** The certificate format is unchanged. A witness for a model
+whose right-hand sides are rational but not polynomial is checked by
+Theorem 13 when its candidate has exactly one polynomial per *user* state, and
+by Theorems 11–12 (lifting) when it has one per lifted state. The counts differ
+whenever lifting adds a state, so a candidate cannot be read in the wrong mode.
+Models with `exp`, `sin` or `cos` always use lifting. Box and paving
+certificates (§7.3 uniform over a parameter box) still use lifting.
+
+*Undefined models.* Direct mode keeps the §7.4 rule: if some denominator is
+exactly zero at the initial state (or identically zero, such as `x − x`), the
+model is undefined at θ and the witness is INVALID. A denominator whose sign is
+merely *not proved* on some segment's tube gives INCONCLUSIVE. The independent
+reference checker (`twindex_ref`) answers INCONCLUSIVE in the first case too;
+both readings are sound, since neither ever reports VALID for an undefined model.
+
 ## 8. What a certificate does not say
 
 * It concerns the declared data `y` and the bounded-noise model `max_i |noise_i| ≤ ε`.

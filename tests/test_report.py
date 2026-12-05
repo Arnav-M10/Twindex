@@ -108,3 +108,14 @@ def test_ode_report_starts_with_plain_words(tmp_path):
             'both reproduce every measurement') in head
     assert 'better than ±1 in the worst case' in head and '*at least*' in head
     assert '| t=0, I | 0.01 | 1/100 |' in text
+
+
+def test_ode_report_with_many_measurements(tmp_path):
+    """More than 12 measurements: the misfit panel drops tick labels, never crashes."""
+    cert = json.loads((ROOT / 'examples/gallery/sir.json').read_text())
+    ms = cert['problem']['measurements']
+    cert['problem']['measurements'] = (ms * (13 // len(ms) + 1))[:13]
+    path = tmp_path / 'many.json'
+    path.write_text(json.dumps(cert))
+    write_report(path, tmp_path / 'out')
+    assert (tmp_path / 'out' / 'report.md').exists()

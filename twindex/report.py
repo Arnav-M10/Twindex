@@ -37,8 +37,9 @@ def _adapter(cert):
         from .ode import parse_certificate_ode
         _, p, ws, _ = parse_certificate_ode(cert)
         locations = [f't={t}, {name}' for t, name, _ in p.measurements]
-        values = [[p.model.observable(name)(dict(zip(p.model.states, q(t), strict=True)))
-                   for t, name, _ in p.measurements] for _, q in ws]
+        from .measurement import observable_value
+        values = [[observable_value(p.model, q, name, t) for t, name, _ in p.measurements]
+                  for _, q in ws]
         assumptions = ('Polynomial ODE; affine observables; exact parameter-dependent initial '
                        'values; weighted tube proves existence over the candidate horizon.')
     else:
@@ -343,7 +344,10 @@ def _misfit_panel(ax, problem, witnesses, reports):
         ax.errorbar(xs, ys, yerr=errs, fmt='o', color=f'C{j}', capsize=3,
                     label=f'Twin {j+1} misfit ± proved error')
     labels = [f'{name}\nt={float(t):.3g}' for t, name, _ in problem.measurements]
-    ax.set_xticks(range(count), labels if count <= 12 else None, fontsize=7)
+    if count <= 12:
+        ax.set_xticks(range(count), labels, fontsize=7)
+    else:                                   # too many to label: index them instead
+        ax.set_xlabel('measurement number')
     ax.set(ylabel='misfit / noise bound',
            title='Both twins stay inside the grey band at every measurement'
            if len(witnesses) == 2 and all(d['verdict'] == 'VALID' for d in reports)

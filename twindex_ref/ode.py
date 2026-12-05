@@ -91,6 +91,9 @@ def parse(text):
         base = atom()
         if peek() == ("op", "**"):
             take()
+            wrapped = peek() == ("op", "(")       # x**(-1), as SBML import writes it
+            if wrapped:
+                take()
             sign = 1
             if peek() == ("op", "-"):
                 take()
@@ -98,6 +101,8 @@ def parse(text):
             v = take("num")
             if not v.isdigit() or (v[0] == "0" and int(v)):
                 raise Unsupported("exponent")
+            if wrapped:
+                take("op", ")")
             return ("pow", base, sign * int(v))
         return base
 
@@ -510,6 +515,60 @@ def lift(trees, states, params):
     return aux, derived, [f[x] for x in (*states, *aux)], atoms, dpolys, names
 
 
+# -- THEORY 7.5: exact quotients F_i = N_i / D_i for rational right-hand sides -------
+class NotRational(Exception):
+    """The tree uses exp, sin or cos: the direct rational mode does not apply."""
+
+
+def has_call(tree):
+    return tree[0] == "call" or any(has_call(c) for c in tree[1:] if type(c) is tuple)
+
+
+def quotient(tree, names):
+    """(N, D) with value(tree) = N/D wherever D != 0, by the section 7.5 rules.
+
+    Not reduced. Built bottom-up with this module's sparse polynomials; a
+    leaf is (leaf, 1). Exponent range and degree caps raise Unsupported.
+    """
+    one = {(0,) * len(names): Q(1)}
+
+    def power(p, k):
+        out = one
+        for _ in range(k):
+            out = m_mul(out, p)
+        return out
+
+    def go(node):
+        tag = node[0]
+        if tag == "call":
+            raise NotRational(node[1])
+        if tag in ("num", "var"):
+            return to_poly(node, names), one
+        if tag == "neg":
+            a, b = go(node[1])
+            return {e: -c for e, c in a.items()}, b
+        if tag == "pow":
+            a, b = go(node[1])
+            k = node[2]
+            if abs(k) > MAX_POWER:
+                raise Unsupported("exponent range")
+            if k < 0:                     # (a/b)^(-k) = b^k / a^k
+                a, b, k = b, a, -k
+            return power(a, k), power(b, k)
+        a, b = go(node[1])
+        c, d = go(node[2])
+        if tag in ("+", "-"):
+            sign = 1 if tag == "+" else -1
+            if b == d:
+                return m_add(a, c, sign), b
+            return m_add(m_mul(a, d), m_mul(c, b), sign), m_mul(b, d)
+        if tag == "*":
+            return m_mul(a, c), m_mul(b, d)
+        return m_mul(a, d), m_mul(b, c)  # '/': (a/b)/(c/d) = ad/(bc)
+
+    return go(tree)
+
+
 # -- certificate ---------------------------------------------------------------------
 def ident(name):
     require(type(name) is str and name.isidentifier() and name != "t"
@@ -543,10 +602,19 @@ def load_problem(pr):
             and all(type(k) is str and k and type(v) is str for k, v in obs.items()))
     full = ["t", *states, *params]
     trees = [parse(r) for r in rhs]
+    quotients = None
     try:
         f = [to_poly(tree, full) for tree in trees]
         lifted = None
     except Unsupported:
+        if not any(has_call(tree) for tree in trees):
+            # Rational but not polynomial (THEORY 7.5). A degree overflow here only
+            # matters for a witness that asks for the direct mode.
+            try:
+                quotients = [quotient(tree, full) for tree in trees]
+            except Unsupported as exc:
+                quotients = exc
+        user_names = full
         lifted = lift(trees, states, params)
         f = lifted[2]
         full = lifted[5]
@@ -576,9 +644,12 @@ def load_problem(pr):
         noise = [rational(v) for v in array(pr["noise"], len(rows))]
         require(len(noise) == len(rows) and all(v > 0 for v in noise))
     all_states = states + (lifted[0] if lifted else [])
+    if quotients is not None and len(all_states) == len(states):
+        quotients = None      # lifting added no state: the counts cannot tell modes apart
     return dict(states=states, all_states=all_states, params=params, f=f, u0=u0,
                 observables=observables, meas=rows, eps=eps, box=box, target=target,
-                noise=noise, full=full, lifted=lifted)
+                noise=noise, full=full, lifted=lifted, rational=quotients,
+                user_names=user_names if quotients is not None else None)
 
 
 def specialise(pr, theta):
@@ -647,17 +718,123 @@ def segment_bounds(f, jac, b0, h, ps, delta, w, cells):
     return rho, mu
 
 
-def check_witness(pr, wit, cells):
-    n = len(pr["all_states"])
+class Tracked:
+    """A polynomial G(t, v) with its state gradient, for two tube enclosures."""
+
+    def __init__(self, poly, n):
+        self.poly = poly
+        self.grad = [differentiate(poly, 1 + k) for k in range(n)]
+
+
+def tube_interval(g, composed, box, a, b, delta, w):
+    """[lo, hi] containing G(t, v) for t in the cell and every |v_k - p_k(t)| <= delta w_k.
+
+    Two sound enclosures, intersected: natural interval evaluation on the box,
+    and the mean-value form G(t, p(t)) + sum_k dG/dv_k(t, xi) (v_k - p_k(t)),
+    where xi lies on the segment from p(t) to v, inside the (convex in v) tube,
+    hence inside the box. G(t, p(t)) is the exact composition in tau, enclosed
+    on the cell by the centred form.
+    """
+    lo1, hi1 = i_poly(g.poly, box)
+    lo2, hi2 = enclose(composed, a, b) if composed else (Q(0), Q(0))
+    for k, dg in enumerate(g.grad):
+        if dg:
+            dlo, dhi = i_poly(dg, box)
+            spread = max(-dlo, dhi) * delta * w[k]
+            lo2, hi2 = lo2 - spread, hi2 + spread
+    return max(lo1, lo2), min(hi1, hi2)
+
+
+def rational_segment_bounds(nd, b0, h, ps, delta, w, cells):
+    """THEORY Theorem 13 bounds (rho, mu) on one segment, or None if some D_i is not
+    proved of one strict sign on the tube (the segment is undecided).
+
+    ``nd`` holds, per component i, (N_i, D_i, [P_i1 .. P_in]) as Tracked polynomials
+    over (t, user states). L, U are taken per cell (a cover of the segment's tube),
+    which is at least as tight as one L, U per segment and equally sound.
+    """
+    n = len(ps)
+    tpoly = [b0, h]
+    comp = {}
+
+    def composed(g):
+        if id(g) not in comp:
+            comp[id(g)] = compose(g.poly, tpoly, ps)
+        return comp[id(g)]
+
+    resid = []
+    for i, (num, den, _) in enumerate(nd):
+        deriv = [k * c / h for k, c in enumerate(ps[i])][1:]
+        resid.append(u_add(u_mul(deriv, composed(den)), composed(num), -1))
+    rho, mu, signs = Q(0), None, [None] * n
+    for j in range(cells):
+        a, b = Q(j, cells), Q(j + 1, cells)
+        box = [(b0 + h * a, b0 + h * b)]
+        for i in range(n):
+            lo, hi = enclose(ps[i], a, b)
+            box.append((lo - delta * w[i], hi + delta * w[i]))
+        for i, (_, den, prow) in enumerate(nd):
+            dlo, dhi = tube_interval(den, composed(den), box, a, b, delta, w)
+            sign = 1 if dlo > 0 else -1 if dhi < 0 else None
+            if sign is None or signs[i] not in (None, sign):
+                return None
+            signs[i] = sign
+            low, high = (dlo, dhi) if sign > 0 else (-dhi, -dlo)
+            # (2): |p_i' - N_i/D_i| = |p_i' D_i - N_i| / |D_i| at the candidate.
+            if resid[i]:
+                rlo, rhi = enclose(resid[i], a, b)
+                rho = max(rho, max(-rlo, rhi) / (low * w[i]))
+            # (3): P_ij / D_i^2 with D_i^2 in [low^2, high^2]; P is sign-invariant.
+            row = Q(0)
+            for k, pij in enumerate(prow):
+                if not pij.poly:
+                    continue
+                plo, phi = tube_interval(pij, composed(pij), box, a, b, delta, w)
+                if k == i:
+                    row += phi / low ** 2 if phi > 0 else phi / high ** 2
+                else:
+                    row += max(-plo, phi) / low ** 2 * w[k] / w[i]
+            mu = row if mu is None else max(mu, row)
+    return rho, mu
+
+
+def specialise_rational(pr, theta):
+    """(N_i, D_i, P_i.) over (t, user states) for fixed theta, and the exact u(0)."""
+    env = dict(zip(pr["params"], theta, strict=True))
+    keep = ["t", *pr["states"]]
+    n = len(pr["states"])
+    nd = []
+    for num, den in pr["rational"]:
+        num = substitute(num, pr["user_names"], keep, env)
+        den = substitute(den, pr["user_names"], keep, env)
+        prow = [m_add(m_mul(differentiate(num, 1 + k), den),
+                      m_mul(num, differentiate(den, 1 + k)), -1) for k in range(n)]
+        nd.append((Tracked(num, n), Tracked(den, n), [Tracked(p, n) for p in prow]))
+    u0 = [sum(substitute(v, pr["params"], [], env).values(), Q(0)) for v in pr["u0"]]
+    return nd, [(v, v) for v in u0]
+
+
+def check_witness(pr, wit, cells, direct=False):
+    """Theorem 11 (or, with ``direct``, Theorem 13 on the user's states)."""
+    n = len(pr["states"] if direct else pr["all_states"])
     theta, breaks, pieces = wit["theta"], wit["breaks"], wit["pieces"]
     delta, w = wit["delta"], wit["scales"]
     require(all(lo <= v <= hi for v, (lo, hi) in zip(theta, pr["box"], strict=True)))
     require(breaks[-1] >= max(t for t, _, _ in pr["meas"]))
-    try:
-        f, u0 = specialise(pr, theta)
-    except Undecided:
-        return dict(verdict="INCONCLUSIVE", segments=[], theta=theta)
-    jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in f]
+    if direct:
+        nd, u0 = specialise_rational(pr, theta)
+
+        def bounds(b0, h, ps, c):
+            return rational_segment_bounds(nd, b0, h, ps, delta, w, c)
+    else:
+        try:
+            f, u0 = specialise(pr, theta)
+        except Undecided:
+            return dict(verdict="INCONCLUSIVE", segments=[], theta=theta)
+        jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in f]
+
+        def bounds(b0, h, ps, c):
+            return segment_bounds(f, jac, b0, h, ps, delta, w, c)
     # An interval initial value charges its farther endpoint (THEORY 7.4).
     e = up(max(max(abs(pieces[0][i][0] - lo), abs(pieces[0][i][0] - hi)) / w[i]
                for i, (lo, hi) in enumerate(u0)))
@@ -667,11 +844,22 @@ def check_witness(pr, wit, cells):
             e = up(e + max(abs(ps[i][0] - sum(pieces[k - 1][i], Q(0))) / w[i]
                            for i in range(n)))
         b0, h = breaks[k], breaks[k + 1] - breaks[k]
-        rho, mu = (up(v) for v in segment_bounds(f, jac, b0, h, ps, delta, w, cells))
-        mup = max(mu, Q(0))
-        segrows.append({"rho": rho, "mu": mu, "entry_error": e})
-        if mup * h >= 1 or not (e + rho * h) / (1 - mup * h) < delta:
+        # Direct mode refines the cell grid (x4, twice) when the first try fails;
+        # every grid gives sound bounds, so the first that closes is used.
+        for c in (cells, 4 * cells, 16 * cells) if direct else (cells,):
+            got = bounds(b0, h, ps, c)
+            if got is None:
+                row = {"entry_error": e, "undecided": "denominator sign"}
+                continue
+            rho, mu = (up(v) for v in got)
+            mup = max(mu, Q(0))
+            row = {"rho": rho, "mu": mu, "entry_error": e}
+            if mup * h < 1 and (e + rho * h) / (1 - mup * h) < delta:
+                break
+        else:
+            segrows.append(row)               # tube not closed, or a D_i may vanish
             return dict(verdict="INCONCLUSIVE", segments=segrows, theta=theta)
+        segrows.append(row)
         starts.append((e, rho, mu))
         e = up(e / (1 - mu * h) + rho * h / (1 - mup * h))
     inside, outside, rows = True, False, []
@@ -694,6 +882,21 @@ def check_witness(pr, wit, cells):
     return dict(verdict=verdict, segments=segrows, measurements=rows, theta=theta)
 
 
+def direct_mode(pr, wobj):
+    """THEORY 7.5 mode selection: a rational, non-polynomial model whose lifting adds
+    states, and a witness with one polynomial per user state. Anything else (and any
+    malformed witness, left for ``load_witness`` to reject) keeps the lifting path."""
+    if pr["rational"] is None or type(wobj) is not dict:
+        return False
+    pieces = wobj.get("pieces")
+    if not (type(pieces) is list and pieces and type(pieces[0]) is list
+            and len(pieces[0]) == len(pr["states"])):
+        return False
+    if isinstance(pr["rational"], Unsupported):
+        raise pr["rational"]                    # the quotient exceeded our caps
+    return True
+
+
 def check(obj, cells):
     kind = obj["kind"]
     keys(obj, {"format", "version", "kind", "problem", "witnesses"} |
@@ -703,8 +906,10 @@ def check(obj, cells):
     pr = load_problem(obj["problem"])
     need = 1 if kind == "witness_ode" else 2
     require(type(obj["witnesses"]) is list and len(obj["witnesses"]) == need)
-    wits = [load_witness(wobj, len(pr["all_states"]), len(pr["params"]))
-            for wobj in obj["witnesses"]]
+    modes = [direct_mode(pr, wobj) for wobj in obj["witnesses"]]
+    wits = [load_witness(wobj, len(pr["states"] if d else pr["all_states"]),
+                         len(pr["params"]))
+            for wobj, d in zip(obj["witnesses"], modes, strict=True)]
     if kind == "pair_ode":
         keys(obj["claim"], {"gap"}, {"target_expr"})
         gap = rational(obj["claim"]["gap"])
@@ -719,7 +924,7 @@ def check(obj, cells):
             q = [value(tree, dict(zip(pr["params"], wt["theta"], strict=True))) for wt in wits]
             actual = abs(q[0] - q[1])
         require(gap <= actual)
-    reports = [check_witness(pr, wt, cells) for wt in wits]
+    reports = [check_witness(pr, wt, cells, d) for wt, d in zip(wits, modes, strict=True)]
     if kind == "witness_ode":
         return reports[0]
     verdict = next((v for v in ("INVALID", "INCONCLUSIVE")

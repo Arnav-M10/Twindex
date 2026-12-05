@@ -201,6 +201,68 @@ class Lifted:
         return not self.aux
 
 
+MAX_RATIONAL_TERMS = 20000
+
+
+def rational_form(states: Sequence[str], params: Sequence[str], rhs: Sequence[str]
+                  ) -> tuple[tuple[MPoly, MPoly], ...] | None:
+    """Each right-hand side as an exact quotient N/D of polynomials in (t, states, params).
+
+    Returns None when some right-hand side uses exp, sin or cos, or when the
+    quotient grows past ``MAX_RATIONAL_TERMS`` terms. Used for direct rational
+    tubes (THEORY Theorem 13); the quotient is not reduced, only kept exact.
+    """
+    names = ("t", *states, *params)
+    one = MPoly.const(names, 1)
+
+    def size(q: tuple[MPoly, MPoly]) -> int:
+        return len(q[0].terms) + len(q[1].terms)
+
+    def walk(n: Node) -> tuple[MPoly, MPoly]:
+        kind = n[0]
+        if kind == "num":
+            return MPoly.const(names, n[1]), one
+        if kind == "var":
+            return MPoly.var(names, n[1]), one
+        if kind == "neg":
+            a, b = walk(n[1])
+            return -a, b
+        if kind in ("add", "sub", "mul", "div"):
+            (a, b), (c, d) = walk(n[1]), walk(n[2])
+            if kind == "mul":
+                out = (a * c, b * d)
+            elif kind == "div":
+                if not c.terms:
+                    raise ExpressionError("division by zero")
+                out = (a * d, b * c)
+            elif b == d:
+                out = (a + c if kind == "add" else a - c, b)
+            else:
+                out = (a * d + c * b if kind == "add" else a * d - c * b, b * d)
+            if size(out) > MAX_RATIONAL_TERMS:
+                raise OverflowError
+            return out
+        if kind == "pow":
+            a, b = walk(n[1])
+            k = n[2]
+            if k < 0:
+                if not a.terms:
+                    raise ExpressionError("division by zero")
+                a, b, k = b, a, -k
+            out = (a ** k, b ** k)
+            if size(out) > MAX_RATIONAL_TERMS:
+                raise OverflowError
+            return out
+        raise LookupError(kind)                   # exp, sin, cos: not rational
+
+    try:
+        return tuple(walk(_parse(r, names)) for r in rhs)
+    except (LookupError, OverflowError, ExpressionError):
+        # Not usable in direct mode (e.g. an identically zero denominator): the
+        # lifted path then decides, exactly as before Theorem 13 existed.
+        return None
+
+
 def lift_system(states: Sequence[str], params: Sequence[str], rhs: Sequence[str]) -> Lifted:
     """Parse elementary right-hand sides and polynomialize them exactly."""
     base = ("t", *states, *params)
