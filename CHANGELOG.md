@@ -14,6 +14,10 @@ All notable changes to this project are documented here. The format follows
 - Model files may carry `"prior": {"NAME": ["LO", "HI"]}` default ranges, so
   `twindex ode` needs no `--box` flags; `--box` still overrides. Templates
   write it.
+- `twindex import-sbml` and `twindex[sbml]`: SBML subset to model file
+  (assignment rules, local parameters, integer Hill exponents, function
+  definitions); unsupported constructs are refused by name. Six of eight early
+  BioModels entries import and match libRoadRunner trajectories.
 - `twindex ode --target all`: one verdict line per parameter, each with its own certificate.
 - `twindex[ode]` install extra (numpy, scipy, matplotlib) for the whole ODE workflow.
 - Twins gallery (docs/ode-gallery.md): five models, each a figure and a
