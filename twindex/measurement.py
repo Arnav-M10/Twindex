@@ -12,7 +12,10 @@ from .rational import parse_rational
 
 
 def observable_value(model, candidate, name, t):
-    return model.observable(name)(dict(zip(model.states, candidate(t), strict=True)))
+    # Observables use the user's states only, which every candidate lists first
+    # (lifted candidates add auxiliary states after them; Theorem 13 ones do not).
+    users = model.user_states
+    return model.observable(name)(dict(zip(users, candidate(t)[:len(users)], strict=True)))
 
 
 def observable_error(model, candidate, name, t, report):

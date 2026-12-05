@@ -299,7 +299,7 @@ def test_tampered_certificates_never_validate():
     lambda c: c.__setitem__("version", True),
     lambda c: c.__setitem__("kind", "pair_heat2"),
     lambda c: c["problem"].__setitem__("extra", 1),
-    lambda c: c["problem"]["model"]["rhs"].__setitem__(0, "-beta*S*I**-1"),
+    lambda c: c["problem"]["model"]["rhs"].__setitem__(0, "-beta*S*exp(I)"),
     lambda c: c["problem"]["model"]["rhs"].__setitem__(0, "__import__('os')"),
     lambda c: c["problem"]["model"]["observables"].__setitem__("I", "I**2"),
     lambda c: c["problem"]["measurements"][0].__setitem__(0, 0.5),
@@ -319,6 +319,17 @@ def test_malformed_certificates_are_invalid(mutate):
     mutate(cert)
     rep = check_certificate(cert)
     assert rep.verdict is Verdict.INVALID and "malformed" in rep.reasons[0]
+
+
+def test_rational_rhs_rewrite_is_checked_not_trusted():
+    """A polynomial SIR certificate whose rhs is edited to a rational one has the
+    right piece count for Theorem 13, so it is checked (not malformed), and the
+    edited dynamics must not come out VALID."""
+    from twindex.checker import check_certificate
+
+    _, cert = _load_sir()
+    cert["problem"]["model"]["rhs"][0] = "-beta*S*I**-1"
+    assert check_certificate(cert).verdict is not Verdict.VALID
 
 
 def test_json_floats_rejected(tmp_path):

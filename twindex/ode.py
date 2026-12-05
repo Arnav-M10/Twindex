@@ -39,6 +39,7 @@ from .elementary import (
     derived_values,
     initial_enclosure,
     lift_system,
+    rational_form,
 )
 from .model import ProblemError
 from .mpoly import ExpressionError, MPoly, evaluate_rational, parse_expression
@@ -82,6 +83,7 @@ class ODEModel:
     user_states: tuple[str, ...]
     lifted: Lifted | None
     source_rhs: tuple[str, ...] | None
+    rational: tuple[tuple[MPoly, MPoly], ...] | None
 
     def __init__(self, states: Sequence[str], params: Sequence[str],
                  rhs: Sequence[str | MPoly], initial: Sequence[str | MPoly | int],
@@ -119,6 +121,11 @@ class ODEModel:
             except (ExpressionError, ValueError) as err:
                 raise ProblemError(f"rhs: {err} (and not a polynomial: {poly_err})") from None
             f = lifted.rhs
+        # Rational right-hand sides also get an exact N/D form, so that a candidate
+        # for the user's states alone can be checked directly (THEORY Theorem 13).
+        rational = (rational_form(st, pa, [r.to_string() if isinstance(r, MPoly) else r
+                                           for r in rhs])
+                    if lifted is not None else None)
         u0 = tuple(parse(v, pa, f"initial[{s}]") for v, s in zip(initial, st, strict=True))
         if observables is None:
             obs_items: list[tuple[str, str | MPoly]] = [(s, s) for s in st]
@@ -139,6 +146,7 @@ class ODEModel:
         object.__setattr__(self, "states", st + (lifted.aux if lifted else ()))
         object.__setattr__(self, "user_states", st)
         object.__setattr__(self, "lifted", lifted)
+        object.__setattr__(self, "rational", rational)
         object.__setattr__(self, "source_rhs",
                            tuple(r.to_string() if isinstance(r, MPoly) else str(r) for r in rhs)
                            if lifted else None)
@@ -173,6 +181,16 @@ class ODEModel:
         enc = self.initial_enclosure(theta)
         u0 = tuple((lo + hi) / 2 for lo, hi in enc)   # exact for polynomial models
         return f, u0
+
+    def specialise_rational(self, theta: Sequence[Fraction]
+                            ) -> tuple[tuple[MPoly, MPoly], ...]:
+        """Exact (N, D) right-hand sides over (t, user states) for fixed theta."""
+        if self.rational is None:
+            raise ProblemError("the model has no rational form")
+        vals = {k: parse_rational(v) for k, v in zip(self.params, theta, strict=True)}
+        keep = ("t", *self.user_states)
+        return tuple((num.substitute(vals, keep), den.substitute(vals, keep))
+                     for num, den in self.rational)
 
     def initial_enclosure(self, theta: Sequence[Fraction]
                           ) -> tuple[tuple[Fraction, Fraction], ...]:
@@ -389,6 +407,61 @@ def _segment_bounds(f: tuple[MPoly, ...], jac: list[list[MPoly]], b0: Fraction, 
     return rho, mu
 
 
+def _tube_range(f: MPoly, tpoly: Poly, ps: tuple[Poly, ...], deltas: list[Fraction],
+                depth: int) -> tuple[Fraction, Fraction]:
+    """Exact lower and upper bounds of f over the segment's tube."""
+    lo = hi = Fraction(0)
+    for se, poly in _tube_expand(f, tpoly, ps, deltas).items():
+        if any(se):
+            r = sup_abs_bound(poly, depth)
+            lo, hi = lo - r, hi + r
+        else:
+            lo, hi = lo - sup_upper_bound(-poly, depth), hi + sup_upper_bound(poly, depth)
+    return lo, hi
+
+
+def _segment_bounds_rational(fr: tuple[tuple[MPoly, MPoly], ...], b0: Fraction, h: Fraction,
+                             ps: tuple[Poly, ...], delta: Fraction, w: tuple[Fraction, ...],
+                             depth: int) -> tuple[Fraction, Fraction] | str:
+    """Theorem 13: residual and log-norm bounds for f_i = N_i / D_i on one segment.
+
+    Every denominator must keep one strict sign on the whole tube (else a reason
+    string is returned). With L_i <= |D_i| <= U_i there, |p' - N/D| <= sup|p' D - N| / L_i
+    at the candidate, and each Jacobian entry P/D^2 (P = N_x D - N D_x) is bounded by
+    sup|P| / L_i^2, or for the diagonal by sup P / L_i^2 if sup P > 0 and sup P / U_i^2
+    otherwise.
+    """
+    n = len(ps)
+    deltas = [delta * wj for wj in w]
+    tpoly = Poly([b0, h])
+    rho = Fraction(0)
+    mu: Fraction | None = None
+    for i, (num, den) in enumerate(fr):
+        lo, hi = _tube_range(den, tpoly, ps, deltas, depth)
+        if hi < 0:
+            num, den, lo, hi = -num, -den, -hi, -lo
+        if not lo > 0:
+            return f"denominator of rhs[{i}] may vanish on the tube"
+        dcentre = den.compose([tpoly, *ps])
+        r = ps[i].deriv().scale(1 / h) * dcentre - num.compose([tpoly, *ps])
+        rho = max(rho, sup_abs_bound(r, depth) / lo / w[i])
+        low2, high2 = lo * lo, hi * hi
+        state_names = den.names[1:]
+        row = Fraction(0)
+        for j in range(n):
+            pij = num.diff(state_names[j]) * den - num * den.diff(state_names[j])
+            if not pij.terms:
+                continue
+            p_lo, p_hi = _tube_range(pij, tpoly, ps, deltas, depth)
+            if i == j:
+                row += p_hi / low2 if p_hi > 0 else p_hi / high2
+            else:
+                row += max(-p_lo, p_hi) / low2 * (w[j] / w[i])
+        mu = row if mu is None else max(mu, row)
+    assert mu is not None
+    return rho, mu
+
+
 _ROUND_BITS = 96
 
 
@@ -422,7 +495,14 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
     ):
         return Report(Verdict.INVALID, ("theta has the wrong length or lies outside the box",))
     n = len(m.states)
-    if len(cand.pieces[0]) != n:
+    # Direct rational mode (Theorem 13): a lifted rational model with a candidate
+    # for the user's states only. A lifted candidate has more pieces, so the two
+    # modes cannot be confused.
+    rational = (m.rational is not None and len(m.user_states) < n
+                and len(cand.pieces[0]) == len(m.user_states))
+    if rational:
+        n = len(m.user_states)
+    elif len(cand.pieces[0]) != n:
         return Report(Verdict.INVALID, ("candidate has the wrong number of states",))
     if cand.breaks[-1] < problem.horizon:
         return Report(Verdict.INVALID, ("candidate does not reach the last measurement time",))
@@ -433,7 +513,10 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
                       code="INCONCLUSIVE_UNDECIDABLE_INITIAL")
     except ProblemError as err:
         return Report(Verdict.INVALID, (f"initial state: {err}",))
-    jac = [[f[i].diff(s) for s in m.states] for i in range(n)]
+    if rational:
+        fr = m.specialise_rational(th)
+    else:
+        jac = [[f[i].diff(s) for s in m.states] for i in range(n)]
     delta = cand.delta
     w = cand.scales
     assert w is not None
@@ -447,6 +530,7 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
                       code="INCONCLUSIVE_UNDECIDABLE_INITIAL")
     except ProblemError as err:
         return Report(Verdict.INVALID, (f"initial state: {err}",))
+    enc = enc[:n]
     e = _up(max(max(abs(cand.pieces[0][i](0) - lo), abs(cand.pieces[0][i](0) - hi)) / w[i]
                 for i, (lo, hi) in enumerate(enc)))
     for k, ps in enumerate(cand.pieces):
@@ -454,7 +538,14 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
             e = _up(e + max(abs(ps[i](0) - cand.pieces[k - 1][i](1)) / w[i]
                             for i in range(n)))
         b0, h = cand.breaks[k], cand.breaks[k + 1] - cand.breaks[k]
-        rho, mu = _segment_bounds(f, jac, b0, h, ps, delta, w, depth)
+        if rational:
+            bounds = _segment_bounds_rational(fr, b0, h, ps, delta, w, depth)
+            if isinstance(bounds, str):
+                return Report(Verdict.INCONCLUSIVE, (f"segment {k}: {bounds}",),
+                              {"segments": seg_rows})
+            rho, mu = bounds
+        else:
+            rho, mu = _segment_bounds(f, jac, b0, h, ps, delta, w, depth)
         rho, mu = _up(rho), _up(mu)
         row = {"start": _fmt(b0), "end": _fmt(b0 + h), "rho": _fmt(rho), "mu": _fmt(mu),
                "entry_error": _fmt(e)}
@@ -654,7 +745,9 @@ def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
     if not isinstance(ws, list) or len(ws) != need:
         raise CertificateODEError(f"kind {kind} needs exactly {need} witness(es)")
     witnesses = []
-    n = len(model.states)        # includes auxiliary states of a lifted model
+    n_all = len(model.states)    # includes auxiliary states of a lifted model
+    # Direct rational mode (Theorem 13) lists only the user's states.
+    allowed = {n_all} | ({len(model.user_states)} if model.rational is not None else set())
     for i, w in enumerate(ws):
         wm = _okeys(w, _WITNESS_ODE_KEYS, _WITNESS_ODE_KEYS - {"scales"}, f"witnesses[{i}]")
         theta = _olist(wm["theta"], "theta", lim["params"], nonempty=False)
@@ -663,6 +756,8 @@ def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
         breaks = _olist(wm["breaks"], "breaks", lim["segments"] + 1)
         pieces = _olist(wm["pieces"], "pieces", lim["segments"])
         rows = []
+        first = pieces[0] if pieces and isinstance(pieces[0], list) else None
+        n = len(first) if first is not None and len(first) in allowed else n_all
         for k, seg in enumerate(pieces):
             if not isinstance(seg, list) or len(seg) != n:
                 raise CertificateODEError(f"pieces[{k}] must list one polynomial per state")
