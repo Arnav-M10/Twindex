@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-05
+
 ### Added
 
 - `twindex template [NAME]`: lists the seven bundled ODE templates, or writes
@@ -26,6 +28,14 @@ All notable changes to this project are documented here. The format follows
 - R0 day by day vs profile likelihood (docs/flu-profile.md,
   studies/flu_profile.py): on the 1978 flu data both methods agree R0 is
   unidentifiable through day 5; the page explains where and why they differ.
+- **Independent reference for ODE boxes and pavings**: `twindex_ref` now
+  replays `box_ode` and `paving_ode` certificates (Theorem 11 uniformly over a
+  parameter box, polynomial and lifted). It agrees with production on the three
+  shipped ODE pavings, the 20 corpus rows and 440 boxes from the bounds test
+  suites, and an analytic test pins the exclusion boundary exactly.
+- **Independent reference for 1-D boxes**: `twindex_ref` replays `box`
+  certificates (constant candidates and Theorem 6 corner boxes). It agrees on
+  all shipped and corpus boxes and on generated ones.
 
 ### Changed
 
@@ -42,18 +52,6 @@ All notable changes to this project are documented here. The format follows
   the ±1 band, so "both fit" is visible even when the curves overlap. The
   parameter panel draws the prior box and uses a log axis for priors spanning
   decades.
-
-### Added
-- **Independent reference for ODE boxes and pavings**: `twindex_ref` now
-  replays `box_ode` and `paving_ode` certificates (Theorem 11 uniformly over a
-  parameter box, polynomial and lifted). It agrees with production on the three
-  shipped ODE pavings, the 20 corpus rows and 440 boxes from the bounds test
-  suites, and an analytic test pins the exclusion boundary exactly.
-- **Independent reference for 1-D boxes**: `twindex_ref` replays `box`
-  certificates (constant candidates and Theorem 6 corner boxes). It agrees on
-  all shipped and corpus boxes and on generated ones.
-
-### Changed
 - **`twindex ode` speaks plainly**: it now prints the two parameter sets that
   both fit the data, what that means for any estimate (worst-case error at
   least half the certified gap), and how to re-check the proof; undecided and
