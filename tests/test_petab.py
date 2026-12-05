@@ -191,3 +191,13 @@ def test_workflow_guide_python_example_runs(tmp_path, capsys):
     exec(compile(code, 'workflows.md', 'exec'), {})  # noqa: S102
     out = capsys.readouterr().out
     assert 'certified_pair 3.5' in out and 'Verdict.VALID' in out   # gap varies by platform
+
+
+def test_caret_powers_and_model_validation(tmp_path):
+    obs = ['observableId\tobservableFormula\tnoiseFormula\tobservableTransformation',
+           'obs_x\tx^2\t0.1\tlin', 'obs_y\ty\t0.1\tlin']
+    path = write_problem(tmp_path, observables=obs, measurements=[
+        'observableId\tsimulationConditionId\tmeasurement\ttime\tobservableParameters'
+        '\tnoiseParameters', 'obs_x\tA\t6\t0\t\t', 'obs_y\tA\t1\t1\t\t'])
+    with pytest.raises(PEtabError, match='affine'):          # x^2 parsed as x**2, refused
+        petab_to_problem(path, condition='A', eps=1)

@@ -27,6 +27,7 @@ certificates and reports in `studies/results/real_data_runs/`.
 | HIV-1, Perelson et al. 1996 (PEtab) | virion clearance c (1/day) | ±0.35 log10 | 1.23 **and** 2.12 both fit | — | 1.7 min, both |
 | same | infected-cell death δ (1/day) | ±0.35 log10 | 0.35 **and** 1.01 both fit | — | |
 | same | published c = 2.06, δ = 0.53 | ±0.2 log10 | **proved not to fit** | — | 5 s |
+| Carotenoid cleavage by CCD4, Bruno et al. 2016 (PEtab, condition 1) | initial amount `init_b10_1` | 2 σ | 3.81 **and** 4.66 both fit (several rate constants sit at their lower PEtab bound in both) | — | 6 min |
 | BIOMD0000000003 (simulated data) | VM1, VM3, Kc | ±0.01 | each spans its whole prior box | — | 5–33 min, all three |
 
 "Both fit" means each parameter set provably reproduces every measurement
@@ -89,13 +90,29 @@ nothing. (Timings vary with machine load; 5 minutes on an idle laptop.)
 
 ## PEtab coverage
 
-`twindex import-petab` reads 11 of the 35 problems in
-[Benchmark-Models-PEtab](https://github.com/Benchmarking-Initiative/Benchmark-Models-PEtab).
-The others are refused with a reason: pre-equilibration (5), time-dependent
-inputs (`piecewise` or `time`, 5), parameters changed by rules (4), events or
-rate rules (3), estimated observable offsets (3), fitted non-integer Hill
+`twindex import-petab` turns 8 of the 35 problems in
+[Benchmark-Models-PEtab](https://github.com/Benchmarking-Initiative/Benchmark-Models-PEtab)
+into Twindex problems. The others are refused with a reason: pre-equilibration
+(5), time-dependent inputs (`piecewise` or `time`, 5), parameters changed by
+rules (4), events or rate rules (3), estimated observable offsets (3),
+observables that are not affine in the states (3), fitted non-integer Hill
 exponents (2), a noise model that is not rational in the parameters (1), and
 steady-state measurement times (1).
+
+Of the 8, running `twindex ode` with 2σ noise on one parameter each (15-minute
+limit):
+
+| Problem | Outcome |
+|---|---|
+| Bertozzi_PNAS2020 (both states) | R0 not pinned down (above) |
+| Perelson_Science1996 | c and δ not pinned down (above, ±0.35 log10) |
+| Bruno_JExpBot2016 (carotenoid cleavage by CCD4) | `init_b10_1` = 3.81 **and** 4.66 both fit |
+| Crauste_CellSystems2017 | INCONCLUSIVE: no witness certified |
+| Okuonghae_ChaosSolitonsFractals2020 | INCONCLUSIVE: numerical integration overflowed |
+| Armistead_CellDeathDis2024, Rahman_MBS2016, Zhao_QuantBiol2020 | not finished in 15 minutes (10 or more free parameters) |
+
+Models with many free parameters are the practical limit today: fix the
+parameters you are not asking about (`--fix`) to make the search smaller.
 
 ## Where it does not work yet
 
