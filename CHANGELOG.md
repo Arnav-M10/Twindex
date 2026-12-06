@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format follows
 - `audit_model(..., targets=[...])` limits the nonlinear endpoint searches to
   the named parameters; `identify_ode` and `find_pair_ode` search only their
   target (about 20 times less work on models with many parameters).
+- Armistead et al. 2024 (sphingolipids, PEtab) added to examples/petab and the
+  real-data study: at 3 σ the rate k00 spans 0.001 – 330; both checkers agree.
 
 ### Changed
 
