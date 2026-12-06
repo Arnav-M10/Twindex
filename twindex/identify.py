@@ -192,6 +192,7 @@ def identify_ode(model, measurements, epsilon, box, target=0, *, estimate=None,
                                 problem.box,
                                 [problem.bound(i) for i in range(len(problem.measurements))],
                                 estimate=theta, targets=[problem.target],
+                                failed=(RuntimeError, ArithmeticError),
                                 starts=starts, max_iter=max_iter, seed=seed)
     except failures + (ValueError,) as error:
         notes.append(f'Numerical audit unavailable: {error}')

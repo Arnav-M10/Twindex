@@ -111,14 +111,17 @@ limit), starting from the published fit:
 | Bertozzi_PNAS2020 (both states) | R0 not pinned down (above) |
 | Perelson_Science1996 | c and δ not pinned down (above, ±0.35 log10) |
 | Bruno_JExpBot2016 (carotenoid cleavage by CCD4) | `init_b10_1` = 3.81 **and** 4.66 both fit |
-| Zhao_QuantBiol2020 (COVID-19 in Wuhan and the rest of China, 21 free parameters) | `R_Stage_I_Wuhan` spans its whole prior (12 min); in this condition it barely affects the data |
+| Zhao_QuantBiol2020 (COVID-19 in China, 21 free parameters) | runs to completion (12 min) and certifies `R_Stage_I_Wuhan` over its whole prior, but the noise σ is a placeholder (1000 cases), so this says little |
 | Armistead_CellDeathDis2024 (sphingolipids in zebrafish) | INVALID at 2 σ: even the published fit misses one of 29 points by more than 2 σ. At 3 σ, k00 spans five decades (above) |
-| Crauste_CellSystems2017, Okuonghae_ChaosSolitonsFractals2020 | INCONCLUSIVE: the first segment is too stiff for its tube bound (1–10 min) |
+| Okuonghae_ChaosSolitonsFractals2020 (COVID-19 in Lagos) | INVALID: the noise σ is a placeholder (1 case, on counts in the hundreds), so even the published fit misses; give a real `--eps` |
+| Crauste_CellSystems2017 (T-cell response) | INCONCLUSIVE: during clonal expansion the weighted log-norm stays near 10, so the tube bound grows by about e⁵⁰ |
 | Rahman_MBS2016 | not finished in 15 minutes |
 
 The search starts at the problem's published fit (PEtab nominal values). A
 2 σ hard bound is often too tight when there are many measurements: some will
-lie beyond 2 σ by chance. Fixing parameters you are not asking about
+lie beyond 2 σ by chance. Noise standard deviations that PEtab itself
+estimates are sometimes left at placeholder nominal values (1, 1000);
+`import-petab` warns when `--sigmas` would rely on one. Fixing parameters you are not asking about
 (`--fix`) makes the search smaller.
 
 ## Where it does not work yet

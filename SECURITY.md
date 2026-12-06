@@ -56,5 +56,5 @@ Security and soundness fixes are released for the latest minor version.
 
 | version | supported |
 |---------|-----------|
-| 0.11.x  | yes       |
-| < 0.11  | no; please upgrade and recheck important certificates |
+| 0.12.x  | yes       |
+| < 0.12  | no; please upgrade and recheck important certificates |

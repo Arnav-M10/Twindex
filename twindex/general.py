@@ -52,7 +52,7 @@ def _array(value, name, shape=None):
 
 def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
                 starts=4, seed=0, max_iter=200, diff_step=1e-5, rank_rtol=None,
-                targets=None):
+                targets=None, failed=None):
     """Audit any deterministic ``forward(theta) -> measurements`` callable.
 
     Requires ``twindex[general]``. ``data`` is a nonempty vector, ``prior`` an
@@ -64,6 +64,11 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
     overrides it; all rank diagnostics remain numerical evidence.
     ``targets`` (parameter indices) limits the nonlinear endpoint searches, the
     expensive part, to those parameters; by default every parameter is searched.
+    ``failed`` (a tuple of exception types) makes a forward evaluation raising
+    one of them count as a very large misfit during the search (for example an
+    ODE that blows up for some parameters) instead of aborting the audit; such
+    points are never accepted, and the count is reported. The reference fit
+    must still evaluate.
 
     Parameters are scaled to their prior widths and residuals to epsilon. The
     reference point is the best bounded least-squares fit from ``starts`` starts
@@ -114,6 +119,7 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
     if np.any(theta0 < lo) or np.any(theta0 > hi):
         raise ValueError("estimate must lie in prior")
     calls = 0
+    failures = 0
     runs = []
     samples = []
 
@@ -122,11 +128,18 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
         theta[active] += width[active] * z
         return theta
 
-    def evaluate(theta):
-        nonlocal calls
+    def evaluate(theta, tolerate=True):
+        nonlocal calls, failures
         calls += 1
         # User solvers may reuse an output buffer on the next evaluation.
-        pred = _array(forward(theta.copy()), "forward output", y.shape).copy()
+        try:
+            out = forward(theta.copy())
+        except Exception as error:
+            if not (tolerate and failed and isinstance(error, tuple(failed))):
+                raise
+            failures += 1
+            return np.full(y.shape, np.nan), np.full(y.shape, 1e6)
+        pred = _array(out, "forward output", y.shape).copy()
         with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
             residual = (pred - y) / eps
         if not np.all(np.isfinite(residual)):
@@ -144,7 +157,7 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
             return
         pred, r = evaluate(theta)
         misfit = float(np.max(np.abs(r)))
-        if misfit <= 1:
+        if misfit <= 1 and np.all(np.isfinite(pred)):
             samples.append({"theta": theta.tolist(), "prediction": pred.tolist(),
                             "max_scaled_misfit": misfit})
 
@@ -200,7 +213,7 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
     reference = min(fitted, key=lambda z: (float(np.max(np.abs(residual(z)))),
                                            float(np.linalg.norm(residual(z)))))
     theta_ref = unpack(reference)
-    pred_ref, r_ref = evaluate(theta_ref)
+    pred_ref, r_ref = evaluate(theta_ref, tolerate=False)
 
     if jacobian is not None:
         j = _array(jacobian(theta_ref.copy()), "jacobian", (len(y), n))
@@ -360,7 +373,8 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
         local=local, parameters=parameters,
         search={"starts": starts, "seed": seed, "max_iter": max_iter, "diff_step": diff_step,
                 "targets": None if targets is None else [int(k) for k in targets],
-                "forward_calls": calls, "feasible_samples": len(samples), "runs": runs},
+                "forward_calls": calls, "failed_evaluations": failures,
+                "feasible_samples": len(samples), "runs": runs},
     )
 
 

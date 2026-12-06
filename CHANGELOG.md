@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-06
+
 ### Added
 
 - `import-petab` stores the problem's published fit (PEtab nominal values) as
@@ -14,6 +16,12 @@ All notable changes to this project are documented here. The format follows
 - `audit_model(..., targets=[...])` limits the nonlinear endpoint searches to
   the named parameters; `identify_ode` and `find_pair_ode` search only their
   target (about 20 times less work on models with many parameters).
+- `audit_model(..., failed=(...))` counts an evaluation raising one of the
+  given exceptions as a very large misfit instead of aborting the audit (an ODE
+  that blows up for some parameters); the ODE workflow uses it. Such points are
+  never accepted; `search["failed_evaluations"]` reports how many.
+- `import-petab` warns when `--sigmas` relies on noise parameters that PEtab
+  estimates and whose nominal values look like placeholders (1, 1000, ...).
 - Armistead et al. 2024 (sphingolipids, PEtab) added to examples/petab and the
   real-data study: at 3 σ the rate k00 spans 0.001 – 330; both checkers agree.
 
@@ -23,14 +31,18 @@ All notable changes to this project are documented here. The format follows
   run on a plain-float compilation of the user's equations (polynomial,
   rational and elementary) with LSODA, evaluated only at measurement times;
   a blow-up or runaway integration fails that evaluation instead of hanging.
-  Proof candidates are unchanged (DOP853 at 1e-12). Zhao et al. 2020 (21 free
-  parameters) now certifies; the numerical audit went from over 190 s to 3 s.
+  Proof candidates are unchanged (DOP853 at 1e-12). On Zhao et al. 2020 (21
+  free parameters) the numerical audit went from over 190 s to 3 s and the run
+  now completes.
 - Stronger twin search: the reference is the fit with the smallest worst-case
   misfit (a minimax refinement of least squares), endpoints that land just
   outside a bound are stepped back inside locally, and stalled endpoint
   searches restart from the best point found. Proved ranges grew for
   theophylline (ka 1.37 – 4.37/h, was 1.37 – 3.44) and lynx–hare (c 0.55 –
   1.5/yr, was 0.92 – 1.5); no study case lost ground.
+- Witness search also tries each state's own peak magnitude as its weight
+  (the floored magnitude weights flattened small compartments): Okuonghae et
+  al. 2020 is now decided in seconds instead of INCONCLUSIVE after minutes.
 - Exact Chebyshev-to-monomial conversion in integer arithmetic (22 times
   faster, identical output).
 

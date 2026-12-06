@@ -235,7 +235,7 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
     states = set(model['states'])
 
     model['observables'] = {}
-    rows, transforms = [], {}
+    rows, transforms, noise_estimated = [], {}, set()
     for i, m in enumerate(rows_in):
         where = f'measurement row {i + 1}'
         obs_id = m['observableId']
@@ -266,6 +266,9 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
         else:
             noise = _power_syntax(obs.get('noiseFormula', ''))
             local = _placeholders(noise, 'noise', obs_id, m.get('noiseParameters', ''), where)
+            noise_estimated.update(v for v in local.values() if estimated(v))
+            noise_estimated.update(q for q in params if estimated(q) and re.search(
+                rf'\b{re.escape(q)}\b', noise))
             local = {k: str(resolve(v, where) if not estimated(v) else nominal(v))
                      for k, v in local.items()}
             text = _substitute(_substitute(noise, local), {
@@ -310,6 +313,20 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
         notes.append(f'Noise bound: {sigmas} x the PEtab noise standard deviation at nominal '
                      'values. A standard deviation is not a hard bound: choose the multiple '
                      'you are willing to defend.')
+        if noise_estimated:
+            def round_power(v):
+                return v > 0 and float(v) == 10.0 ** round(math.log10(float(v)))
+            suspect = sorted(q for q in noise_estimated if round_power(nominal(q)))
+            if suspect:
+                listed = ', '.join(f'{q} = {nominal(q)}' for q in suspect)
+                notes.append(f'WARNING: the noise uses estimated PEtab parameters whose '
+                             f'nominal values look like placeholders ({listed}), not fitted '
+                             'standard deviations. The bound may be meaningless: check it '
+                             'against the data, or give --eps.')
+            else:
+                notes.append('The noise uses estimated PEtab parameters at their nominal '
+                             'values (' + ', '.join(sorted(noise_estimated)) + '); check '
+                             'that these are the fitted values.')
     logs = sorted(o for o, tr in transforms.items() if tr != 'lin')
     if logs:
         notes.append(f'Log-scale observables ({", ".join(logs)}): each bound was turned into '
