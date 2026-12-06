@@ -455,6 +455,7 @@ and Twindex proves that it rules out both. Try it, and replay every certificate 
 | Oxygen demand (6 points), ±3.2 mg/L | rate 0.483 **and** 0.680 both fit, and **every fit lies in [0.449, 0.752]** |
 | Theophylline, subject 3, ±1 mg/L | absorption 1.37/h **and** 4.37/h both fit |
 | Lynx–hare pelts 1900–1910, ±10k | lynx death rate 0.55 **and** 1.50/yr both fit |
+| Sphingolipid metabolism in zebrafish (Armistead et al. 2024, via PEtab), 3 σ | rate k00 = 0.001 **and** 330 both fit |
 | BIOMD0000000003 imported from SBML | VM1, VM3, Kc each across their whole box |
 
 Every certificate was replayed by both independent checkers. Where the extremes

@@ -509,5 +509,65 @@
    3.81278106339733,
    4.660647184931945
   ]
+ },
+ "sphingolipid_armistead": {
+  "case": "sphingolipid_armistead",
+  "data": "Armistead_CellDeathDis2024",
+  "eps": "--sigmas 3",
+  "target": "k00",
+  "seconds": 153.3,
+  "exit_code": 0,
+  "summary": [
+   "VALID: proved that these data cannot pin down k00.",
+   "  These two parameter sets both fit every measurement within its own noise bound (CSV 'noise' column):",
+   "    k00 = 0.001, k0 = 999.9, k_d = 0.9394, k1 = 0.3343, k2 = 1000, k3 = 0.002908, k4 = 2.392, k5 = 0.0312, alpha_hai1a = 0.5, alpha_cer = -0.3275",
+   "    k00 = 330.3, k0 = 1000, k_d = 0.8817, k1 = 0.4535, k2 = 998.6, k3 = 1.865, k4 = 981, k5 = 7.261, alpha_hai1a = 0.9978, alpha_cer = -0.999",
+   "  So any method that estimates k00 from these data can be off by at least 330.3 / 2 = 165.2 in the worst case (exact gap 82584029381127/250000000000).",
+   "  This is a lower bound on the uncertainty; it does not say how large the uncertainty could be.",
+   "Files: studies/results/real_data_runs/sphingolipid_armistead/report.md (read this), studies/results/real_data_runs/sphingolipid_armistead/certificate.json",
+   "Re-check the proof anywhere: twindex check studies/results/real_data_runs/sphingolipid_armistead/certificate.json"
+  ],
+  "certificates": {
+   "certificate.json": {
+    "reference_cells": 64,
+    "kind": "pair_ode",
+    "production": "VALID",
+    "production_reason": "twins certified; k00 differs by 82584029381127/250000000000 across data-compatible parameters",
+    "reference": "VALID",
+    "claim": {
+     "gap": "82584029381127/250000000000"
+    },
+    "twins": [
+     [
+      "1/1000",
+      "499929065467283/500000000000",
+      "234857535707/250000000000",
+      "167153084987/500000000000",
+      "49998206868311/50000000000",
+      "1454009199/500000000000",
+      "2392205846689/1000000000000",
+      "3120332631/100000000000",
+      "6250195997/12500000000",
+      "-16375689137/50000000000"
+     ],
+     [
+      "82584279381127/250000000000",
+      "1000",
+      "881693760813/1000000000000",
+      "226755569039/500000000000",
+      "249642002630173/250000000000",
+      "932311100311/500000000000",
+      "245243696071411/250000000000",
+      "1452127969063/200000000000",
+      "39913431637/40000000000",
+      "-999/1000"
+     ]
+    ]
+   }
+  },
+  "numerical_range_estimate": [
+   0.001,
+   330.66679732790465
+  ]
  }
 }

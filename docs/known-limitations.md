@@ -98,8 +98,8 @@ L, and failing to find a pair proves nothing.
 - **PEtab coverage.** `import-petab` turns 8 of the 35 Benchmark-Models-PEtab
   problems into Twindex problems; pre-equilibration, time-dependent inputs,
   events, observable offsets and scales, and non-affine observables are not
-  supported yet. Of the 8, four certify twins and one is decided (INVALID: a
-  2 σ bound is too tight); two are INCONCLUSIVE because their first segment is
+  supported yet. Of the 8, five certify twins (Armistead at 3 σ; at 2 σ even
+  its published fit does not fit); two are INCONCLUSIVE because their first segment is
   too stiff for the tube bound, and one does not finish in 15 minutes (see
   [real data](real-data.md)).
 - **Arbitrary code.** `twindex audit-model module:function` imports and runs
