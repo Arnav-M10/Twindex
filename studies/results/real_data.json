@@ -4,7 +4,7 @@
   "data": "bod",
   "eps": "46/10",
   "target": "theta2",
-  "seconds": 12.3,
+  "seconds": 13.1,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down theta2.",
@@ -48,7 +48,7 @@
   "data": "bod",
   "eps": "32/10",
   "target": "theta2",
-  "seconds": 5.2,
+  "seconds": 7.1,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down theta2.",
@@ -92,7 +92,7 @@
   "data": "theophylline",
   "eps": "1",
   "target": "ka",
-  "seconds": 39.3,
+  "seconds": 45.2,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down ka.",
@@ -138,7 +138,7 @@
   "data": "lynx_hare",
   "eps": "10",
   "target": "c",
-  "seconds": 111.9,
+  "seconds": 118.9,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down c.",
@@ -190,7 +190,7 @@
   "data": "lynx_hare",
   "eps": "10",
   "target": "c",
-  "seconds": 399.6,
+  "seconds": 526.3,
   "exit_code": 2,
   "summary": [
    "INCONCLUSIVE: nothing was proved either way (segment 75: error bound does not stay inside the tube).",
@@ -228,7 +228,7 @@
   "data": "biomd3",
   "eps": "1/100",
   "target": "all",
-  "seconds": 4139.0,
+  "seconds": 5707.2,
   "exit_code": 0,
   "summary": [
    "Checking each of 3 parameters; one search per parameter.",
@@ -312,7 +312,7 @@
   "data": "Bertozzi_PNAS2020",
   "eps": "--sigmas 2",
   "target": "R0_CA",
-  "seconds": 13.7,
+  "seconds": 22.2,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down R0_CA.",
@@ -358,7 +358,7 @@
   "data": "Bertozzi_PNAS2020",
   "eps": "--sigmas 2",
   "target": "R0_NY",
-  "seconds": 15.5,
+  "seconds": 12.7,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down R0_NY.",
@@ -404,7 +404,7 @@
   "data": "Perelson_Science1996",
   "eps": "--eps 35/100",
   "target": "all",
-  "seconds": 135.2,
+  "seconds": 138.1,
   "exit_code": 0,
   "summary": [
    "Checking each of 2 parameters; one search per parameter.",
@@ -461,7 +461,7 @@
   "data": "Bruno_JExpBot2016",
   "eps": "--sigmas 2",
   "target": "init_b10_1",
-  "seconds": 61.6,
+  "seconds": 67.0,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down init_b10_1.",
@@ -515,7 +515,7 @@
   "data": "Armistead_CellDeathDis2024",
   "eps": "--sigmas 3",
   "target": "k00",
-  "seconds": 153.3,
+  "seconds": 174.0,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down k00.",

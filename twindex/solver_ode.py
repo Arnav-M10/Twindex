@@ -252,6 +252,18 @@ def _auto_scales(dense, horizon, n):
     return tuple(Fraction(f'{max(floor, float(v)):.8g}') for v in magnitude[:n])
 
 
+def _magnitude_scales(dense, horizon, n):
+    """Each state's own peak magnitude, floored only far below the largest.
+
+    Unlike _auto_scales this keeps small compartments (hundreds of people in a
+    population of millions) on their own scale, which is what makes the
+    weighted log-norm small for epidemic and immunology models.
+    """
+    magnitude = np.max(np.abs(dense(np.linspace(0, float(horizon), 65))), axis=1)[:n]
+    floor = max(1e-12, float(np.max(magnitude)) * 1e-9)
+    return tuple(Fraction(f'{max(floor, float(v)):.8g}') for v in magnitude)
+
+
 def _lognorm_scales(problem, theta, dense, horizon, samples=65):
     """Diagonal weights that (heuristically) minimise the worst weighted log-norm.
 
@@ -330,7 +342,8 @@ def _rational_candidates(problem, theta, dense, horizon, segments, degree, max_s
     """
     nu = len(problem.model.user_states)
     if isinstance(scales, str) or scales is None:
-        weights = [None, _auto_scales(dense, horizon, nu)]
+        # Magnitude weights last: models that already succeed run exactly as before.
+        weights = [None, _auto_scales(dense, horizon, nu), _magnitude_scales(dense, horizon, nu)]
     elif len(scales) == nu:
         weights = [tuple(scales)]
     else:
@@ -392,8 +405,9 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
     if isinstance(scales, str):
         if scales != 'auto':
             raise ValueError("scales must be None, 'auto', or positive exact values")
-        weights = [None, _auto_scales(dense, horizon, len(problem.model.states))]
-        if len(problem.model.states) > 1:
+        n = len(problem.model.states)
+        weights = [None, _auto_scales(dense, horizon, n), _magnitude_scales(dense, horizon, n)]
+        if n > 1:
             optimal = _lognorm_scales(problem, theta, dense, horizon)
             if optimal is not None:
                 weights[1:1] = optimal
@@ -430,8 +444,9 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
     if scales is None:
         # Stiff couplings between states of very different size make the
         # unweighted log-norm huge, so magnitude weights are tried first.
-        weights = [_auto_scales(dense, horizon, len(problem.model.states)), None]
-        if len(problem.model.states) > 1:
+        n = len(problem.model.states)
+        weights = [_auto_scales(dense, horizon, n), _magnitude_scales(dense, horizon, n), None]
+        if n > 1:
             optimal = _lognorm_scales(problem, theta, dense, horizon)
             if optimal is not None:
                 weights[0:0] = optimal
@@ -651,6 +666,7 @@ def find_pair_ode(problem, *, estimate=None, starts=2, max_iter=60, seed=0,
         forward, [y for _, _, y in problem.measurements], problem.box,
                         [problem.bound(i) for i in range(len(problem.measurements))],
                         estimate=estimate, starts=starts, targets=[problem.target],
+                        failed=(RuntimeError, ArithmeticError),
                         max_iter=max_iter, seed=seed)
     proposals = [audit.local['reference']]
     # Include both endpoints of the target search and exploratory near-null directions.

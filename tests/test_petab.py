@@ -202,3 +202,17 @@ def test_caret_powers_and_model_validation(tmp_path):
         '\tnoiseParameters', 'obs_x\tA\t6\t0\t\t', 'obs_y\tA\t1\t1\t\t'])
     with pytest.raises(PEtabError, match='affine'):          # x^2 parsed as x**2, refused
         petab_to_problem(path, condition='A', eps=1)
+
+
+def test_placeholder_noise_parameters_are_flagged(tmp_path):
+    path = write_problem(tmp_path)
+    _, _, notes = petab_to_problem(path, condition='A', sigmas=2)
+    assert any(n.startswith('WARNING') and 'sd = 1/10' in n for n in notes)  # 0.1 = 10^-1
+    table = (tmp_path / 'parameters.tsv').read_text().replace('sd\tlog10\t0.01\t1\t0.1\t1',
+                                                               'sd\tlog10\t0.01\t1\t0.137\t1')
+    (tmp_path / 'parameters.tsv').write_text(table)
+    _, _, notes = petab_to_problem(path, condition='A', sigmas=2)
+    assert not any(n.startswith('WARNING') for n in notes)
+    assert any('check that these are the fitted values' in n for n in notes)
+    _, _, notes = petab_to_problem(path, condition='A', eps='1/10')
+    assert not any('estimated PEtab parameters' in n for n in notes)

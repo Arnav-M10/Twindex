@@ -309,3 +309,18 @@ def test_thin_curved_feasible_set_reaches_both_extremes():
         assert row["low"]["theta"][1] == pytest.approx(0.4834, abs=2e-3)
         assert row["high"]["theta"][1] == pytest.approx(0.6799, abs=2e-3)
         assert_endpoints(report, forward)
+
+
+def test_failed_evaluations_can_be_tolerated_but_never_accepted():
+    def forward(th):
+        if th[0] > 0.8:
+            raise RuntimeError("blow-up")
+        return np.array([th[0] + th[1]])
+    with pytest.raises(RuntimeError, match="blow-up"):
+        audit_model(forward, [1], [[0, 1], [0, 1]], 0.05, starts=3, seed=1)
+    report = audit_model(forward, [1], [[0, 1], [0, 1]], 0.05, starts=3, seed=1,
+                         failed=(RuntimeError,))
+    assert report.search["failed_evaluations"] > 0
+    assert report.parameters[0]["high"]["theta"][0] <= 0.8      # failures never accepted
+    assert report.parameters[0]["observed_gap"] > 0.5
+    assert_endpoints(report, forward)
