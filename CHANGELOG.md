@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `import-petab` stores the problem's published fit (PEtab nominal values) as
+  an `"estimate"` in `model.json`; `twindex ode` starts its search there when no
+  `--estimate` is given. `read_ode_model(..., with_estimate=True)` returns it.
+- `audit_model(..., targets=[...])` limits the nonlinear endpoint searches to
+  the named parameters; `identify_ode` and `find_pair_ode` search only their
+  target (about 20 times less work on models with many parameters).
+
+### Changed
+
+- Faster numerical search on stiff and larger models: screening simulations
+  run on a plain-float compilation of the user's equations (polynomial,
+  rational and elementary) with LSODA, evaluated only at measurement times;
+  a blow-up or runaway integration fails that evaluation instead of hanging.
+  Proof candidates are unchanged (DOP853 at 1e-12). Zhao et al. 2020 (21 free
+  parameters) now certifies; the numerical audit went from over 190 s to 3 s.
+- Stronger twin search: the reference is the fit with the smallest worst-case
+  misfit (a minimax refinement of least squares), endpoints that land just
+  outside a bound are stepped back inside locally, and stalled endpoint
+  searches restart from the best point found. Proved ranges grew for
+  theophylline (ka 1.37 – 4.37/h, was 1.37 – 3.44) and lynx–hare (c 0.55 –
+  1.5/yr, was 0.92 – 1.5); no study case lost ground.
+- Exact Chebyshev-to-monomial conversion in integer arithmetic (22 times
+  faster, identical output).
+
 ## [0.11.0] - 2026-12-05
 
 ### Added

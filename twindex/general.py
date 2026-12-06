@@ -51,7 +51,8 @@ def _array(value, name, shape=None):
 
 
 def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
-                starts=4, seed=0, max_iter=200, diff_step=1e-5, rank_rtol=None):
+                starts=4, seed=0, max_iter=200, diff_step=1e-5, rank_rtol=None,
+                targets=None):
     """Audit any deterministic ``forward(theta) -> measurements`` callable.
 
     Requires ``twindex[general]``. ``data`` is a nonempty vector, ``prior`` an
@@ -61,6 +62,8 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
     Default relative rank tolerance is max(1e-7, diff_step) for finite differences,
     or max(M, Nfree)*machine_epsilon for supplied derivatives. ``rank_rtol``
     overrides it; all rank diagnostics remain numerical evidence.
+    ``targets`` (parameter indices) limits the nonlinear endpoint searches, the
+    expensive part, to those parameters; by default every parameter is searched.
 
     Parameters are scaled to their prior widths and residuals to epsilon. The
     reference point is the best bounded least-squares fit from ``starts`` starts
@@ -99,6 +102,11 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
         raise ValueError("diff_step must be finite and in (0, 0.5)")
     if rank_rtol is not None and (not np.isfinite(rank_rtol) or not 0 < rank_rtol < 1):
         raise ValueError("rank_rtol must be finite and in (0, 1)")
+    if targets is not None:
+        targets = list(targets)
+        if not targets or any(isinstance(k, bool) or not isinstance(k, (int, np.integer))
+                              or not 0 <= k < len(box) for k in targets):
+            raise ValueError("targets must be a nonempty list of parameter indices")
     active = np.flatnonzero(width > 0)
     n = len(lo)
     nfree = len(active)
@@ -168,7 +176,29 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
                          "message": str(fit.message)})
             accept(z)
         fitted.append(z)
-    reference = min(fitted, key=lambda z: np.linalg.norm(residual(z)))
+    if nfree:
+        # Least squares can leave the worst measurement outside its bound even
+        # when a fit inside every bound exists (a thin feasible set). The minimax
+        # fit, min s subject to |r_i| <= s, is the most interior point: the
+        # reference, LP and endpoint searches then start from inside the set.
+        best = min(fitted, key=lambda z: np.linalg.norm(residual(z)))
+        s0 = float(np.max(np.abs(residual(best))))
+        grad = np.zeros(nfree + 1)
+        grad[-1] = 1
+        result = minimize(lambda v: v[-1], np.append(best, s0), jac=lambda v: grad,
+                          method="SLSQP", bounds=[(0, 1)] * nfree + [(0, None)],
+                          constraints={"type": "ineq", "fun": lambda v: np.concatenate(
+                              (v[-1] - residual(v[:-1]), v[-1] + residual(v[:-1])))},
+                          options={"maxiter": max_iter, "ftol": 1e-12})
+        runs.append({"stage": "minimax", "success": bool(result.success),
+                     "message": str(result.message)})
+        x = np.asarray(result.x, dtype=float)
+        if x.shape == (nfree + 1,) and np.all(np.isfinite(x)):   # else: ignore it
+            z = np.clip(x[:-1], 0, 1)
+            accept(z)
+            fitted.append(z)
+    reference = min(fitted, key=lambda z: (float(np.max(np.abs(residual(z)))),
+                                           float(np.linalg.norm(residual(z)))))
     theta_ref = unpack(reference)
     pred_ref, r_ref = evaluate(theta_ref)
 
@@ -239,6 +269,9 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
                 if violation <= 1e-8:
                     endpoints.append(float(unpack(reference + d)[k]))
                     violations.append(violation)
+                    # Every parameter's LP endpoint seeds the searches, also
+                    # with targets: pushing another parameter to its limit is
+                    # often what reaches the target's extreme.
                     lp_seeds.append(np.clip(reference + d, 0, 1))
         local["linearised_ranges"].append({
             "parameter": k, "status": "solved" if len(endpoints) == 2 else "unavailable",
@@ -256,19 +289,57 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
         r = residual(z)
         return np.concatenate((1 - r, 1 + r))
 
+    ref_misfit = float(np.max(np.abs(r_ref)))
+
+    def pull_back(z):
+        # An optimizer converging onto an active bound lands within its
+        # tolerance of it, often just outside. Step back towards the strictly
+        # feasible reference by geometrically growing amounts and keep the first
+        # point that fits. Only small steps: the feasible set may be curved, so
+        # the straight segment to the reference can leave it in the middle.
+        # The point is then audited by accept() like any other.
+        z = np.clip(_array(z, "optimizer point", (nfree,)), 0, 1)
+        if ref_misfit >= 1 or float(np.max(np.abs(residual(z)))) <= 1:
+            return z
+        step = 1e-12
+        while step <= 1e-2:
+            trial = z + step * (reference - z)
+            if float(np.max(np.abs(residual(trial)))) <= 1:
+                return trial
+            step *= 4
+        return z
+
     for index, k in enumerate(active):
+        if targets is not None and k not in targets:
+            continue
         for sign in (1, -1):
             objective_jac = np.zeros(nfree)
             objective_jac[index] = sign
-            for z in seeds:
-                result = minimize(lambda v, s=sign, i=index: s * v[i], z,
-                                  jac=lambda v, c=objective_jac: c,
+
+            def search(z, stage, s=sign, i=index, c=objective_jac, param=int(k)):
+                result = minimize(lambda w: s * w[i], z, jac=lambda w: c,
                                   method="SLSQP", bounds=[(0, 1)] * nfree,
                                   constraints={"type": "ineq", "fun": constraints},
                                   options={"maxiter": max_iter, "ftol": 1e-10})
-                runs.append({"stage": "extreme", "parameter": int(k), "sign": sign,
+                runs.append({"stage": stage, "parameter": param, "sign": s,
                              "success": bool(result.success), "message": str(result.message)})
-                accept(result.x)
+                accept(pull_back(result.x))
+
+            for z in seeds:
+                search(z, "extreme")
+            # Continuation: on a thin curved feasible set a search stalls part
+            # way along it. Restart from the best feasible point so far (inside
+            # the set after pull_back) while that keeps moving the endpoint.
+            for _ in range(3):
+                if not samples:
+                    break
+                best = max(samples, key=lambda v, s=sign: s * v["theta"][k])
+                before = sign * best["theta"][k]
+                search((np.array(best["theta"])[active] - lo[active]) / width[active],
+                       "continuation")
+                after = max(sign * v["theta"][k] for v in samples)
+                if after - before <= 1e-9 * width[k]:
+                    break
     parameters = []
     for k in range(n):
         if samples:
@@ -288,6 +359,7 @@ def audit_model(forward, data, prior, epsilon, *, estimate=None, jacobian=None,
                  "noise_model": "componentwise_bounded"},
         local=local, parameters=parameters,
         search={"starts": starts, "seed": seed, "max_iter": max_iter, "diff_step": diff_step,
+                "targets": None if targets is None else [int(k) for k in targets],
                 "forward_calls": calls, "feasible_samples": len(samples), "runs": runs},
     )
 

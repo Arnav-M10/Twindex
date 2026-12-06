@@ -15,20 +15,20 @@ certificates and reports in `studies/results/real_data_runs/`.
 
 ## Results
 
-| Case | Target | Noise bound | Proved | Numerical estimate (not proved) | Time |
-|---|---|---|---|---|---|
-| BOD, 6 points | rate θ₂ | ±4.6 mg/L | 0.199 **and** 1.887 both fit | 0.198 – 1.888 | 5 s |
-| BOD, 6 points | rate θ₂ | ±3.2 mg/L | 0.483 **and** 0.680 both fit; **every fit lies in [0.449, 0.752]** | 0.483 – 0.680 | 5 s + 6 min |
-| Theophylline, subject 3 | absorption ka (1/h) | ±1 mg/L | 1.374 **and** 3.439 both fit | 1.373 – 3.440 | 39 s |
-| Lynx–hare 1900–1910 | lynx death rate c (1/yr) | ±10 thousand pelts | 0.918 **and** 1.500 both fit | 0.918 – 1.5 (prior edge) | 77 s |
-| Lynx–hare 1900–1920 | lynx death rate c | ±10 thousand pelts | INCONCLUSIVE | 0.60 – 1.5 | 5 min |
-| COVID-19, California, March 2020 ([PEtab](https://github.com/Arnav-M10/Twindex/tree/main/examples/petab)) | R0 | 2 σ (σ ≈ 172 cases) | R0 = 1.50 **and** 5.00 both fit | 1.5 – 5.0 (whole prior) | 12 s |
-| COVID-19, New York, March 2020 (PEtab) | R0 | 2 σ (σ ≈ 639 cases) | R0 = 1.50 **and** 5.00 both fit | 1.5 – 5.0 (whole prior) | 12 s |
-| HIV-1, Perelson et al. 1996 (PEtab) | virion clearance c (1/day) | ±0.35 log10 | 1.23 **and** 2.12 both fit | — | 1.7 min, both |
-| same | infected-cell death δ (1/day) | ±0.35 log10 | 0.35 **and** 1.01 both fit | — | |
-| same | published c = 2.06, δ = 0.53 | ±0.2 log10 | **proved not to fit** | — | 5 s |
-| Carotenoid cleavage by CCD4, Bruno et al. 2016 (PEtab, condition 1) | initial amount `init_b10_1` | 2 σ | 3.81 **and** 4.66 both fit (several rate constants sit at their lower PEtab bound in both) | — | 6 min |
-| BIOMD0000000003 (simulated data) | VM1, VM3, Kc | ±0.01 | each spans its whole prior box | — | 5–33 min, all three |
+| Case | Target | Noise bound | Proved | Time |
+|---|---|---|---|---|
+| BOD, 6 points | rate θ₂ | ±4.6 mg/L | 0.199 **and** 1.887 both fit | 5 s |
+| BOD, 6 points | rate θ₂ | ±3.2 mg/L | 0.483 **and** 0.680 both fit; **every fit lies in [0.449, 0.752]** | 5 s + 6 min |
+| Theophylline, subject 3 | absorption ka (1/h) | ±1 mg/L | 1.374 **and** 4.372 both fit | 39 s |
+| Lynx–hare 1900–1910 | lynx death rate c (1/yr) | ±10 thousand pelts | 0.546 **and** 1.500 (prior edge) both fit | 2 min |
+| Lynx–hare 1900–1920 | lynx death rate c | ±10 thousand pelts | INCONCLUSIVE | 5 min |
+| COVID-19, California, March 2020 ([PEtab](https://github.com/Arnav-M10/Twindex/tree/main/examples/petab)) | R0 | 2 σ (σ ≈ 172 cases) | R0 = 1.50 **and** 5.00 both fit | 12 s |
+| COVID-19, New York, March 2020 (PEtab) | R0 | 2 σ (σ ≈ 639 cases) | R0 = 1.50 **and** 5.00 both fit | 12 s |
+| HIV-1, Perelson et al. 1996 (PEtab) | virion clearance c (1/day) | ±0.35 log10 | 1.23 **and** 2.48 both fit | 2.3 min, both |
+| same | infected-cell death δ (1/day) | ±0.35 log10 | 0.35 **and** 1.01 both fit | |
+| same | published c = 2.06, δ = 0.53 | ±0.2 log10 | **proved not to fit** | 5 s |
+| Carotenoid cleavage by CCD4, Bruno et al. 2016 (PEtab, condition 1) | initial amount `init_b10_1` | 2 σ | 3.81 **and** 4.66 both fit (several rate constants sit at their lower PEtab bound in both) | 1 min |
+| BIOMD0000000003 (simulated data) | VM1, VM3, Kc | ±0.01 | each spans its whole prior box | 5–70 min, all three (machine load) |
 
 "Both fit" means each parameter set provably reproduces every measurement
 within its bound: a proved lower bound on how uncertain the target is. "Every
@@ -37,10 +37,13 @@ in the prior, fits.
 
 ## What the results say
 
-**Proved twins nearly reach the numerical estimates.** In every case with a
-numerical estimate, the two proved parameter sets sit within 0.2% of the widest
-pair a floating-point search found. The proved range cannot be an artefact of
-solver tolerances or a lucky optimiser.
+**The proved twins reach the edge of what fits.** For BOD at ±3.2 mg/L, a
+brute-force grid puts the extremes of θ₂ over all fits at 0.4834 and 0.6799;
+the proved twins are 0.4834 and 0.6798. The search starts from the fit with the
+smallest worst-case misfit and follows the boundary of the fitting set, so a
+thin, curved set of fits (as here) is still crossed end to end. Since 0.12 the
+search also proves wider ranges than before for theophylline (ka up to 4.37/h,
+was 3.44) and lynx–hare (c down to 0.55/yr, was 0.92).
 
 **Both directions, on real data.** For BOD at ±3.2 mg/L the rate constant is
 bracketed from both sides: 0.483 and 0.680 provably fit, and nothing outside
@@ -74,13 +77,13 @@ probably too tight for this model; that last statement is not proved.
 **Theophylline: absorption is not identified from one subject's curve.** With
 a ±1 mg/L error and a physiological prior on the initial concentration
 (volume of distribution 0.28 – 0.85 L/kg), absorption rates from 1.37/h to
-3.44/h both reproduce all 11 concentrations. The two fits trade absorption
-against elimination (ke 0.125 vs 0.067/h) and initial concentration.
+4.37/h both reproduce all 11 concentrations. The two fits trade absorption
+against elimination (ke 0.125 vs 0.056/h) and initial concentration.
 
 **Lynx–hare: a decade of pelts does not fix the lynx death rate.** Rates
-from 0.92 to 1.50 per year both fit the first 11 years within ±10 thousand
-pelts; the upper twin sits at the edge of the prior box, so the true range may
-be wider still.
+from 0.55 to 1.50 per year both fit the first 11 years within ±10 thousand
+pelts, almost a factor of three; the upper twin sits at the edge of the prior
+box, so the true range may be wider still.
 
 **BIOMD3** tests the SBML pipeline on a curated model rather than
 identifiability from measurements: five early measurements of C barely depend
@@ -107,12 +110,15 @@ limit):
 | Bertozzi_PNAS2020 (both states) | R0 not pinned down (above) |
 | Perelson_Science1996 | c and δ not pinned down (above, ±0.35 log10) |
 | Bruno_JExpBot2016 (carotenoid cleavage by CCD4) | `init_b10_1` = 3.81 **and** 4.66 both fit |
-| Crauste_CellSystems2017 | INCONCLUSIVE: no witness certified |
-| Okuonghae_ChaosSolitonsFractals2020 | INCONCLUSIVE: numerical integration overflowed |
-| Armistead_CellDeathDis2024, Rahman_MBS2016, Zhao_QuantBiol2020 | not finished in 15 minutes (10 or more free parameters) |
+| Zhao_QuantBiol2020 (COVID-19 in Wuhan and the rest of China, 21 free parameters) | `R_Stage_I_Wuhan` spans its whole prior (12 min); in this condition it barely affects the data |
+| Armistead_CellDeathDis2024 | INVALID at 2 σ: even the published fit misses one of 29 points by more than 2 σ (4–7 min) |
+| Crauste_CellSystems2017, Okuonghae_ChaosSolitonsFractals2020 | INCONCLUSIVE: the first segment is too stiff for its tube bound (1–10 min) |
+| Rahman_MBS2016 | not finished in 15 minutes |
 
-Models with many free parameters are the practical limit today: fix the
-parameters you are not asking about (`--fix`) to make the search smaller.
+The search starts at the problem's published fit (PEtab nominal values). A
+2 σ hard bound is often too tight when there are many measurements: some will
+lie beyond 2 σ by chance. Fixing parameters you are not asking about
+(`--fix`) makes the search smaller.
 
 ## Where it does not work yet
 

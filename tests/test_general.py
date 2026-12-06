@@ -272,3 +272,40 @@ def test_certified_bridge_replays_without_mutating_report():
     assert mapped.certified[0]["status"] == "certified_pair"
     empty = audit_model(lambda t: [0], [1], [[0, 2]], 0.01, starts=1)
     assert certify_audit(empty, problem).certified[0]["status"] == "no_endpoints"
+
+
+def test_targets_limit_endpoint_searches_to_named_parameters():
+    def forward(t):
+        return np.array([t[0] + t[1] + t[2]])
+    full = audit_model(forward, [1], [[0, 1]] * 3, 0.01, starts=2)
+    only = audit_model(forward, [1], [[0, 1]] * 3, 0.01, starts=2, targets=[1])
+    searched = {r["parameter"] for r in only.search["runs"] if r["stage"] == "extreme"}
+    assert searched == {1} and only.search["targets"] == [1]
+    assert only.search["forward_calls"] < full.search["forward_calls"]
+    assert only.parameters[1]["observed_gap"] > 0.99        # the target is still found
+    assert_endpoints(only, forward)
+    assert len(only.local["linearised_ranges"]) == 3         # cheap diagnostics stay
+    for bad in ([], [3], [True], ["0"]):
+        with pytest.raises(ValueError, match="targets"):
+            audit_model(forward, [1], [[0, 1]] * 3, 0.01, targets=bad)
+
+
+def test_thin_curved_feasible_set_reaches_both_extremes():
+    """BOD at +-3.2: least squares lands outside, the set is a curved sliver.
+
+    The minimax reference, local pull-back and continuation must still reach
+    both ends of theta2 (brute force: about 0.4834 and 0.6799).
+    """
+    t = np.array([1, 2, 3, 4, 5, 7.])
+    y = [8.3, 10.3, 19, 16, 15.6, 19.8]
+
+    def forward(th):
+        return th[0] * (1 - np.exp(-th[1] * t))
+    for targets in (None, [1]):
+        report = audit_model(forward, y, [[1, 60], [0.01, 10]], 3.2, starts=2,
+                             max_iter=60, targets=targets)
+        assert report.local["max_scaled_misfit"] < 0.93       # minimax, not least squares
+        row = report.parameters[1]
+        assert row["low"]["theta"][1] == pytest.approx(0.4834, abs=2e-3)
+        assert row["high"]["theta"][1] == pytest.approx(0.6799, abs=2e-3)
+        assert_endpoints(report, forward)

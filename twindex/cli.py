@@ -220,7 +220,8 @@ def main(argv=None):
     if args.command == 'ode':
         from .identify import identify_ode, read_ode_data, read_ode_model
         try:
-            model, prior = read_ode_model(args.model, with_prior=True)
+            model, prior, start = read_ode_model(args.model, with_prior=True,
+                                                 with_estimate=True)
             bounds = {}
             for item in args.box:
                 name, sep, endpoints = item.partition('=')
@@ -246,6 +247,14 @@ def main(argv=None):
                 raise ValueError(f'--target {args.target!r} is not a model parameter '
                                  f'(parameters: {", ".join(model.params)})')
             estimate = None if args.estimate is None else args.estimate.split(',')
+            if estimate is None and start and set(start) == set(model.params):
+                # The model file's starting point (e.g. a published fit), clipped
+                # into any --box the user narrowed.
+                from .rational import parse_rational
+                estimate = []
+                for name in model.params:
+                    lo, hi = (parse_rational(e) for e in bounds[name])
+                    estimate.append(str(min(max(parse_rational(start[name]), lo), hi)))
             measurements, noise = read_ode_data(args.data, with_noise=True)
             if noise is not None and args.eps is not None:
                 print('note: --eps is ignored; the CSV\'s "noise" column sets every bound')

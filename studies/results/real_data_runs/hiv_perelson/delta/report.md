@@ -2,13 +2,13 @@
 
 Exact replay: **VALID**.
 
-**In plain words:** two parameter sets, one with delta = 0.3525 and one with delta = 1.006, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine delta from these data to better than ±0.3266 in the worst case. This says delta is *at least* this uncertain; it does not say how uncertain it actually is.
+**In plain words:** two parameter sets, one with delta = 0.3526 and one with delta = 1.006, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine delta from these data to better than ±0.3266 in the worst case. This says delta is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.10.0; certificate SHA-256 `386d096371d3ff67a64d4110b7c8914b09a5d192417f7b69ce4a02a3caf02c2e`.
+Twindex 0.11.0; certificate SHA-256 `aa08a934288593917ae54749cb61f52aab594f026b1315cd5c4118b5fd234e51`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- twins certified; delta differs by 163300578589/250000000000 across data-compatible parameters
+- twins certified; delta differs by 653202314477/1000000000000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -52,7 +52,7 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-**Certified L = 163300578589/250000000000.** The target diameter is at least this exact checked gap.
+**Certified L = 653202314477/1000000000000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 

@@ -2,13 +2,13 @@
 
 Exact replay: **VALID**.
 
-**In plain words:** two parameter sets, one with c = 1.229 and one with c = 2.117, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine c from these data to better than ±0.444 in the worst case. This says c is *at least* this uncertain; it does not say how uncertain it actually is.
+**In plain words:** two parameter sets, one with c = 1.229 and one with c = 2.48, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine c from these data to better than ±0.6252 in the worst case. This says c is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.10.0; certificate SHA-256 `0cdd4a65233b359c57935be2c7db88e0c1180a1314eb55da609bda7672cef7da`.
+Twindex 0.11.0; certificate SHA-256 `8f26386cf833eb35a2dfcfa7595a29c730306569e2d48c89587bb9fb8b70d6d0`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- twins certified; c differs by 443961308697/500000000000 across data-compatible parameters
+- twins certified; c differs by 312587775073/250000000000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -52,7 +52,7 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-**Certified L = 443961308697/500000000000.** The target diameter is at least this exact checked gap.
+**Certified L = 312587775073/250000000000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 

@@ -8,6 +8,8 @@ trusted; the exact checker (twindex.elliptic2d) decides.
 """
 
 from fractions import Fraction
+from functools import lru_cache
+from math import gcd
 
 import numpy as np
 from numpy.polynomial import chebyshev as cheb
@@ -81,24 +83,41 @@ def solve_bvp2(theta, model=None, n=16, tol=1e-12, max_iter=40):
     return u.reshape(n + 1, n + 1)
 
 
+@lru_cache(maxsize=64)
+def _shifted_cheb_rows(n):
+    """Integer monomial coefficients of T_k(2x - 1), k < n (one row per k)."""
+    rows = [(1,), (-1, 2)][:n]
+    while len(rows) < n:
+        prev, cur = rows[-2], rows[-1]
+        nxt = [0] * (len(cur) + 1)
+        for i, v in enumerate(cur):
+            nxt[i] -= 2 * v
+            nxt[i + 1] += 4 * v
+        for i, v in enumerate(prev):
+            nxt[i] -= v
+        rows.append(tuple(nxt))
+    return tuple(rows)
+
+
 def _exact_shifted_cheb_to_monomial(coeffs):
-    """Exact monomial coefficients (in x on [0,1]) of sum_k c_k T_k(2x - 1)."""
-    out = [Fraction(0)] * len(coeffs)
-    prev, cur = [Fraction(1)], [Fraction(-1), Fraction(2)]
-    for k, ck in enumerate(coeffs):
-        basis = prev if k == 0 else cur
-        if k >= 2:
-            nxt = [Fraction(0)] * (len(cur) + 1)
-            for i, v in enumerate(cur):
-                nxt[i] -= 2 * v
-                nxt[i + 1] += 4 * v
-            for i, v in enumerate(prev):
-                nxt[i] -= v
-            prev, cur = cur, nxt
-            basis = cur
-        for i, v in enumerate(basis):
-            out[i] += ck * v
-    return out
+    """Exact monomial coefficients (in x on [0,1]) of sum_k c_k T_k(2x - 1).
+
+    Integer arithmetic over the common denominator: the shifted Chebyshev
+    polynomials have integer coefficients, and fitted coefficients are dyadic.
+    """
+    coeffs = [Fraction(c) for c in coeffs]
+    if not coeffs:
+        return []
+    den = 1
+    for c in coeffs:
+        den = den * c.denominator // gcd(den, c.denominator)
+    nums = [c.numerator * (den // c.denominator) for c in coeffs]
+    out = [0] * len(coeffs)
+    for ck, row in zip(nums, _shifted_cheb_rows(len(coeffs)), strict=True):
+        if ck:
+            for i, v in enumerate(row):
+                out[i] += ck * v
+    return [Fraction(v, den) for v in out]
 
 
 def to_candidate2(values, bits=52):
