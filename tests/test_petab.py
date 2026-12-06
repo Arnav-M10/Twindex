@@ -84,6 +84,7 @@ def test_condition_renames_fixes_and_keeps_initial_assignments(tmp_path):
     model, rows, notes = petab_to_problem(write_problem(tmp_path), condition='A', eps='1/10')
     assert model['params'] == ['k_A', 'x0']
     assert model['prior'] == {'k_A': ['1/10', '10'], 'x0': ['1', '3']}
+    assert model['estimate'] == {'k_A': '1', 'x0': '2'}   # PEtab nominal values
     assert model['initial'][0].replace(' ', '') in ('x0*3', '(x0*3)', 'x0*(3)')
     assert 'k_A' in model['rhs'][0] and 'kx' not in ' '.join(model['rhs'])
     assert model['observables'] == {'obs_x': '(1) * x', 'obs_y': 'y'}

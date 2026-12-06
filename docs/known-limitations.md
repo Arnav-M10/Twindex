@@ -98,8 +98,10 @@ L, and failing to find a pair proves nothing.
 - **PEtab coverage.** `import-petab` turns 8 of the 35 Benchmark-Models-PEtab
   problems into Twindex problems; pre-equilibration, time-dependent inputs,
   events, observable offsets and scales, and non-affine observables are not
-  supported yet. Of the 8, four gave certified results within 15 minutes; models
-  with 10 or more free parameters did not finish (see [real data](real-data.md)).
+  supported yet. Of the 8, four certify twins and one is decided (INVALID: a
+  2 σ bound is too tight); two are INCONCLUSIVE because their first segment is
+  too stiff for the tube bound, and one does not finish in 15 minutes (see
+  [real data](real-data.md)).
 - **Arbitrary code.** `twindex audit-model module:function` imports and runs
   your Python code. Use it only on code you trust.
 - **Expert review.** The trusted core has had adversarial review by a second AI

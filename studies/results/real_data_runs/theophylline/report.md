@@ -2,13 +2,13 @@
 
 Exact replay: **VALID**.
 
-**In plain words:** two parameter sets, one with ka = 1.374 and one with ka = 3.439, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine ka from these data to better than ±1.033 in the worst case. This says ka is *at least* this uncertain; it does not say how uncertain it actually is.
+**In plain words:** two parameter sets, one with ka = 1.374 and one with ka = 4.372, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine ka from these data to better than ±1.499 in the worst case. This says ka is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.10.0; certificate SHA-256 `8cec10594fcca08efc9bd36837094f241ff903b5118997db7137166cbadb51e3`.
+Twindex 0.11.0; certificate SHA-256 `745f56af7b0b850758df33fc76aaa980c50a3797df31f79056cdaeb00c2f3342`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- twins certified; ka differs by 258210936251/125000000000 across data-compatible parameters
+- twins certified; ka differs by 93689559447/31250000000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -47,7 +47,7 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-**Certified L = 258210936251/125000000000.** The target diameter is at least this exact checked gap.
+**Certified L = 93689559447/31250000000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 

@@ -2,9 +2,9 @@
 
 Exact replay: **VALID**.
 
-**In plain words:** two parameter sets, one with R0_NY = 1.501 and one with R0_NY = 4.997, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine R0_NY from these data to better than ±1.748 in the worst case. This says R0_NY is *at least* this uncertain; it does not say how uncertain it actually is.
+**In plain words:** two parameter sets, one with R0_NY = 1.5 and one with R0_NY = 4.997, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine R0_NY from these data to better than ±1.748 in the worst case. This says R0_NY is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.10.0; certificate SHA-256 `25e92d59172092a89469d64b2b2597e5da05e3480aff42a1511ab63df3dd8c77`.
+Twindex 0.11.0; certificate SHA-256 `3f9997fdda048825cd6f3e00c868d7f007d9068e2216758d3217944dbf215300`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

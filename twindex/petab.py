@@ -209,6 +209,16 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
             raise PEtabError(f'parameter {name!r} needs numeric bounds lowerBound < upperBound')
         prior[name] = [str(lo), str(hi)]
     model['prior'] = prior
+    # PEtab nominal values of estimated parameters are usually the published
+    # fit: the best place to start the search (clipped into the bounds).
+    estimate = {}
+    for name in names:
+        value = _number(params[name].get('nominalValue', ''))
+        if value is not None:
+            lo, hi = (Fraction(e) for e in prior[name])
+            estimate[name] = str(min(max(value, lo), hi))
+    if len(estimate) == len(names) and names:
+        model['estimate'] = estimate
     broad = [n for n, (lo, hi) in prior.items()
              if Fraction(lo) > 0 and Fraction(hi) / Fraction(lo) >= 10**6]
     if broad:

@@ -4,11 +4,11 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with init_b10_1 = 3.813 and one with init_b10_1 = 4.66, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine init_b10_1 from these data to better than ±0.4235 in the worst case. This says init_b10_1 is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.10.0; certificate SHA-256 `df3896e8fa8691f4a835a2cebfd2fe977c89a8415a39601ef29d3459fcf842b2`.
+Twindex 0.11.0; certificate SHA-256 `45a422e694d7c646f98a0d51b3186c24eaa0d0f3674e25eb38463b16f058c207`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- twins certified; init_b10_1 differs by 423509127679/500000000000 across data-compatible parameters
+- twins certified; init_b10_1 differs by 847018255413/1000000000000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -66,7 +66,7 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-**Certified L = 423509127679/500000000000.** The target diameter is at least this exact checked gap.
+**Certified L = 847018255413/1000000000000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 

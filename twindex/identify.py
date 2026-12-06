@@ -53,21 +53,27 @@ class ODEIdentification:
         }
 
 
-def read_ode_model(path, *, with_prior=False):
+def read_ode_model(path, *, with_prior=False, with_estimate=False):
     """Read exactly the certificate problem.model schema, with the same limits.
 
     A model file may also carry ``"prior": {"NAME": ["LO", "HI"], ...}``, default
-    parameter ranges for the CLI. It is not part of the model or certificate.
-    ``with_prior=True`` returns ``(model, prior)`` with prior a dict of string pairs.
+    parameter ranges for the CLI, and ``"estimate": {"NAME": "VALUE", ...}``, a
+    starting point for the search (e.g. a published fit). Neither is part of the
+    model or certificate. ``with_prior=True`` returns ``(model, prior)`` with prior
+    a dict of string pairs; ``with_estimate=True`` appends the estimate dict.
     """
     from .ode import _MODEL_ODE_KEYS, _okeys
 
     raw = json.loads(Path(path).read_text(encoding='utf-8'))
     prior = raw.pop('prior', {}) if isinstance(raw, dict) else {}
+    estimate = raw.pop('estimate', {}) if isinstance(raw, dict) else {}
     if (not isinstance(prior, dict) or not all(
             isinstance(v, list) and len(v) == 2 and all(isinstance(e, (str, int)) for e in v)
             for v in prior.values())):
         raise ValueError('prior must look like {"NAME": ["LO", "HI"], ...}')
+    if not isinstance(estimate, dict) or not all(
+            isinstance(v, (str, int)) for v in estimate.values()):
+        raise ValueError('estimate must look like {"NAME": "VALUE", ...}')
     md = _okeys(raw, _MODEL_ODE_KEYS, _MODEL_ODE_KEYS, 'model')
     states = _ostrs(md['states'], 'states', LIMITS_ODE['states'])
     params = _olist(md['params'], 'params', LIMITS_ODE['params'], nonempty=False)
@@ -80,13 +86,19 @@ def read_ode_model(path, *, with_prior=False):
             or not all(isinstance(v, str) for v in obs.values())):
         raise ValueError('observables must be a nonempty object of strings')
     model = ODEModel(states, params, rhs, initial, obs)
-    if not with_prior:
+    if not (with_prior or with_estimate):
         return model
-    unknown = sorted(set(prior) - set(model.params))
-    if unknown:
-        raise ValueError(f'prior names {unknown[0]!r}, which is not a model parameter '
-                         f'(parameters: {", ".join(model.params)})')
-    return model, {k: tuple(str(e) for e in v) for k, v in prior.items()}
+    for key, given in (('prior', prior), ('estimate', estimate)):
+        unknown = sorted(set(given) - set(model.params))
+        if unknown:
+            raise ValueError(f'{key} names {unknown[0]!r}, which is not a model parameter '
+                             f'(parameters: {", ".join(model.params)})')
+    out = (model,)
+    if with_prior:
+        out += ({k: tuple(str(e) for e in v) for k, v in prior.items()},)
+    if with_estimate:
+        out += ({k: str(v) for k, v in estimate.items()},)
+    return out
 
 
 def read_ode_data(path, *, with_noise=False):
@@ -179,7 +191,7 @@ def identify_ode(model, measurements, epsilon, box, target=0, *, estimate=None,
             audit = audit_model(ode_forward(problem), [y for _, _, y in problem.measurements],
                                 problem.box,
                                 [problem.bound(i) for i in range(len(problem.measurements))],
-                                estimate=theta,
+                                estimate=theta, targets=[problem.target],
                                 starts=starts, max_iter=max_iter, seed=seed)
     except failures + (ValueError,) as error:
         notes.append(f'Numerical audit unavailable: {error}')

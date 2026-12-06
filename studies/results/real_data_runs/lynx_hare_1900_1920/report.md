@@ -2,11 +2,11 @@
 
 Exact replay: **INCONCLUSIVE**.
 
-Twindex 0.10.0; certificate SHA-256 `fd43164d3f0e0ceb419ebdf512f6252daccb087005f491ef9d6421ce7db7cd6e`.
+Twindex 0.11.0; certificate SHA-256 `43f12e2293c0c8566049b85c7c943bb7ede016407757aa81c45de4a1778e15d4`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- segment 74: error bound does not stay inside the tube
+- segment 75: error bound does not stay inside the tube
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 

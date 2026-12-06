@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with VM3 = 0.1 and one with VM3 = 10, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine VM3 from these data to better than ±4.95 in the worst case. This says VM3 is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.10.0; certificate SHA-256 `563434d8e2e42fc38e682586a76684a4c3c2010bea540fd02350723631909b5a`.
+Twindex 0.11.0; certificate SHA-256 `563434d8e2e42fc38e682586a76684a4c3c2010bea540fd02350723631909b5a`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

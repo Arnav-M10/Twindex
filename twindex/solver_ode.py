@@ -80,7 +80,7 @@ def _numeric_rhs(model, theta):
     return rhs, np.array(u0, dtype=float)
 
 
-def _simulate_rational(model, theta, horizon, rtol, atol):
+def _simulate_rational(model, theta, horizon, rtol, atol, method="DOP853"):
     """Integrate the original rational system, then fill auxiliary states as 1/arg.
 
     Lifting 1/D adds directions that are stiff off the invariant manifold, so
@@ -98,7 +98,7 @@ def _simulate_rational(model, theta, horizon, rtol, atol):
         z = np.concatenate([[t], u])
         return num(z) / den(z)
 
-    sol = solve_ivp(rhs, (0., float(horizon)), u0, method="DOP853", rtol=rtol, atol=atol,
+    sol = solve_ivp(rhs, (0., float(horizon)), u0, method=method, rtol=rtol, atol=atol,
                     dense_output=True)
     if not sol.success or not np.all(np.isfinite(sol.y)):
         return None
@@ -124,8 +124,8 @@ def _simulate_rational(model, theta, horizon, rtol, atol):
     return full
 
 
-def simulate(model: ODEModel, theta, horizon, rtol=1e-12, atol=1e-14):
-    """Dense DOP853 solution on [0, horizon]; integration failure raises."""
+def simulate(model: ODEModel, theta, horizon, rtol=1e-12, atol=1e-14, method="DOP853"):
+    """Dense solution on [0, horizon] (DOP853 by default); integration failure raises."""
     from scipy.integrate import solve_ivp
 
     horizon = parse_rational(horizon)
@@ -134,13 +134,13 @@ def simulate(model: ODEModel, theta, horizon, rtol=1e-12, atol=1e-14):
     if getattr(model, "rational", None) is not None and all(
             kind == "inv" for _, kind, _ in model.lifted.atoms):
         try:
-            dense = _simulate_rational(model, theta, horizon, rtol, atol)
+            dense = _simulate_rational(model, theta, horizon, rtol, atol, method)
         except (ProblemError, ValueError, ZeroDivisionError, FloatingPointError):
             dense = None
         if dense is not None:
             return dense
     rhs, u0 = _numeric_rhs(model, theta)
-    sol = solve_ivp(rhs, (0., float(horizon)), u0, method="DOP853", rtol=rtol,
+    sol = solve_ivp(rhs, (0., float(horizon)), u0, method=method, rtol=rtol,
                     atol=atol, dense_output=True)
     if not sol.success or not np.all(np.isfinite(sol.y)):
         raise RuntimeError(f"integration failed: {sol.message}")
@@ -458,14 +458,148 @@ def fit_witness_ode(problem: ODEProblem, theta, segments=8, degree=14, deltas=No
     return best
 
 
+_SCREEN_METHOD = "LSODA"
+_SCREEN_MAX_CALLS = 200_000
+
+
+class _ScreenAbort(Exception):
+    """A screening simulation stopped early (never raised past _fast_forward)."""
+
+
+def _float_ops():
+    import math
+
+    def pw(x, k):
+        try:
+            return x ** k
+        except OverflowError:
+            return math.inf if x > 0 or k % 2 == 0 else -math.inf
+        except ZeroDivisionError:
+            return math.nan
+
+    def dv(a, b):
+        return a / b if b else math.nan
+
+    def ex(x):
+        try:
+            return math.exp(x)
+        except OverflowError:
+            return math.inf
+
+    return {"_pw": pw, "_dv": dv, "_ex": ex, "_sin": math.sin, "_cos": math.cos}
+
+
+def _node_source(node, local):
+    kind = node[0]
+    if kind == "num":
+        return repr(float(node[1]))
+    if kind == "var":
+        return local[node[1]]
+    if kind == "neg":
+        return f"(-{_node_source(node[1], local)})"
+    if kind in ("add", "sub", "mul"):
+        op = {"add": "+", "sub": "-", "mul": "*"}[kind]
+        return f"({_node_source(node[1], local)} {op} {_node_source(node[2], local)})"
+    if kind == "div":
+        return f"_dv({_node_source(node[1], local)}, {_node_source(node[2], local)})"
+    if kind == "pow":
+        return f"_pw({_node_source(node[1], local)}, {int(node[2])})"
+    if kind in ("exp", "sin", "cos"):
+        return f"_{kind[:3] if kind != 'exp' else 'ex'}({_node_source(node[1], local)})"
+    raise LookupError(kind)
+
+
+def _compile_float(model):
+    """Plain-float right-hand side f(t, u, p) and initial values u0(p) of the user's states.
+
+    Generated once per model from the parsed expressions (the user's own
+    equations, never the lifted system), so screening simulations skip all
+    exact arithmetic. Untrusted: used only to search, never to prove.
+    Returns None when an expression cannot be compiled.
+    """
+    from .elementary import _parse
+
+    users, params = model.user_states, model.params
+    names = ("t", *users, *params)
+    local = {"t": "t", **{s: f"s{i}" for i, s in enumerate(users)},
+             **{q: f"p{j}" for j, q in enumerate(params)}}
+    texts = (model.source_rhs if model.lifted is not None
+             else tuple(r.to_string() for r in model.rhs))
+    try:
+        rhs = [_node_source(_parse(text, names), local) for text in texts]
+        init = [_node_source(_parse(v.to_string(), params), local) for v in model.initial]
+    except (LookupError, ValueError, ArithmeticError):
+        return None
+    unpack_s = "".join(f"s{i}, " for i in range(len(users)))
+    unpack_p = "".join(f"p{j}, " for j in range(len(params)))
+    source = (f"def rhs(t, u, p):\n    {unpack_s or '_'} = u\n"
+              f"    {unpack_p or '_'} = p\n    return [{', '.join(rhs)}]\n"
+              f"def init(p):\n    {unpack_p or '_'} = p\n    return [{', '.join(init)}]\n")
+    scope = _float_ops()
+    exec(compile(source, "<twindex float model>", "exec"), scope)  # noqa: S102
+    return scope["rhs"], scope["init"]
+
+
+def _fast_forward(problem, method):
+    """Measurement predictions from plain-float simulations, or None if unavailable."""
+    from scipy.integrate import solve_ivp
+
+    compiled = _compile_float(problem.model)
+    if compiled is None:
+        return None
+    rhs, init = compiled
+    model = problem.model
+    nu = len(model.user_states)
+    times = sorted({float(t) for t, _, _ in problem.measurements})
+    where = {t: k for k, t in enumerate(times)}
+    horizon = max(float(problem.horizon), 1e-6)
+    rows = []
+    for t, name, _ in problem.measurements:
+        obs = model.observable(name)
+        rows.append((where[float(t)], [(float(c), np.array(e[:nu], dtype=float))
+                                       for e, c in obs.terms.items()]))
+
+    def forward(theta):
+        p = [float(v) for v in theta]
+        u0 = np.array(init(p), dtype=float)
+        if not np.all(np.isfinite(u0)):
+            raise RuntimeError("nonfinite initial value")
+        calls = [0]
+
+        def guarded(t, u):
+            # LSODA can creep towards a finite-time blow-up for minutes; a
+            # screening evaluation gives up instead (a failed evaluation).
+            calls[0] += 1
+            values = u.tolist()
+            if calls[0] > _SCREEN_MAX_CALLS or not all(abs(v) < 1e100 for v in values):
+                raise _ScreenAbort
+            return rhs(t, values, p)
+
+        try:
+            sol = solve_ivp(guarded, (0., horizon), u0, method=method, rtol=1e-10,
+                            atol=1e-13, t_eval=times)
+        except _ScreenAbort:
+            raise RuntimeError("integration failed: blow-up or too many steps") from None
+        if not sol.success or sol.y.shape[1] != len(times) or not np.all(np.isfinite(sol.y)):
+            raise RuntimeError(f"integration failed: {sol.message}")
+        y = sol.y.T
+        return np.array([sum(c * np.prod(y[k] ** e) for c, e in terms)
+                         for k, terms in rows])
+    return forward
+
+
 def ode_forward(problem):
     """Float measurement adapter for audit_model; never produces proof."""
+    fast = _fast_forward(problem, _SCREEN_METHOD)
+    if fast is not None:
+        return fast
+
     def forward(theta):
         exact = tuple(Fraction(str(float(v))) for v in theta)
         # Screening only (never proof): 1e-10 is far below any noise bound and
         # several times cheaper than the 1e-12 used to fit exact candidates.
         dense = simulate(problem.model, exact, max(problem.horizon, Fraction(1, 10**6)),
-                         rtol=1e-10, atol=1e-13)
+                         rtol=1e-10, atol=1e-13, method=_SCREEN_METHOD)
         values = []
         for t, name, _ in problem.measurements:
             u = dense(float(t))
@@ -516,7 +650,7 @@ def find_pair_ode(problem, *, estimate=None, starts=2, max_iter=60, seed=0,
     audit = _audit if _audit is not None else audit_model(
         forward, [y for _, _, y in problem.measurements], problem.box,
                         [problem.bound(i) for i in range(len(problem.measurements))],
-                        estimate=estimate, starts=starts,
+                        estimate=estimate, starts=starts, targets=[problem.target],
                         max_iter=max_iter, seed=seed)
     proposals = [audit.local['reference']]
     # Include both endpoints of the target search and exploratory near-null directions.

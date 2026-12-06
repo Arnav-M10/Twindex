@@ -286,6 +286,24 @@ def test_model_file_prior_gives_default_boxes(tmp_path):
         read_ode_model(path, with_prior=True)
 
 
+def test_model_file_estimate_is_read_and_checked(tmp_path):
+    model = json.loads(Path('examples/ode_quickstart/model.json').read_text())
+    model['estimate'] = {'k10': '1/2', 'k12': '1/3', 'k21': 1}
+    path = tmp_path / 'm.json'
+    path.write_text(json.dumps(model))
+    parsed, start = read_ode_model(path, with_estimate=True)
+    assert start == {'k10': '1/2', 'k12': '1/3', 'k21': '1'}
+    assert read_ode_model(path).params == parsed.params
+    model['estimate'] = {'k99': '1'}
+    path.write_text(json.dumps(model))
+    with pytest.raises(ValueError, match="estimate names 'k99'"):
+        read_ode_model(path, with_estimate=True)
+    model['estimate'] = ['1', '2', '3']
+    path.write_text(json.dumps(model))
+    with pytest.raises(ValueError, match='estimate must look like'):
+        read_ode_model(path)
+
+
 def test_cli_noise_column_needs_no_eps(tmp_path, capsys):
     (tmp_path / 'model.json').write_text(json.dumps(
         ODEModel(['u'], ['a'], ['a'], ['0']).to_dict()))

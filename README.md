@@ -453,12 +453,12 @@ and Twindex proves that it rules out both. Try it, and replay every certificate 
 | HIV-1 viral load (Perelson et al. 1996, via PEtab), ±0.35 log10 | infected-cell death rate 0.35/day **and** 1.01/day both fit |
 | Same data, ±0.2 log10 | the published estimates **do not fit** |
 | Oxygen demand (6 points), ±3.2 mg/L | rate 0.483 **and** 0.680 both fit, and **every fit lies in [0.449, 0.752]** |
-| Theophylline, subject 3, ±1 mg/L | absorption 1.37/h **and** 3.44/h both fit |
-| Lynx–hare pelts 1900–1910, ±10k | lynx death rate 0.92 **and** 1.50/yr both fit |
+| Theophylline, subject 3, ±1 mg/L | absorption 1.37/h **and** 4.37/h both fit |
+| Lynx–hare pelts 1900–1910, ±10k | lynx death rate 0.55 **and** 1.50/yr both fit |
 | BIOMD0000000003 imported from SBML | VM1, VM3, Kc each across their whole box |
 
-Every certificate was replayed by both independent checkers, and the proved
-twins land within 0.2% of the widest pair a numerical search finds. PEtab
+Every certificate was replayed by both independent checkers. Where the extremes
+can be found by brute force (BOD), the proved twins reach them to 0.0001. PEtab
 problems import with one command (`twindex import-petab`). The full 20-year
 lynx–hare series is still INCONCLUSIVE (long oscillations are a known limit).
 Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).

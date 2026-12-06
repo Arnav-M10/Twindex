@@ -4,11 +4,11 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with VM1 = 0.3 and one with VM1 = 29.97, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine VM1 from these data to better than ±14.84 in the worst case. This says VM1 is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.10.0; certificate SHA-256 `74f59a2c8efa278088230013b2c667a7bbd5db448e0cddc8ef7049f5c9fa509e`.
+Twindex 0.11.0; certificate SHA-256 `dd001aced73d730129e93cf4e98c2c8dae2be3412d561d95049bdf68171911d4`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- twins certified; VM1 differs by 29673/1000 across data-compatible parameters
+- twins certified; VM1 differs by 29672999997163/1000000000000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -52,7 +52,7 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-**Certified L = 29673/1000.** The target diameter is at least this exact checked gap.
+**Certified L = 29672999997163/1000000000000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 
