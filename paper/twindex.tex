@@ -4,12 +4,12 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
-\usepackage{hyperref}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
 \usepackage{natbib}
 \bibliographystyle{abbrvnat}
 
-\graphicspath{{../docs/assets/}}
+\graphicspath{{../docs/assets/}{../studies/results/}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -21,10 +21,10 @@
 \newtheorem{remark}[theorem]{Remark}
 
 \newcommand{\Cy}{\mathcal{C}_y}
-\newcommand{\diam}{\operatorname{diam}}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
-\title{Twins in the Data: Exact, Replayable Certificates of\\ Non-Identifiability for Nonlinear PDE Inverse Problems}
+\title{What bounded errors allow that 95\% intervals exclude:\\
+replayable certificates of non-identifiability for ODE models on real data}
 \author{Arnav Mittal}
 \date{Draft, \today}
 
@@ -32,545 +32,423 @@
 \maketitle
 
 \begin{abstract}
-Inverse-problem solvers, from least squares to Bayesian samplers to
-physics-informed neural networks (PINNs), seek parameter estimates.
-Whether the data could have determined that parameter is a separate question,
-and it is rarely answered with a proof. We present a method and an open-source
-system, \emph{Twindex}, that produces \emph{exact, independently replayable
-certificates} of data-compatible ambiguity for a class of nonlinear elliptic
-boundary value problems with a parameterised coefficient. A certificate exhibits
-\emph{twins}: two parameter vectors whose true PDE solutions both fit the same
-noisy measurements within a bounded-noise tolerance. This implies a lower bound
-on the worst-case error of every estimator. Paving certificates add certified
-upper bounds. The verification relies on three ingredients: a maximum-principle
-barrier bound that converts a rigorously bounded polynomial residual into a
-pointwise error bound for the true solution, with no convergence assumptions;
-exact Bernstein-basis enclosures in rational arithmetic; and two box
-certificates, affine candidate families and a monotone two-corner bound
-derived from a comparison principle, that decide entire parameter boxes at once.
-The checker is a small standard-library Python program that rejects floating
-point at every entry point. In experiments, a trained PINN reports a plausible
-coefficient from five noisy sensors, while Twindex certifies that two
-coefficients differing by the full prior width fit the same data, so no
-estimator can have worst-case error below half that width. With monotone boxes,
-we obtain an exact, replayable two-sided enclosure on the full prior,
-$101.69\le D\le125.02$ (prior width $1000$) with oriented pavings, and a
-certified identifiability phase diagram showing a
-transition from small certified uncertainty (constant coefficient) to strongly ambiguous
-(cubic coefficient).
+Parameter estimates for mechanistic ODE models are usually reported with a
+95\% profile-likelihood or Bayesian interval, which assumes independent
+Gaussian errors. We ask a different question with a checkable answer: if each
+measurement error is only known to lie within a stated bound, how far apart
+can two parameter values be when both fit every measurement? We describe
+Twindex, an open-source system that answers this question with
+\emph{certificates}: files containing two parameter vectors (``twins''),
+polynomial approximations of their trajectories, and exact rational numbers
+from which a small checker proves, by validated tube integration, that each
+true ODE solution fits every measurement within its bound. A second checker
+that shares no code with the first replays every certificate. Pavings of the
+prior give certified upper bounds as well.
+
+On published data (biochemical oxygen demand, theophylline pharmacokinetics,
+Hudson Bay lynx--hare pelts, and four problems from the PEtab benchmark
+collection: HIV-1 viral load under ritonavir, early COVID-19 cases, carotenoid
+cleavage and sphingolipid metabolism) every certificate replays as
+VALID under both checkers. For the HIV-1 data of Perelson et al.\ (1996), the
+published estimates are proved \emph{not} to fit at $\pm0.2\log_{10}$. Next to
+a profile likelihood computed on exactly the same problems, in six of ten the
+95\% interval excludes a parameter value that provably fits every measurement
+within its bound; the certified twins are 1.6 to 3.9 times as far apart as the
+interval is wide. A coverage simulation shows why this matters: with errors
+inside the bound but drifting slowly, the nominal 95\% interval (with the
+small-sample $F$ correction) contains the true parameter in 46\% of trials,
+while the bounded-error set contains it in all of them. We report every
+failure, including models that do not finish and long oscillatory horizons
+the method cannot certify.
 \end{abstract}
 
 \section{Introduction}
 
-Coefficient identification for differential equations is a standard
-application of scientific machine learning~\citep{raissi2019physics,lu2021deepxde}.
-A typical result reports a recovered parameter $\hat\theta$ close to a
-ground truth $\theta^\ast$ used to generate synthetic data. Such a report shows
-that the method \emph{can} find a good parameter. It does not show that the data
-\emph{determine} one. With finitely many sensors and nonzero noise, many
-parameters may explain the measurements equally well, and an estimator's
-agreement with $\theta^\ast$ may reflect the initialisation or the
-regularisation rather than information in the data.
+A fitted ODE model usually comes with a parameter estimate and an interval.
+Profile-likelihood intervals~\citep{raue2009structural,simpson2023profile} are
+the standard practical-identifiability tool in systems biology and
+pharmacometrics: a parameter is called practically identifiable when its 95\%
+interval is finite and narrow. That conclusion rests on a noise model,
+typically independent Gaussian errors with known or estimated variance, and on
+an optimiser that found the best fit at every point of the profile.
 
-We ask a falsifiable question with a certificate as its answer: \emph{given
-sensors $x_1,\dots,x_M$, data $y$, a noise bound $\varepsilon$ and a prior box
-$\Theta$, how far apart can two parameters be if both fit the data?} Let
-$u_\theta$ denote the true PDE solution and
+Experimentalists often know something weaker and more robust: a bound on each
+measurement's error, from instrument resolution, calibration tolerance or the
+spread of replicates. Bias, drift and correlated sampling errors are all
+compatible with such a bound and none is independent Gaussian. Set-membership
+(bounded-error) estimation has studied this setting for three
+decades~\citep{jaulin1993set,milanese1996bounding,jaulin2001applied}: the
+object of interest is the set of parameters compatible with the bound,
 \[
-  \Cy = \bigl\{\theta\in\Theta : \max_i |u_\theta(x_i)-y_i| \le \varepsilon\bigr\}.
+  \Cy = \bigl\{\theta\in\Theta : |h_i(u_\theta(t_i)) - y_i| \le b_i \text{ for every measurement } i\bigr\},
 \]
-For a target coordinate $k$, the diameter
-$D_k(y)=\sup_{\theta,\theta'\in\Cy}|\theta_k-\theta'_k|$ governs the worst-case
-error of every estimator $T$: $\sup_{\vartheta\in\Cy}|T(y)-\vartheta_k|\ge
-D_k(y)/2$, by the triangle inequality. This is the radius of information of
-optimal recovery~\citep{micchelli1977survey}, specialised to the data at hand.
+where $u_\theta$ is the true solution of the ODE, $h_i$ an observable, $y_i$
+the datum and $b_i$ its error bound. Every parameter outside $\Cy$ is
+excluded with certainty; every parameter inside is equally possible.
+
+This paper contributes a way to make claims about $\Cy$ \emph{checkable by
+anyone}. A Twindex certificate for a target parameter $\theta_k$ exhibits two
+parameter vectors $\theta,\theta'\in\Cy$; replaying it proves
+\[
+  \operatorname{diam}_k \Cy \;\ge\; |\theta_k-\theta'_k|,
+\]
+and therefore that \emph{every} estimator has worst-case error at least
+$|\theta_k-\theta'_k|/2$ on these data (\cref{cor:estimator}). The proof does
+not trust the optimiser that found the twins or the floating-point integrator
+that suggested their trajectories: it is recomputed from the certificate in
+exact rational arithmetic by a small checker, and independently by a second
+one. Pavings of the prior box give the opposite direction, a certified upper
+bound on where any compatible parameter can lie.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-\item \textbf{Exact certificates for a nonlinear PDE class.} For
-  $-u''+q(x;\theta)f(u)=g$ on $(0,1)$ with a Bernstein coefficient $q$, an odd
-  nondecreasing polynomial nonlinearity $f$ and polynomial $g$, we give
-  certificates for single parameters, twin pairs, parameter boxes and pavings
-  of the prior. Each is checked in exact rational arithmetic
-  (\cref{sec:theory,sec:exact}).
-\item \textbf{A barrier bound that needs no solver guarantees}
-  (\cref{thm:barrier}). Any polynomial candidate with a rigorously bounded
-  residual $\rho$ yields $|u_\theta-p|\le\rho\,x(1-x)/2$. The bound is
-  pointwise and holds regardless of how the candidate was computed.
-\item \textbf{Box certificates.} Affine candidate families
-  (\cref{thm:affine}) and a \emph{monotone two-corner} certificate
-  (\cref{thm:monotone}, \cref{cor:corners}) decide whole parameter boxes. The
-  latter follows from a comparison principle showing that $u_\theta$ is
-  nonincreasing in every parameter.
-\item \textbf{An open-source system with a small trusted core}, released on
-  PyPI as \texttt{twindex}. It provides an audit tool for user data, a
-  bridge that certifies arbitrary callables (for example a trained PINN), and
-  an executed PINN case study.
+  \item A certificate format and two independent exact checkers for pair,
+        witness, box and paving claims about ODE models with polynomial,
+        rational and elementary ($\exp$, $\sin$, $\cos$) right-hand sides
+        (\cref{sec:certificates,sec:tubes,sec:replay}).
+  \item Results on published datasets, including four problems from the
+        PEtab benchmark collection~\citep{hass2019benchmark}, with
+        certificates for every claim and a record of every failure
+        (\cref{sec:realdata}).
+  \item A side-by-side comparison with profile likelihood on the same
+        problems, and a coverage simulation showing when a 95\% interval and
+        the bounded-error set disagree and which is right
+        (\cref{sec:likelihood}).
 \end{enumerate}
 
-\section{Related work}
+The methods are not new in isolation. Validated integration, Bernstein
+enclosures, logarithmic-norm error bounds and polynomial recasting are
+classical, and set-membership estimation already computes inner and outer
+approximations of $\Cy$~\citep{raissi2004interval,johnson2008rigorous,kieffer2011guaranteed,paulen2016guaranteed}.
+What we have not found elsewhere is the artifact: an exact, independently
+replayable certificate for an identifiability claim about measured data.
 
-\paragraph{Optimal recovery and data assimilation.} The worst-case framework,
-radius of information and optimal algorithms go back
-to~\citet{micchelli1977survey}. Recent work computes optimal recovery maps from
-inaccurate data, often by semidefinite programming, under ellipsoidal model
-sets~\citep{foucart2022optimal,foucart2024intersection}. For parametric PDEs,
-\citet{binev2017data} and \citet{cohen2022nonlinear} develop state and parameter
-estimation with optimal-recovery benchmarks and diameter lower bounds. Our
-setting is nonlinear in the parameter, and our emphasis is different: an
-independently replayable \emph{certificate} for specific data, rather than an
-estimator or a benchmark computed in floating point.
+\section{Related work}\label{sec:related}
 
-\paragraph{Set-membership estimation.} Guaranteed parameter estimation
-encloses the parameter set consistent with bounded-error data, classically
-by interval set inversion (SIVIA)~\citep{jaulin1993set,milanese1996bounding}.
-For ODE models it uses validated integrators~\citep{raissi2004interval}. Our
-pavings follow the SIVIA logic. Our contribution is an exact, replayable implementation for the stated
-semilinear boundary value problem, with box tests using the barrier bound,
-affine families and monotonicity. The set-inversion logic is classical.
+\paragraph{Practical and structural identifiability.}
+Structural identifiability asks whether parameters are determined by perfect,
+noise-free data; tools include
+StructuralIdentifiability.jl~\citep{dong2023differential} and
+STRIKE-GOLDD~\citep{villaverde2016structural}. Practical identifiability asks
+the question for finite, noisy data, most often through the profile
+likelihood~\citep{raue2009structural,wieland2021structural,simpson2023profile}.
+Twindex addresses practical identifiability under a bounded-error noise model,
+and its claims are proofs rather than statistical statements.
 
-\paragraph{Certified reduced basis.} Reduced-basis methods with a posteriori
-error bounds support certified inner and outer approximations of admissible
-parameter regions~\citep{grepl2011level}. That work bounds errors relative to
-a finite-element truth approximation. Our bounds refer to the continuous
-boundary value problem and are verified in exact arithmetic; we do not claim
-that enclosing a compatible parameter set or its coordinate diameter is new.
+\paragraph{Set-membership estimation.}
+Set inversion via interval analysis~\citep{jaulin1993set,jaulin2001applied}
+and its extensions to ODE models through validated
+integration~\citep{raissi2004interval,johnson2008rigorous,kieffer2011guaranteed,paulen2016guaranteed}
+compute inner and outer approximations of $\Cy$; set-membership
+identifiability was formalised by~\citet{jauberthie2016set}. A Twindex pair is
+a minimal inner approximation (two proved points) and a paving is an outer
+one. Those tools prove their results inside the program that computes them;
+Twindex separates untrusted search from a small trusted checker and writes the
+proof to a file.
 
-\paragraph{Verified numerics and PINN verification.} Computer-assisted proofs
-for PDEs~\citep{nakao2019numerical} establish existence and enclosures of
-solutions. Maximum-principle a posteriori estimates for monotone semilinear
-equations are classical~\citep{nochetto2006pointwise}; \cref{thm:barrier} is a
-simple instance used as a certificate. Recent work certifies PINN residuals
-with bound propagation~\citep{eiras2024efficient} or verifies PINN-based
-sub- and supersolutions for ODEs~\citep{tanaka2026learn}. These certify
-\emph{forward} solutions. We certify \emph{inverse} ambiguity.
+\paragraph{Checkable certificates.}
+Proof-producing decision procedures~\citep{gao2014proof} and formally
+verified ODE solvers~\citep{immler2018verified} apply the same pattern of
+untrusted search with trusted checking to forward problems. Twindex applies it
+to inverse claims about data. Its checkers are small and independently
+implemented, but not formally verified.
 
-\section{Setting and certificates}\label{sec:theory}
+\section{Certificates}\label{sec:certificates}
 
-\paragraph{Model.} Fix $d\ge 0$, a polynomial $g$, boundary values
-$\alpha,\beta\in\mathbb{Q}$ and $f(u)=\sum_{m\in\mathcal{M}}a_m u^m$ with every
-$m$ odd and $a_m\ge 0$. For $\theta\in[0,\infty)^{d+1}$ let
-$q(x;\theta)=\sum_{j=0}^d\theta_j B^d_j(x)$, with $B^d_j$ the Bernstein basis,
-and consider
-\begin{equation}\label{eq:bvp}
-  -u''+q(x;\theta)\,f(u)=g\quad\text{on }(0,1),\qquad u(0)=\alpha,\ u(1)=\beta.
-\end{equation}
-Since $B^d_j\ge0$ and $\sum_jB^d_j=1$, $\theta\ge0$ implies $q\ge0$. For odd $m$,
-$a^m-b^m=(a-b)h_m(a,b)$ with $h_m\ge0$. Hence $f(a)-f(b)=(a-b)H(a,b)$ with
-$H\ge0$ continuous.
+A problem consists of an ODE model $u'=F(t,u;\theta)$, $u(0)=u_0(\theta)$ on
+$[0,T]$; observables $h_i$ affine in the state; measurements $(t_i,y_i)$ with
+error bounds $b_i>0$; a prior box $\Theta$; and a target coordinate $k$. All
+data are exact rationals (decimal inputs are read exactly).
 
-\begin{lemma}[comparison]\label{lem:comparison}
-Let $c\in C[0,1]$, $c\ge0$, and $w\in C^2(0,1)\cap C[0,1]$ with $-w''+cw\ge0$
-and $w(0),w(1)\ge0$. Then $w\ge0$.
-\end{lemma}
-\begin{proof}
-On a component $(a,b)$ of $\{w<0\}$, $w=0$ at both ends and $-w''\ge -cw\ge 0$.
-So $w$ is concave there and hence nonnegative, a contradiction.
-\end{proof}
+\begin{definition}
+A \emph{witness} for $\theta\in\Theta$ is a piecewise-polynomial candidate
+trajectory together with a tube radius. It is \emph{VALID} if the checker
+proves $\theta\in\Cy$, \emph{INVALID} if it proves $\theta\notin\Cy$, and
+\emph{INCONCLUSIVE} otherwise. A \emph{pair} certificate consists of two
+witnesses.
+\end{definition}
 
-\begin{theorem}[well-posedness]\label{thm:wellposed}
-If $q\ge0$, \eqref{eq:bvp} has exactly one classical solution $u_\theta$.
-\end{theorem}
-\begin{proof}
-Write $u=\ell+v$ with $\ell$ the linear lift and $v\in H^1_0$. The energy
-$E(v)=\int\tfrac12(v'+\ell')^2+qF(\ell+v)-g(\ell+v)$, with
-$F(t)=\sum a_mt^{m+1}/(m+1)$ convex and nonnegative, is coercive, strictly
-convex and weakly lower semicontinuous on $H^1_0$. Coercivity follows from
-Poincar\'e's inequality and $F\ge0$; the nonlinear term is continuous along
-weakly convergent sequences by the compact embedding $H^1(0,1)\hookrightarrow
-C[0,1]$. A minimiser yields a weak solution $u=\ell+v$; since
-$u''=qf(u)-g\in C[0,1]$, this solution is classical. Uniqueness: the difference $e$ of two
-solutions satisfies $-e''+qH e=0$ with $e(0)=e(1)=0$. Apply
-\cref{lem:comparison} to $\pm e$.
-\end{proof}
+The checker proves an error bound $B(t)$ with $|u_\theta(t)-p(t)|\le B(t)$ for
+the true solution (\cref{sec:tubes}). At each measurement it compares
+$|h_i(p(t_i))-y_i|\pm\|c_i\|_1B(t_i)$ with $b_i$, where $c_i$ is the linear
+part of $h_i$: the witness is VALID when every sum is at most $b_i$ and
+INVALID when some difference exceeds $b_i$. INVALID is sound because the true
+solution is unique and lies within $B$ of the candidate.
 
-\begin{theorem}[barrier bound]\label{thm:barrier}
-Let $q\ge0$ and let $p$ be a polynomial with $p(0)=\alpha$, $p(1)=\beta$ and
-$\max_{[0,1]}|-p''+qf(p)-g|\le\rho$. Then
-$|u_\theta(x)-p(x)|\le\rho\,x(1-x)/2$ for all $x\in[0,1]$.
-\end{theorem}
-\begin{proof}
-$e=u_\theta-p$ solves $-e''+ce=-r$ with $c=qH(u_\theta,p)\ge0$ and
-$e(0)=e(1)=0$. For $b=\rho x(1-x)/2$ we have $-b''+cb\ge\rho\ge|r|$, so
-$w_\pm=b\mp e$ satisfy $-w_\pm''+cw_\pm\ge0$ and vanish at both ends.
-\cref{lem:comparison} gives $|e|\le b$.
-\end{proof}
-
-Write $b(x)=x(1-x)/2$. At a sensor, $|p(x_i)-y_i|+\rho\,b(x_i)\le\varepsilon$ certifies
-$|u_\theta(x_i)-y_i|\le\varepsilon$, and $|p(x_i)-y_i|-\rho\,b(x_i)>\varepsilon$
-certifies the opposite. A \emph{pair certificate} certifies two parameters
-compatible and therefore $D_k(y)\ge|\theta_k-\theta'_k|$.
-
-\subsection{Boxes}
-
-\begin{theorem}[affine families]\label{thm:affine}
-Let $p_\Delta=p_0+\sum_j\Delta_js_j$ with $p_0$ matching the boundary values,
-every $s_j$ vanishing at $0$ and $1$, and $\Delta\in D=\prod_j[-h_j,h_j]$ with $h_j\ge0$ and
-$c+D\subseteq[0,\infty)^{d+1}$.
-Expand the residual of $p_\Delta$ at $\theta=c+\Delta$ as
-$\sum_\alpha\Delta^\alpha R_\alpha(x)$. Then $\rho_D=\sum_\alpha h^\alpha\|R_\alpha\|_\infty$
-bounds the residual of every member, \cref{thm:barrier} applies to each member,
-and $p_\Delta(x)$ ranges exactly over
-$p_0(x)\pm\sum_jh_j|s_j(x)|$.
-\end{theorem}
-With exact centre solutions and sensitivities the constant and linear
-residual terms vanish, leaving an $O(\|h\|^2)$ bound. Polynomial
-approximations retain their certified constant and linear residual errors
-as well; approximate sensitivities alone do not imply quadratic scaling.
-
-\begin{lemma}[positivity]\label{lem:positivity}
-If $q\ge0$, $g\ge0$ and $\alpha,\beta\ge0$, then $u_\theta\ge0$.
-\end{lemma}
-\begin{proof}
-$f(u)=u\varphi(u)$ with $\varphi=\sum a_mu^{m-1}\ge0$, so $-u''+q\varphi(u)u=g\ge0$.
-Apply \cref{lem:comparison}.
-\end{proof}
-
-\begin{theorem}[monotone dependence]\label{thm:monotone}
-Under the hypotheses of \cref{lem:positivity}, $0\le\theta\le\theta'$
-componentwise implies $u_\theta\ge u_{\theta'}$.
-\end{theorem}
-\begin{proof}
-With $w=u_\theta-u_{\theta'}$,
-$-w''+q_\theta H(u_\theta,u_{\theta'})\,w=(q_{\theta'}-q_\theta)f(u_{\theta'})\ge0$,
-because $q_{\theta'}-q_\theta=\sum_j(\theta'_j-\theta_j)B_j\ge0$ and
-$f(u_{\theta'})\ge0$ by \cref{lem:positivity}. Since $w(0)=w(1)=0$, apply
-\cref{lem:comparison}.
-\end{proof}
-
-\begin{corollary}[two-corner box]\label{cor:corners}
-Under the hypotheses of \cref{lem:positivity}, let
-$[\mathrm{lo},\mathrm{hi}]\subseteq[0,\infty)^{d+1}$ and let candidates $p_{\mathrm{lo}}$,
-$p_{\mathrm{hi}}$ match the prescribed boundary values and have residual bounds
-$\rho_{\mathrm{lo}}$, $\rho_{\mathrm{hi}}$. Then
-every $\theta$ in the box satisfies
-$p_{\mathrm{hi}}-\rho_{\mathrm{hi}}b\le u_\theta\le p_{\mathrm{lo}}+\rho_{\mathrm{lo}}b$.
+\begin{corollary}[estimator lower bound]\label{cor:estimator}
+If a pair certificate for $\theta,\theta'$ is VALID, then for every estimator
+$T$ (any function of the data),
+$\max\bigl(|T(y)-\theta_k|,\,|T(y)-\theta'_k|\bigr)\ge|\theta_k-\theta'_k|/2$.
 \end{corollary}
-
-The two-corner bound costs two residual certifications per box, independent
-of the box width, and it encloses the true range $[u_{\mathrm{hi}},u_{\mathrm{lo}}]$
-up to the corner errors.
-
-\subsection{Pavings}
-A paving is a bisection tree over $\Theta$ whose leaves are certified
-\emph{inside} ($\subseteq\Cy$), certified \emph{outside} ($\cap\Cy=\emptyset$),
-or left \emph{unresolved}. Define
-\[
- L=\max_{B\in\mathrm{In}}\mathrm{hi}_k(B)-\min_{B\in\mathrm{In}}\mathrm{lo}_k(B),
- \qquad
- U=\max_{B\in\mathrm{Out}^+}\mathrm{hi}_k(B)-\min_{B\in\mathrm{Out}^+}\mathrm{lo}_k(B).
-\]
-Here $\mathrm{In}$ comprises inside leaves and $\mathrm{Out}^+$ inside and
-unresolved leaves. For nonempty $\mathrm{In}$, $L\le D_k(y)\le U$. With no
-inside leaves only the upper bound is asserted; an empty $\mathrm{Out}^+$
-certifies $\Cy=\emptyset$. The
-upper bound holds because the leaves cover $\Theta$ and no compatible
-parameter lies in an outside leaf.
-
-\paragraph{Oriented pavings.} Axis-aligned leaves can require many subdivisions
-to enclose a thin, slanted $\Cy$. Fix a rational origin $o$ and an invertible rational matrix $A$,
-set $\theta=o+A\varphi$, and bisect a root box $R$ in $\varphi$ that contains
-the exact interval hull of $A^{-1}(\Theta-o)$. Each leaf is then a parallelotope
-$o+AP$. Since $q(c+A\Delta)=q(c)+\sum_k\Delta_kE_k$ with $E_k=\sum_jA_{jk}B_j$,
-the residual expansion of \cref{thm:affine} holds with directions $E_k$. The barrier bound is
-used only at points of $o+AP$ that lie in $\Theta$, where $q\ge0$, so the leaf
-centre may lie outside $\Theta$.
-
-\begin{theorem}[oriented paving]\label{thm:oriented}
-Suppose every \emph{outside} leaf either has an interval hull $H(P)$ disjoint
-from $\Theta$ or is proved incompatible by an affine family in $\varphi$, and
-every \emph{inside} leaf has $H(P)\subseteq\Theta$ and is proved compatible.
-Then $D_k(y)\le U$, with $U$ computed from the hulls of inside and unresolved
-leaves intersected with $\Theta$. If there is at least one inside leaf, also
-$L\le D_k(y)$, with $L$ computed from the hulls of inside leaves. An empty
-outer cover certifies $\Cy=\emptyset$.
-\end{theorem}
 \begin{proof}
-Every $\theta\in\Theta$ has $\varphi=A^{-1}(\theta-o)\in R$, so it lies in some
-leaf. Leaves disjoint from $\Theta$ contain no candidate parameter. Otherwise
-the argument of \cref{thm:affine} and \cref{thm:barrier} applies at each
-$\theta\in(o+AP)\cap\Theta$. The extremes of $\theta_k$ over a parallelotope
-are attained at vertices, so they equal the ends of $H(P)_k$. For inside
-leaves these extrema are compatible and establish $L$. For the outer bound,
-$H(P)\cap\Theta$ contains $(o+AP)\cap\Theta$; taking its coordinate extrema
-therefore gives a conservative $U$, even when clipping removes vertices.
+Both parameters are consistent with the same $y$ under the stated bounds, so
+$T(y)$ is at distance at least half their separation from one of them.
 \end{proof}
 
-The checker inverts $A$ exactly and verifies coverage from the interval hull,
-so the choice of $A$ is untrusted. We take the columns of $A$ along the
-right-singular vectors of the noise-scaled sensitivity matrix at $\bar\theta$.
+A \emph{paving} certificate is a bisection tree over $\Theta$ whose leaves are
+proved inside $\Cy$, proved disjoint from it, or unresolved. Every compatible
+parameter then lies in an inside or unresolved leaf, which bounds
+$\operatorname{diam}_k\Cy$ from above; box claims use a uniform tube bound over
+the whole box. Full statements and proofs are in the repository's
+\texttt{docs/THEORY.md} (Theorems~5, 11--13).
 
-\section{Exact verification}\label{sec:exact}
-Every mathematical input in a certificate is an exact rational (structural
-indices and version fields are integers; provenance is ignored). The sup norm of a polynomial on
-$[0,1]$ is bounded by its largest absolute Bernstein coefficient, which is
-refined by exact de Casteljau subdivision at $1/2$~\citep{farouki2012bernstein}.
-Endpoint coefficients are attained values and serve as lower bounds for
-pruning. Nonnegativity of $g$, needed by \cref{thm:monotone}, is decided
-in three states: proved, disproved, or undecided. The checker returns
-\textsc{valid} when every inequality is proved, \textsc{invalid} when the
-certificate is malformed or a claim is disproved, and \textsc{inconclusive}
-otherwise. Floats are rejected at every entry point, including JSON decoding.
-The trusted core is about 2{,}500 lines of standard-library Python,
-type-checked with \texttt{mypy --strict}. The untrusted search (Chebyshev
-collocation, Newton, local search, SIVIA) only proposes certificates.
+\section{Validated tubes}\label{sec:tubes}
 
-\section{Experiments}
+Let $p$ be a candidate with breaks $0=b_0<\dots<b_K\ge T$ and polynomials
+$p_k$ on each segment of length $h_k$. Write $|\cdot|$ for a weighted max
+norm and $\mu(A)=\max_i(A_{ii}+\sum_{j\ne i}|A_{ij}|)$ for its logarithmic
+norm~\citep{soderlind2006logarithmic}. On segment $k$ let
+$\rho_k\ge\sup|p_k'-F(t,p_k)|$ bound the residual and $\mu_k$ bound
+$\mu(\partial F/\partial u)$ over the tube $|v-p_k(t)|\le\delta$.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{hero.png}
-\caption{A certified twin pair. Data: five sensors, $\varepsilon=10^{-3}$,
-generated at $\bar\theta=500\cdot\mathbf 1$, prior $[0,1000]^4$. Left: the two
-certified coefficients $q$, with $\theta_0=0$ and $\theta_0=1000$. Middle: their
-solutions both fit the same data. Right: misfits within $\pm\varepsilon$.
-Residual bounds satisfy $\rho/8<3\cdot10^{-16}$.}
-\label{fig:hero}
-\end{figure}
-
-\paragraph{Twins at full prior width.} For the v1 model ($d=3$, $f=u^3$,
-$g=1$), five equispaced sensors and $\varepsilon=10^{-3}$, Twindex certifies
-twins at $\theta_0=0$ and $\theta_0=1000$ (\cref{fig:hero}). Hence every
-estimator has worst-case error at least $500$ for $\theta_0$ on these data.
-
-\paragraph{Sensors and noise.} \Cref{fig:results} reports certified pair
-lower bounds on $D_0(y)$ over $M\in\{3,5,9,17\}$ sensors and
-$\varepsilon\in\{10^{-2},\dots,10^{-5}\}$. At $\varepsilon\ge10^{-3}$ the
-certified ambiguity equals the prior width for every sensor count. Lower
-bounds come from a local search and are not monotone in $M$. The interior
-targets $\theta_1$ and $\theta_2$ behave similarly.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.8\linewidth]{results.png}
-\caption{Certified lower bounds on the $\theta_0$ diameter (floored). Upper
-bounds from full-prior pavings with plain and affine boxes remain $1000$.}
-\label{fig:results}
-\end{figure}
-
-\paragraph{A PINN case study.} A two-layer tanh PINN trained on the same five
-sensors (2000 Adam steps, about one second on a CPU) reports
-$\hat\theta\approx(509,533,417,599)$ and fits the data with maximum sensor
-error $1.2\cdot10^{-4}$. Twindex then certifies twins with $\theta_0=0$ and
-$\theta_0=1000$ on the same data. The PINN is not shown to be wrong. It is
-shown to lack a uniform accuracy guarantee better than $500$ in absolute
-error over the compatible set. This does not preclude pointwise accuracy,
-or a smaller uncertainty under additional prior assumptions.
-
-\paragraph{Two-sided bounds on the full prior.} With affine families,
-full-prior pavings at $M=17$, $\varepsilon=10^{-5}$ prove about 64\% of the prior
-incompatible at 1024 leaves. The compatible set is too thin for axis-aligned
-boxes, however, and $U$ stays at the prior width. Monotone two-corner boxes
-(\cref{cor:corners}) change this. A 10{,}000-leaf paving that refines boxes
-touching the extremes of the target first proves 9{,}401 leaves incompatible
-and leaves 599 unresolved. Together with a certified twin pair on the same
-problem, found by seeding the exact twin search with numerical LP optimisers
-(below), this gives
+\begin{theorem}[tube validation]\label{thm:tube}
+Let $E_0=|p_0(0)-u_0|$ and $E_k=\bar E_{k-1}+|p_k(0)-p_{k-1}(1)|$. If on every
+segment $\mu_k^+h_k<1$ and $(E_k+\rho_kh_k)/(1-\mu_k^+h_k)<\delta$, the
+solution exists on $[0,b_K]$ and for $t=b_k+s$,
 \[
-  101.69308 \;\le\; D_0(y) \;\le\; 718.75
+  |u(t)-p_k(t)|\le \frac{E_k}{1-\mu_ks}+\frac{\rho_ks}{1-\mu_k^+s}=:B_k(s),
+  \qquad \bar E_k=B_k(h_k).
 \]
-on the full prior $[0,1000]^4$. This enclosure combines independently checkable nonlinear compatibility
-witnesses with a covering of the full prior. Generation took 267\,s;
-independent exact replays of the paving took 117--120\,s (one core of the Apple M5 Pro laptop used throughout, Python 3.11). Width-first
-refinement at the same budget leaves $U=1000$, so the ordering matters.
+\end{theorem}
+\begin{proof}[Proof sketch]
+While the error $e=u-p_k$ stays in the tube, $e'=A(t)e-r$ with $A$ an average
+of Jacobians along the segment from $p_k$ to $u$, so by convexity $\mu(A)\le
+\mu_k$ and $D^+|e|\le\mu_k|e|+\rho_k$. Comparison with the scalar equation and
+the inequalities $e^x\le1/(1-x)$ for $x<1$ and $(e^{\mu s}-1)/\mu\le
+s/(1-\mu^+s)$ give $B_k$, whose maximum on the segment is below $\delta$; so
+$e$ never reaches the tube boundary, which also rules out blow-up.
+\end{proof}
 
-\emph{Oriented pavings} (\cref{thm:oriented}) tighten this decisively. Whitening
-the parameters by the singular value decomposition of the noise-scaled
-sensitivity matrix at $\bar\theta$ aligns the leaves with the compatible
-sliver. A 1024-leaf oriented paving (834 outside, 190 unresolved, depth 46)
-certifies, on the identical problem,
-\[
-  101.69308 \;\le\; D_0(y) \;\le\; 125.01258,
-\]
-with the remaining $\theta_0$ enclosure inside $[437.33,\,562.36]$. The
-certified interval now brackets the linearised width $112.99$ to within
-$11\%$ on either side. Generation took 335\,s and independent replays
-265--270\,s. With 128 leaves, or with splits weighted in parameter units
-instead of whitened units, $U$ stays at $1000$.
+The residual bound $\rho_k$ and the diagonal part of $\mu_k$ are univariate
+polynomials in the segment's local time and are enclosed by exact Bernstein
+bounds with subdivision; off-diagonal and state-dependent terms are bounded
+through a polynomial expansion of the Jacobian over the tube. Rational right-hand
+sides $F=N/D$ are certified directly on the user's states by bounding $D$ away
+from zero on the tube and bounding $(p'D-N)/D$ and the quotient-rule Jacobian
+(Theorem~13 in \texttt{THEORY.md}); this avoided the stiff auxiliary states that
+lifting $1/D$ introduces, and turned a 2.5-hour INCONCLUSIVE run on BioModels
+BIOMD0000000003 into three certified pairs. Elementary right-hand sides with
+$\exp$, $\sin$ or $\cos$ are recast as polynomial systems with auxiliary
+states~\citep{hemery2021polynomialization}, whose irrational initial values
+enter as exact rational intervals; Theorem~12 in \texttt{THEORY.md} shows the
+lifted solution restricts to the original one.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{phase_diagram.png}
-\caption{Certified identifiability phase diagram: bounds on the $\theta_0$
-diameter against noise, for coefficient degree $d=0,\dots,3$ and four sensor
-counts (prior width $1000$). Solid lines: best certified lower bounds (multi-start
-local search or LP-seeded twins, whichever is larger). Dashed: best certified
-upper bounds from full-prior pavings (axis-aligned, monotone or oriented). A dashed
-value at $1000$ means no informative paving was computed for that cell.}
-\label{fig:phase}
-\end{figure}
+\section{Exact replay and the trust boundary}\label{sec:replay}
 
-\paragraph{An identifiability phase diagram.} \Cref{fig:phase} covers
-$4\times4\times5=80$ cells ($d\in\{0,1,2,3\}$, $M\in\{3,5,9,17\}$,
-$\varepsilon\in\{10^{-2},\dots,10^{-6}\}$), whose original pair searches and constant-coefficient pavings took a total
-of about 195 seconds (excluding the subsequent LP-seeded search).
-For a constant coefficient ($d=0$) the parameter has small certified bounded-noise uncertainty:
-full-prior pavings give $0.055272\le D\le0.076294$ at
-$\varepsilon=10^{-6}$, with bounds decreasing as $\varepsilon$ decreases, subject to finite paving
-resolution. Across the tested degrees the certified ambiguity increases by
-orders of magnitude. For $d=3$ with three sensors, twins remain at least
-$715$ apart even at $\varepsilon=10^{-6}$. The method therefore certifies both
-regimes: small bounded-noise uncertainty, with two-sided bounds of similar
-size, and large data-compatible ambiguity, with twins. Oriented pavings
-(512 leaves per cell) extend the two-sided picture to higher degrees. At
-$\varepsilon=10^{-6}$ and $17$ sensors they certify $2.63\le D\le3.01$ for $d=2$
-and $10.16\le D\le34.97$ for $d=3$, and every $d=1$ cell at $10^{-6}$ has
-$D<0.614$. These finite-noise experiments do not establish structural
-identifiability or its failure.
+The checker accepts only rationals: every number in a certificate is a decimal
+or fraction string, read exactly, and floating point is rejected at every
+entry point. The trusted modules (exact rationals, univariate and multivariate
+polynomials, Bernstein enclosures, the model grammar and lifting, the ODE
+checker and the certificate parser) import only the Python standard library;
+a test enforces this boundary. The untrusted part (optimisers, floating-point
+integration, the search for twins, report generation) can only produce
+candidates.
 
-\paragraph{A linearised baseline.} The standard cheap alternative is a local
-(Jacobian or Fisher) analysis. We linearise the forward map at $\bar\theta$ and
-solve two linear programs for the range of $\theta_0$ over
-$\{\Delta:\|u(\bar\theta)+J\Delta-y\|_\infty\le\varepsilon,\ \bar\theta+\Delta\in\Theta\}$.
-The resulting width $D_{\mathrm{lin}}$ is a prediction, not a certificate.
-\Cref{tab:lin} compares it with the certified bounds. The programmes are solved
-with every constraint row divided by $\varepsilon$ and explicit HiGHS
-feasibility tolerances of $10^{-10}$. Every solution is checked in the original
-units: the largest violation is at most $10^{-12}\varepsilon$ over all 80 cells.
-(An earlier unscaled run with default tolerances overstated $D_{\mathrm{lin}}$
-by up to 6\% at $\varepsilon=10^{-6}$; a referee caught this.) Against the
-original pair lower bounds and paving upper bounds, the LP widths lie inside
-$[L,U]$ in all 80 cells. The linearisation is not always conservative, however.
-For a constant coefficient at large noise, inside leaves of the paving certify
-lower bounds \emph{above} $D_{\mathrm{lin}}$ in eight cells
-($\varepsilon\in\{10^{-2},10^{-3}\}$, every $M$). At $M=17$,
-$\varepsilon=10^{-2}$ the paving gives $646.36\le D\le646.38$ against
-$D_{\mathrm{lin}}=614.15$, so the local analysis provably underestimates the
-ambiguity by about 5\%. A purely local twin search certified
-69--100\% of $D_{\mathrm{lin}}$. Seeding it with the
-optimisers of the linear programme with noise tolerance $0.9\varepsilon$,
-rounded to rational parameters and then
-certified exactly, gives certified lower bounds of at least $0.8999\,D_{\mathrm{lin}}$ in every
-cell (the $0.9$ target, less the effect of rounding the twins to rationals). (Table entries round lower bounds down and
-upper bounds up.) This certifies the nonlinear compatibility of the proposed twins, but does
-not certify the accuracy of the linearisation as a prediction of the true
-diameter. For $d=0$, the two-sided intervals are much tighter than for
-higher degrees; at the smallest noise, finite paving resolution matters. At
-$d=3$, $M=17$, $\varepsilon=10^{-5}$ the linearisation predicts $113$.
-Axis-aligned pavings certify only $U=718.75$, whereas oriented pavings certify
-$U=125.02$.
+A second checker, \texttt{twindex\_ref} (about 1{,}550 lines), was written
+separately and imports nothing from Twindex. It re-implements parsing, the
+tube theorem and the enclosures with a different subdivision strategy; every
+certificate in this paper is replayed by both. Additional evidence: an
+adversarial corpus of malformed and subtly wrong certificates, mutation
+testing of the trusted core, and a test suite of 1{,}108 tests. The checkers
+have not had an independent expert proof audit; this is the main open item
+before journal submission.
+
+\paragraph{Search (untrusted).}
+Twins are found by a numerical audit of the bounded-error set: a fit
+minimising the worst-case normalised misfit, then constrained optimisation of
+$\pm\theta_k$ subject to every misfit staying within its bound, with
+continuation along the boundary of the feasible set so that thin, curved sets
+are crossed end to end. Candidate trajectories come from a high-order
+integrator, are fitted segment by segment with polynomials, and are tightened
+until the checker accepts them or a budget runs out. The search can fail; it
+cannot make the checker accept a false claim.
+
+\section{Results on published data}\label{sec:realdata}
+
+\Cref{tab:results} lists the results. For non-PEtab data the bound is a
+stated assumption; for PEtab problems it is a multiple of the problem's own
+noise standard deviation. All certificates, inputs and replay logs are in the
+repository (\texttt{studies/results/real\_data\_runs/}) and are regenerated by
+one script.
 
 \begin{table}[t]
-\centering
-\caption{Certified bounds versus a linearised (uncertified) prediction of the
-$\theta_0$ diameter. A dash means the upper bound is the prior width $1000$.}
-\label{tab:lin}
-\begin{tabular}{rrlrrr}
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llll@{}}
 \toprule
-$d$ & $M$ & $\varepsilon$ & certified $L$ & certified $U$ & $D_{\mathrm{lin}}$\\
+Data & Parameter & Bound & Proved \\
 \midrule
-0 & 17 & $10^{-3}$ & 55.29 & 61.46 & 61.41\\
-0 & 17 & $10^{-6}$ & 0.0552 & 0.0763 & 0.0614\\
-3 & 3 & $10^{-6}$ & 715.2 & 832.39 & 717.1\\
-3 & 5 & $10^{-5}$ & 111.55 & -- & 123.95\\
-3 & 17 & $10^{-4}$ & 799.0 & -- & 827.3\\
-3 & 17 & $10^{-5}$ & 101.69 & 125.02 & 112.99\\
+BOD, 6 points~\citep{bates1988nonlinear} & rate $\theta_2$ & $\pm4.6$ mg/L & 0.199 and 1.887 both fit \\
+BOD & rate $\theta_2$ & $\pm3.2$ mg/L & 0.483 and 0.680 fit; every fit in $[0.449,0.752]$ \\
+Theophylline, subject 3~\citep{boeckmann1994nonmem} & absorption $k_a$ (1/h) & $\pm1$ mg/L & 1.37 and 4.37 both fit \\
+Lynx--hare 1900--1910~\citep{carpenter2018predator} & lynx death rate $c$ & $\pm10$k pelts & 0.55 and 1.50 both fit \\
+Lynx--hare 1900--1920 & lynx death rate $c$ & $\pm10$k pelts & INCONCLUSIVE \\
+HIV-1~\citep{perelson1996hiv} & clearance $c$ (1/day) & $\pm0.35\log_{10}$ & 1.23 and 2.48 both fit \\
+HIV-1 & death rate $\delta$ (1/day) & $\pm0.35\log_{10}$ & 0.35 and 1.01 both fit \\
+HIV-1 & published fit & $\pm0.2\log_{10}$ & proved not to fit \\
+COVID-19, CA and NY~\citep{bertozzi2020challenges} & $R_0$ & $2\sigma$ & 1.5 and 5 both fit (whole prior) \\
+Carotenoids~\citep{bruno2016carotenoid} & \texttt{init\_b10\_1} & $2\sigma$ & 3.81 and 4.66 both fit \\
+Sphingolipids~\citep{armistead2024sphingolipid} & rate $k_{00}$ & $3\sigma$ & 0.001 and 330 both fit \\
+BIOMD0000000003~\citep{goldbeter1991minimal} (simulated) & VM1, VM3, Kc & $\pm0.01$ & each spans its prior box \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
+\caption{Certified results on published data. Every certificate replays VALID
+under both checkers (INCONCLUSIVE for the 20-year lynx--hare series). Run times
+range from 8~s to 39~min on a laptop.}
+\label{tab:results}
 \end{table}
 
-\paragraph{Certified sensor design.} Two-sided bounds can rank experimental
-designs with a proof. For the cubic model at $\bar\theta=500\cdot\mathbf 1$ on
-the full prior, we compare three layouts of nine sensors: equispaced,
-clustered around the centre of the domain, and clustered near the boundary.
-Each layout yields its own synthetic data set at the same generator, noise
-bound and prior. Pair certificates and (monotone or oriented) paving
-certificates for each layout use identical problems and give:
-\begin{center}
-\begin{tabular}{lcc}
-\toprule
-layout & $\varepsilon=10^{-4}$ & $\varepsilon=10^{-5}$\\
-\midrule
-centre-clustered & $D=1000$ & $883.67\le D\le1000$\\
-boundary-clustered & $927.71\le D\le1000$ & $667.10\le D\le804.86$\\
-equispaced & $819.82\le D\le937.5$ & $109.51\le D\le204.47$\\
-\bottomrule
-\end{tabular}
-\end{center}
-At $\varepsilon=10^{-5}$ the three certified intervals are pairwise disjoint,
-which proves the strict ordering equispaced $<$ boundary-clustered $<$
-centre-clustered for these instances. The centre-clustered diameter is more
-than $4.3$ times the equispaced one. At $\varepsilon=10^{-4}$, only
-equispaced $<$ centre-clustered is certified. A statement of this kind needs a certified \emph{upper}
-bound for one design and a certified \emph{lower} bound for the other. Neither
-point estimates nor a local analysis supply both.
+\paragraph{Both directions.} For BOD at $\pm3.2$ mg/L, a 4{,}000-box paving
+proves that every compatible $\theta_2$ lies in $[0.449,0.752]$, while the
+twins prove the set extends at least over $[0.483,0.680]$. A brute-force grid
+puts the true extremes at 0.4834 and 0.6799; the certified twins reach 0.4834
+and 0.6798.
 
-\paragraph{Intermediate degrees.} For a linear coefficient ($d=1$, 17 sensors)
-a 1024-leaf monotone paving alone certifies
-$54.2907\le D\le54.5960$ at $\varepsilon=10^{-4}$ (40 inside leaves) and
-$5.3253\le D\le5.5695$ at $\varepsilon=10^{-5}$: the diameter is pinned to
-within 0.6\% and 4.6\%. For $d=2$, 512-leaf oriented pavings give
-$263.06\le D\le292.90$ at $\varepsilon=10^{-4}$ and $26.30\le D\le29.46$ at
-$\varepsilon=10^{-5}$ (axis-aligned pavings gave $U=500$ and $218.75$). For
-three off-centre generators at $\varepsilon=10^{-5}$, oriented pavings give
-$[102.76,\,174.44]$, $[100.58,\,173.33]$ and $[99.11,\,167.18]$, where axis-aligned
-pavings could not certify any upper bound below the prior width. At
-$\varepsilon=10^{-4}$ the oriented pavings for the equispaced and
-boundary-clustered layouts stay at $U=1000$ with 512 leaves.
+\paragraph{A published estimate that does not fit.} For the HIV-1 viral-load
+data of~\citet{perelson1996hiv}, at $\pm0.2\log_{10}$ the published estimates
+$c=2.06$, $\delta=0.53$ are proved incompatible: the model fixes the initial
+viral load at 1.86 million copies/mL while the first measurement is 1.03
+million, and at day 1.03 the model misses by 1.95 million against an allowed
+1.53 million. (Numerically, even freeing the initial load leaves a misfit of
+$0.217\log_{10}$, so $\pm0.2$ is probably too tight for this model; that
+statement is not proved.) At $\pm0.35\log_{10}$ the infected-cell death rate
+ranges at least from 0.35 to 1.01 per day, an infected-cell half-life of about
+0.7 to 2 days against the paper's headline 1.6 days.
 
-\paragraph{Ablation of the box certificates.} \Cref{tab:ablation} decides the
-same boxes $\bar\theta\pm h\mathbf 1$ with all three certificates on the
-five-sensor, $\varepsilon=10^{-3}$ problem of \cref{fig:hero}. The enclosure
-width is the largest, over sensors, width of an interval proved to contain
-$u_\theta(x_i)$ for every $\theta$ in the box. For small boxes ($h\le5$), affine and monotone enclosures are
-about $3.6\times$ tighter than plain enclosures. Among the tested half-widths,
-they certify boxes five times wider. The monotone certificate is as tight as or tighter than the affine one
-(much tighter for large boxes) and about $18\times$ cheaper to check, because
-it needs two residual bounds instead of an expansion in $\Delta$. On the
-headline problem ($M=17$, $\varepsilon=10^{-5}$), none of these methods
-certifies any tested box \emph{inside} ($h=1/2,1,2,5,10,25,50,100$):
-at $h=1/2$ the narrowest enclosure,
-$3.26\cdot10^{-5}$, already exceeds the window $2\varepsilon$. This is why
-the two-sided result rests on proving boxes \emph{outside}. Timings: one core of
-an Apple M5 Pro laptop, Python 3.11, exact-check depth 6.
+\paragraph{Early epidemics.} On the first days of confirmed COVID-19 cases in
+California and New York, as specified in the PEtab benchmark
+collection~\citep{bertozzi2020challenges,hass2019benchmark}, $R_0=1.5$ and
+$R_0=5$, the ends of the published prior, both fit every count within two of
+the problem's own standard deviations. The twins differ in the recovery rate
+by a factor of eight: early counts fix the growth rate $\gamma(R_0-1)$, not
+$R_0$. This is the textbook caveat~\citep{sauer2021early}, here with a proof
+attached to the actual data.
+
+\paragraph{PEtab coverage.} The importer turns 9 of the 35 problems in the
+PEtab benchmark collection~\citep{hass2019benchmark,schmiester2021petab} into
+Twindex problems; the others are refused with a reason (pre-equilibration,
+switches in time, non-affine observables, parameters changed by rules,
+events, non-integer fitted Hill exponents). Of the 9, four give meaningful
+certificates (\cref{tab:results}); one certifies only under a placeholder
+noise value left in the benchmark files; one has a placeholder noise value
+that even its published fit violates; one is INCONCLUSIVE (a transient clonal
+expansion makes the weighted log-norm stay near 10 for days); and two large
+models (33 and 35 states) do not finish within 20--40 minutes.
+
+\section{Certified twins next to 95\% intervals}\label{sec:likelihood}
+
+For each certified pair we computed a profile likelihood on exactly the same
+problem, read from the certificate: the same model, data, prior box and noise
+level, with Gaussian errors of standard deviation $\sigma_i=b_i/2$ (or $b_i/3$
+where the bound is $3\sigma$), every other parameter re-fitted within the box
+by multistart L-BFGS-B and continuation, and the 95\% likelihood-ratio
+threshold $\chi^2_{1,0.95}/2=1.92$. This is numerical, not certified.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{profile_vs_twins.png}
+\caption{95\% profile-likelihood intervals (grey) and certified twins
+(orange) for ten problems, relative to the maximum-likelihood estimate. Each
+twin provably fits every measurement within its bound.}
+\label{fig:vs}
+\end{figure}
 
 \begin{table}[t]
-\centering
-\caption{Plain versus affine versus monotone boxes on identical boxes
-$500\cdot\mathbf 1\pm h\mathbf 1$ ($M=5$, $\varepsilon=10^{-3}$, claim
-``inside''). V = \textsc{valid}, I = \textsc{inconclusive}. Width: certified
-enclosure width of $u_\theta(x_i)$ over the box (max over sensors). Check:
-exact-checker seconds per box.}
-\label{tab:ablation}
-\begin{tabular}{r ccc ccc ccc}
+\centering\small
+\begin{tabular}{@{}lll@{}}
 \toprule
-& \multicolumn{3}{c}{plain} & \multicolumn{3}{c}{affine} & \multicolumn{3}{c}{monotone}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-$h$ & & width & check & & width & check & & width & check\\
+Problem & 95\% interval & Certified twins \\
 \midrule
-1   & V & $2.39\cdot10^{-4}$ & 0.06 & V & $6.53\cdot10^{-5}$ & 0.73 & V & $6.51\cdot10^{-5}$ & 0.04\\
-5   & V & $1.20\cdot10^{-3}$ & 0.06 & V & $3.31\cdot10^{-4}$ & 0.73 & V & $3.26\cdot10^{-4}$ & 0.04\\
-10  & I & $2.39\cdot10^{-3}$ & 0.06 & V & $6.72\cdot10^{-4}$ & 0.72 & V & $6.51\cdot10^{-4}$ & 0.04\\
-25  & I & $5.98\cdot10^{-3}$ & 0.06 & V & $1.76\cdot10^{-3}$ & 0.76 & V & $1.63\cdot10^{-3}$ & 0.04\\
-100 & I & $2.39\cdot10^{-2}$ & 0.06 & I & $8.66\cdot10^{-3}$ & 0.75 & I & $6.57\cdot10^{-3}$ & 0.04\\
+Theophylline, $k_a$ & 1.89 -- 3.32 & \textbf{1.37} and \textbf{4.37} \\
+HIV-1, $c$ & 1.45 -- 1.77 & \textbf{1.23} and \textbf{2.48} \\
+HIV-1, $\delta$ & 0.45 -- 0.70 & \textbf{0.35} and \textbf{1.01} \\
+Lynx--hare, $c$ & 0.77 -- 1.35 & \textbf{0.55} and \textbf{1.50} \\
+BOD $\pm4.6$, $\theta_2$ & 0.25 -- 1.07 & \textbf{0.20} and \textbf{1.89} \\
+BOD $\pm3.2$, $\theta_2$ & 0.32 -- 0.85 & 0.48 and 0.68 \\
+Sphingolipids $3\sigma$, $k_{00}$ & 0.001 -- 198 & 0.001 and \textbf{330} \\
+Carotenoids, \texttt{init\_b10\_1} & 3.79 -- 4.67 & 3.81 and 4.66 \\
+COVID-19 CA, $R_0$ & 1.5 -- 5 & 1.50 and 5.00 \\
+COVID-19 NY, $R_0$ & 1.5 -- 5 & 1.50 and 5.00 \\
 \bottomrule
 \end{tabular}
+\caption{Bold twins lie outside the 95\% interval.}
+\label{tab:vs}
 \end{table}
 
-\section{Limitations}
-The method applies to one-dimensional, steady problems with $q\ge0$ and a
-nondecreasing odd-power nonlinearity. The noise model is bounded, not
-statistical. Pair certificates give lower bounds that depend on the quality of
-the search. Upper bounds require pavings whose cost grows with dimension and
-with the thinness of $\Cy$. Monotone contractor cuts exclude prior volume
-about five times more efficiently than midpoint bisection, but in our tests
-they did not reduce the certified $\theta_0$ extent for $d=3$, because
-axis-aligned boxes cannot follow the thin, diagonal compatible set. Oriented
-pavings address this for the headline problem. Choosing orientations for
-strongly curved compatible sets, for example by re-orienting per leaf, remains
-open. Extending the barrier argument to higher
-dimensions (via maximum principles on general domains) and to time-dependent
-problems is future work.
+In six of ten problems (\cref{fig:vs,tab:vs}) a parameter value that fits
+every measurement within its stated bound lies outside the 95\% interval.
+This is not an optimiser failure: at every twin's target value the profiled
+likelihood is at least as high as the twin's own. The two analyses answer
+different questions. The interval asks which values are statistically
+plausible if errors are independent Gaussian; a fit whose residuals all sit
+near $1.5\sigma$ is implausible under that model because independent errors
+rarely line up. The certificate asks which values remain possible if each
+error is only bounded; it admits errors that line up, such as calibration
+bias, drift or a slightly wrong model.
+
+\paragraph{Coverage under bounded, non-Gaussian errors.} Which answer is
+right depends on the errors. We simulated the BOD model at its six
+measurement times, with the truth set to the fit to the real data and errors
+drawn so that every error lies within $\pm3.2$ mg/L, and computed the 95\%
+interval for $\theta_2$ exactly on a fine grid ($\theta_1$ enters linearly
+and is profiled out in closed form), with $\sigma$ estimated and the
+small-sample $F$ correction. Over 5{,}000 trials per error model the interval
+contained the truth in 95.0\% of trials for truncated Gaussian errors, 94.1\%
+for uniform errors, 95.2\% for a gain error proportional to the signal,
+90.9\% for a constant bias, and \textbf{45.6\%} for a slow linear drift
+(31.1\% without the $F$ correction). The bounded-error set $\Cy$ contains the
+truth in every trial by definition, since the truth's residuals are the
+errors themselves; Twindex certifies enclosures of $\Cy$ (pavings) and lower
+bounds on its size (twins).
+
+The practical reading is simple. When independent Gaussian errors can be
+defended, the interval is the sharper answer and the twins do not contradict
+it. When only a bound can be defended, the twins state, checkably, how much
+ambiguity remains whatever the errors' pattern.
+
+\section{Limitations}\label{sec:limitations}
+
+\begin{itemize}
+  \item \emph{Lower bounds are the main output.} Certified upper bounds need
+        a paving of the prior, which is practical for one to three
+        parameters; on the HIV model with clearance rates up to 100/day,
+        4{,}000 boxes did not suffice.
+  \item \emph{Long oscillatory horizons.} The tube bound charges worst-case
+        growth on every segment; the 20-year lynx--hare series stays
+        INCONCLUSIVE with 2{,}000 segments, and a transient clonal expansion
+        (Crauste et al., PEtab) keeps the weighted log-norm near 10 for days.
+  \item \emph{Model scope.} Observables must be affine in the states; events,
+        switches in time, delays, pre-equilibration and non-integer powers are
+        not supported; 26 of 35 PEtab benchmark problems are refused for such
+        reasons.
+  \item \emph{Size.} Exact checks scale with the number of states and the size
+        of the rational right-hand sides; models with 33--35 states did not
+        finish in 20--40 minutes.
+  \item \emph{The bound is an assumption.} Every claim is conditional on the
+        stated error bounds; a certificate makes that dependence explicit but
+        cannot justify it.
+  \item \emph{No expert audit yet.} The checkers have been tested
+        adversarially and cross-checked by an independent implementation, but
+        not audited by an outside expert or formally verified.
+\end{itemize}
 
 \section{Conclusion}
-Exact certificates turn the question \emph{``is this parameter determined by the
-data?''} into a statement anyone can re-check. Twindex shows this is practical
-for a nontrivial nonlinear PDE class and reveals strong non-identifiability in
-settings where a trained estimator returns a plausible point estimate.
 
-\paragraph{Reproducibility.} Code, certificates and the executed notebook are at
-\url{https://github.com/Arnav-M10/Twindex} (\texttt{pip install twindex}).
-Every figure is generated from checked-in certificates.
+Bounded-error and likelihood analyses of the same data can disagree by a
+factor of two to four, and when errors are systematic rather than
+independent, the likelihood interval can miss the truth most of the time.
+Twindex does not replace the interval; it adds a statement that holds under
+the weaker assumption and that a stranger can verify from a file. All code,
+data, certificates and the scripts that regenerate every number in this paper
+are at \url{https://github.com/Arnav-M10/Twindex} (MIT licence;
+\texttt{pip install twindex}).
+
+\paragraph{Reproducibility.}\sloppy
+\texttt{studies/real\_data.py} (all certificates, about 1.5 hours),
+\texttt{studies/profile\_all.py} (profiles, about 20 minutes),
+\texttt{studies/coverage\_bod.py} (coverage, seconds); any certificate is
+replayed with \texttt{twindex check}.
 
 \bibliography{references}
+
 \end{document}
