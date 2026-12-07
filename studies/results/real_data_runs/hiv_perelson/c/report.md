@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with c = 1.229 and one with c = 2.48, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine c from these data to better than ±0.6252 in the worst case. This says c is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.11.0; certificate SHA-256 `8f26386cf833eb35a2dfcfa7595a29c730306569e2d48c89587bb9fb8b70d6d0`.
+Twindex 0.12.0; certificate SHA-256 `106ede44657f9a1559a47f906baf5d406155cea4798274fecf322dbcd4748045`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

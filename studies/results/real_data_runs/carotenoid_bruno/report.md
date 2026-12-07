@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with init_b10_1 = 3.813 and one with init_b10_1 = 4.66, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine init_b10_1 from these data to better than ±0.4235 in the worst case. This says init_b10_1 is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.11.0; certificate SHA-256 `45a422e694d7c646f98a0d51b3186c24eaa0d0f3674e25eb38463b16f058c207`.
+Twindex 0.12.0; certificate SHA-256 `45a422e694d7c646f98a0d51b3186c24eaa0d0f3674e25eb38463b16f058c207`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

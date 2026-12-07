@@ -18,7 +18,7 @@ from __future__ import annotations
 import heapq
 from collections.abc import Iterable
 from fractions import Fraction
-from math import comb
+from math import comb, gcd
 
 from .rational import parse_rational
 
@@ -27,6 +27,16 @@ __all__ = ["Poly", "bernstein_coeffs", "sup_abs_bound", "nonneg_status"]
 
 def _to_fraction(c: Fraction | int | str) -> Fraction:
     return parse_rational(c)
+
+
+def _integer_form(coeffs: tuple[Fraction, ...]) -> tuple[list[int], int]:
+    """Integer numerators over the least common denominator, and that denominator."""
+    den = 1
+    for c in coeffs:
+        d = c.denominator
+        if den % d:
+            den = den // gcd(den, d) * d
+    return [c.numerator * (den // c.denominator) for c in coeffs], den
 
 
 class Poly:
@@ -40,7 +50,7 @@ class Poly:
     _coeffs: tuple[Fraction, ...]
 
     def __init__(self, coeffs: Iterable[Fraction | int | str] = ()):
-        cs = [_to_fraction(c) for c in coeffs]
+        cs = [c if type(c) is Fraction else _to_fraction(c) for c in coeffs]
         while cs and cs[-1] == 0:
             cs.pop()
         object.__setattr__(self, "_coeffs", tuple(cs))
@@ -116,13 +126,18 @@ class Poly:
             return NotImplemented
         if not self._coeffs or not o._coeffs:
             return Poly()
-        out = [Fraction(0)] * (len(self._coeffs) + len(o._coeffs) - 1)
-        for i, a in enumerate(self._coeffs):
-            if a == 0:
-                continue
-            for j, b in enumerate(o._coeffs):
-                out[i + j] += a * b
-        return Poly(out)
+        # Integer convolution over common denominators: one reduction per output
+        # coefficient instead of one per term. Fractions are canonical, so the
+        # result is identical to term-by-term Fraction arithmetic.
+        na, da = _integer_form(self._coeffs)
+        nb, db = _integer_form(o._coeffs)
+        out = [0] * (len(na) + len(nb) - 1)
+        for i, a in enumerate(na):
+            if a:
+                for j, b in enumerate(nb):
+                    out[i + j] += a * b
+        den = da * db
+        return Poly(Fraction(v, den) for v in out)
 
     __rmul__ = __mul__
 

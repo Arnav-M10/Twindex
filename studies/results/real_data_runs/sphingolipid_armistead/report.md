@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with k00 = 0.001 and one with k00 = 330.3, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine k00 from these data to better than ±165.2 in the worst case. This says k00 is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.11.0; certificate SHA-256 `b453136d98e69e5f17e549cfb24c75b09f857cfac9c5fd4f6be8a272ade63f38`.
+Twindex 0.12.0; certificate SHA-256 `55b691fab468d4531b6f7d4efc55cda1ef4dbfaa2ac7579ac56cbe671741e066`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

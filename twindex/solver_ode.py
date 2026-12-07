@@ -86,20 +86,25 @@ def _simulate_rational(model, theta, horizon, rtol, atol, method="DOP853"):
     Lifting 1/D adds directions that are stiff off the invariant manifold, so
     the original equations take far fewer steps. Returns None to fall back.
     """
-    from scipy.integrate import solve_ivp
 
     th = tuple(parse_rational(v) for v in theta)
-    fr = model.specialise_rational(th)
-    num, den = _compile([n for n, _ in fr]), _compile([d for _, d in fr])
     nu = len(model.user_states)
     u0 = np.array([float(lo) for lo, _ in model.initial_enclosure(th)[:nu]])
+    compiled = _cached_float(model)
+    if compiled is not None:
+        pf = [float(v) for v in th]
 
-    def rhs(t, u):
-        z = np.concatenate([[t], u])
-        return num(z) / den(z)
+        def rhs(t, u, f=compiled[0]):
+            return f(t, u.tolist(), pf)
+    else:
+        fr = model.specialise_rational(th)
+        num, den = _compile([n for n, _ in fr]), _compile([d for _, d in fr])
 
-    sol = solve_ivp(rhs, (0., float(horizon)), u0, method=method, rtol=rtol, atol=atol,
-                    dense_output=True)
+        def rhs(t, u):
+            z = np.concatenate([[t], u])
+            return num(z) / den(z)
+
+    sol = _integrate(rhs, float(horizon), u0, rtol, atol, method)
     if not sol.success or not np.all(np.isfinite(sol.y)):
         return None
     vals = {k: v for k, v in zip(model.params, th, strict=True)}
@@ -124,9 +129,51 @@ def _simulate_rational(model, theta, horizon, rtol, atol, method="DOP853"):
     return full
 
 
+_FLOAT_CACHE: dict = {}
+_DOP_MAX_CALLS = 100_000
+
+
+def _cached_float(model):
+    """_compile_float(model), compiled once per model object."""
+    hit = _FLOAT_CACHE.get(id(model))
+    if hit is not None and hit[0] is model:
+        return hit[1]
+    if len(_FLOAT_CACHE) > 64:
+        _FLOAT_CACHE.clear()
+    compiled = _compile_float(model)
+    _FLOAT_CACHE[id(model)] = (model, compiled)
+    return compiled
+
+
+def _integrate(rhs, horizon, u0, rtol, atol, method):
+    """Dense solution; DOP853 falls back to LSODA when the problem is stiff.
+
+    An explicit method on a stiff system takes a huge number of tiny steps.
+    Past ``_DOP_MAX_CALLS`` evaluations the same tolerances are handed to
+    LSODA (stiff switching). Candidates are untrusted: the checker decides.
+    """
+    from scipy.integrate import solve_ivp
+
+    if method != "DOP853":
+        return solve_ivp(rhs, (0., horizon), u0, method=method, rtol=rtol, atol=atol,
+                         dense_output=True)
+    calls = [0]
+
+    def capped(t, u):
+        calls[0] += 1
+        if calls[0] > _DOP_MAX_CALLS:
+            raise _ScreenAbort
+        return rhs(t, u)
+    try:
+        return solve_ivp(capped, (0., horizon), u0, method="DOP853", rtol=rtol, atol=atol,
+                         dense_output=True)
+    except _ScreenAbort:
+        return solve_ivp(rhs, (0., horizon), u0, method="LSODA", rtol=rtol, atol=atol,
+                         dense_output=True)
+
+
 def simulate(model: ODEModel, theta, horizon, rtol=1e-12, atol=1e-14, method="DOP853"):
     """Dense solution on [0, horizon] (DOP853 by default); integration failure raises."""
-    from scipy.integrate import solve_ivp
 
     horizon = parse_rational(horizon)
     if horizon <= 0:
@@ -139,9 +186,17 @@ def simulate(model: ODEModel, theta, horizon, rtol=1e-12, atol=1e-14, method="DO
             dense = None
         if dense is not None:
             return dense
-    rhs, u0 = _numeric_rhs(model, theta)
-    sol = solve_ivp(rhs, (0., float(horizon)), u0, method=method, rtol=rtol,
-                    atol=atol, dense_output=True)
+    compiled = _cached_float(model) if model.lifted is None else None
+    if compiled is not None:
+        pf = [float(parse_rational(v)) for v in theta]
+        u0 = np.array([float(lo) for lo, _ in model.initial_enclosure(
+            tuple(parse_rational(v) for v in theta))], dtype=float)
+
+        def rhs(t, u, f=compiled[0]):
+            return f(t, u.tolist(), pf)
+    else:
+        rhs, u0 = _numeric_rhs(model, theta)
+    sol = _integrate(rhs, float(horizon), u0, rtol, atol, method)
     if not sol.success or not np.all(np.isfinite(sol.y)):
         raise RuntimeError(f"integration failed: {sol.message}")
     return sol.sol

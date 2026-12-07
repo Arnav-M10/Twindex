@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with theta2 = 0.1987 and one with theta2 = 1.887, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine theta2 from these data to better than ±0.8442 in the worst case. This says theta2 is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.11.0; certificate SHA-256 `57b5989ba817677309d279f29d9d8c219ed6a97fc76417ba6b1f7df35725d026`.
+Twindex 0.12.0; certificate SHA-256 `57b5989ba817677309d279f29d9d8c219ed6a97fc76417ba6b1f7df35725d026`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

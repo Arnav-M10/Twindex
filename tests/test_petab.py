@@ -11,7 +11,7 @@ from twindex.cli import main  # noqa: E402
 from twindex.petab import PEtabError, petab_to_problem  # noqa: E402
 
 
-def write_sbml(path):
+def write_sbml(path, rule=False):
     import libsbml
     doc = libsbml.SBMLDocument(3, 1)
     m = doc.createModel()
@@ -32,6 +32,13 @@ def write_sbml(path):
         p.setId(pid)
         p.setValue(value)
         p.setConstant(True)
+    if rule:                       # total = x + y, defined by an assignment rule
+        p = m.createParameter()
+        p.setId('total')
+        p.setConstant(False)
+        r = m.createAssignmentRule()
+        r.setVariable('total')
+        r.setMath(libsbml.parseL3Formula('x + y'))
     ia = m.createInitialAssignment()
     ia.setSymbol('x')
     ia.setMath(libsbml.parseL3Formula('x0 * scale'))
@@ -216,3 +223,54 @@ def test_placeholder_noise_parameters_are_flagged(tmp_path):
     assert any('check that these are the fitted values' in n for n in notes)
     _, _, notes = petab_to_problem(path, condition='A', eps='1/10')
     assert not any('estimated PEtab parameters' in n for n in notes)
+
+
+def test_estimated_offsets_become_constant_states(tmp_path):
+    obs = ['observableId\tobservableFormula\tnoiseFormula\tobservableTransformation',
+           'obs_x\tx\t0.1\tlin',
+           'obs_y\ty + observableParameter1_obs_y\t0.1\tlin']
+    meas = ['observableId\tsimulationConditionId\tmeasurement\ttime\tobservableParameters'
+            '\tnoiseParameters', 'obs_x\tA\t2\t0\t\t', 'obs_y\tA\t1\t1\toff\t']
+    path = write_problem(tmp_path, observables=obs, measurements=meas)
+    table = (tmp_path / 'parameters.tsv').read_text() + 'off\tlin\t-1\t1\t0.25\t1\n'
+    (tmp_path / 'parameters.tsv').write_text(table)
+    model, rows, notes = petab_to_problem(path, condition='A', eps='1/10')
+    assert model['params'][-1] == 'off' and model['prior']['off'] == ['-1', '1']
+    assert model['estimate']['off'] == '1/4'
+    assert model['states'][-1] == 'off_value' and model['rhs'][-1] == '0'
+    assert model['initial'][-1] == 'off'
+    assert model['observables']['obs_y'].replace(' ', '') == 'y+((off_value))'
+    assert any('constant state' in n for n in notes)
+    # A scale factor multiplying a state is not affine: refused with a hint.
+    obs[2] = 'obs_y\tobservableParameter1_obs_y * y\t0.1\tlin'
+    write_problem(tmp_path, observables=obs, measurements=meas)
+    (tmp_path / 'parameters.tsv').write_text(table)
+    with pytest.raises(PEtabError, match='scale factor'):
+        petab_to_problem(path, condition='A', eps='1/10')
+
+
+def test_observables_expand_assignment_rules(tmp_path):
+    obs = ['observableId\tobservableFormula\tnoiseFormula\tobservableTransformation',
+           'obs_t\ttotal\t0.1\tlin']
+    meas = ['observableId\tsimulationConditionId\tmeasurement\ttime\tobservableParameters'
+            '\tnoiseParameters', 'obs_t\tA\t2\t0\t\t', 'obs_t\tA\t2\t1\t\t']
+    path = write_problem(tmp_path, observables=obs, measurements=meas)
+    write_sbml(tmp_path / 'model.xml', rule=True)
+    model, _, _ = petab_to_problem(path, condition='A', eps='1/10')
+    assert model['observables']['obs_t'].replace(' ', '') in ('(x+y)', '((x+y))')
+
+
+def test_rule_variable_is_never_replaced_by_its_stored_value(tmp_path):
+    """Regression: a rule-defined name used to become its SBML value (a constant)."""
+    obs = ['observableId\tobservableFormula\tnoiseFormula\tobservableTransformation',
+           'obs_t\ttotal\t0.1\tlin']
+    meas = ['observableId\tsimulationConditionId\tmeasurement\ttime\tobservableParameters'
+            '\tnoiseParameters', 'obs_t\tA\t2\t0\t\t', 'obs_t\tA\t2\t1\t\t']
+    path = write_problem(tmp_path, observables=obs, measurements=meas)
+    write_sbml(tmp_path / 'model.xml', rule=True)
+    import libsbml
+    doc = libsbml.readSBMLFromFile(str(tmp_path / 'model.xml'))
+    doc.getModel().getParameter('total').setValue(0)        # a stored initial value
+    libsbml.writeSBMLToFile(doc, str(tmp_path / 'model.xml'))
+    model, _, _ = petab_to_problem(path, condition='A', eps='1/10')
+    assert 'x' in model['observables']['obs_t'] and 'y' in model['observables']['obs_t']

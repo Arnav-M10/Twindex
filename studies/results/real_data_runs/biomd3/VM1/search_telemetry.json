@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "workflow": "identify_ode",
+  "proof_input": false,
+  "times_seconds": {
+    "numerical_audit": 9.043996667023748,
+    "candidate_generation": 16.72173779201694,
+    "pair_generation": 1723.8218789160019,
+    "final_replay": 38.84005475009326
+  },
+  "rejections": {},
+  "history": [
+    {
+      "elapsed_seconds": 1788.6066555830184,
+      "lower": "29672999997163/1000000000000",
+      "upper": null
+    }
+  ],
+  "lower": "29672999997163/1000000000000",
+  "upper": null,
+  "termination_reason": "certified_pair",
+  "replay_verdict": "VALID",
+  "certificate_bytes": 367548,
+  "box_counts": null,
+  "volumes": null,
+  "wall_seconds": 1828.1328255420085,
+  "peak_rss_bytes": 126943232,
+  "rss_scope": "process_lifetime_high_water"
+}

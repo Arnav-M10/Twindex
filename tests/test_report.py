@@ -119,3 +119,32 @@ def test_ode_report_with_many_measurements(tmp_path):
     path.write_text(json.dumps(cert))
     write_report(path, tmp_path / 'out')
     assert (tmp_path / 'out' / 'report.md').exists()
+
+
+def test_float_plot_curves_match_exact_evaluation():
+    """The plot samples observables in floats; they must agree with exact values."""
+    from fractions import Fraction
+
+    from twindex.checker import check_certificate
+    from twindex.measurement import observable_error, observable_value
+    from twindex.ode import parse_certificate_ode
+    from twindex.report import _observable_curve
+
+    cert = json.loads((ROOT / 'examples/study/ode/sir_pair.json').read_text())
+    cert['problem']['model']['observables']['total'] = '2*S + I - 1/3'
+    _, problem, witnesses, _ = parse_certificate_ode(cert)
+    replay = check_certificate(cert).to_dict()
+    cand = witnesses[0][1]
+    detail = replay['details']['witnesses'][0]
+    model = problem.model
+    for name in ('I', 'total'):
+        grid, vals, bounds = _observable_curve(model, cand, name, detail, 8)
+        assert len(grid) == 9 * (len(cand.breaks) - 1)
+        for t, v, e in list(zip(grid, vals, bounds, strict=True))[::5]:
+            exact_t = Fraction(t)
+            k = max(k for k, a in enumerate(cand.breaks[:-1]) if a <= exact_t)
+            exact_t = min(max(exact_t, cand.breaks[k]), cand.breaks[k + 1])
+            assert v == pytest.approx(float(observable_value(
+                model, cand, name, exact_t)), rel=1e-9, abs=1e-12)
+            assert e == pytest.approx(float(observable_error(
+                model, cand, name, exact_t, detail)), rel=1e-9, abs=1e-15)

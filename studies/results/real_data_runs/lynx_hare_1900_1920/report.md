@@ -2,7 +2,7 @@
 
 Exact replay: **INCONCLUSIVE**.
 
-Twindex 0.11.0; certificate SHA-256 `43f12e2293c0c8566049b85c7c943bb7ede016407757aa81c45de4a1778e15d4`.
+Twindex 0.12.0; certificate SHA-256 `43f12e2293c0c8566049b85c7c943bb7ede016407757aa81c45de4a1778e15d4`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
