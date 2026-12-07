@@ -4,7 +4,7 @@
   "data": "bod",
   "eps": "46/10",
   "target": "theta2",
-  "seconds": 13.1,
+  "seconds": 12.0,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down theta2.",
@@ -48,7 +48,7 @@
   "data": "bod",
   "eps": "32/10",
   "target": "theta2",
-  "seconds": 7.1,
+  "seconds": 7.8,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down theta2.",
@@ -92,7 +92,7 @@
   "data": "theophylline",
   "eps": "1",
   "target": "ka",
-  "seconds": 45.2,
+  "seconds": 44.5,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down ka.",
@@ -138,7 +138,7 @@
   "data": "lynx_hare",
   "eps": "10",
   "target": "c",
-  "seconds": 118.9,
+  "seconds": 82.8,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down c.",
@@ -190,7 +190,7 @@
   "data": "lynx_hare",
   "eps": "10",
   "target": "c",
-  "seconds": 526.3,
+  "seconds": 348.2,
   "exit_code": 2,
   "summary": [
    "INCONCLUSIVE: nothing was proved either way (segment 75: error bound does not stay inside the tube).",
@@ -228,7 +228,7 @@
   "data": "biomd3",
   "eps": "1/100",
   "target": "all",
-  "seconds": 5707.2,
+  "seconds": 2332.6,
   "exit_code": 0,
   "summary": [
    "Checking each of 3 parameters; one search per parameter.",
@@ -312,7 +312,7 @@
   "data": "Bertozzi_PNAS2020",
   "eps": "--sigmas 2",
   "target": "R0_CA",
-  "seconds": 22.2,
+  "seconds": 15.3,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down R0_CA.",
@@ -358,7 +358,7 @@
   "data": "Bertozzi_PNAS2020",
   "eps": "--sigmas 2",
   "target": "R0_NY",
-  "seconds": 12.7,
+  "seconds": 11.4,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down R0_NY.",
@@ -404,7 +404,7 @@
   "data": "Perelson_Science1996",
   "eps": "--eps 35/100",
   "target": "all",
-  "seconds": 138.1,
+  "seconds": 104.8,
   "exit_code": 0,
   "summary": [
    "Checking each of 2 parameters; one search per parameter.",
@@ -461,7 +461,7 @@
   "data": "Bruno_JExpBot2016",
   "eps": "--sigmas 2",
   "target": "init_b10_1",
-  "seconds": 67.0,
+  "seconds": 65.4,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down init_b10_1.",
@@ -515,7 +515,7 @@
   "data": "Armistead_CellDeathDis2024",
   "eps": "--sigmas 3",
   "target": "k00",
-  "seconds": 174.0,
+  "seconds": 175.6,
   "exit_code": 0,
   "summary": [
    "VALID: proved that these data cannot pin down k00.",
@@ -529,7 +529,7 @@
   ],
   "certificates": {
    "certificate.json": {
-    "reference_cells": 64,
+    "reference_cells": 16,
     "kind": "pair_ode",
     "production": "VALID",
     "production_reason": "twins certified; k00 differs by 82584029381127/250000000000 across data-compatible parameters",

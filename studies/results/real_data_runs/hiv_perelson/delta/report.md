@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with delta = 0.3526 and one with delta = 1.006, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine delta from these data to better than ±0.3266 in the worst case. This says delta is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.11.0; certificate SHA-256 `aa08a934288593917ae54749cb61f52aab594f026b1315cd5c4118b5fd234e51`.
+Twindex 0.12.0; certificate SHA-256 `a9cfdc546b36d3c30fdb69e8ce3be8f839e64a9065fa6bc8021ac45cf5d11491`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

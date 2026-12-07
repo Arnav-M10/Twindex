@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with ka = 1.374 and one with ka = 4.372, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine ka from these data to better than ±1.499 in the worst case. This says ka is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.11.0; certificate SHA-256 `745f56af7b0b850758df33fc76aaa980c50a3797df31f79056cdaeb00c2f3342`.
+Twindex 0.12.0; certificate SHA-256 `745f56af7b0b850758df33fc76aaa980c50a3797df31f79056cdaeb00c2f3342`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

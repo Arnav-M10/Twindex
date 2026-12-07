@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with Kc = 0.05 and one with Kc = 5, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine Kc from these data to better than ±2.475 in the worst case. This says Kc is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.11.0; certificate SHA-256 `dfcb02ffa7dd9f85e1563d001033e43248e155a5e54d7582279278a340b87955`.
+Twindex 0.12.0; certificate SHA-256 `3df561b1b10883ff0fa6e5958c3800ce112769f0028efbd1bce2df0a70b8aa9f`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

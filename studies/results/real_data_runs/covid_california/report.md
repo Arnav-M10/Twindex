@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with R0_CA = 1.503 and one with R0_CA = 5, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine R0_CA from these data to better than ±1.748 in the worst case. This says R0_CA is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.11.0; certificate SHA-256 `8988881ae96ce7633bd511c2f64adc2b01016c2f4799bc80212ce45336494a79`.
+Twindex 0.12.0; certificate SHA-256 `31e40372123360c956b8db5af27203ee57633aff9faed20d974184299076fff9`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

@@ -6,6 +6,38 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `import-petab` imports estimated observable offsets: each becomes a free
+  parameter (PEtab bounds as prior, nominal value as the search start) carried
+  by a constant state, so the observable stays affine. An estimated scale
+  factor multiplying a state is refused with a hint to `--fix` it.
+- `import-petab` expands SBML assignment-rule variables in observable and noise
+  formulas (e.g. a total over several species).
+
+### Fixed
+
+- `import-petab` replaced an observable that names an assignment-rule variable
+  by that variable's stored SBML value, a constant (Rahman_MBS2016's
+  prevalence became 0). Such names are now expanded, and a rule variable is
+  never treated as a fixed value. No published study input was affected (all
+  re-import byte for byte).
+
+### Changed
+
+- Exact polynomial multiplication in the trusted core convolves integer
+  numerators over common denominators (identical results, about 12 times
+  faster); witness checks on larger models are about 3 times faster.
+- Candidate trajectories integrate a compiled float right-hand side (the
+  screening code path); when DOP853 needs more than 100,000 evaluations
+  (a stiff system) the same tolerances go to LSODA. Candidates stay untrusted.
+- Report plots sample the twins' observables and proved error bands in floats
+  (display only; tested against exact evaluation), instead of exact
+  arithmetic at every plotted point.
+- Real-data study: BIOMD0000000003 `--target all` 95 → 39 minutes, HIV 2.3 →
+  1.7 minutes, the test suite 5.1 → 3.5 minutes; every certified result is
+  unchanged.
+
 ## [0.12.0] - 2026-12-06
 
 ### Added

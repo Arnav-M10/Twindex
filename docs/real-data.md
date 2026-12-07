@@ -19,17 +19,17 @@ certificates and reports in `studies/results/real_data_runs/`.
 |---|---|---|---|---|
 | BOD, 6 points | rate θ₂ | ±4.6 mg/L | 0.199 **and** 1.887 both fit | 5 s |
 | BOD, 6 points | rate θ₂ | ±3.2 mg/L | 0.483 **and** 0.680 both fit; **every fit lies in [0.449, 0.752]** | 5 s + 6 min |
-| Theophylline, subject 3 | absorption ka (1/h) | ±1 mg/L | 1.374 **and** 4.372 both fit | 39 s |
-| Lynx–hare 1900–1910 | lynx death rate c (1/yr) | ±10 thousand pelts | 0.546 **and** 1.500 (prior edge) both fit | 2 min |
-| Lynx–hare 1900–1920 | lynx death rate c | ±10 thousand pelts | INCONCLUSIVE | 5 min |
+| Theophylline, subject 3 | absorption ka (1/h) | ±1 mg/L | 1.374 **and** 4.372 both fit | 45 s |
+| Lynx–hare 1900–1910 | lynx death rate c (1/yr) | ±10 thousand pelts | 0.546 **and** 1.500 (prior edge) both fit | 1.4 min |
+| Lynx–hare 1900–1920 | lynx death rate c | ±10 thousand pelts | INCONCLUSIVE | 6 min |
 | COVID-19, California, March 2020 ([PEtab](https://github.com/Arnav-M10/Twindex/tree/main/examples/petab)) | R0 | 2 σ (σ ≈ 172 cases) | R0 = 1.50 **and** 5.00 both fit | 12 s |
 | COVID-19, New York, March 2020 (PEtab) | R0 | 2 σ (σ ≈ 639 cases) | R0 = 1.50 **and** 5.00 both fit | 12 s |
-| HIV-1, Perelson et al. 1996 (PEtab) | virion clearance c (1/day) | ±0.35 log10 | 1.23 **and** 2.48 both fit | 2.3 min, both |
+| HIV-1, Perelson et al. 1996 (PEtab) | virion clearance c (1/day) | ±0.35 log10 | 1.23 **and** 2.48 both fit | 1.7 min, both |
 | same | infected-cell death δ (1/day) | ±0.35 log10 | 0.35 **and** 1.01 both fit | |
 | same | published c = 2.06, δ = 0.53 | ±0.2 log10 | **proved not to fit** | 5 s |
 | Carotenoid cleavage by CCD4, Bruno et al. 2016 (PEtab, condition 1) | initial amount `init_b10_1` | 2 σ | 3.81 **and** 4.66 both fit (several rate constants sit at their lower PEtab bound in both) | 1 min |
 | Sphingolipid metabolism, Armistead et al. 2024 (PEtab, wild type) | rate k00 | 3 σ | 0.001 **and** 330 both fit (other rates at their PEtab bounds 10⁻³ – 10³ in both) | 3 min |
-| BIOMD0000000003 (simulated data) | VM1, VM3, Kc | ±0.01 | each spans its whole prior box | 5–70 min, all three (machine load) |
+| BIOMD0000000003 (simulated data) | VM1, VM3, Kc | ±0.01 | each spans its whole prior box | 39 min, all three |
 
 "Both fit" means each parameter set provably reproduces every measurement
 within its bound: a proved lower bound on how uncertain the target is. "Every
@@ -94,16 +94,19 @@ nothing. (Timings vary with machine load; 5 minutes on an idle laptop.)
 
 ## PEtab coverage
 
-`twindex import-petab` turns 8 of the 35 problems in
+`twindex import-petab` turns 9 of the 35 problems in
 [Benchmark-Models-PEtab](https://github.com/Benchmarking-Initiative/Benchmark-Models-PEtab)
-into Twindex problems. The others are refused with a reason: pre-equilibration
-(5), time-dependent inputs (`piecewise` or `time`, 5), parameters changed by
-rules (4), events or rate rules (3), estimated observable offsets (3),
-observables that are not affine in the states (3), fitted non-integer Hill
-exponents (2), a noise model that is not rational in the parameters (1), and
-steady-state measurement times (1).
+into Twindex problems (PEtab v1 files; for each, the condition with the most
+measurements). Estimated observable offsets become free parameters carried by
+constant states, and observables that name SBML assignment-rule variables are
+expanded. The others are refused with a reason: pre-equilibration (5),
+time-dependent inputs (`piecewise` or `time`, 5), observables that are not
+affine in the states (division by a state, estimated scale factors, powers: 5),
+parameters changed by rules (4), events or rate rules (3), fitted non-integer
+Hill exponents (2), a noise model that is not rational in the parameters (1),
+and steady-state measurement times (1).
 
-Of the 8, running `twindex ode` with 2σ noise on one parameter each (15-minute
+Of the 9, running `twindex ode` with 2σ noise on one parameter each (15-minute
 limit), starting from the published fit:
 
 | Problem | Outcome |
@@ -115,7 +118,8 @@ limit), starting from the published fit:
 | Armistead_CellDeathDis2024 (sphingolipids in zebrafish) | INVALID at 2 σ: even the published fit misses one of 29 points by more than 2 σ. At 3 σ, k00 spans five decades (above) |
 | Okuonghae_ChaosSolitonsFractals2020 (COVID-19 in Lagos) | INVALID: the noise σ is a placeholder (1 case, on counts in the hundreds), so even the published fit misses; give a real `--eps` |
 | Crauste_CellSystems2017 (T-cell response) | INCONCLUSIVE: during clonal expansion the weighted log-norm stays near 10, so the tube bound grows by about e⁵⁰ |
-| Rahman_MBS2016 | not finished in 15 minutes |
+| Lucarelli_CellSystems2018 (TGF-β/SMAD signalling, 33 states, 69 free parameters) | not finished in 20 minutes |
+| Laske_PLOSComputBiol2019 (influenza A replication, 35 states) | not finished in 40 minutes: simulation now takes seconds, but one exact check of a candidate for this 35-state rational model takes several minutes |
 
 The search starts at the problem's published fit (PEtab nominal values). A
 2 σ hard bound is often too tight when there are many measurements: some will

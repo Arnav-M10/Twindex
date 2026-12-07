@@ -249,14 +249,51 @@ def _plot(path, data, epsilon, values, replay, overlays, *,
     fig.savefig(path, dpi=150)
 
 
+def _observable_curve(model, cand, name, detail, per_segment=40):
+    """Float samples of an observable (and its proved error band) along a candidate.
+
+    For plots only. Each segment is sampled at ``per_segment + 1`` points.
+    """
+    import numpy as np
+
+    obs = model.observable(name)
+    users = list(model.user_states)
+    index = [users.index(n) for n in obs.names]
+    terms = [(e, float(c)) for e, c in obs.terms.items()]
+    weight = sum((abs(c) * float(cand.scales[e.index(1)]) for e, c in terms if any(e)), 0.)
+    tau = np.linspace(0., 1., per_segment + 1)
+    grid, vals, bounds = [], [], []
+    for k, (a, b) in enumerate(zip(cand.breaks[:-1], cand.breaks[1:], strict=True)):
+        fa, h = float(a), float(b - a)
+        states = {}
+        for i in set(index):
+            coeffs = [float(c) for c in cand.pieces[k][i].coeffs]
+            states[i] = np.polyval(coeffs[::-1], tau) if coeffs else np.zeros_like(tau)
+        v = np.zeros_like(tau)
+        for e, c in terms:
+            term = np.full_like(tau, c)
+            for pos, power in enumerate(e):
+                if power:
+                    term = term * states[index[pos]] ** power
+            v = v + term
+        grid.extend(fa + h * tau)
+        vals.extend(v)
+        if detail is not None:
+            row = detail['details']['segments'][k]
+            entry, rho, mu = (float(parse_rational(row[key]))
+                              for key in ('entry_error', 'rho', 'mu'))
+            s = h * tau
+            err = entry / (1 - mu * s) + rho * s / (1 - max(mu, 0.) * s)
+            bounds.extend(weight * err)
+    return grid, vals, (bounds if detail is not None else None)
+
+
 def _plot_ode(path, problem, witnesses, replay, overlays, target, audit):
-    from fractions import Fraction
 
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
     from matplotlib.patches import Rectangle
 
-    from .measurement import observable_error, observable_value
 
     names = list(dict.fromkeys(name for _, name, _ in problem.measurements))
     plane = len(problem.box) >= 2
@@ -273,17 +310,14 @@ def _plot_ode(path, problem, witnesses, replay, overlays, target, audit):
                     fmt='ko', capsize=3, label='Data ± noise bound')
         for j, ((theta, cand), detail) in enumerate(zip(witnesses, reports, strict=True)):
             # Include every break and sample each polynomial separately. No integration.
-            grid = [a + (b-a) * Fraction(k, 40)
-                    for a, b in zip(cand.breaks[:-1], cand.breaks[1:], strict=True)
-                    for k in range(41)]
-            vals = [float(observable_value(problem.model, cand, name, t)) for t in grid]
+            # Display only: floats suffice (exact evaluation took minutes on long meshes).
+            grid, vals, bounds = _observable_curve(
+                problem.model, cand, name, detail if detail['verdict'] == 'VALID' else None)
             color = f'C{j}'
-            ax.plot([float(t) for t in grid], vals, color=color,
+            ax.plot(grid, vals, color=color,
                     label=f'Twin {j+1}: {target} = {float(theta[problem.target]):.4g}')
-            if detail['verdict'] == 'VALID':
-                bounds = [float(observable_error(problem.model, cand, name, t, detail))
-                          for t in grid]
-                ax.fill_between([float(t) for t in grid],
+            if bounds is not None:
+                ax.fill_between(grid,
                                 [v-e for v, e in zip(vals, bounds, strict=True)],
                                 [v+e for v, e in zip(vals, bounds, strict=True)],
                                 color=color, alpha=.18, label=f'Twin {j+1}: proved error band')

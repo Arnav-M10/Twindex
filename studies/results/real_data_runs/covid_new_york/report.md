@@ -4,7 +4,7 @@ Exact replay: **VALID**.
 
 **In plain words:** two parameter sets, one with R0_NY = 1.5 and one with R0_NY = 4.997, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine R0_NY from these data to better than ±1.748 in the worst case. This says R0_NY is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.11.0; certificate SHA-256 `3f9997fdda048825cd6f3e00c868d7f007d9068e2216758d3217944dbf215300`.
+Twindex 0.12.0; certificate SHA-256 `945dba9ead7b0b3797846057431062462c46864c930c9702b47c20b65a36551c`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 

@@ -70,6 +70,16 @@ def _substitute(text, values):
     return pattern.sub(lambda m: f'({values[m.group(1)]})', text)
 
 
+def _expand_rules(text, rules, obs_id):
+    """Replace assignment-rule variables by their definitions (nested, bounded)."""
+    for _ in range(20):
+        expanded = _substitute(text, rules)
+        if expanded == text:
+            return text
+        text = expanded
+    raise PEtabError(f'{obs_id!r}: assignment rules nest too deeply (or are circular)')
+
+
 def _placeholders(text, kind, obs_id, given, where):
     """Values for observableParameter{n}_{obs} / noiseParameter{n}_{obs} placeholders."""
     names = sorted(set(re.findall(rf'\b{kind}Parameter(\d+)_{re.escape(obs_id)}\b', text)),
@@ -227,15 +237,21 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
                      'slow; narrow them with --box NAME=LO,HI to a range you can defend.')
 
     fixed_values = {p: str(nominal(p)) for p in params if not estimated(p)}
+    # Observables may name SBML assignment-rule variables (e.g. a total over
+    # several species); expand them as the SBML importer does for rates. Their
+    # stored values are initial values only, never constants to substitute.
+    rules = {r.getVariable(): _power_syntax(libsbml.formulaToL3String(r.getMath()))
+             for r in model_sbml.getListOfRules() if r.isAssignment()}
     sbml_fixed = {p.getId(): str(Fraction(repr(p.getValue())))
                   for p in model_sbml.getListOfParameters()
-                  if p.isSetValue() and p.getId() not in free and p.getId() not in values}
+                  if p.isSetValue() and p.getId() not in free and p.getId() not in values
+                  and p.getId() not in rules}
     known = {**sbml_fixed, **{k: v for k, v in values.items() if _number(v) is not None},
              **fixed_values}
     states = set(model['states'])
 
     model['observables'] = {}
-    rows, transforms, noise_estimated = [], {}, set()
+    rows, transforms, noise_estimated, observable_params = [], {}, set(), set()
     for i, m in enumerate(rows_in):
         where = f'measurement row {i + 1}'
         obs_id = m['observableId']
@@ -247,10 +263,15 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
         if t is None or t < 0 or y is None:
             raise PEtabError(f'{where}: time and measurement must be finite numbers '
                              '(steady-state times "inf" are not supported)')
-        formula = _power_syntax(obs['observableFormula'])
+        formula = _expand_rules(_power_syntax(obs['observableFormula']), rules, obs_id)
         local = _placeholders(formula, 'observable', obs_id,
                               m.get('observableParameters', ''), where)
-        local = {k: str(resolve(v, where)) for k, v in local.items()}
+        # Estimated observable parameters (offsets) stay symbolic; they become
+        # constant states below.
+        local = {k: (v if estimated(v) else str(resolve(v, where))) for k, v in local.items()}
+        observable_params.update(v for v in local.values() if estimated(v))
+        observable_params.update(q for q in params if estimated(q) and q not in free
+                                 and re.search(rf'\b{re.escape(q)}\b', formula))
         expr = _substitute(_substitute(formula, local), {k: v for k, v in known.items()
                                                          if k not in states})
         expr = _substitute(expr, {old: new for old, new in rename.items()}) if rename else expr
@@ -264,7 +285,7 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
         if eps is not None:
             bound = eps
         else:
-            noise = _power_syntax(obs.get('noiseFormula', ''))
+            noise = _expand_rules(_power_syntax(obs.get('noiseFormula', '')), rules, obs_id)
             local = _placeholders(noise, 'noise', obs_id, m.get('noiseParameters', ''), where)
             noise_estimated.update(v for v in local.values() if estimated(v))
             noise_estimated.update(q for q in params if estimated(q) and re.search(
@@ -295,13 +316,44 @@ def petab_to_problem(path, *, condition=None, eps=None, sigmas=None, fix=()):
         lo, hi = y * _power(radix, -bound, up=False), y * _power(radix, bound, up=True)
         rows.append((t, obs_id, (lo + hi) / 2, (hi - lo) / 2))
 
+    if observable_params:
+        # An estimated observable parameter q (an offset) becomes a free model
+        # parameter plus a constant state q_value (q_value' = 0, q_value(0) = q),
+        # so the observable stays affine in the states. A scale factor
+        # multiplying a state is not affine and is refused below.
+        taken = set(model['states']) | set(model['params'])
+        constant = {}
+        for q in sorted(observable_params):
+            lo = _number(params[q].get('lowerBound', ''))
+            hi = _number(params[q].get('upperBound', ''))
+            if lo is None or hi is None or not lo < hi:
+                raise PEtabError(f'parameter {q!r} needs numeric bounds lowerBound < upperBound')
+            state = f'{q}_value'
+            while state in taken:
+                state += '_'
+            taken.add(state)
+            constant[q] = state
+            model['params'].append(q)
+            model['prior'][q] = [str(lo), str(hi)]
+            if 'estimate' in model:
+                model['estimate'][q] = str(min(max(nominal(q), lo), hi))
+            model['states'].append(state)
+            model['rhs'].append('0')
+            model['initial'].append(q)
+        model['observables'] = {k: _substitute(v, constant)
+                                for k, v in model['observables'].items()}
+        notes.append('Estimated observable parameters ' + ', '.join(sorted(constant)) +
+                     ' became free parameters, each carried by a constant state.')
+
     from .model import ProblemError
     from .ode import ODEModel
     try:
         ODEModel(model['states'], model['params'], model['rhs'], model['initial'],
                  observables=model['observables'])
     except (ProblemError, ValueError) as error:
-        raise PEtabError(f'the imported model is outside what Twindex certifies: {error}'
+        hint = (' (an estimated scale factor multiplies a state; fix it with --fix '
+                'to import)' if observable_params and 'affine' in str(error) else '')
+        raise PEtabError(f'the imported model is outside what Twindex certifies: {error}{hint}'
                          ) from error
 
     notes.insert(0, f'Condition {condition}: {len(rows)} measurements; free parameters '

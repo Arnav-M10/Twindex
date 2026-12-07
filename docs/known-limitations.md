@@ -95,14 +95,18 @@ L, and failing to find a pair proves nothing.
   100/day, 4,000 boxes were not enough to prove that no parameters fit at
   ±0.2 log10, although every box contradicts the first measurement: each box
   must first be bounded over the whole time horizon.
-- **PEtab coverage.** `import-petab` turns 8 of the 35 Benchmark-Models-PEtab
+- **PEtab coverage.** `import-petab` turns 9 of the 35 Benchmark-Models-PEtab
   problems into Twindex problems; pre-equilibration, time-dependent inputs,
-  events, observable offsets and scales, and non-affine observables are not
-  supported yet. Of the 8, four certify meaningful twins (Armistead at 3 σ),
+  events, estimated scale factors and other non-affine observables are not
+  supported yet (estimated offsets are). Of the 9, one imports only with
+  `--eps`; four certify meaningful twins (Armistead at 3 σ),
   one certifies only under a placeholder noise σ, one has a placeholder σ that
   even its published fit misses, one is INCONCLUSIVE (a transient clonal
-  expansion grows the tube bound by about e⁵⁰), and one does not finish in 15
-  minutes (see [real data](real-data.md)).
+  expansion grows the tube bound by about e⁵⁰), and two large models (33 and
+  35 states) do not finish in 20–40 minutes (see [real data](real-data.md)).
+- **Large models in the exact checker.** Exact rational tube checks scale with
+  the number of states and the size of the rational right-hand sides; for a
+  35-state model (Laske et al. 2019) a single check takes several minutes.
 - **Transient growth.** The tube bound uses one diagonal weighting per segment
   sequence; models with a strong transient expansion (Crauste et al. 2017, T
   cells) have a weighted log-norm near 10 for days, which no mesh can absorb.
