@@ -43,6 +43,7 @@ nav:
   - Time-dependent problems: time-dependent.md
   - ODE twin gallery: ode-gallery.md
   - Real data: real-data.md
+  - Certified twins vs 95% intervals: vs-likelihood.md
   - R0 day by day vs profile likelihood: flu-profile.md
   - Evidence reports: report.md
   - ODE systems: ode.md

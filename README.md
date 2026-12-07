@@ -464,6 +464,19 @@ problems import with one command (`twindex import-petab`). The full 20-year
 lynx–hare series is still INCONCLUSIVE (long oscillations are a known limit).
 Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
 
+### Next to the standard 95% interval
+
+<p align="center"><img src="docs/assets/profile_vs_twins.png" alt="95% profile-likelihood intervals and certified twins for ten real-data problems" width="80%"></p>
+
+In six of these ten problems, the 95% profile-likelihood interval excludes a
+parameter value that provably fits **every** measurement within its stated
+bound. The profile did not miss anything: the two answer different questions.
+The interval assumes independent Gaussian errors; the certificate assumes only
+the bound, so it also covers calibration bias, drift and correlated errors. In
+a simulation where errors stay within the bound but drift slowly, the nominal
+95% interval contained the true value 46% of the time; the bounded-error set
+always does. [Full comparison](https://arnav-m10.github.io/Twindex/vs-likelihood/).
+
 ### Certified identifiability: when the data *do* pin a parameter down
 
 Twindex can also prove the positive direction. Take a Michaelis–Menten enzyme
