@@ -1,0 +1,41 @@
+{
+ "truth": {
+  "theta1": 19.144745079395687,
+  "theta2": 0.5308844442309885
+ },
+ "bound": 3.2,
+ "trials": 5000,
+ "note": "numerical study; the bounded-error compatible set contains the truth in every trial by definition",
+ "results": {
+  "gaussian, truncated at 2 sigma": {
+   "coverage_known_sigma": 0.9812,
+   "coverage_estimated_sigma": 0.8734,
+   "coverage_estimated_sigma_F": 0.9498,
+   "median_ci_width_F": 0.6412381268573148
+  },
+  "uniform on [-b, b]": {
+   "coverage_known_sigma": 0.9018,
+   "coverage_estimated_sigma": 0.8588,
+   "coverage_estimated_sigma_F": 0.9408,
+   "median_ci_width_F": 0.9383333216811572
+  },
+  "constant bias + small noise": {
+   "coverage_known_sigma": 1.0,
+   "coverage_estimated_sigma": 0.7934,
+   "coverage_estimated_sigma_F": 0.9094,
+   "median_ci_width_F": 0.22630053155432256
+  },
+  "linear drift + small noise": {
+   "coverage_known_sigma": 0.9374,
+   "coverage_estimated_sigma": 0.3114,
+   "coverage_estimated_sigma_F": 0.4556,
+   "median_ci_width_F": 0.2242206592947784
+  },
+  "proportional (gain error)": {
+   "coverage_known_sigma": 1.0,
+   "coverage_estimated_sigma": 0.868,
+   "coverage_estimated_sigma_F": 0.9524,
+   "median_ci_width_F": 0.21748732009665114
+  }
+ }
+}

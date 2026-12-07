@@ -65,7 +65,8 @@ states: the whole published prior range. The twins differ in γ by a factor of
 eight: early counts fix the growth rate γ(R0 − 1), not R0. This is the textbook
 caveat, now with a proof attached to the actual data.
 
-*Next to a profile likelihood.* The standard analysis agrees
+*Next to a profile likelihood* (for every problem on this page, see
+[certified twins vs 95% intervals](vs-likelihood.md)). The standard analysis agrees
 (`studies/profile_covid.py`, numerical only): profiling R0 over its PEtab
 bounds, re-fitting γ, I0 and the noise σ at every point, the negative
 log-likelihood rises by at most 1.26 (California) and 0.005 (New York), below

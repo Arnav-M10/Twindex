@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- [Certified twins vs 95% intervals](docs/vs-likelihood.md): profile
+  likelihoods for every certified real-data problem (`studies/profile_all.py`)
+  and a coverage simulation with bounded, non-Gaussian errors
+  (`studies/coverage_bod.py`). In six of ten problems the 95% interval excludes
+  a parameter value that provably fits every measurement within its bound;
+  under a slow drift within the bound the interval contains the truth 46% of
+  the time.
 - `studies/profile_covid.py`: a profile likelihood of R0 for the Bertozzi et
   al. COVID-19 problem (numerical, scipy only), plotted next to the certified
   twins; both say R0 is not determined over [1.5, 5].
