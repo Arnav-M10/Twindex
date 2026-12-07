@@ -96,7 +96,7 @@ L, and failing to find a pair proves nothing.
   ±0.2 log10, although every box contradicts the first measurement: each box
   must first be bounded over the whole time horizon.
 - **PEtab coverage.** `import-petab` turns 9 of the 35 Benchmark-Models-PEtab
-  problems into Twindex problems; pre-equilibration, time-dependent inputs,
+  problems into Twindex problems; pre-equilibration, switches in time (`piecewise`),
   events, estimated scale factors and other non-affine observables are not
   supported yet (estimated offsets are). Of the 9, one imports only with
   `--eps`; four certify meaningful twins (Armistead at 3 σ),

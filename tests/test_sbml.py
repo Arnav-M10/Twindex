@@ -139,3 +139,36 @@ def test_assignment_rules_local_parameters_and_hill_exponents(tmp_path):
     slope = (sol(h)[1] - sol(0)[1]) / h
     expected = (0.3 * 1.5 * 2 + 0.4 / (1 + (2 * 1.5 / 0.5) ** 2)) / 2
     assert slope == pytest.approx(expected, rel=1e-3)
+
+
+def test_time_dependent_input_is_imported_and_certified_by_both_checkers(tmp_path, capsys):
+    """SBML ``time`` becomes t: a decaying input exp(-a*time) (as in Boehm et al. 2014)."""
+    import twindex_ref
+    from twindex.checker import check_certificate
+    from twindex.solver_ode import simulate
+    feed = ('<reaction id="feed" reversible="false"><listOfProducts><speciesReference '
+            'species="A" stoichiometry="1" constant="true"/></listOfProducts><kineticLaw>'
+            + MATH.format('<apply><times/><ci>V</ci><apply><exp/><apply><times/><cn>-1</cn>'
+                          '<ci>a</ci><csymbol encoding="text" definitionURL="http://www.sbml'
+                          '.org/sbml/symbols/time">time</csymbol></apply></apply></apply>')
+            + '</kineticLaw></reaction></listOfReactions>')
+    text = DECAY.replace('</listOfReactions>', feed).replace(
+        '<parameter id="k" value="0.3" constant="true"/>',
+        '<parameter id="k" value="0.3" constant="true"/>'
+        '<parameter id="a" value="2" constant="true"/>')
+    model, _ = sbml_to_model(write(tmp_path, text), params=['k'], observe=['A'])
+    assert 'exp' in model['rhs'][0] and 't' in model['rhs'][0]
+    path = write(tmp_path, json.dumps(model), 'model.json')
+    # A' = -k A + exp(-2t), A(0) = 3/2: closed form for k = 3/10.
+    exact = lambda t: (1.5 + 1 / 1.7) * math.exp(-0.3 * t) - math.exp(-2 * t) / 1.7  # noqa: E731
+    sol = simulate(read_ode_model(path), ['3/10'], 3, rtol=1e-10, atol=1e-12)
+    assert sol(3.0)[0] == pytest.approx(exact(3.0), rel=1e-8)
+    rows = ['t,observable,y'] + [f'{t},A,{exact(t):.6f}' for t in (0, 0.5, 1, 2, 3)]
+    data = write(tmp_path, '\n'.join(rows) + '\n', 'data.csv')
+    out = tmp_path / 'run'
+    code = main(['ode', str(path), str(data), '--eps', '1/20', '--box', 'k=1/10,1',
+                 '--target', 'k', '--output', str(out)])
+    assert code == 0, capsys.readouterr().out
+    cert = json.loads((out / 'certificate.json').read_text())
+    assert check_certificate(cert).verdict.name == 'VALID'
+    assert twindex_ref.check_certificate(cert)['verdict'] == 'VALID'
