@@ -17,3 +17,9 @@ paper/*.log
 .coverage *
 coverage.xml
 htmlcov/
+
+# Per-run byproducts of the real-data study (certificate.json and report.md are kept)
+studies/results/real_data_runs/**/numerical-audit.json
+studies/results/real_data_runs/**/replay.json
+studies/results/real_data_runs/**/result.json
+studies/results/real_data_runs/**/search_telemetry.json
