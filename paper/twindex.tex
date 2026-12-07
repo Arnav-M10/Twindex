@@ -48,7 +48,7 @@ prior give certified upper bounds as well.
 On published data (biochemical oxygen demand, theophylline pharmacokinetics,
 Hudson Bay lynx--hare pelts, and four problems from the PEtab benchmark
 collection: HIV-1 viral load under ritonavir, early COVID-19 cases, carotenoid
-cleavage and sphingolipid metabolism) every certificate replays as
+cleavage and sphingolipid metabolism) every twin certificate replays as
 VALID under both checkers. For the HIV-1 data of Perelson et al.\ (1996), the
 published estimates are proved \emph{not} to fit at $\pm0.2\log_{10}$. Next to
 a profile likelihood computed on exactly the same problems, in six of ten the
@@ -246,8 +246,10 @@ candidates.
 
 A second checker, \texttt{twindex\_ref} (about 1{,}550 lines), was written
 separately and imports nothing from Twindex. It re-implements parsing, the
-tube theorem and the enclosures with a different subdivision strategy; every
-certificate in this paper is replayed by both. Additional evidence: an
+model translation, the tube theorems and the polynomial enclosures from the
+written theory; every certificate in this paper is replayed by both, and the
+two must agree. (It shares the theorems with the main checker, so an error in
+a theorem would affect both.) Additional evidence: an
 adversarial corpus of malformed and subtly wrong certificates, mutation
 testing of the trusted core, and a test suite of 1{,}108 tests. The checkers
 have not had an independent expert proof audit; this is the main open item
@@ -321,8 +323,9 @@ collection~\citep{bertozzi2020challenges,hass2019benchmark}, $R_0=1.5$ and
 $R_0=5$, the ends of the published prior, both fit every count within two of
 the problem's own standard deviations. The twins differ in the recovery rate
 by a factor of eight: early counts fix the growth rate $\gamma(R_0-1)$, not
-$R_0$. This is the textbook caveat~\citep{sauer2021early}, here with a proof
-attached to the actual data.
+$R_0$. \citet{sauer2021early} derived this kind of unidentifiability manifold
+for SEIR models from pre-peak case data; here it comes with a proof attached
+to the actual data.
 
 \paragraph{PEtab coverage.} The importer turns 9 of the 35 problems in the
 PEtab benchmark collection~\citep{hass2019benchmark,schmiester2021petab} into
