@@ -102,7 +102,7 @@ print(tw.check('out_ca/certificate.json').verdict)  # Verdict.VALID
 
 Twindex certifies polynomial, rational and elementary (`exp`, `sin`, `cos`)
 ODE models with affine observables over a bounded time horizon. It does not
-yet handle events, dosing schedules, pre-equilibration, time-dependent inputs
+yet handle events, dosing schedules, pre-equilibration, inputs that switch at given times
 or observable scale factors, and long oscillatory horizons can stay
 INCONCLUSIVE. Real examples, including failures, are in
 [Real data](real-data.md); the full list is in

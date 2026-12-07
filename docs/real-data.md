@@ -113,9 +113,10 @@ nothing. (Timings vary with machine load; 5 minutes on an idle laptop.)
 into Twindex problems (PEtab v1 files; for each, the condition with the most
 measurements). Estimated observable offsets become free parameters carried by
 constant states, and observables that name SBML assignment-rule variables are
-expanded. The others are refused with a reason: pre-equilibration (5),
-time-dependent inputs (`piecewise` or `time`, 5), observables that are not
-affine in the states (division by a state, estimated scale factors, powers: 5),
+expanded, and smooth time-dependent inputs (`exp(-k*time)`) become functions
+of `t`. The others are refused with a reason: pre-equilibration (5), switches
+in time (`piecewise`, 4), observables that are not affine in the states
+(division by a state, estimated scale factors, powers: 6),
 parameters changed by rules (4), events or rate rules (3), fitted non-integer
 Hill exponents (2), a noise model that is not rational in the parameters (1),
 and steady-state measurement times (1).

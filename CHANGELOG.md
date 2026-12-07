@@ -16,6 +16,9 @@ All notable changes to this project are documented here. The format follows
   parameter (PEtab bounds as prior, nominal value as the search start) carried
   by a constant state, so the observable stays affine. An estimated scale
   factor multiplying a state is refused with a hint to `--fix` it.
+- `import-sbml` and `import-petab` translate the SBML symbol `time` to `t`, so
+  smooth time-dependent inputs such as `exp(-k*time)` import (switches with
+  `piecewise` are still refused). Tested end to end with both checkers.
 - `import-petab` expands SBML assignment-rule variables in observable and noise
   formulas (e.g. a total over several species).
 

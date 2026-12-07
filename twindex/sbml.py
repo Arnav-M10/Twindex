@@ -2,10 +2,11 @@
 
 Supported: constant compartments, species (concentration or amount), global and
 local parameters, reactions with constant stoichiometry and kinetic laws built
-from + - * /, integer powers, exp, sin and cos; function definitions and initial
-assignments are expanded first. Everything else (events, rules, delays,
-piecewise, ``time``, variable compartments or stoichiometry) is refused with a
-message naming it, never approximated.
+from + - * /, integer powers, exp, sin and cos, and the SBML symbol ``time``
+(as ``t``: smooth time-dependent inputs such as ``exp(-k*time)``); function
+definitions, initial assignments and assignment rules are expanded first.
+Everything else (events, rate rules, delays, piecewise, variable compartments
+or stoichiometry) is refused with a message naming it, never approximated.
 
 The importer is untrusted convenience: it writes a model file that you can read
 and edit. Certificates are checked against that model file, not the SBML.
@@ -62,6 +63,9 @@ def sbml_to_model(path, *, params=None, observe=None, values=None, rename=None):
     m = doc.getModel()
     if m is None:
         raise SBMLError('the file contains no model')
+    if any(x.getId() == 't' for group in (m.getListOfSpecies(), m.getListOfParameters(),
+                                          m.getListOfCompartments()) for x in group):
+        raise SBMLError("the model has an identifier 't', which Twindex reserves for time")
     for count, what in ((m.getNumEvents(), 'events'), (m.getNumConstraints(), 'constraints')):
         if count:
             raise SBMLError(f'the model uses {what}, which the importer does not support')
@@ -289,7 +293,7 @@ def _formula(node, fixed, libsbml, assigned=None, _stack=()):
             return f'({_formula(assigned[name], fixed, libsbml, assigned, _stack + (name,))})'
         return name
     if t == libsbml.AST_NAME_TIME:
-        raise SBMLError('kinetic laws that use time are not supported')
+        return 't'      # Twindex models name time t (smooth inputs; no switches)
     if t == libsbml.AST_INTEGER:
         return str(node.getInteger())
     if t in (libsbml.AST_REAL, libsbml.AST_REAL_E):
