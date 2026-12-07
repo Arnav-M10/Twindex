@@ -65,6 +65,20 @@ states: the whole published prior range. The twins differ in γ by a factor of
 eight: early counts fix the growth rate γ(R0 − 1), not R0. This is the textbook
 caveat, now with a proof attached to the actual data.
 
+*Next to a profile likelihood.* The standard analysis agrees
+(`studies/profile_covid.py`, numerical only): profiling R0 over its PEtab
+bounds, re-fitting γ, I0 and the noise σ at every point, the negative
+log-likelihood rises by at most 1.26 (California) and 0.005 (New York), below
+the 95% threshold of 1.92, so the likelihood-ratio interval is the whole range
+[1.5, 5] in both states. The two answers say different things. The profile says
+the data do not *statistically* favour any R0, under a Gaussian noise model,
+for an optimiser that may have missed better fits. The certificate says two
+specific parameter sets *provably* fit every count within 2σ, and anyone can
+replay that with `twindex check`, without trusting the optimiser or the ODE
+solver.
+
+![Profile likelihood of R0 with the certified twins](https://raw.githubusercontent.com/Arnav-M10/Twindex/main/studies/results/profile_covid.png)
+
 **HIV-1 (Perelson et al., *Science*, 1996).** With ±0.35 log10 (a factor of
 2.2), the infected-cell death rate ranges at least from 0.35 to 1.01 per day,
 an infected-cell half-life from about 0.7 to 2 days (the paper's headline was

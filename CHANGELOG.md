@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `studies/profile_covid.py`: a profile likelihood of R0 for the Bertozzi et
+  al. COVID-19 problem (numerical, scipy only), plotted next to the certified
+  twins; both say R0 is not determined over [1.5, 5].
+
 - `import-petab` imports estimated observable offsets: each becomes a free
   parameter (PEtab bounds as prior, nominal value as the search start) carried
   by a constant state, so the observable stays affine. An estimated scale
