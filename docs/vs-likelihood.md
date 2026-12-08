@@ -66,7 +66,7 @@ extra assumptions fail, it can be confidently wrong.
 
 How often does the 95% interval contain the true value when the errors stay
 within the bound but are not independent Gaussian? This is a simulation on
-the BOD model (`studies/coverage_bod.py`, 5,000 trials per row). The truth is
+the BOD model (`studies/coverage.py`, 5,000 trials per row). The truth is
 the fit to the real BOD data, and every error is within ±3.2 mg/L in every
 trial. The interval for θ₂ is computed exactly on a fine grid three ways: σ
 known (b/2), σ estimated, and σ estimated with the small-sample F correction
@@ -109,7 +109,7 @@ the real BOD data, θ₂ ∈ [0.449, 0.752]) and lower bounds on its size (twins
   rerunning or trusting any optimiser.
 
 Reproduce: `PYTHONPATH=. python studies/profile_all.py` (about 30 minutes) and
-`python studies/coverage_bod.py` (seconds). BIOMD0000000003 is left out of the
+`python studies/coverage.py` (seconds). BIOMD0000000003 is left out of the
 figure: its data are simulated without noise, so an estimated σ is
 meaningless. Its profile and twins agree when σ is known (all in
 `studies/results/profile_all.json`).
