@@ -18,6 +18,17 @@ All notable changes to this project are documented here. The format follows
   start from the twins, find interval ends by bisection, use the log10 scale
   for HIV-1, and report σ-sensitivity variants; the coverage study also
   reports the width of the bounded-error set.
+- `studies/coverage.py` replaces `studies/coverage_bod.py`: three settings
+  (BOD with 6 and 12 points, theophylline), nine error models including
+  untruncated Gaussian, drift of three sizes and AR(1), and two standard
+  remedies (a drift term, AR(1) least squares) next to the compatible set.
+- `studies/profile_all.py`: a calibrated-σ variant (Šidák: the bound holds at
+  all n points with probability 95%), and twins are tested as whole parameter
+  vectors (χ² with p degrees of freedom).
+- A certified paving attempt for theophylline (3 parameters): 4,000 boxes give
+  only the trivial bound; recorded as a limitation.
+- `CITATION.cff` gains ORCID and affiliation; `.zenodo.json` added for archiving
+  releases.
 - `studies/real_data.py` keeps a case's paving record when the case is rerun,
   and the reference checker decodes certificates itself.
 - `studies/profile_covid.py`: a profile likelihood of R0 for the Bertozzi et

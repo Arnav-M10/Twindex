@@ -146,7 +146,22 @@
   "numerical_range_estimate": [
    1.3726410252235557,
    4.373707994497247
-  ]
+  ],
+  "paving": {
+   "seconds": 363.5,
+   "summary": [
+    "VALID: U = 499/100; hull = ['1/100', '5']; empty = False"
+   ],
+   "claim": {
+    "upper": "499/100"
+   },
+   "reference_cells": 64,
+   "kind": "paving_ode",
+   "production": "VALID",
+   "production_reason": "full prior covered; ODE diameter upper bound verified",
+   "reference": "INCONCLUSIVE",
+   "twins": []
+  }
  },
  "lynx_hare_1900_1910": {
   "case": "lynx_hare_1900_1910",

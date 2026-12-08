@@ -47,7 +47,7 @@ from which a checker using only exact rational arithmetic proves, by
 validated tube integration, that each
 true ODE solution fits every measurement within its bound. A second checker
 that shares no code with the first replays every certificate. Pavings of the
-prior give certified upper bounds as well.
+prior give certified upper bounds for problems with few parameters.
 
 On published data (biochemical oxygen demand, theophylline pharmacokinetics,
 Hudson Bay lynx--hare pelts, and four problems from the PEtab benchmark
@@ -55,15 +55,15 @@ collection: HIV-1 viral load under ritonavir, early COVID-19 cases, carotenoid
 cleavage and sphingolipid metabolism) every twin certificate replays as VALID
 under both checkers. Next to a profile likelihood computed on exactly the same
 problems, in six of ten the 95\% interval excludes a parameter value that
-provably fits every measurement within its bound, and in seven of ten the
-likelihood-ratio test rejects a certified twin; the conclusion survives the
-most generous Gaussian reading of the bound in four. A coverage simulation
-shows when this matters: with errors inside the bound but drifting slowly,
-the nominal 95\% interval with estimated noise (and the small-sample $F$
-correction) contains the true parameter in 46\% of trials, while the
-bounded-error set contains it in all of them, at the cost of being wider. We
-report every failure, including models that do not finish and long
-oscillatory horizons the method cannot certify.
+provably fits every measurement within its bound; with the noise level
+calibrated so that the bound is itself a 95\% statement, in eight of ten.
+A coverage simulation on two models shows when the difference matters: with
+errors inside the bound but drifting slowly, the usual 95\% interval contains
+the true rate constant in 24--46\% of trials on the BOD model, while the
+bounded-error set always contains it, at the cost of being several times
+wider; with independent errors, or with the right error model, the interval
+is the sharper answer. We report every failure, including models that do not
+finish, long oscillatory horizons and a paving that proves nothing.
 \end{abstract}
 
 \section{Introduction}
@@ -284,7 +284,10 @@ A second checker, \texttt{twindex\_ref} (about 1{,}550 lines), was written
 separately and imports nothing from Twindex. It re-implements parsing, the
 model translation, the tube theorems and the polynomial enclosures from the
 written theory; every certificate in this paper is replayed by both, and the
-two must agree. (It shares the theorems with the main checker, so an error in
+two never contradict each other (one VALID and the other INVALID). The
+reference checker is more conservative in places; on one paving
+(\cref{sec:limitations}) it answers INCONCLUSIVE where the main checker
+proves a trivial bound. (It shares the theorems with the main checker, so an error in
 a theorem would affect both.) Additional evidence: an
 adversarial corpus of malformed and subtly wrong certificates, mutation
 testing of the trusted core, and a test suite of 1{,}108 test cases
@@ -447,125 +450,184 @@ by bisection on the profile. This is numerical, not certified.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.85\linewidth]{profile_vs_twins.png}
-\caption{95\% profile-likelihood intervals (grey) and certified twins
-(orange) for ten problems, relative to the maximum-likelihood estimate. Each
-twin provably fits every measurement within its bound.}
+\caption{95\% profile-likelihood intervals (grey, $\sigma=b/2$ or $b/3$) and
+certified twins (orange) for ten problems, relative to the maximum-likelihood
+estimate. Each twin provably fits every measurement within its bound.}
 \label{fig:vs}
 \end{figure}
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{@{}llll@{}}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
 \toprule
-Problem & 95\% interval & same, $\sigma=b$ & Certified twins \\
+Problem & $\sigma=b/2$ & $\sigma$ calibrated & $\sigma=b$ & Certified twins \\
 \midrule
-Theophylline, $k_a$ & 1.86 -- 3.32 & 1.41 -- 4.69 & \textbf{1.37} and \textbf{4.37} \\
-HIV-1, $c$ & 1.56 -- 2.22 & 1.30 -- 2.65 & \textbf{1.23} and \textbf{2.48} \\
-HIV-1, $\delta$ & 0.416 -- 0.694 & 0.289 -- 0.883 & \textbf{0.353} and \textbf{1.01} \\
-Lynx--hare, $c$ & 0.768 -- 1.36 & 0.575 -- 1.50 & \textbf{0.546} and \textbf{1.50} \\
-BOD $\pm4.6$, $\theta_2$ & 0.249 -- 1.07 & 0.066 -- 10 & \textbf{0.199} and \textbf{1.89} \\
-BOD $\pm3.2$, $\theta_2$ & 0.321 -- 0.855 & 0.166 -- 1.50 & 0.483 and 0.680 \\
-Sphingolipids $3\sigma$, $k_{00}$ & 0.001 -- 223 & 0.001 -- 350 & 0.001 and \textbf{330} \\
-Carotenoids, \texttt{init\_b10\_1} & 3.75 -- 4.72 & 3.29 -- 5.22 & 3.81 and 4.66 \\
-COVID-19 CA, $R_0$ & 1.5 -- 5 & 1.5 -- 5 & 1.50 and 5.00 \\
-COVID-19 NY, $R_0$ & 1.5 -- 5 & 1.5 -- 5 & 1.50 and 5.00 \\
+Theophylline, $k_a$ & 1.85 -- 3.32 & 2.01 -- 3.03 & 1.41 -- 4.69 & \textbf{1.37} and \textbf{4.37} \\
+HIV-1, $c$ & 1.56 -- 2.22 & 1.65 -- 2.10 & 1.30 -- 2.65 & \textbf{1.23} and \textbf{2.48} \\
+HIV-1, $\delta$ & 0.416 -- 0.694 & 0.457 -- 0.644 & 0.289 -- 0.883 & \textbf{0.353} and \textbf{1.006} \\
+Lynx--hare, $c$ & 0.768 -- 1.36 & 0.846 -- 1.23 & 0.575 -- 1.50$^*$ & \textbf{0.546} and \textbf{1.500} \\
+BOD $\pm4.6$, $\theta_2$ & 0.249 -- 1.07 & 0.305 -- 0.895 & 0.066 -- 10$^*$ & \textbf{0.199} and \textbf{1.887} \\
+BOD $\pm3.2$, $\theta_2$ & 0.321 -- 0.855 & 0.365 -- 0.761 & 0.166 -- 1.50 & 0.483 and 0.680 \\
+Sphingolipids $3\sigma$, $k_{00}$ & 0.001$^*$ -- 223 & 0.001$^*$ -- 221 & 0.001$^*$ -- 350 & 0.001 and \textbf{330.3} \\
+Carotenoids, \texttt{init\_b10\_1} & 3.75 -- 4.72 & 3.87 -- 4.59 & 3.29 -- 5.22 & 3.813 and 4.660 \\
+COVID-19 CA, $R_0$ & 1.5$^*$ -- 5$^*$ & 1.54 -- 5$^*$ & 1.5$^*$ -- 5$^*$ & 1.503 and 5.000 \\
+COVID-19 NY, $R_0$ & 1.5$^*$ -- 5$^*$ & 1.5$^*$ -- 5$^*$ & 1.5$^*$ -- 5$^*$ & 1.500 and 4.997 \\
 \bottomrule
-\end{tabular}
-\caption{Profile-likelihood intervals with $\sigma=b/2$ (or $b/3$) and with
-the most generous Gaussian reading of the bound, $\sigma=b$. Bold twins lie
-outside the first interval.}
+\end{tabular}}
+\caption{95\% profile-likelihood intervals under three readings of the bound:
+$\sigma=b/2$ (or $b/3$); $\sigma$ calibrated so that Gaussian errors stay
+within the bound at all $n$ points with probability 95\%; and $\sigma=b$. Bold
+twins lie outside the first interval. $^*$The interval reaches the prior box.}
 \label{tab:vs}
 \end{table}
 
 In six of ten problems (\cref{fig:vs,tab:vs}) a parameter value that fits
 every measurement within its stated bound lies outside the 95\% interval; for
-the five problems where both twins lie outside, they are 1.6 to 2.4 times as
+the five problems where both twins lie outside, they are 1.6 to 2.3 times as
 far apart as the interval is wide. This is not an optimiser failure: the
 profile was started from the twins, and at no twin's value is the profiled
 likelihood lower than the twin's own. A sharper statement holds for the twins
-themselves: in seven of ten problems at least one twin, as a complete
-parameter vector, is rejected by the likelihood-ratio test ($\Delta>1.92$),
-including a twin inside the interval for the sphingolipid and carotenoid
-problems.
+themselves. A twin is a complete parameter vector, so testing it is a
+likelihood-ratio test with $p$ degrees of freedom (threshold
+$\chi^2_{p,0.95}/2$): in six of ten problems the test rejects at least one
+twin (theophylline, both HIV-1 parameters, lynx--hare, BOD at $\pm4.6$,
+sphingolipids), and in five of them it rejects both.
 
-The result does not hinge on how the bound is converted to a standard
-deviation. With $\sigma$ estimated from the data, and with $\sigma=b/\sqrt3$
-(the standard deviation of a uniform error on $[-b,b]$), the same six problems
-have a twin outside the interval. Even with $\sigma=b$, under which a Gaussian
-error exceeds the bound a third of the time, four still do (theophylline, both
-HIV-1 parameters, lynx--hare).
+\paragraph{How the bound becomes a standard deviation.} Reading $b$ as
+$2\sigma$ is a convention, and it mixes calibration levels: with $n$
+independent Gaussian errors, all of them stay within $2\sigma$ only with
+probability $0.954^n$ (0.60 for $n=11$, 0.36 for $n=22$). The calibrated
+column instead chooses $\sigma$ so that the bound holds at all $n$ points
+with probability 95\% (\v{S}id\'ak), which gives $b/\sigma$ between 2.6 and
+3.1. Then $\Cy$ and the interval are both 95\% statements under the same
+Gaussian model, and the interval is narrower still: a twin lies outside it in
+eight of ten problems, including both carotenoid twins and California's
+$R_0=1.503$. With $\sigma$ estimated from the data, or $\sigma=b/\sqrt3$ (the
+standard deviation of a uniform error), the same six problems as in the first
+column have a twin outside. Only the most generous reading, $\sigma=b$, under
+which a Gaussian error breaks the bound a third of the time, reduces the
+count to four (theophylline, both HIV-1 parameters, lynx--hare).
 
 The two analyses answer different questions. The interval asks which values
 are statistically plausible if errors are independent Gaussian; a fit whose
-residuals all sit near $1.5\sigma$ is implausible under that model because
+residuals all sit near the bound is implausible under that model because
 independent errors rarely line up. The certificate asks which values remain
 possible if each error is only bounded; it admits errors that line up, such
 as calibration bias, drift, or a small model error absorbed into the bound.
-Conversely, the bounded-error analysis is not always the wider one: for BOD at
+The bounded-error analysis is not always the wider one: for BOD at
 $\pm3.2$ mg/L the certified enclosure $[0.449,0.752]$ is narrower than the
-95\% interval $[0.321,0.855]$, because the bound sits close to the smallest
-achievable worst-case misfit and leaves little room.
+$\sigma=b/2$ interval $[0.321,0.855]$, because the bound sits close to the
+smallest achievable worst-case misfit and leaves little room.
 
-\paragraph{Coverage under bounded, non-Gaussian errors.} Which answer is
-right depends on the errors. We simulated the BOD model at its six
-measurement times, with the truth set to the fit to the real data and errors
-drawn so that every error lies within $\pm3.2$ mg/L, and computed the 95\%
-interval for $\theta_2$ exactly on a fine grid ($\theta_1$ enters linearly
-and is profiled out in closed form). We also computed, exactly on the same
-grid, the $\theta_2$-extent of the bounded-error set $\Cy$ (prior
-$\theta_1\in[1,60]$). \Cref{tab:coverage} reports 5{,}000 trials per error
-model.
+\paragraph{Coverage.} Which answer is right depends on the errors. We
+simulated three settings: the BOD model at its six measurement times, the
+same model at 12 equally spaced times, and the theophylline model at its 11
+times, with the truth set to the least-squares fit to the real data (amplitude
+in the certificate's box). In each setting one parameter enters linearly and
+is profiled out in closed form while the others lie on a fine grid, so no
+optimiser can miss a fit. For each of 4{,}000 trials per error model we
+computed 95\% intervals for the target with $\sigma=b/2$ known; with $\sigma$
+estimated and the small-sample $F$ correction (the usual choice); with an
+added linear-in-time nuisance term (the standard remedy for drift); and by
+generalised least squares with AR(1) errors of known correlation 0.8 (an
+oracle remedy for correlated errors). We also computed on the same grid the
+target's extent over the bounded-error set $\Cy$. \Cref{tab:coverage} reports
+the results.
 
 \begin{table}[t]
 \centering\small
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lccccc@{}}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
-Errors (all within $\pm3.2$ mg/L) & \multicolumn{3}{c}{Interval contains truth} & \multicolumn{2}{c}{Median width} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-6}
- & $\sigma=b/2$ & $\sigma$ estimated & estimated, $F$ & interval ($F$) & $\Cy$ \\
+ & \multicolumn{5}{c}{Contains the truth (\%)} & \multicolumn{2}{c}{Median width} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}
+Errors & $\sigma$ known & $\sigma$ est., $F$ & drift term & AR(1) & $\Cy$ & interval ($F$) & $\Cy$ \\
 \midrule
-Gaussian, $\sigma=1.6$, truncated & 98.1\% & 87.3\% & 95.0\% & 0.64 & 0.85 \\
-Uniform on $[-3.2,3.2]$ & 90.2\% & 85.9\% & 94.1\% & 0.94 & 0.66 \\
-Constant bias, plus small noise & 100\% & 79.3\% & 90.9\% & 0.23 & 1.06 \\
-Gain error, plus small noise & 100\% & 86.8\% & 95.2\% & 0.22 & 1.06 \\
-Linear drift, plus small noise & 93.7\% & 31.1\% & \textbf{45.6\%} & 0.22 & 1.05 \\
+\multicolumn{8}{@{}l}{\emph{BOD, 6 points, $b=3.2$ mg/L, target $\theta_2=0.531$}} \\
+Gaussian, $\sigma=b/2$, truncated & 98.1 & 95.0 & 95.9 & 99.7 & 100 & 0.64 & 0.84 \\
+Gaussian, $\sigma=b/2$, untruncated$^*$ & 94.8 & 94.7 & 96.2 & 99.6 & 93.8 & 0.72 & 0.79 \\
+Uniform on $[-b,b]$ & 91.2 & 94.9 & 96.9 & 99.4 & 100 & 0.95 & 0.64 \\
+Constant bias + noise & 100 & 90.1 & 93.8 & 99.3 & 100 & 0.23 & 1.06 \\
+Gain error + noise & 100 & 95.6 & 94.2 & 99.8 & 100 & 0.22 & 1.06 \\
+Linear drift $\pm0.5b$ + noise & 99.6 & \textbf{61.3} & 94.5 & 94.0 & 100 & 0.22 & 1.06 \\
+Linear drift $\pm0.7b$ + noise & 93.5 & \textbf{45.5} & 94.4 & \textbf{86.3} & 100 & 0.22 & 1.07 \\
+AR(1), $\rho=0.8$ & 94.8 & \textbf{69.5} & \textbf{89.7} & 94.7 & 100 & 0.30 & 1.02 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{BOD model, 12 points, $b=3.2$ mg/L, target $\theta_2=0.531$}} \\
+Gaussian, $\sigma=b/2$, truncated & 97.6 & 94.8 & 96.0 & 100 & 100 & 0.37 & 0.59 \\
+Gaussian, $\sigma=b/2$, untruncated$^*$ & 95.1 & 95.4 & 95.9 & 100 & 82.2 & 0.42 & 0.51 \\
+Uniform on $[-b,b]$ & 91.9 & 95.2 & 97.0 & 100 & 100 & 0.50 & 0.36 \\
+Constant bias + noise & 100 & \textbf{83.8} & 93.3 & 100 & 100 & 0.14 & 0.97 \\
+Gain error + noise & 100 & 95.2 & 94.8 & 100 & 100 & 0.13 & 0.97 \\
+Linear drift $\pm0.5b$ + noise & \textbf{88.9} & \textbf{34.0} & 95.2 & 95.0 & 100 & 0.14 & 0.98 \\
+Linear drift $\pm0.7b$ + noise & \textbf{66.2} & \textbf{23.9} & 94.7 & \textbf{82.5} & 100 & 0.13 & 0.96 \\
+AR(1), $\rho=0.8$ & \textbf{78.3} & \textbf{54.0} & \textbf{77.8} & 94.8 & 99.8 & 0.23 & 0.86 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Theophylline, 11 points, $b=1$ mg/L, target $k_a=2.47$}} \\
+Gaussian, $\sigma=b/2$, truncated & 97.3 & 94.8 & 94.6 & 98.0 & 100 & 1.45 & 2.57 \\
+Gaussian, $\sigma=b/2$, untruncated$^*$ & 95.4 & 95.5 & 95.6 & 98.0 & 81.3 & 1.65 & 2.41 \\
+Uniform on $[-b,b]$ & 91.1 & 95.0 & 94.7 & 98.1 & 100 & 2.01 & 2.04 \\
+Constant bias + noise & 100 & 92.2 & 92.2 & 98.5 & 100 & 0.59 & 3.13 \\
+Gain error + noise & 100 & 95.5 & 94.9 & 97.9 & 100 & 0.50 & 3.14 \\
+Linear drift $\pm0.5b$ + noise & 100 & 96.0 & 94.9 & 98.3 & 100 & 0.55 & 3.12 \\
+Linear drift $\pm0.7b$ + noise & 100 & 97.0 & 94.9 & 98.5 & 100 & 0.58 & 3.11 \\
+AR(1), $\rho=0.8$ & 97.3 & \textbf{82.4} & \textbf{80.3} & 94.9 & 100 & 0.83 & 3.05 \\
 \bottomrule
 \end{tabular}}
-\caption{Coverage of the nominal 95\% profile interval for the BOD rate
-$\theta_2$ (true value 0.53), and the median $\theta_2$-width of the interval
-(with the small-sample $F$ correction) and of the bounded-error set $\Cy$.
-$\Cy$ contains the truth in every trial by construction.}
+\caption{Coverage of nominal 95\% profile intervals and of the bounded-error
+set $\Cy$ (4{,}000 trials per row; Monte Carlo standard error about 0.35
+percentage points at 95\%). Every error lies within the bound except in the
+rows marked $^*$, where independent Gaussian errors may exceed it. Bold:
+below 90\%. Widths are in the target's units. $\Cy$ contains the truth
+whenever every error is within the bound (the 99.8\% entry is floating-point
+rounding at errors exactly equal to the bound).}
 \label{tab:coverage}
 \end{table}
 
-With $\sigma$ estimated, the usual situation, the $F$-corrected interval
-keeps its nominal coverage for Gaussian, uniform and gain errors, loses a
-little under a constant bias, and contains the truth in fewer than half of
-the trials under a slow drift: the drift is absorbed into a confidently wrong
-estimate and a small estimated $\sigma$. With $\sigma$ known to be $b/2$ the
-same interval covers in 94\% of drift trials, so the failure is the estimated
-noise level, not the likelihood itself. The drift model is chosen to be
-unfavourable (an error pattern that a rate parameter can partly mimic), not
-typical. $\Cy$ always contains the truth, since the truth's residuals are the
-errors themselves, but its price is width: about 1.05 against the interval's
-0.22 under bias and drift, and a similar width to the interval for random
-errors. Twindex certifies enclosures of $\Cy$ (pavings) and lower bounds on
-its width (twins).
+Four findings stand out. First, under independent errors within the bound
+(Gaussian, uniform, gain) every interval keeps roughly its nominal coverage,
+and $\Cy$ is of similar width or wider: the interval is the sharper answer.
+Second, under a slow drift the usual interval (estimated $\sigma$, $F$
+correction) fails badly on the BOD model, containing the truth in 46\% of
+trials with six points and 24\% with twelve; more data make it worse,
+because the interval shrinks around a biased estimate. With twelve points
+even the interval with $\sigma$ known covers only 66\%. Third, the failure is
+not universal: on theophylline, drift of the same relative size hardly
+affects coverage, because no combination of absorption and elimination
+mimics a linear trend; correlated errors still reduce it to 82\%. Fourth,
+the standard remedies work when the error structure is known: a drift term
+restores 94--95\% coverage under drift, and AR(1) generalised least squares
+restores 95\% under AR(1) errors. Each remedy can fail under the other error
+structure: the drift term covers 78--90\% under AR(1) errors, and AR(1) least
+squares 83--86\% under the strongest drift on the BOD model.
 
-The practical reading is simple. When independent Gaussian errors can be
-defended, the interval is the sharper answer and the twins do not contradict
+$\Cy$ needs no such knowledge, which is its advantage and its cost: it
+contained the truth in every trial in which the errors respected the bound,
+but under bias and drift it is 5 to 7 times as wide as the usual interval,
+about as wide as the drift-term interval on six BOD points (1.06 against
+1.07), and wider on twelve (0.97 against 0.71). When the bound fails (untruncated Gaussian
+errors), $\Cy$ misses the truth in 6--19\% of trials and is sometimes empty,
+which at least signals that the bound is wrong. Twindex certifies
+enclosures of $\Cy$ (pavings) and lower bounds on its width (twins).
+
+The practical reading is simple. When independent Gaussian errors, or a
+specific error model such as a drift or AR(1) term, can be defended, the
+corresponding interval is the sharper answer and the twins do not contradict
 it. When only a bound can be defended, the twins state, checkably, how much
-ambiguity remains whatever the errors' pattern. A Bayesian credible interval
-under the same Gaussian likelihood would face the same distinction; we have
-not computed one.
+ambiguity remains whatever the errors' pattern within the bound. A Bayesian
+credible interval under the same Gaussian likelihood would face the same
+distinction; we have not computed one.
 
 \section{Limitations}\label{sec:limitations}
 
 \begin{itemize}
   \item \emph{Lower bounds are the main output.} Certified upper bounds need
-        a paving of the prior, which is practical for one to three
-        parameters. On the HIV model with clearance rates up to 100/day,
+        a paving of the prior. It succeeded for BOD (two parameters). For
+        theophylline (three parameters, $k_a\in[0.01,5]$), 4{,}000 boxes
+        proved only the trivial bound $k_a\in[0.01,5]$, and the reference
+        checker answered INCONCLUSIVE on that paving (a weaker verdict, not a
+        contradiction): with this wide prior box most boxes stay unresolved. On the HIV model with clearance rates up to 100/day,
         4{,}000 boxes were not enough to prove that \emph{no} parameter fits
         at $\pm0.2\log_{10}$, although every box contradicts the first
         measurement: each box must first be bounded over the whole horizon.
@@ -606,10 +668,10 @@ not computed one.
 \section{Conclusion}
 
 On published data, bounded-error and likelihood analyses of the same problem
-often disagree: certified twins lie up to 2.4 interval-widths apart where the
-95\% interval excludes them, and when errors are systematic rather than
-independent, an interval with estimated noise can miss the truth most of the
-time.
+often disagree: certified twins lie up to 2.3 interval-widths apart where the
+95\% interval excludes them. Under systematic errors that the likelihood does
+not model, an interval with estimated noise can miss the truth most of the
+time; with the right error model, it is the sharper answer.
 Twindex does not replace the interval; it adds a statement that holds under
 the weaker assumption and that a stranger can verify from a file. All code,
 data, certificates and the scripts that regenerate every number in this paper
