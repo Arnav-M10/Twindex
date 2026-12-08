@@ -365,14 +365,14 @@ a relative $10^{-8}$; the certificates are about these intervals.}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.82\linewidth]{real_data_runs/theophylline/observations.png}
-\caption{Theophylline, subject 3: the two certified twins ($k_a=1.37$ and
-$4.37$ per hour) against the 11 concentrations and their $\pm1$ mg/L bounds
-(top); each twin's misfit divided by the bound at every measurement (middle);
-and the twins in the $(k_a,k_e)$ plane with the prior box (bottom). The twins
-trade absorption against elimination and initial concentration. Several
-misfits sit at the bound, which is why the Gaussian likelihood rejects them
-(\cref{sec:likelihood}).}
+\includegraphics[width=\linewidth]{figure_theophylline.pdf}
+\caption{Theophylline, subject 3. (a) The two certified twins against the 11
+concentrations and their $\pm1$ mg/L bounds; trajectories are drawn from a
+floating-point simulation, while the fit is proved by the certificate. (b) The
+misfit of each twin at every measurement, inside the $\pm1$ band (grey); time
+on a symmetric-log axis. The twins trade absorption against elimination and
+initial amount, and several misfits sit at the bound, which is why the
+Gaussian likelihood rejects them (\cref{sec:likelihood}).}
 \label{fig:theoph}
 \end{figure}
 
