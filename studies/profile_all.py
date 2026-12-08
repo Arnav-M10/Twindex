@@ -18,9 +18,11 @@ problem:
 
 For each twin, recorded:
 
-* ``twin_rejected``: the twin's own negative log-likelihood exceeds the best
-  found by more than 1.92. This is robust to the optimiser: a better optimum
-  would only raise it;
+* ``twin_rejected``: the likelihood-ratio test of the simple hypothesis
+  "the parameters are exactly this twin" rejects it at 95%: the twin's own
+  negative log-likelihood exceeds the best found by more than
+  chi2(p, 0.95)/2, with p the number of parameters. This is robust to the
+  optimiser: a better optimum would only raise it;
 * ``outside_ci``: the twin's target value lies outside the computed interval
   (this depends on the profile optimiser having found good fits);
 * ``profile_missed``: the twin beats the profile at its own target value, so
@@ -43,6 +45,12 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / 'studies/results/real_data_runs'
 OUT = ROOT / 'studies/results/profile_all.json'
 THRESHOLD = 1.920729410347062  # chi2.ppf(0.95, 1) / 2
+
+
+def twin_threshold(p):
+    """chi2.ppf(0.95, p) / 2: the 95% likelihood-ratio cut for a whole p-vector."""
+    from scipy.stats import chi2
+    return float(chi2.ppf(0.95, p) / 2)
 FAILED = 1e12
 # How many standard deviations the certified bound is (PEtab --sigmas); the
 # +-eps cases (BOD, theophylline, lynx, HIV) are read as 2 sigma.
@@ -153,6 +161,11 @@ def fit(lik, zbox, log, starts, scaled, fixed=None):
 
 def profile_case(obj, scaled, divisor, log10=False, grid_size=31, random_starts=20, seed=0):
     problem, forward, y, b, box, log, twins = setup(obj)
+    if divisor == 'sidak':
+        # The sigma under which Gaussian errors stay within the bound at every one of
+        # the n points with probability 95% (Sidak): the bound as a 95% statement.
+        from scipy.stats import norm
+        divisor = float(norm.ppf((1 + 0.95 ** (1 / len(y))) / 2))
     lik = Likelihood(forward, y, b, divisor, log10)
     k = problem.target
     zbox = [tuple(to_z([lo], [lg])[0] for lo in pair) for pair, lg in zip(box, log, strict=True)]
@@ -217,11 +230,12 @@ def profile_case(obj, scaled, divisor, log10=False, grid_size=31, random_starts=
         outside = ci is not None and not (ci[0] <= t[k] <= ci[1])
         twin_rows.append({
             'target': t[k], 'twin_delta': own, 'profile_delta': prof,
-            # Robust: a better optimum only raises twin_delta, so a twin with
-            # twin_delta > 1.92 is rejected by the likelihood-ratio test.
-            'twin_rejected': own > THRESHOLD,
-            'outside_ci': outside,
-            'profile_missed': own < prof - 1e-3,
+            # Robust: a better optimum only raises twin_delta. The twin is a
+            # whole parameter vector, so the test has len(box) degrees of freedom.
+            'twin_rejected': bool(own > twin_threshold(len(box))),
+            'twin_threshold': twin_threshold(len(box)),
+            'outside_ci': bool(outside),
+            'profile_missed': bool(own < prof - 1e-3),
             'at_box_edge': any(abs(v - lo_) <= 1e-9 * max(1, abs(lo_)) or
                                abs(v - hi_) <= 1e-9 * max(1, abs(hi_))
                                for v, (lo_, hi_) in zip(t, box, strict=True)),
@@ -246,17 +260,20 @@ def variants(name):
     """(key, scaled, sigma divisor): main analysis first, then sensitivity to sigma."""
     m = SIGMAS.get(name, 2)
     return [('known', False, m), ('scaled', True, m),
-            ('known_sigma_b_over_sqrt3', False, math.sqrt(3)), ('known_sigma_b', False, 1.)]
+            ('known_sigma_b_over_sqrt3', False, math.sqrt(3)), ('known_sigma_b', False, 1.),
+            ('known_sigma_calibrated', False, 'sidak')]
 
 
-def main(names):
+def main(names, only=None):
     results = json.loads(OUT.read_text()) if OUT.exists() else {}
     for name, obj in cases():
         if names and name not in names:
             continue
         start = time.time()
-        results[name] = {}
+        results[name] = results.get(name, {}) if only else {}
         for key, scaled, divisor in variants(name):
+            if only and key != only:
+                continue
             res = profile_case(obj, scaled, divisor, log10=name in LOG10)
             results[name][key] = res
             print(f"{name} [{key}] {res['target']}: CI95 {res['ci95']} "
@@ -266,8 +283,9 @@ def main(names):
                       f"{' REJECTED' if t['twin_rejected'] else ''}"
                       f"{' PROFILE-MISSED' if t['profile_missed'] else ''}"
                       for t in res['twins']), flush=True)
-        results[name]['seconds'] = round(time.time() - start, 1)
-        OUT.write_text(json.dumps(results, indent=1) + '\n')
+        if not only:
+            results[name]['seconds'] = round(time.time() - start, 1)
+        OUT.write_text(json.dumps(results, indent=1, default=lambda o: o.item()) + '\n')
 
 
 LABELS = {
@@ -315,6 +333,8 @@ def plot(path=ROOT / 'studies/results/profile_vs_twins.png'):
 if __name__ == '__main__':
     if sys.argv[1:] == ['--plot']:
         plot()
+    elif sys.argv[1:2] == ['--variant']:
+        main(sys.argv[3:], only=sys.argv[2])
     else:
         main(sys.argv[1:])
         plot()

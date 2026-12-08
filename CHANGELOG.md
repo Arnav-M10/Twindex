@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format follows
 - [Certified twins vs 95% intervals](https://arnav-m10.github.io/Twindex/vs-likelihood/): profile
   likelihoods for every certified real-data problem (`studies/profile_all.py`)
   and a coverage simulation with bounded, non-Gaussian errors
-  (`studies/coverage_bod.py`). In six of ten problems the 95% interval excludes
+  (`studies/coverage.py`). In six of ten problems the 95% interval excludes
   a parameter value that provably fits every measurement within its bound
   (four of ten with σ equal to the bound); under a slow drift within the bound
   the interval with estimated σ contains the truth 46% of the time. Profiles

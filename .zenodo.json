@@ -1,0 +1,14 @@
+{
+  "title": "Twindex: exact, replayable certificates of parameter ambiguity for ODE and PDE inverse problems",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Mittal, Arnav",
+      "affiliation": "University of North Texas",
+      "orcid": "0009-0004-5500-1155"
+    }
+  ],
+  "keywords": ["identifiability", "inverse problems", "certified computation",
+               "exact arithmetic", "bounded-error estimation", "ODE"]
+}

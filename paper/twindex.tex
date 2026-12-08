@@ -25,8 +25,11 @@
 
 \title{What bounded errors allow that 95\% intervals exclude:\\
 replayable certificates of non-identifiability for ODE models on real data}
-\author{Arnav Mittal}
-\date{Draft, \today}
+\author{Arnav Mittal\\[2pt]
+\small University of North Texas, Denton, Texas, USA\\
+\small \href{mailto:ArnavMittal@my.unt.edu}{\nolinkurl{ArnavMittal@my.unt.edu}}
+\quad ORCID \href{https://orcid.org/0009-0004-5500-1155}{0009-0004-5500-1155}}
+\date{}
 
 \begin{document}
 \maketitle
@@ -90,13 +93,13 @@ parameter inside is possible; the set says nothing about which is more
 likely.
 
 This paper contributes a way to make claims about $\Cy$ \emph{checkable by
-anyone}. A Twindex certificate for a target parameter $\theta_k$ exhibits two
+anyone}. A Twindex certificate for a target parameter $\theta_j$ exhibits two
 parameter vectors $\theta,\theta'\in\Cy$; replaying it proves
 \[
-  \operatorname{diam}_k \Cy \;\ge\; |\theta_k-\theta'_k|,
+  \operatorname{diam}_j \Cy \;\ge\; |\theta_j-\theta'_j|,
 \]
 and therefore that \emph{every} estimator has worst-case error at least
-$|\theta_k-\theta'_k|/2$ on these data (\cref{cor:estimator}). The proof does
+$|\theta_j-\theta'_j|/2$ on these data (\cref{cor:estimator}). The proof does
 not trust the optimiser that found the twins or the floating-point integrator
 that suggested their trajectories: it is recomputed from the certificate in
 exact rational arithmetic by a checker that imports only the Python standard
@@ -157,7 +160,9 @@ networks as consistent or inconsistent with uncertain data, with
 semidefinite-programming infeasibility certificates for the inconsistent
 ones. Validated ODE solvers based on interval Taylor
 methods~\citep{nedialkov2006vnodelp} and Taylor models~\citep{berz1998verified}
-are tighter and faster than our first-order tubes on long horizons. A Twindex
+propagate higher-order enclosures and can be expected to be tighter than our
+first-order tubes on long horizons; we have not run a head-to-head comparison,
+and Twindex's contribution is not a faster integrator. A Twindex
 pair is a minimal inner approximation (two proved points) and a paving is an
 outer one. Twindex's difference is the separation of untrusted search from a
 standard-library checker, with the proof written to a file that a second,
@@ -173,11 +178,13 @@ formally verified, and both follow the same written theory.
 \section{Certificates}\label{sec:certificates}
 
 A problem consists of an ODE model $u'=F(t,u;\theta)$, $u(0)=u_0(\theta)$ on a
-horizon $[0,H]$; observables $h_i(u)=c_i\cdot u+c_{i,0}$, affine in the state;
-measurements $(t_i,y_i)$ with error bounds $b_i>0$; a prior box $\Theta$; and a
-target coordinate $k$. All data are exact rationals (decimal inputs are read
-exactly). The model is assumed correct: every claim below is about the model
-as stated, under the stated bounds.
+horizon $[0,H]$; observables $h_i(u)=\kappa_i\cdot u+\kappa_{i,0}$, affine in the
+state; measurements $(t_i,y_i)$, $i=1,\dots,n$, with error bounds $b_i>0$; a
+prior box $\Theta$; and a target coordinate $j$. All data are exact rationals
+(decimal inputs are read exactly). The model is assumed correct: every claim
+below is about the model as stated, under the stated bounds. We write
+$\operatorname{diam}_j\Cy=\sup\{|\theta_j-\theta'_j|:\theta,\theta'\in\Cy\}$ for
+the extent of the $j$-th coordinate projection of $\Cy$.
 
 \begin{definition}
 A \emph{witness} for $\theta\in\Theta$ is a piecewise-polynomial candidate
@@ -189,52 +196,62 @@ witnesses.
 
 The checker proves an error bound $B(t)$ with $|u_\theta(t)-p(t)|_w\le B(t)$
 for the true solution (\cref{sec:tubes}). At each measurement it compares
-$|h_i(p(t_i))-y_i|\pm\bigl(\sum_j|c_{ij}|w_j\bigr)B(t_i)$ with $b_i$: the
+$|h_i(p(t_i))-y_i|\pm\bigl(\sum_m|\kappa_{im}|w_m\bigr)B(t_i)$ with $b_i$: the
 witness is VALID when every sum is at most $b_i$ and INVALID when some
 difference exceeds $b_i$. INVALID is sound because the true solution is unique
 and lies within $B$ of the candidate.
 
 \begin{corollary}[estimator lower bound]\label{cor:estimator}
-If a pair certificate for $\theta,\theta'$ is VALID, then every estimator
-$\hat\theta_k$ (any function of the data) satisfies
-$\max\bigl(|\hat\theta_k(y)-\theta_k|,\,|\hat\theta_k(y)-\theta'_k|\bigr)\ge
-|\theta_k-\theta'_k|/2$.
+Let $\mathcal{E}(y)$ be the set of all explanations of the observed data: pairs
+$(\vartheta,e)$ with $\vartheta\in\Theta$, $|e_i|\le b_i$ and
+$y_i=h_i(u_\vartheta(t_i))+e_i$ for every $i$. If a pair certificate for
+$\theta,\theta'$ is VALID, then every estimator $\hat\theta_j$ (any function of
+the data) satisfies
+\[
+  \sup_{(\vartheta,e)\in\mathcal{E}(y)}\bigl|\hat\theta_j(y)-\vartheta_j\bigr|
+  \;\ge\;\tfrac12|\theta_j-\theta'_j|,
+\]
+and $\operatorname{diam}_j\Cy\ge|\theta_j-\theta'_j|$.
 \end{corollary}
 \begin{proof}
-Both parameters are consistent with the same $y$ under the stated bounds, so
-$\hat\theta_k(y)$ is at distance at least half their separation from one of
-them.
+With $e_i=y_i-h_i(u_\theta(t_i))$, VALID gives $|e_i|\le b_i$, so
+$(\theta,e)\in\mathcal{E}(y)$, and likewise for $\theta'$. The supremum is at
+least $\max(|\hat\theta_j(y)-\theta_j|,|\hat\theta_j(y)-\theta'_j|)$, which by
+the triangle inequality is at least half their separation.
 \end{proof}
 
-A \emph{paving} certificate is a bisection tree over $\Theta$ whose leaves are
-proved inside $\Cy$, proved disjoint from it, or unresolved. Every compatible
-parameter lies in an inside or unresolved leaf, which bounds
-$\operatorname{diam}_k\Cy$ from above; leaves are decided with a tube bound
-that holds uniformly over the leaf (\cref{app:proofs}).
+The statement is elementary; its content is that, given only the bound, no
+method can guarantee an error below half the certified gap on \emph{these}
+data, and the certificate makes its hypothesis checkable. A \emph{paving}
+certificate is a bisection tree over $\Theta$ whose leaves are proved inside
+$\Cy$, proved disjoint from it, or unresolved. Every compatible parameter lies
+in an inside or unresolved leaf, which bounds $\operatorname{diam}_j\Cy$ from
+above; leaves are decided with tube bounds that hold uniformly over the leaf
+(\cref{app:proofs}).
 
 \section{Validated tubes}\label{sec:tubes}
 
 A candidate consists of breaks $0=a_0<a_1<\dots<a_K$ with $a_K\ge H$,
-polynomials $p_k$ on $[a_k,a_{k+1}]$ (segment length $h_k$), positive state
-weights $w$ and a tube radius $\delta>0$. We use the weighted max norm
-$|v|_w=\max_i|v_i|/w_i$ and its logarithmic norm
-$\mu_w(A)=\max_i\bigl(A_{ii}+\sum_{j\ne i}|A_{ij}|\,w_j/w_i\bigr)$, which is
+polynomials $p_k$ on $[a_k,a_{k+1}]$ (segment length $\tau_k$), positive state
+weights $w$ and a tube radius $\eta>0$. We use the weighted max norm
+$|v|_w=\max_m|v_m|/w_m$ and its logarithmic norm
+$\mu_w(A)=\max_m\bigl(A_{mm}+\sum_{l\ne m}|A_{ml}|\,w_l/w_m\bigr)$, which is
 subadditive and positively homogeneous, hence
 convex~\citep{soderlind2006logarithmic}. On segment $k$ let
 $\rho_k\ge\sup_t|p_k'(t)-F(t,p_k(t))|_w$ bound the residual and
-$\mu_k\ge\sup\{\mu_w(\partial_uF(t,v)) : t\in[a_k,a_{k+1}],\ |v-p_k(t)|_w\le\delta\}$
+$\mu_k\ge\sup\{\mu_w(\partial_uF(t,v)) : t\in[a_k,a_{k+1}],\ |v-p_k(t)|_w\le\eta\}$
 bound the logarithmic norm over the tube.
 
 \begin{theorem}[tube validation]\label{thm:tube}
 Let $F$ be continuous in $t$ and continuously differentiable in $u$ on a
 neighbourhood of the tube. Let $E_0=|p_0(0)-u_0|_w$ and
 $E_k=\bar E_{k-1}+|p_k(a_k)-p_{k-1}(a_k)|_w$ for $k\ge1$. If on every segment
-$\mu_k^+h_k<1$, where $x^+=\max(x,0)$, and
-$(E_k+\rho_kh_k)/(1-\mu_k^+h_k)<\delta$, then the solution exists on
-$[0,a_K]$ and, for $t=a_k+s$ with $0\le s\le h_k$,
+$\mu_k^+\tau_k<1$, where $x^+=\max(x,0)$, and
+$(E_k+\rho_k\tau_k)/(1-\mu_k^+\tau_k)<\eta$, then the solution exists on
+$[0,a_K]$ and, for $t=a_k+s$ with $0\le s\le\tau_k$,
 \[
   |u(t)-p_k(t)|_w\le \frac{E_k}{1-\mu_ks}+\frac{\rho_ks}{1-\mu_k^+s}=:B_k(s),
-  \qquad \bar E_k=B_k(h_k).
+  \qquad \bar E_k=B_k(\tau_k).
 \]
 \end{theorem}
 
@@ -270,14 +287,13 @@ written theory; every certificate in this paper is replayed by both, and the
 two must agree. (It shares the theorems with the main checker, so an error in
 a theorem would affect both.) Additional evidence: an
 adversarial corpus of malformed and subtly wrong certificates, mutation
-testing of the trusted core, and a test suite of 1{,}108 tests. The checkers
-have not had an independent expert proof audit; this is the main open item
-before journal submission.
+testing of the trusted core, and a test suite of 1{,}108 test cases
+(including parametrised cases). Neither checker is formally verified.
 
 \paragraph{Search (untrusted).}
 Twins are found by a numerical audit of the bounded-error set: a fit
 minimising the worst-case normalised misfit, then constrained optimisation of
-$\pm\theta_k$ subject to every misfit staying within its bound, with
+$\pm\theta_j$ subject to every misfit staying within its bound, with
 continuation along the boundary of the feasible set so that thin, curved sets
 are crossed end to end. Candidate trajectories come from a high-order
 integrator, are fitted segment by segment with polynomials, and are tightened
@@ -291,47 +307,56 @@ records are in the repository (\nolinkurl{studies/results/real_data_runs/}) and
 are regenerated by one script.
 
 \paragraph{How the bounds were chosen.} The bound is the assumption every
-claim rests on, so we state how each was set. For PEtab problems it is a
-multiple of the problem's own noise standard deviation: $2\sigma$, except for
-the sphingolipid problem, where even the published fit misses one of 29 points
-by more than $2\sigma$, so we used $3\sigma$. For the other data the bound is
-our choice. For BOD, $\pm4.6$ mg/L is a loose bound and $\pm3.2$ mg/L sits just
+claim rests on, so we state how each was set. For the PEtab problems other
+than HIV-1 it is a multiple of the problem's own noise standard deviation:
+$2\sigma$, except for the sphingolipid problem, where our $2\sigma$ run ended
+INVALID because the published fit misses one of 29 points by more than
+$2\sigma$, so we used $3\sigma$ (a minimax fit found later reaches $1.77\sigma$,
+so a $2\sigma$ analysis may be possible). For the other data the bound is our
+choice. For BOD, $\pm4.6$ mg/L is a loose bound and $\pm3.2$ mg/L sits just
 above the smallest achievable worst-case misfit (2.96 mg/L), chosen to show a
 case where the data constrain the rate from both sides. For HIV-1 the PEtab
-noise model was not usable (\cref{sec:limitations}); we bounded the error on
-$\log_{10}$ viral load by $\pm0.35$ after $\pm0.2$ proved too tight (below),
-and narrowed the PEtab box ($10^{-5}$ to $10^5$) to $c\in[0.1,100]$,
-$\delta\in[0.01,10]$ per day. Bounds chosen after seeing the data are a
-modelling choice, not a measured instrument tolerance, and every certificate
-records the bound it was proved under.
+noise parameter was not usable (\cref{sec:limitations}); we bounded the error
+on $\log_{10}$ viral load by $\pm0.35$ after $\pm0.2$ proved too tight
+(below), and narrowed the PEtab box ($10^{-5}$ to $10^5$) to
+$c\in[0.1,100]$, $\delta\in[0.01,10]$ per day. Bounds chosen after seeing the
+data are a modelling choice, not a measured instrument tolerance. Two facts
+limit the damage. First, $\Cy$ only grows with the bound, so every twin
+certificate remains valid for any larger bound. Second, the column
+$b/b_{\min}$ in \cref{tab:results} shows how much room each bound leaves:
+where it is close to 1 (BOD at $\pm3.2$, COVID-19 California), a slightly
+smaller bound could change the result.
 
 \begin{table}[t]
 \centering\small
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}lllcl@{}}
 \toprule
-Data & Parameter & Bound & Proved \\
+Data & Parameter & Bound & $b/b_{\min}$ & Proved \\
 \midrule
-BOD, 6 points (Marske 1967, in~\citet{bates1988nonlinear}) & rate $\theta_2$ & $\pm4.6$ mg/L & 0.199 and 1.887 both fit \\
-BOD & rate $\theta_2$ & $\pm3.2$ mg/L & 0.483 and 0.680 fit; every fit in $[0.449,0.752]$ \\
-Theophylline, subject 3~\citep{boeckmann1994nonmem,pinheiro2000mixed} & absorption $k_a$ (1/h) & $\pm1$ mg/L & 1.37 and 4.37 both fit \\
-Lynx--hare pelts 1900--1910~\citep{maclulich1937fluctuations} & lynx death rate $c$ & $\pm10$k pelts & 0.55 and 1.50$^\dagger$ both fit \\
-Lynx--hare pelts 1900--1920 & lynx death rate $c$ & $\pm10$k pelts & INCONCLUSIVE \\
-HIV-1, one patient~\citep{perelson1996hiv} & clearance $c$ (1/day) & $\pm0.35\log_{10}$ & 1.23 and 2.48 both fit \\
-HIV-1 & death rate $\delta$ (1/day) & $\pm0.35\log_{10}$ & 0.35 and 1.01 both fit \\
-COVID-19, California~\citep{bertozzi2020challenges} & $R_0$ & $2\sigma$ & 1.50 and 5.00 both fit$^\ddagger$ \\
-COVID-19, New York & $R_0$ & $2\sigma$ & 1.50 and 5.00 both fit$^\ddagger$ \\
-Carotenoids~\citep{bruno2016carotenoid} & \texttt{init\_b10\_1} & $2\sigma$ & 3.81 and 4.66 both fit$^\ddagger$ \\
-Sphingolipids~\citep{armistead2024sphingolipid} & rate $k_{00}$ & $3\sigma$ & 0.001 and 330 both fit$^\ddagger$ \\
-BIOMD0000000003~\citep{goldbeter1991minimal} (simulated data) & VM1, VM3, Kc & $\pm0.01$ & each spans its prior box$^\ddagger$ \\
+BOD, 6 points (Marske 1967, in~\citet{bates1988nonlinear}) & rate $\theta_2$ & $\pm4.6$ mg/L & 1.55 & 0.199 and 1.887 both fit \\
+BOD & rate $\theta_2$ & $\pm3.2$ mg/L & 1.08 & 0.483 and 0.680 fit; every fit in $[0.449,0.752]$ \\
+Theophylline, subject 3~\citep{boeckmann1994nonmem,pinheiro2000mixed} & absorption $k_a$ (1/h) & $\pm1$ mg/L & 3.32 & 1.374 and 4.372 both fit \\
+Lynx--hare pelts 1900--1910~\citep{maclulich1937fluctuations} & lynx death rate $c$ & $\pm10$k pelts & 1.51 & 0.546 and 1.500$^\dagger$ both fit \\
+Lynx--hare pelts 1900--1920 & lynx death rate $c$ & $\pm10$k pelts & 1.50 & INCONCLUSIVE \\
+HIV-1, one patient~\citep{perelson1996hiv} & clearance $c$ (1/day) & $\pm0.35\log_{10}$$^\S$ & 1.62 & 1.229 and 2.480 both fit \\
+HIV-1 & death rate $\delta$ (1/day) & $\pm0.35\log_{10}$$^\S$ & 1.62 & 0.353 and 1.006 both fit \\
+COVID-19, California~\citep{bertozzi2020challenges} & $R_0$ & $2\sigma$ & 1.09 & 1.503 and 5.000 both fit$^\ddagger$ \\
+COVID-19, New York & $R_0$ & $2\sigma$ & 1.28 & 1.500 and 4.997 both fit$^\ddagger$ \\
+Carotenoids~\citep{bruno2016carotenoid} & \texttt{init\_b10\_1} & $2\sigma$ & 1.23 & 3.813 and 4.660 both fit$^\ddagger$ \\
+Sphingolipids~\citep{armistead2024sphingolipid} & rate $k_{00}$ & $3\sigma$ & 1.70 & 0.001 and 330.3 both fit$^\ddagger$ \\
 \bottomrule
 \end{tabular}}
 \caption{Certified results on published data. Every twin certificate replays
 VALID under both checkers; the 20-year lynx--hare certificate is INCONCLUSIVE.
-Run times range from 8~s to 39~min on a laptop. $^\dagger$Within $3\times10^{-4}$
-of the prior's upper edge. $^\ddagger$At least one parameter of a twin lies on
-an edge of the prior box, so the certified range depends on the prior: the
-ambiguity may be larger.}
+$b/b_{\min}$ is the stated bound divided by the smallest bound any parameter in
+the box can meet (the minimax misfit, computed numerically); near 1, the
+bound leaves little room. Run times range from 8~s to 6~min on a laptop.
+$^\dagger$Within $4\times10^{-4}$ of the prior's upper edge. $^\ddagger$At least
+one parameter of a twin lies on an edge of the prior box, so the certified
+range depends on the prior: the ambiguity may be larger. $^\S$Converted to
+exact linear intervals that contain the $\log_{10}$ interval and exceed it by
+a relative $10^{-8}$; the certificates are about these intervals.}
 \label{tab:results}
 \end{table}
 
@@ -384,6 +409,18 @@ $\gamma(R_0-1)$, not $R_0$. \citet{sauer2021early} derived this kind of
 unidentifiability manifold for SEIR models from pre-peak case data; here it
 comes with a proof attached to the actual data. Two twins sit on a prior
 edge (California's $\gamma=0.2$, New York's $R_0=1.5$).
+
+\paragraph{A curated SBML model on simulated data.} As a test of the SBML
+import and the direct rational tubes rather than of identifiability from
+measurements, we used Goldbeter's mitotic oscillator (BioModels
+BIOMD0000000003~\citep{goldbeter1991minimal}; three states, rational
+right-hand side). The data are five noise-free values of the cyclin
+concentration $C$ at $t=0,1,\dots,4$, simulated at the model's default
+parameters ($V_{M1}=3$, $V_{M3}=1$, $K_c=0.5$) and rounded to 12 decimals, with
+bound $\pm0.01$. Early cyclin barely depends on the kinase and phosphatase
+rates, and Twindex proves it: for $K_c$ and $V_{M3}$ the twins sit at the two
+ends of the box, and for $V_{M1}$ at 0.3 and 29.97 in $[0.3,30]$ (39~minutes
+for all three).
 
 \paragraph{PEtab coverage.} The importer turns 9 of the 35 problems in the
 PEtab benchmark collection~\citep{hass2019benchmark,schmiester2021petab} into
@@ -533,10 +570,13 @@ not computed one.
         at $\pm0.2\log_{10}$, although every box contradicts the first
         measurement: each box must first be bounded over the whole horizon.
   \item \emph{Long oscillatory horizons.} The tube bound charges worst-case
-        growth on every segment; the 20-year lynx--hare series stays
-        INCONCLUSIVE with 2{,}000 segments, and a transient clonal expansion
-        (Crauste et al., PEtab) keeps the weighted log-norm near 10 for days.
-        Taylor-model integrators~\citep{berz1998verified} would do better here.
+        growth on every segment. The 20-year lynx--hare certificate (128
+        segments) fails at segment 75, and finer subdivisions we tried did
+        not help; in the CD8 T-cell model of \citet{crauste2017identification}
+        a transient clonal expansion keeps the weighted log-norm near 10 for
+        days.
+        Higher-order validated integrators~\citep{berz1998verified,nedialkov2006vnodelp}
+        may do better here; we have not compared them.
   \item \emph{Model scope.} Observables must be affine in the states; events,
         switches in time, delays, pre-equilibration and non-integer powers are
         not supported; 26 of 35 PEtab benchmark problems are refused for such
@@ -576,82 +616,112 @@ data, certificates and the scripts that regenerate every number in this paper
 are at \url{https://github.com/Arnav-M10/Twindex} (MIT licence;
 \texttt{pip install twindex}).
 
-\paragraph{Reproducibility.}\sloppy
-\texttt{studies/real\_data.py} (all certificates, about 1.5 hours),
-\texttt{studies/profile\_all.py} (profiles, about 20 minutes),
-\texttt{studies/coverage\_bod.py} (coverage, seconds); any certificate is
-replayed with \texttt{twindex check}.
+\section*{Statements and declarations}
+\sloppy
+\paragraph{Code and data availability.} Twindex is open source under the MIT
+licence at \url{https://github.com/Arnav-M10/Twindex} and on PyPI
+(\texttt{pip install twindex}). Every certificate, input file and replay
+record behind this paper is in the repository. The datasets are public: BOD
+and theophylline as distributed with R~\citep{rcore2024}, the lynx--hare series as compiled by
+\citet{carpenter2018predator}, and the PEtab problems from the benchmark
+collection~\citep{hass2019benchmark}. The numbers in this paper are
+regenerated by \texttt{studies/real\_data.py} (all certificates and
+pavings, about one hour on a laptop), \texttt{studies/profile\_all.py} (profiles, about 30
+minutes) and \texttt{studies/coverage.py} (coverage, seconds); any
+certificate is replayed with \texttt{twindex check}.
+
+\paragraph{Funding.} This work received no specific funding.
+
+\paragraph{Competing interests.} The author declares no competing interests.
+
+\paragraph{Use of AI tools.} An AI coding assistant (Claude, Anthropic) was
+used to help write software, run the studies and draft and edit the text. The
+author designed the project, directed the work, and checked and takes
+responsibility for all content. Correctness of every certified claim rests on
+the replayable certificates, not on any tool used to produce them.
 
 
 \appendix
 \section{Proofs}\label{app:proofs}
 
 \begin{proof}[Proof of \cref{thm:tube}]
-Fix segment $k$, suppose $|u(a_k)-p_k(a_k)|_w\le E_k$, and let $e=u-p_k$ and
-$r=p_k'-F(t,p_k)$. As long as $|e|_w\le\delta$, the segment from $p_k(t)$ to
-$u(t)$ lies in the tube, so $e'=A(t)e-r$ with
-$A(t)=\int_0^1\partial_uF(t,p_k+\sigma e)\,d\sigma$, and by convexity
-$\mu_w(A)\le\mu_k$. The upper right Dini derivative then satisfies
-$D^+|e|_w\le\mu_w(A)|e|_w+|r|_w\le\mu_k|e|_w+\rho_k$, and comparison with the
-scalar equation gives
+Fix segment $k$, suppose $|u(a_k)-p_k(a_k)|_w\le E_k$ (note $E_k\ge0$), and let
+$e=u-p_k$ and $r=p_k'-F(t,p_k)$. As long as $|e|_w\le\eta$, the segment from
+$p_k(t)$ to $u(t)$ lies in the tube, which is convex in $v$ for each $t$, so
+$e'=A(t)e-r$ with $A(t)=\int_0^1\partial_uF(t,p_k+\lambda e)\,d\lambda$, and by
+convexity of $\mu_w$, $\mu_w(A)\le\mu_k$. The upper right Dini derivative then
+satisfies $D^+|e|_w\le\mu_w(A)|e|_w+|r|_w\le\mu_k|e|_w+\rho_k$, and comparison
+with the scalar equation gives
 $|e(a_k+s)|_w\le E_ke^{\mu_ks}+\rho_k(e^{\mu_ks}-1)/\mu_k$ (read as
 $E_k+\rho_ks$ when $\mu_k=0$). Two inequalities bound the right-hand side:
 $e^x\le1/(1-x)$ for every $x<1$, including negative $x$; and
-$(e^{\mu s}-1)/\mu=\int_0^se^{\mu\sigma}d\sigma\le se^{\mu^+s}\le
-s/(1-\mu^+s)$. Together they give $B_k(s)$. Its supremum over $[0,h_k]$ is at
-most $(E_k+\rho_kh_k)/(1-\mu_k^+h_k)<\delta$, so the first time at which
-$|e|_w$ reached $\delta$ would contradict the bound. Hence the solution stays
+$(e^{\mu s}-1)/\mu=\int_0^se^{\mu\lambda}d\lambda\le se^{\mu^+s}\le
+s/(1-\mu^+s)$. Together they give $B_k(s)$. Its supremum over $[0,\tau_k]$ is
+at most $(E_k+\rho_k\tau_k)/(1-\mu_k^+\tau_k)<\eta$, so the first time at which
+$|e|_w$ reached $\eta$ would contradict the bound. Hence the solution stays
 in the tube on the whole segment, which also excludes blow-up, and the
 estimate holds there. Induction over the segments, with the triangle
 inequality at each break, completes the proof.
 \end{proof}
 
 \begin{theorem}[direct rational tubes]\label{thm:rational}
-Suppose each component of $F$ is an exact quotient $F_i=N_i/D_i$ of
+Suppose each component of $F$ is an exact quotient $F_m=N_m/D_m$ of
 polynomials in $(t,u,\theta)$ and that on segment $k$, for every $(t,v)$ in the
-tube: (i) $0<L_i\le D_i(t,v)\le U_i$ (after a sign change of $N_i,D_i$ if
+tube: (i) $0<L_m\le D_m(t,v)\le U_m$ (after a sign change of $N_m,D_m$ if
 needed); (ii)
-$\rho_k\ge\max_i\sup_t|p_i'D_i(t,p)-N_i(t,p)|/(L_iw_i)$; and (iii) with
-$P_{ij}=\partial_jN_i\,D_i-N_i\,\partial_jD_i$,
-$\mu_k\ge\max_i\bigl(d_i+\sum_{j\ne i}(\sup|P_{ij}|/L_i^2)\,w_j/w_i\bigr)$,
-where $d_i=\sup P_{ii}/L_i^2$ if that bound is positive and
-$d_i=\sup P_{ii}/U_i^2$ otherwise. Then the conclusions of \cref{thm:tube}
+$\rho_k\ge\max_m\sup_t|p_m'D_m(t,p)-N_m(t,p)|/(L_mw_m)$; and (iii) with
+$P_{ml}=\partial_lN_m\,D_m-N_m\,\partial_lD_m$,
+$\mu_k\ge\max_m\bigl(d_m+\sum_{l\ne m}(\sup|P_{ml}|/L_m^2)\,w_l/w_m\bigr)$,
+where $d_m=\sup P_{mm}/L_m^2$ if that bound is positive and
+$d_m=\sup P_{mm}/U_m^2$ otherwise. Then the conclusions of \cref{thm:tube}
 hold for the original system.
 \end{theorem}
 \begin{proof}
-On the tube $D_i\ge L_i>0$, so $F$ is smooth there, and the proof of
+On the tube $D_m\ge L_m>0$, so $F$ is smooth there, and the proof of
 \cref{thm:tube} uses $F$ only on the tube. At the candidate,
-$p_i'-F_i=(p_i'D_i-N_i)/D_i$ with $D_i\ge L_i$, which gives (ii). On the tube
-$\partial_jF_i=P_{ij}/D_i^2$ with $D_i^2\in[L_i^2,U_i^2]$: if $P_{ii}\le S$
-with $S>0$ then $P_{ii}/D_i^2\le S/L_i^2$, and if $S\le0$ then
-$P_{ii}/D_i^2\le S/U_i^2$; off the diagonal $|P_{ij}/D_i^2|\le
-\sup|P_{ij}|/L_i^2$. Hence $\mu_w(\partial_uF)\le\mu_k$ on the tube.
+$p_m'-F_m=(p_m'D_m-N_m)/D_m$ with $D_m\ge L_m$, which gives (ii). On the tube
+$\partial_lF_m=P_{ml}/D_m^2$ with $D_m^2\in[L_m^2,U_m^2]$: if $P_{mm}\le S$
+with $S>0$ then $P_{mm}/D_m^2\le S/L_m^2$, and if $S\le0$ then
+$P_{mm}/D_m^2\le S/U_m^2$; off the diagonal $|P_{ml}/D_m^2|\le
+\sup|P_{ml}|/L_m^2$. Hence $\mu_w(\partial_uF)\le\mu_k$ on the tube.
 \end{proof}
 
 \begin{theorem}[polynomial recasting]\label{thm:lift}
-Replace each atom $1/D$, $\exp(g)$, $\sin(g)$, $\cos(g)$ whose argument depends
-on time or the state, innermost first, by an auxiliary state $z$ with
-$z'=-z^2\dot D$, $z'=z\dot g$, or $(s,c)'=(c\dot g,-s\dot g)$ respectively, and
-initial values $1/D(0)$, $\exp(g(0))$, $(\sin g(0),\cos g(0))$. If the lifted
-polynomial system has a solution on $[0,H]$, its first components solve the
-original system there, and every denominator stays nonzero.
+Process the atoms $1/D$, $\exp(g)$, $\sin(g)$, $\cos(g)$ whose argument
+depends on time or the state innermost first. Each becomes an auxiliary state,
+and its argument is rewritten in terms of the original states and earlier
+auxiliary states, giving a polynomial right-hand side $\tilde F$ on the
+extended state $\tilde u$. For a polynomial $q(t,\tilde u)$ write
+$\dot q=\partial_tq+\nabla_{\tilde u}q\cdot\tilde F$ for its derivative along
+the lifted field, itself a polynomial. The auxiliary equations are $z'=-z^2\dot
+D$ for $z=1/D$; $z'=z\dot g$ for $z=\exp(g)$; and $z_s'=z_c\dot g$,
+$z_c'=-z_s\dot g$ for $(z_s,z_c)=(\sin g,\cos g)$, with initial values
+$1/D(0)$, $\exp(g(0))$, $(\sin g(0),\cos g(0))$. If the lifted polynomial
+system has a solution on $[0,H]$, its first components solve the original
+system there, and every denominator stays nonzero.
 \end{theorem}
 \begin{proof}
 Take the atoms in creation order; each argument involves only states and
-earlier atoms, which already equal their intended expressions. For a
-reciprocal, $w=Dz$ satisfies $w'=\dot Dz(1-w)$, $w(0)=1$, a linear equation
-with continuous coefficient, so $w\equiv1$; hence $z=1/D$ and $D\ne0$. For an
-exponential, $w=ze^{-g}$ has $w'=0$ and $w(0)=1$. For sine and cosine, $(s,c)$
-and $(\sin g,\cos g)$ solve the same linear system with the same initial
-value, so they coincide by uniqueness. So the lifted right-hand side equals
-$F$ along the solution.
+earlier atoms, which already equal their intended expressions, so $\dot q$
+along the lifted solution is the ordinary time derivative of $q$. For a
+reciprocal, $\omega=Dz$ satisfies $\omega'=\dot Dz(1-\omega)$, $\omega(0)=1$, a
+linear equation with continuous coefficient, so $\omega\equiv1$; hence $z=1/D$
+and $D\ne0$. For an exponential, $\omega=ze^{-g}$ has $\omega'=0$ and
+$\omega(0)=1$. For sine and cosine, $(z_s,z_c)$ and $(\sin g,\cos g)$ solve the
+same linear system with the same initial value, so they coincide by
+uniqueness. So the lifted right-hand side equals $F$ along the solution.
 \end{proof}
 
-In the checker, an initial value known only as a rational interval
-$[\ell,\upsilon]$ contributes $\max(|p(0)-\ell|,|p(0)-\upsilon|)$ to $E_0$, which
-bounds the initial error for every value in the interval. Paving leaves use
-the same theorems with residual and logarithmic-norm bounds that hold
-uniformly over the leaf's parameter box.
+\paragraph{Initial intervals and pavings.} An initial value known only as a
+rational interval $[\ell,\upsilon]$ contributes
+$\max(|p_m(0)-\ell|,|p_m(0)-\upsilon|)/w_m$ to $E_0$, which bounds the initial
+error for every value in the interval. Paving leaves are decided on the
+lifted polynomial system (\cref{thm:lift}), not with \cref{thm:rational}, and
+every quantity in \cref{thm:tube} is bounded uniformly over the leaf's
+parameter box: the residual and logarithmic-norm bounds, and the initial error
+$E_0=\max_m\sup_{\theta}|p_m(0)-u_{0,m}(\theta)|/w_m$, since initial values may
+depend on parameters. A leaf is inside $\Cy$ if the VALID test passes with
+these uniform bounds, and outside if the INVALID test does.
 
 \bibliography{references}
 

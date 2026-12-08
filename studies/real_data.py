@@ -42,7 +42,8 @@ PETAB = {
 
 
 # Certified upper bounds (twindex ode-sivia) for cases where the data do constrain the target.
-PAVE = {'bod_eps32': ['--max-leaves', '4000', '--branching-policy', 'target-weighted']}
+PAVE = {'bod_eps32': ['--max-leaves', '4000', '--branching-policy', 'target-weighted'],
+        'theophylline': ['--max-leaves', '4000', '--branching-policy', 'target-weighted']}
 
 
 def replay(cert_path):
