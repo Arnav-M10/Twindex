@@ -8,18 +8,23 @@ problem:
 * Gaussian noise with standard deviation sigma_i = b_i / m, where the certified
   bound b_i is m sigma (m = 2, or 3 where the study used 3 sigma), either known
   (``known``) or with one common unknown scale factor (``scaled``: s * b_i / m);
+  sensitivity runs use sigma = b / sqrt(3) (uniform errors on the bound) and
+  sigma = b; the HIV bound is on log10 counts, so its likelihood is too;
 * every parameter free within the certificate's box (log scale when positive);
 * maximum likelihood by multistart L-BFGS-B, then the profile of the target by
   continuation from the optimum in both directions (the usual procedure);
-* 95% likelihood-ratio interval: rise of at most chi2(1, 0.95)/2 = 1.92.
+* 95% likelihood-ratio interval: rise of at most chi2(1, 0.95)/2 = 1.92, with
+  each end located by bisection between grid points (re-fitting at each step).
 
-Each twin's own negative log-likelihood is computed exactly where the profile
-was evaluated (its target value is on the grid). Two things are recorded:
+For each twin, recorded:
 
-* ``outside_ci``: a twin fits every measurement within its bound, yet lies
-  outside the 95% interval (the two methods answer different questions);
-* ``profile_missed``: the twin has a lower negative log-likelihood than the
-  profile at the same target value, so the optimiser missed better fits.
+* ``twin_rejected``: the twin's own negative log-likelihood exceeds the best
+  found by more than 1.92. This is robust to the optimiser: a better optimum
+  would only raise it;
+* ``outside_ci``: the twin's target value lies outside the computed interval
+  (this depends on the profile optimiser having found good fits);
+* ``profile_missed``: the twin beats the profile at its own target value, so
+  the optimiser missed better fits there.
 
 Numerical evidence only: float ODE solves and local optimisers; nothing here is
 certified. Run: PYTHONPATH=. python studies/profile_all.py [case ...]
@@ -52,13 +57,58 @@ def cases():
             yield name, obj
 
 
-def setup(obj, m=2):
+class Likelihood:
+    """Gaussian likelihood for one problem; sigma_i = (bound_i in data units) / divisor.
+
+    ``log10`` cases (HIV) were imported from a bound on log10 counts: the
+    certificate stores each datum as the midpoint m and half-width h of
+    [10^(l - e), 10^(l + e)]. The likelihood then uses the raw log10 datum
+    l = (log10(m - h) + log10(m + h)) / 2 with sigma = e / divisor, as a
+    modeller would.
+    """
+
+    def __init__(self, forward, y, b, divisor, log10=False):
+        self.forward, self.divisor, self.log10 = forward, divisor, log10
+        if log10:
+            lo, hi = np.log10(y - b), np.log10(y + b)
+            self.y, self.b = (lo + hi) / 2, (hi - lo) / 2
+        else:
+            self.y, self.b = y, b
+        self.sigma = self.b / divisor
+        self.base = float(np.sum(np.log(self.sigma))) + 0.5 * len(y) * math.log(2 * math.pi)
+
+    def residual(self, theta):
+        """(prediction - datum) / bound, in the likelihood's units; None if it fails."""
+        try:
+            pred = self.forward(theta)
+        except (RuntimeError, ArithmeticError, ValueError):
+            return None
+        if self.log10:
+            if not np.all(pred > 0):
+                return None
+            pred = np.log10(pred)
+        r = (pred - self.y) / self.b
+        return r if np.all(np.isfinite(r)) else None
+
+    def nll(self, theta, scaled):
+        r = self.residual(theta)
+        if r is None:
+            return FAILED
+        z = r * self.divisor
+        q, n = float(z @ z), len(z)
+        if not scaled:
+            return self.base + 0.5 * q
+        s2 = max(q / n, 1e-300)               # profile out the common scale exactly
+        return self.base + 0.5 * n * math.log(s2) + 0.5 * n
+
+
+def setup(obj):
     from twindex.ode import parse_certificate_ode
     from twindex.solver_ode import _fast_forward
     _, problem, witnesses, _ = parse_certificate_ode(obj)
     forward = _fast_forward(problem, 'LSODA')
     y = np.array([float(m[2]) for m in problem.measurements])
-    b = np.array([float(problem.bound(i)) for i in range(len(y))]) * (2 / m)
+    b = np.array([float(problem.bound(i)) for i in range(len(y))])
     box = [(float(lo), float(hi)) for lo, hi in problem.box]
     log = [lo > 0 for lo, _ in box]
     twins = [[float(v) for v in theta] for theta, _ in witnesses]
@@ -73,23 +123,7 @@ def from_z(z, log):
     return [10 ** v if lg else v for v, lg in zip(z, log, strict=True)]
 
 
-def nll(forward, y, b, theta, scaled):
-    """Gaussian negative log-likelihood; sigma = b/2, or s*b/2 with s at its optimum."""
-    try:
-        r = (y - forward(theta)) / (b / 2)
-    except (RuntimeError, ArithmeticError, ValueError):
-        return FAILED
-    if not np.all(np.isfinite(r)):
-        return FAILED
-    q, n = float(r @ r), len(y)
-    base = float(np.sum(np.log(b / 2))) + 0.5 * n * math.log(2 * math.pi)
-    if not scaled:
-        return base + 0.5 * q
-    s2 = max(q / n, 1e-300)               # profile out the common scale exactly
-    return base + 0.5 * n * math.log(s2) + 0.5 * n
-
-
-def fit(forward, y, b, zbox, log, starts, scaled, fixed=None):
+def fit(lik, zbox, log, starts, scaled, fixed=None):
     """Minimise over the free coordinates; ``fixed`` = (index, z value)."""
     free = [i for i in range(len(zbox)) if fixed is None or i != fixed[0]]
 
@@ -102,7 +136,7 @@ def fit(forward, y, b, zbox, log, starts, scaled, fixed=None):
         return z
 
     def f(zf):
-        return nll(forward, y, b, from_z(full(zf), log), scaled)
+        return lik.nll(from_z(full(zf), log), scaled)
     best = None
     for z0 in starts:
         x0 = [min(max(z0[i], zbox[i][0]), zbox[i][1]) for i in free]
@@ -117,18 +151,20 @@ def fit(forward, y, b, zbox, log, starts, scaled, fixed=None):
     return best
 
 
-def profile_case(obj, scaled, grid_size=31, random_starts=20, seed=0, m=2):
-    problem, forward, y, b, box, log, twins = setup(obj, m)
+def profile_case(obj, scaled, divisor, log10=False, grid_size=31, random_starts=20, seed=0):
+    problem, forward, y, b, box, log, twins = setup(obj)
+    lik = Likelihood(forward, y, b, divisor, log10)
     k = problem.target
     zbox = [tuple(to_z([lo], [lg])[0] for lo in pair) for pair, lg in zip(box, log, strict=True)]
     rng = np.random.default_rng(seed)
     estimate = obj.get('problem', {}).get('estimate')
     starts = [[rng.uniform(lo, hi) for lo, hi in zbox] for _ in range(random_starts)]
     starts.append([(lo + hi) / 2 for lo, hi in zbox])
+    starts += [to_z(t, log) for t in twins]
     if isinstance(estimate, dict):
         starts.append(to_z([float(estimate.get(p, (lo + hi) / 2)) for p, (lo, hi)
                             in zip(problem.model.params, box, strict=True)], log))
-    best, zbest = fit(forward, y, b, zbox, log, starts, scaled)
+    best, zbest = fit(lik, zbox, log, starts, scaled)
     lo, hi = zbox[k]
     grid = sorted(set(np.linspace(lo, hi, grid_size).tolist()
                       + [to_z([t[k]], [log[k]])[0] for t in twins] + [zbest[k]]))
@@ -139,27 +175,60 @@ def profile_case(obj, scaled, grid_size=31, random_starts=20, seed=0, m=2):
     for order in (range(centre, len(grid)), range(centre, -1, -1)):
         previous = zbest
         for j in order:
-            value, z = fit(forward, y, b, zbox, log, [previous, zbest], scaled,
-                           fixed=(k, grid[j]))
+            value, z = fit(lik, zbox, log, [previous, zbest], scaled, fixed=(k, grid[j]))
             if j not in profile or value < profile[j][0]:
                 profile[j] = (value, z)
             previous = z
     best = min(best, min(v for v, _ in profile.values()))
+
+    def delta_at(zk, warm):
+        value, z = fit(lik, zbox, log, [warm, zbest], scaled, fixed=(k, zk))
+        return value - best, z
+
+    def crossing(j_in, j_out):
+        """Bisect for the threshold crossing between two grid points (in z)."""
+        a, b_ = grid[j_in], grid[j_out]
+        warm = profile[j_in][1]
+        for _ in range(14):
+            mid = (a + b_) / 2
+            d, z = delta_at(mid, warm)
+            if d <= THRESHOLD:
+                a, warm = mid, z
+            else:
+                b_ = mid
+        return from_z([(a + b_) / 2], [log[k]])[0]
+
+    keys = sorted(profile)
+    inside = [j for j in keys if profile[j][0] - best <= THRESHOLD]
+    ci = None
+    if inside:
+        j_lo, j_hi = inside[0], inside[-1]
+        ci = [crossing(j_lo, j_lo - 1) if j_lo > 0 else from_z([grid[0]], [log[k]])[0],
+              crossing(j_hi, j_hi + 1) if j_hi + 1 < len(grid)
+              else from_z([grid[-1]], [log[k]])[0]]
     rows = [{'target': from_z([grid[j]], [log[k]])[0], 'delta': profile[j][0] - best}
-            for j in sorted(profile)]
-    ci = _interval(rows, log[k])
+            for j in keys]
     twin_rows = []
     for t in twins:
         j = grid.index(to_z([t[k]], [log[k]])[0])
-        own = nll(forward, y, b, t, scaled) - best
+        own = lik.nll(t, scaled) - best
         prof = profile[j][0] - best
-        worst = float(np.max(np.abs((y - forward(t)) / (b * m / 2))))
-        twin_rows.append({'target': t[k], 'twin_delta': own, 'profile_delta': prof,
-                          'outside_ci': own > THRESHOLD and prof > THRESHOLD,
-                          'profile_missed': own < prof - 1e-3,
-                          'max_misfit_over_bound': worst})
+        r = lik.residual(t)
+        outside = ci is not None and not (ci[0] <= t[k] <= ci[1])
+        twin_rows.append({
+            'target': t[k], 'twin_delta': own, 'profile_delta': prof,
+            # Robust: a better optimum only raises twin_delta, so a twin with
+            # twin_delta > 1.92 is rejected by the likelihood-ratio test.
+            'twin_rejected': own > THRESHOLD,
+            'outside_ci': outside,
+            'profile_missed': own < prof - 1e-3,
+            'at_box_edge': any(abs(v - lo_) <= 1e-9 * max(1, abs(lo_)) or
+                               abs(v - hi_) <= 1e-9 * max(1, abs(hi_))
+                               for v, (lo_, hi_) in zip(t, box, strict=True)),
+            'max_misfit_over_bound': None if r is None else float(np.max(np.abs(r)))})
     return {
-        'scaled_noise': scaled, 'bound_in_sigmas': m, 'target': problem.model.params[k],
+        'scaled_noise': scaled, 'sigma_divisor': divisor, 'log10_likelihood': log10,
+        'target': problem.model.params[k],
         'parameters': len(box), 'measurements': len(y),
         'box': list(box[k]), 'mle_target': from_z([zbest[k]], [log[k]])[0],
         'ci95': ci,
@@ -169,22 +238,15 @@ def profile_case(obj, scaled, grid_size=31, random_starts=20, seed=0, m=2):
     }
 
 
-def _interval(rows, log):
-    """95% interval: the threshold crossings, interpolated linearly (in log if log)."""
-    inside = [j for j, r in enumerate(rows) if r['delta'] <= THRESHOLD]
-    if not inside:
-        return None
+# Cases whose bound was given on log10 data (imported with --eps on a log10 scale).
+LOG10 = {'hiv_perelson/c', 'hiv_perelson/delta'}
 
-    def cross(j_in, j_out):
-        a, b = rows[j_in], rows[j_out]
-        f = (THRESHOLD - a['delta']) / (b['delta'] - a['delta'])
-        if log:
-            return 10 ** (math.log10(a['target'])
-                          + f * (math.log10(b['target']) - math.log10(a['target'])))
-        return a['target'] + f * (b['target'] - a['target'])
-    lo, hi = inside[0], inside[-1]
-    return [cross(lo, lo - 1) if lo > 0 else rows[0]['target'],
-            cross(hi, hi + 1) if hi + 1 < len(rows) else rows[-1]['target']]
+
+def variants(name):
+    """(key, scaled, sigma divisor): main analysis first, then sensitivity to sigma."""
+    m = SIGMAS.get(name, 2)
+    return [('known', False, m), ('scaled', True, m),
+            ('known_sigma_b_over_sqrt3', False, math.sqrt(3)), ('known_sigma_b', False, 1.)]
 
 
 def main(names):
@@ -194,19 +256,18 @@ def main(names):
             continue
         start = time.time()
         results[name] = {}
-        for scaled in (False, True):
-            res = profile_case(obj, scaled, m=SIGMAS.get(name, 2))
-            key = 'scaled' if scaled else 'known'
+        for key, scaled, divisor in variants(name):
+            res = profile_case(obj, scaled, divisor, log10=name in LOG10)
             results[name][key] = res
             print(f"{name} [{key}] {res['target']}: CI95 {res['ci95']} "
                   f"(box {res['box']}); twins " + '; '.join(
                       f"{t['target']:.4g}: twin Δ {t['twin_delta']:.2f}, profile Δ "
                       f"{t['profile_delta']:.2f}{' OUTSIDE-CI' if t['outside_ci'] else ''}"
+                      f"{' REJECTED' if t['twin_rejected'] else ''}"
                       f"{' PROFILE-MISSED' if t['profile_missed'] else ''}"
                       for t in res['twins']), flush=True)
         results[name]['seconds'] = round(time.time() - start, 1)
         OUT.write_text(json.dumps(results, indent=1) + '\n')
-
 
 
 LABELS = {

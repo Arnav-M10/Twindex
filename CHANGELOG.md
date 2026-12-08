@@ -8,13 +8,18 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- [Certified twins vs 95% intervals](docs/vs-likelihood.md): profile
+- [Certified twins vs 95% intervals](https://arnav-m10.github.io/Twindex/vs-likelihood/): profile
   likelihoods for every certified real-data problem (`studies/profile_all.py`)
   and a coverage simulation with bounded, non-Gaussian errors
   (`studies/coverage_bod.py`). In six of ten problems the 95% interval excludes
-  a parameter value that provably fits every measurement within its bound;
-  under a slow drift within the bound the interval contains the truth 46% of
-  the time.
+  a parameter value that provably fits every measurement within its bound
+  (four of ten with σ equal to the bound); under a slow drift within the bound
+  the interval with estimated σ contains the truth 46% of the time. Profiles
+  start from the twins, find interval ends by bisection, use the log10 scale
+  for HIV-1, and report σ-sensitivity variants; the coverage study also
+  reports the width of the bounded-error set.
+- `studies/real_data.py` keeps a case's paving record when the case is rerun,
+  and the reference checker decodes certificates itself.
 - `studies/profile_covid.py`: a profile likelihood of R0 for the Bertozzi et
   al. COVID-19 problem (numerical, scipy only), plotted next to the certified
   twins; both say R0 is not determined over [1.5, 5].

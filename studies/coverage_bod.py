@@ -19,7 +19,11 @@ over theta2 is evaluated on a fine grid; no optimiser can miss a fit.
 The set of parameters compatible with the bound, which Twindex encloses with a
 certificate (``twindex ode-sivia``), contains the truth in every trial by
 definition: the truth's residuals are the errors, and every error is within b.
-This study measures only the interval's coverage; it certifies nothing.
+So would the whole prior; what matters is how large the set is. Each trial
+therefore also records the theta2-extent of the compatible set, computed
+exactly on the same grid: theta1 enters linearly and g > 0, so a theta2 is
+compatible iff the intervals [(y_i - b)/g_i, (y_i + b)/g_i] and the prior
+range of theta1 have a common point. This study certifies nothing.
 
 Run: python studies/coverage_bod.py   (seconds; writes studies/results/coverage_bod.json)
 """
@@ -77,6 +81,15 @@ KINDS = ['gaussian, truncated at 2 sigma', 'uniform on [-b, b]', 'constant bias 
 th1, th2 = truth()
 truth_y = th1 * (1 - np.exp(-th2 * T))
 J_TRUE = int(np.argmin(np.abs(GRID - th2)))
+THETA1_BOX = (1.0, 60.0)             # the BOD certificate's prior box for theta1
+
+
+def compatible_extent(y):
+    """[min, max] of theta2 over the bounded-error set (on the grid), or None."""
+    lo = np.max((y - BOUND) / G, axis=1)
+    hi = np.min((y + BOUND) / G, axis=1)
+    ok = np.maximum(lo, THETA1_BOX[0]) <= np.minimum(hi, THETA1_BOX[1])
+    return (float(GRID[ok].min()), float(GRID[ok].max())) if ok.any() else None
 
 
 def covered(y):
@@ -96,11 +109,17 @@ def main(trials=5000, seed=1):
                    'in every trial by definition', 'results': {}}
     for kind in KINDS:
         known = scaled = f_cov = 0
-        widths = []
+        widths, set_widths, set_ratio, mle = [], [], [], []
         for _ in range(trials):
             e = errors(kind, rng)
             assert np.all(np.abs(e) <= BOUND)
-            k, s, f, lo, hi = covered(truth_y + e)
+            y = truth_y + e
+            k, s, f, lo, hi = covered(y)
+            ext = compatible_extent(y)
+            assert ext is not None and ext[0] <= th2 <= ext[1]   # by definition
+            set_widths.append(ext[1] - ext[0])
+            set_ratio.append(ext[1] / ext[0])
+            mle.append(float(GRID[int(np.argmin(rss_profile(y)))]))
             known += k
             scaled += s
             f_cov += f
@@ -108,9 +127,16 @@ def main(trials=5000, seed=1):
         out['results'][kind] = {'coverage_known_sigma': known / trials,
                                 'coverage_estimated_sigma': scaled / trials,
                                 'coverage_estimated_sigma_F': f_cov / trials,
-                                'median_ci_width_F': float(np.median(widths))}
-        print(f'{kind:32s} 95% CI covers the truth: sigma known {known / trials:6.1%}, '
-              f'estimated {scaled / trials:6.1%}, estimated+F {f_cov / trials:6.1%}')
+                                'median_ci_width_F': float(np.median(widths)),
+                                'median_compatible_set_width': float(np.median(set_widths)),
+                                'median_compatible_set_ratio': float(np.median(set_ratio)),
+                                'mean_theta2_estimate': float(np.mean(mle)),
+                                'theta2_bias': float(np.mean(mle) - th2)}
+        r = out['results'][kind]
+        print(f'{kind:32s} CI covers truth: known {known / trials:6.1%}, est '
+              f'{scaled / trials:6.1%}, est+F {f_cov / trials:6.1%} | widths: CI(F) '
+              f"{r['median_ci_width_F']:.3f}, compatible set {r['median_compatible_set_width']:.3f}"
+              f" | theta2 bias {r['theta2_bias']:+.3f}")
     (ROOT / 'studies/results/coverage_bod.json').write_text(json.dumps(out, indent=1) + '\n')
 
 

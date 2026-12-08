@@ -85,7 +85,22 @@
   "numerical_range_estimate": [
    0.4833768253032056,
    0.6799482054353891
-  ]
+  ],
+  "paving": {
+   "seconds": 257.7,
+   "summary": [
+    "VALID: U = 30969/102400; hull = ['45979/102400', '19237/25600']; empty = False"
+   ],
+   "claim": {
+    "upper": "30969/102400"
+   },
+   "reference_cells": 16,
+   "kind": "paving_ode",
+   "production": "VALID",
+   "production_reason": "full prior covered; ODE diameter upper bound verified",
+   "reference": "VALID",
+   "twins": []
+  }
  },
  "theophylline": {
   "case": "theophylline",
