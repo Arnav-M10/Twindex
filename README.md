@@ -470,12 +470,13 @@ Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
 
 In six of these ten problems, the 95% profile-likelihood interval excludes a
 parameter value that provably fits **every** measurement within its stated
-bound. The profile did not miss anything: the two answer different questions.
+bound, and four still do when the bound is read as only one Gaussian σ. The
+profile did not miss anything: the two answer different questions.
 The interval assumes independent Gaussian errors; the certificate assumes only
 the bound, so it also covers calibration bias, drift and correlated errors. In
 a simulation where errors stay within the bound but drift slowly, the nominal
-95% interval contained the true value 46% of the time; the bounded-error set
-always does. [Full comparison](https://arnav-m10.github.io/Twindex/vs-likelihood/).
+95% interval (σ estimated) contained the true value 46% of the time; the
+bounded-error set always does, at the cost of being wider. [Full comparison](https://arnav-m10.github.io/Twindex/vs-likelihood/).
 
 ### Certified identifiability: when the data *do* pin a parameter down
 

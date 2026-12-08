@@ -11,31 +11,51 @@
    "coverage_known_sigma": 0.9812,
    "coverage_estimated_sigma": 0.8734,
    "coverage_estimated_sigma_F": 0.9498,
-   "median_ci_width_F": 0.6412381268573148
+   "median_ci_width_F": 0.6412381268573148,
+   "median_compatible_set_width": 0.8460198918791224,
+   "median_compatible_set_ratio": 4.756089296648689,
+   "mean_theta2_estimate": 0.5421307047571443,
+   "theta2_bias": 0.011246260526155849
   },
   "uniform on [-b, b]": {
    "coverage_known_sigma": 0.9018,
    "coverage_estimated_sigma": 0.8588,
    "coverage_estimated_sigma_F": 0.9408,
-   "median_ci_width_F": 0.9383333216811572
+   "median_ci_width_F": 0.9383333216811572,
+   "median_compatible_set_width": 0.6551467894952995,
+   "median_compatible_set_ratio": 3.5583609534600935,
+   "mean_theta2_estimate": 0.5527005436685839,
+   "theta2_bias": 0.021816099437595438
   },
   "constant bias + small noise": {
    "coverage_known_sigma": 1.0,
    "coverage_estimated_sigma": 0.7934,
    "coverage_estimated_sigma_F": 0.9094,
-   "median_ci_width_F": 0.22630053155432256
+   "median_ci_width_F": 0.22630053155432256,
+   "median_compatible_set_width": 1.0552196599643193,
+   "median_compatible_set_ratio": 6.28058358813318,
+   "mean_theta2_estimate": 0.5329385943978414,
+   "theta2_bias": 0.0020541501668529527
   },
   "linear drift + small noise": {
    "coverage_known_sigma": 0.9374,
    "coverage_estimated_sigma": 0.3114,
    "coverage_estimated_sigma_F": 0.4556,
-   "median_ci_width_F": 0.2242206592947784
+   "median_ci_width_F": 0.2242206592947784,
+   "median_compatible_set_width": 1.0514976674896088,
+   "median_compatible_set_ratio": 6.764722720750152,
+   "mean_theta2_estimate": 0.5530840051534943,
+   "theta2_bias": 0.022199560922505857
   },
   "proportional (gain error)": {
    "coverage_known_sigma": 1.0,
    "coverage_estimated_sigma": 0.868,
    "coverage_estimated_sigma_F": 0.9524,
-   "median_ci_width_F": 0.21748732009665114
+   "median_ci_width_F": 0.21748732009665114,
+   "median_compatible_set_width": 1.0576001477162096,
+   "median_compatible_set_ratio": 6.445401859014385,
+   "mean_theta2_estimate": 0.5333614149999629,
+   "theta2_bias": 0.0024769707689744624
   }
  }
 }

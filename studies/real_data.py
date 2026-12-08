@@ -51,11 +51,16 @@ def replay(cert_path):
     from twindex_ref import check_certificate as ref_check
     cert = read_certificate_file(cert_path)
     production = check_certificate(cert)
+    # The reference checker gets its own decode of the file (stdlib only), so the
+    # two replays share nothing but the bytes on disk.
+    import gzip
+    raw = Path(cert_path).read_bytes()
+    ref_cert = json.loads(gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw)
     cells = 16
-    reference = ref_check(cert, cells)
+    reference = ref_check(ref_cert, cells)
     if reference['verdict'] == 'INCONCLUSIVE':     # finer grid, still sound, slower
         cells = 64
-        reference = ref_check(cert, cells)
+        reference = ref_check(ref_cert, cells)
     return {
         'reference_cells': cells,
         'kind': cert['kind'],
@@ -150,7 +155,10 @@ def main(names):
         return
     for name in names or [*CASES, *PETAB]:
         print(f'== {name}', flush=True)
+        kept = results.get(name, {}).get('paving')
         results[name] = run(name)
+        if kept is not None:      # a rerun of the case keeps its separately stored paving
+            results[name]['paving'] = kept
         for line in results[name]['summary']:
             print('  ', line)
         for cert, r in results[name]['certificates'].items():
