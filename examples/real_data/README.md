@@ -22,7 +22,7 @@ Notes on the choices:
   dose of 4.53 mg/kg with full bioavailability, which covers the published range
   for theophylline. ±1 mg/L is a conservative assay-plus-model error; the best
   minimax fit misses by 0.30 mg/L.
-* **Lynx–hare.** The best minimax fit misses by 8.5 thousand pelts; trapping
+* **Lynx–hare.** The best minimax fit misses by 6.6 thousand pelts; trapping
   records are usually given 20–25% error. The study runs the first decade
   (`data_1900_1910.csv`) and the full 20 years. Over 20 years the tube bound
   fails around year 12 even with the maximum 2000 segments: the log-norm bound

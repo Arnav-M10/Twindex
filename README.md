@@ -233,7 +233,7 @@ it (Theorem 11), so blow-up can never be certified away.
 
 There is no convergence assumption and no floating point. Residuals are bounded
 from Bernstein coefficients with exact rational subdivision, and every sensor
-inequality is decided in exact arithmetic. The checker, about 5,700 lines of
+inequality is decided in exact arithmetic. The checker, about 5,900 lines of
 standard-library Python and type-checked with `mypy --strict`, gives one of
 three verdicts:
 
@@ -449,17 +449,17 @@ and Twindex proves that it rules out both. Try it, and replay every certificate 
 
 | Data | Proved |
 |---|---|
-| Early COVID-19, California and New York (Bertozzi et al. 2020, via PEtab) | R0 = 1.5 **and** R0 = 5 both fit the first days of cases, in both states |
-| HIV-1 viral load (Perelson et al. 1996, via PEtab), ±0.35 log10 | infected-cell death rate 0.35/day **and** 1.01/day both fit |
+| Early COVID-19, California and New York (Bertozzi et al. 2020, via PEtab) | R0 near 1.5 **and** near 5 both fit the first days of cases, in both states |
+| HIV-1 viral load (Perelson et al. 1996, via PEtab), ±0.35 log10 | infected-cell death rate 0.353/day **and** 1.005/day both fit |
 | Same data, ±0.2 log10 | the published estimates **do not fit** |
-| Oxygen demand (6 points), ±3.2 mg/L | rate 0.483 **and** 0.680 both fit, and **every fit lies in [0.449, 0.752]** |
+| Oxygen demand (6 points), ±3.2 mg/L | rate 0.484 **and** 0.679 both fit, and **every fit lies in [0.449, 0.752]** |
 | Theophylline, subject 3, ±1 mg/L | absorption 1.37/h **and** 4.37/h both fit |
 | Lynx–hare pelts 1900–1910, ±10k | lynx death rate 0.55 **and** 1.50/yr both fit |
 | Sphingolipid metabolism in zebrafish (Armistead et al. 2024, via PEtab), 2 σ | rate k00 = 0.00124 **and** 265.8 both fit |
 | BIOMD0000000003 imported from SBML | VM1, VM3, Kc each across their whole box |
 
 Every certificate was replayed by both independent checkers. For BOD at ±3.2
-mg/L the proved twins reach the numerically estimated extremes to 0.0001. PEtab
+mg/L the proved twins reach the numerically estimated extremes to within 0.00013. PEtab
 problems import with one command (`twindex import-petab`). The full 20-year
 lynx–hare series is still INCONCLUSIVE (long oscillations are a known limit).
 Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
@@ -474,12 +474,13 @@ bias, drift and correlated errors. In six of these ten problems a parameter
 value that provably fits **every** measurement within its stated bound lies
 outside the 95% profile-likelihood interval (σ = bound/2), and in five
 outside the joint 95% likelihood region; how many depends on how the bound is
-turned into σ. In simulations where errors stay within the bound but drift by
-half the bound or more, the usual 95% interval contained the true BOD rate in
-24–61% of trials; the bounded-error set always did. Under independent Gaussian
-errors, or with the right error model, the interval is the sharper answer:
-even when both are 95% statements the bounded-error set is 1.8 to 2.6 times
-as wide. [Full comparison](https://arnav-m10.github.io/Twindex/vs-likelihood/).
+turned into σ. In simulations where errors stay within the bound but drift with
+amplitudes up to half the bound or more, the usual 95% interval contained the
+true BOD rate in 24–61% of trials (a drift term restores coverage; on
+theophylline drift does no harm). Under independent Gaussian errors, or with
+the right error model, the interval is the sharper answer: the bounded-error
+set is about twice as wide as the joint 95% likelihood region, and when the
+bound is wrong it can exclude the truth silently. [Full comparison](https://arnav-m10.github.io/Twindex/vs-likelihood/).
 
 ### Certified identifiability: when the data *do* pin a parameter down
 

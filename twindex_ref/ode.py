@@ -10,6 +10,7 @@ expression, negative integer powers) are polynomialized from THEORY section 7.4
 module's own series bounds. Anything the parser does not accept is UNSUPPORTED.
 """
 
+import keyword
 import re
 from fractions import Fraction as Q
 from math import comb
@@ -22,6 +23,14 @@ MAX_POWER = 64            # largest polynomial exponent (and total degree) accep
 MAX_TOKENS = 1000         # conservative: production caps syntax nodes at 5000
 MAX_BITS = 16384          # derived-target value size cap, as in the contract
 ROUND = 1 << 128          # upward rounding grid for propagated bounds (sound)
+
+
+MAX_POWER_BITS = 1 << 16   # cap on the coefficient size a power may produce
+
+
+def coefficient_bits(p):
+    return max((c.numerator.bit_length() + c.denominator.bit_length()
+                for c in p.values()), default=0)
 
 
 class Unsupported(Exception):
@@ -175,6 +184,8 @@ def to_poly(tree, names):
             if not 0 <= node[2] <= MAX_POWER:
                 raise Unsupported("exponent range")
             base, out = go(node[1]), {zero: Q(1)}
+            if coefficient_bits(base) * node[2] > MAX_POWER_BITS:
+                raise Unsupported("constant too large")
             for _ in range(node[2]):
                 out = m_mul(out, base)
             return out
@@ -533,6 +544,8 @@ def quotient(tree, names):
     one = {(0,) * len(names): Q(1)}
 
     def power(p, k):
+        if coefficient_bits(p) * k > MAX_POWER_BITS:
+            raise Unsupported("constant too large")
         out = one
         for _ in range(k):
             out = m_mul(out, p)
@@ -556,6 +569,8 @@ def quotient(tree, names):
                 if b == one:
                     return power(b, -k), power(a, -k)
                 return power(b, 1 - k), m_mul(power(a, -k), b)   # keep b in D
+            if k == 0 and b != one:   # (a/b)^0 = 1 only where b != 0: b/b
+                return b, b
             return power(a, k), power(b, k)
         a, b = go(node[1])
         c, d = go(node[2])
@@ -578,7 +593,7 @@ def quotient(tree, names):
 # -- certificate ---------------------------------------------------------------------
 def ident(name):
     require(type(name) is str and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) is not None
-            and name != "t"
+            and not keyword.iskeyword(name) and name != "t"
             and not name.startswith("__") and name not in ("exp", "sin", "cos"))
     return name
 

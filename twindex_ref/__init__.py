@@ -124,6 +124,7 @@ def problem(obj, version):
         terms[n] = a
     xs, ys = vector(obj["sensors"]), vector(obj["data"])
     require(len(xs) > 0 and len(xs) == len(ys) and all(0 < x < 1 for x in xs))
+    require(len(set(xs)) == len(xs))
     eps = rational(obj["epsilon"])
     require(eps > 0)
     require(type(obj["box"]) is list and len(obj["box"]) == d+1)
@@ -213,12 +214,12 @@ def paving(pr, obj, cells):
             else:
                 keys(node, {"status", "p"}, {"s"})
                 refs = [node["p"]]
-                if "s" in node:
-                    require(type(node["s"]) is list and len(node["s"]) == len(box))
+                if "s" in node:   # an empty list means no sensitivities, as for boxes
+                    require(type(node["s"]) is list and len(node["s"]) in (0, len(box)))
                     refs += node["s"]
             for index in refs:
                 integer(index, 0, len(candidates)-1)
-            if "s" in node or "corners" in node:
+            if node.get("s") or "corners" in node:
                 verdicts.append("INCONCLUSIVE")
             else:
                 p = candidates[node["p"]]
@@ -336,6 +337,26 @@ def box_claim(pr, obj, cells):
     proved, disproved = (inside, outside) if status == "inside" else (outside, inside)
     verdict = "VALID" if proved else "INVALID" if disproved else "INCONCLUSIVE"
     return dict(verdict=verdict, sensors=rows)
+
+
+def load(data):
+    """Decode certificate bytes (gzip or not) as strictly as the main checker:
+    UTF-8 JSON with no duplicate keys, no floats and no NaN or Infinity."""
+    import gzip
+    import json
+    if data[:2] == b"\x1f\x8b":
+        data = gzip.decompress(data)
+
+    def no_duplicates(pairs):
+        out = dict(pairs)
+        require(len(out) == len(pairs))
+        return out
+
+    def no_float(text):
+        raise ValueError("floating-point number in certificate: " + text)
+
+    return json.loads(data.decode("utf-8"), object_pairs_hook=no_duplicates,
+                      parse_float=no_float, parse_constant=no_float)
 
 
 def check_certificate(obj, cells=16):

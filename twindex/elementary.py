@@ -135,6 +135,7 @@ def _iatom(kind: str, arg: Interval) -> Interval:
 def _parse(text: str, names: Sequence[str]) -> Node:
     check_expression_text(text, 20000)
     try:
+        text = text.lstrip(" ")  # a leading space is not an indentation error
         tree = ast.parse(text, mode="eval")
     except (SyntaxError, RecursionError, MemoryError, ValueError) as e:
         raise ExpressionError(f"cannot parse expression: {e}") from None
@@ -252,6 +253,9 @@ def rational_form(states: Sequence[str], params: Sequence[str], rhs: Sequence[st
                     raise ExpressionError("division by zero")
                 # (a/b)^(-k) = b^k/a^k only where b != 0: keep b in D.
                 out = (b ** -k, a ** -k) if b == one else (b ** (1 - k), a ** -k * b)
+            elif k == 0 and b != one:
+                # (a/b)^0 = 1 only where b != 0: keep b in D (as b/b).
+                out = (b, b)
             else:
                 out = (a ** k, b ** k)
             if size(out) > MAX_RATIONAL_TERMS:

@@ -1,0 +1,182 @@
+{
+ "theophylline_relative": {
+  "shape": "0.1 mg/L + 0.1 y_i",
+  "s_min": 0.5982401564745733,
+  "minimax_fit": [
+   2.0491024599723078,
+   0.08938482421131054,
+   9.721481903146048
+  ],
+  "runs": [
+   {
+    "case": "theophylline_relative_x3_2",
+    "target": "ka",
+    "seconds": 110.6,
+    "exit_code": 0,
+    "summary": [
+     "VALID: proved that these data cannot pin down ka.",
+     "  These two parameter sets both fit every measurement within its own noise bound (CSV 'noise' column):",
+     "    ka = 1.822, ke = 0.09817, G0 = 10.22"
+    ],
+    "certificates": {
+     "certificate.json": {
+      "reference_cells": 64,
+      "kind": "pair_ode",
+      "production": "VALID",
+      "production_reason": "twins certified; ka differs by 567465797109/500000000000 across data-compatible parameters",
+      "reference": "VALID",
+      "claim": {
+       "gap": "567465797109/500000000000"
+      },
+      "twins": [
+       [
+        "1821786255999/1000000000000",
+        "19633036777/200000000000",
+        "2555825149473/250000000000"
+       ],
+       [
+        "2956717850217/1000000000000",
+        "20844017779/250000000000",
+        "8995633255459/1000000000000"
+       ]
+      ]
+     }
+    },
+    "factor": "3/2",
+    "s": "740490/825187"
+   },
+   {
+    "case": "theophylline_relative_x2",
+    "target": "ka",
+    "seconds": 96.7,
+    "exit_code": 0,
+    "summary": [
+     "VALID: proved that these data cannot pin down ka.",
+     "  These two parameter sets both fit every measurement within its own noise bound (CSV 'noise' column):",
+     "    ka = 1.618, ke = 0.1072, G0 = 10.77"
+    ],
+    "certificates": {
+     "certificate.json": {
+      "reference_cells": 64,
+      "kind": "pair_ode",
+      "production": "VALID",
+      "production_reason": "twins certified; ka differs by 184008706149/100000000000 across data-compatible parameters",
+      "reference": "VALID",
+      "claim": {
+       "gap": "184008706149/100000000000"
+      },
+      "twins": [
+       [
+        "1617918592269/1000000000000",
+        "53580260313/500000000000",
+        "5386516089241/500000000000"
+       ],
+       [
+        "3458005653759/1000000000000",
+        "306174449/3906250000",
+        "1051980424803/125000000000"
+       ]
+      ]
+     }
+    },
+    "factor": "2",
+    "s": "987320/825187"
+   },
+   {
+    "case": "theophylline_relative_x3",
+    "target": "ka",
+    "seconds": 63.8,
+    "exit_code": 0,
+    "summary": [
+     "VALID: proved that these data cannot pin down ka.",
+     "  These two parameter sets both fit every measurement within its own noise bound (CSV 'noise' column):",
+     "    ka = 1.267, ke = 0.123, G0 = 12.05"
+    ],
+    "certificates": {
+     "certificate.json": {
+      "reference_cells": 16,
+      "kind": "pair_ode",
+      "production": "VALID",
+      "production_reason": "twins certified; ka differs by 3395513438333/1000000000000 across data-compatible parameters",
+      "reference": "VALID",
+      "claim": {
+       "gap": "3395513438333/1000000000000"
+      },
+      "twins": [
+       [
+        "1267416293473/1000000000000",
+        "30755004119/250000000000",
+        "12050735919021/1000000000000"
+       ],
+       [
+        "2331464865903/500000000000",
+        "70004635759/1000000000000",
+        "3791581110039/500000000000"
+       ]
+      ]
+     }
+    },
+    "factor": "3",
+    "s": "1480980/825187"
+   }
+  ]
+ },
+ "hiv_without_t0": {
+  "dropped": 1,
+  "runs": [
+   {
+    "case": "hiv_without_t0",
+    "target": "all",
+    "seconds": 172.3,
+    "exit_code": 0,
+    "summary": [
+     "Checking each of 2 parameters; one search per parameter.",
+     "  c      NOT PINNED DOWN (proved): 1.229 and 2.48 both fit (gap 1.25)",
+     "  delta  NOT PINNED DOWN (proved): 0.3526 and 1.006 both fit (gap 0.6532)"
+    ],
+    "certificates": {
+     "c/certificate.json": {
+      "reference_cells": 16,
+      "kind": "pair_ode",
+      "production": "VALID",
+      "production_reason": "twins certified; c differs by 250070220063/200000000000 across data-compatible parameters",
+      "reference": "VALID",
+      "claim": {
+       "gap": "250070220063/200000000000"
+      },
+      "twins": [
+       [
+        "1229377047649/1000000000000",
+        "570805226963/1000000000000"
+       ],
+       [
+        "619932036991/250000000000",
+        "77137286389/125000000000"
+       ]
+      ]
+     },
+     "delta/certificate.json": {
+      "reference_cells": 16,
+      "kind": "pair_ode",
+      "production": "VALID",
+      "production_reason": "twins certified; delta differs by 653202314451/1000000000000 across data-compatible parameters",
+      "reference": "VALID",
+      "claim": {
+       "gap": "653202314451/1000000000000"
+      },
+      "twins": [
+       [
+        "1803905576767/1000000000000",
+        "44078714441/125000000000"
+       ],
+       [
+        "132242828661/100000000000",
+        "1005832029979/1000000000000"
+       ]
+      ]
+     }
+    }
+   }
+  ]
+ }
+}

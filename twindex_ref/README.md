@@ -240,7 +240,7 @@ theorem only; production's `_segment_bounds_rational`, `_tube_range`,
 
 * `quotient` builds `N_i / D_i` from the parse tree by the 7.5 rules (unreduced;
   `(a ± c)/b` only when the two denominators are equal as polynomials, and
-  `(a/b)^0 = 1/1`). A tree with `exp`, `sin` or `cos` is not rational.
+  `(a/b)^0 = b/b`, so `b` stays in the denominator; `1/1` before 2026-12-09). A tree with `exp`, `sin` or `cos` is not rational.
 * Mode selection (`direct_mode`): the model is rational but not polynomial,
   lifting adds at least one auxiliary state, and the witness's first segment
   has one polynomial per user state. Otherwise the lifting path runs unchanged

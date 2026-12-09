@@ -19,11 +19,15 @@ models, most within the bound; ``gaussian, untruncated`` is not, so the bound
 can be violated and the compatible set can then miss the truth or be empty.
 ``gaussian, sigma calibrated`` uses sigma = b / z with z the Sidak quantile, so
 that every error is within b with probability 0.95: the compatible set is then a
-95% set like the intervals, and their widths can be compared like for like.
+95% joint set for the whole parameter vector. Its like-for-like comparator is
+``joint``, the projection of the joint 95% likelihood region; the marginal
+intervals answer a different (one-parameter) question.
 
 Intervals for the target (all likelihood-ratio intervals at 95%):
 
 * ``known``: Gaussian, sigma = b / 2 (the true sigma for the calibrated kind);
+* ``joint``: as known, projection of the joint region, chi2(p; 0.95) / 2 with p
+  the number of fitted parameters (amplitude included);
 * ``estimated``: sigma estimated;
 * ``F``: sigma estimated, small-sample F correction
   RSS(target) / RSS_min <= 1 + F(1, n - p; 0.95) / (n - p);
@@ -44,6 +48,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.stats import chi2
 
 ROOT = Path(__file__).resolve().parents[1]
 CHI = 3.841458820694124            # chi2.ppf(0.95, 1)
@@ -232,8 +237,9 @@ def run(s, trials, seed):
     out = {}
     for kind in KINDS:
         sig2 = known_sigma(kind, s) ** 2
-        cov = dict(known=0, estimated=0, F=0, drift_term=0, ar1=0)
-        w = dict(known=[], F=[], drift_term=[], ar1=[])
+        cov = dict(known=0, joint=0, estimated=0, F=0, drift_term=0, ar1=0)
+        w = dict(known=[], joint=[], F=[], drift_term=[], ar1=[])
+        chi_q = float(chi2.ppf(0.95, s.p))
         set_cov = set_empty = 0
         set_w = []
         for _ in range(trials):
@@ -242,6 +248,9 @@ def run(s, trials, seed):
             m1 = p1.min()
             cov['known'] += (p1[tt] - m1) / sig2 <= CHI
             w['known'].append(s.interval(p1, lambda p, m=m1, v=sig2: (p - m) / v <= CHI))
+            # projection of the joint 95% likelihood region (sigma known, q = p)
+            cov['joint'] += (p1[tt] - m1) / sig2 <= chi_q
+            w['joint'].append(s.interval(p1, lambda p, m=m1, v=sig2, c=chi_q: (p - m) / v <= c))
             cov['estimated'] += s.n * math.log(p1[tt] / m1) <= CHI
             thr = 1 + s.F / (s.n - s.p)
             cov['F'] += p1[tt] / m1 <= thr

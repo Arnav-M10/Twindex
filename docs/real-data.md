@@ -6,7 +6,7 @@ certificate below was replayed by the production checker **and** by the
 independent reference checker (`twindex_ref`, which imports nothing from
 twindex). The two never disagreed.
 
-Reproduce: `PYTHONPATH=. python studies/real_data.py` (20–60 minutes), then
+Reproduce: `PYTHONPATH=. python studies/real_data.py` (about 70 minutes), then
 `PYTHONPATH=. python studies/real_data.py --pave` for the upper bound.
 Inputs, data provenance and the reasons for each noise bound are in
 [`examples/real_data/`](https://github.com/Arnav-M10/Twindex/tree/main/examples/real_data)
@@ -18,16 +18,16 @@ certificates and reports in `studies/results/real_data_runs/`.
 | Case | Target | Noise bound | Proved | Time |
 |---|---|---|---|---|
 | BOD, 6 points | rate θ₂ | ±4.6 mg/L | 0.199 **and** 1.887 both fit | 5 s |
-| BOD, 6 points | rate θ₂ | ±3.2 mg/L | 0.483 **and** 0.680 both fit; **every fit lies in [0.449, 0.752]** | 5 s + 6 min |
-| Theophylline, subject 3 | absorption ka (1/h) | ±1 mg/L | 1.374 **and** 4.372 both fit | 45 s |
-| Lynx–hare 1900–1910 | lynx death rate c (1/yr) | ±10 thousand pelts | 0.546 **and** 1.500 (prior edge) both fit | 1.4 min |
+| BOD, 6 points | rate θ₂ | ±3.2 mg/L | 0.484 **and** 0.679 both fit; **every fit lies in [0.449, 0.752]** | 5 s + 6 min |
+| Theophylline, subject 3 | absorption ka (1/h) | ±1 mg/L | 1.374 **and** 4.371 both fit | 45 s |
+| Lynx–hare 1900–1910 | lynx death rate c (1/yr) | ±10 thousand pelts | 0.547 **and** 1.499 (just below the prior edge) both fit | 1.4 min |
 | Lynx–hare 1900–1920 | lynx death rate c | ±10 thousand pelts | INCONCLUSIVE | 6 min |
-| COVID-19, California, March 2020 ([PEtab](https://github.com/Arnav-M10/Twindex/tree/main/examples/petab)) | R0 | 2 σ (σ ≈ 172 cases) | R0 = 1.50 **and** 5.00 both fit | 12 s |
-| COVID-19, New York, March 2020 (PEtab) | R0 | 2 σ (σ ≈ 639 cases) | R0 = 1.50 **and** 5.00 both fit | 12 s |
+| COVID-19, California, March 2020 ([PEtab](https://github.com/Arnav-M10/Twindex/tree/main/examples/petab)) | R0 | 2 σ (σ ≈ 172 cases) | R0 = 1.504 **and** 4.999 both fit | 12 s |
+| COVID-19, New York, March 2020 (PEtab) | R0 | 2 σ (σ ≈ 639 cases) | R0 = 1.500 **and** 4.996 both fit | 12 s |
 | HIV-1, Perelson et al. 1996 (PEtab) | virion clearance c (1/day) | ±0.35 log10 | 1.23 **and** 2.48 both fit | 1.7 min, both |
-| same | infected-cell death δ (1/day) | ±0.35 log10 | 0.35 **and** 1.01 both fit | |
+| same | infected-cell death δ (1/day) | ±0.35 log10 | 0.353 **and** 1.005 both fit | |
 | same | published c = 2.06, δ = 0.53 | ±0.2 log10 | **proved not to fit** | 5 s |
-| Carotenoid cleavage by CCD4, Bruno et al. 2016 (PEtab, condition 1) | initial amount `init_b10_1` | 2 σ | 3.81 **and** 4.66 both fit (several rate constants sit at their lower PEtab bound in both) | 1 min |
+| Carotenoid cleavage by CCD4, Bruno et al. 2016 (PEtab, condition 1) | initial amount `init_b10_1` | 2 σ | 3.814 **and** 4.660 both fit (several rate constants sit at their lower PEtab bound in both) | 1 min |
 | Sphingolipid metabolism, Armistead et al. 2024 (PEtab, wild type) | rate k00 | 2 σ | 0.00124 **and** 265.8 both fit (at 3 σ: 0.001 and 330) | 6 min |
 | BIOMD0000000003 (simulated data) | VM1, VM3, Kc | ±0.01 | each spans its whole prior box | 39 min, all three |
 
@@ -40,14 +40,14 @@ in the prior, fits.
 
 **The proved twins reach the edge of what fits.** For BOD at ±3.2 mg/L, a
 brute-force grid puts the extremes of θ₂ over all fits at 0.4834 and 0.6799;
-the proved twins are 0.4834 and 0.6798. The search starts from the fit with the
+the proved twins are 0.4835 and 0.6798. The search starts from the fit with the
 smallest worst-case misfit and follows the boundary of the fitting set, so a
 thin, curved set of fits (as here) is still crossed end to end. Since 0.12 the
 search also proves wider ranges than before for theophylline (ka up to 4.37/h,
 was 3.44) and lynx–hare (c down to 0.55/yr, was 0.92).
 
 **Both directions, on real data.** For BOD at ±3.2 mg/L the rate constant is
-bracketed from both sides: 0.483 and 0.680 provably fit, and nothing outside
+bracketed from both sides: 0.484 and 0.679 provably fit, and nothing outside
 [0.449, 0.752] does (a 4,000-box paving over the prior 0.01 – 10, replayed by
 both checkers; the certificate is stored gzipped). θ₂ = 1, for example, is
 proved impossible.
@@ -60,9 +60,9 @@ holds for exactly that bound.
 
 **Early COVID-19 counts do not determine R0.** Bertozzi et al. (*PNAS*, 2020)
 fit an SIR model to the first days of confirmed cases. Within two of the
-problem's own standard deviations, R0 = 1.5 and R0 = 5 both fit, in both
-states: the whole published prior range. The twins differ in γ by a factor of
-eight: early counts fix the growth rate γ(R0 − 1), not R0. This is the textbook
+problem's own standard deviations, R0 near 1.5 and near 5 both fit, in both
+states: almost the whole published prior range. The twins differ in γ by a
+factor of 6 (California) to 8 (New York): early counts fix the growth rate γ(R0 − 1), not R0. This is the textbook
 caveat, now with a proof attached to the actual data.
 
 *Next to a profile likelihood* (for every problem on this page, see
@@ -81,7 +81,7 @@ solver.
 ![Profile likelihood of R0 with the certified twins](https://raw.githubusercontent.com/Arnav-M10/Twindex/main/studies/results/profile_covid.png)
 
 **HIV-1 (Perelson et al., *Science*, 1996).** With ±0.35 log10 (a factor of
-2.2), the infected-cell death rate ranges at least from 0.35 to 1.01 per day,
+2.2), the infected-cell death rate ranges at least from 0.353 to 1.005 per day,
 an infected-cell half-life from about 0.7 to 2 days (the paper's headline was
 1.6 days). At ±0.2 log10 the published estimates c = 2.06, δ = 0.53 are proved
 not to fit: the model fixes the initial viral load at 1.86 million copies/mL,
@@ -98,7 +98,7 @@ against elimination (ke 0.125 vs 0.056/h) and initial concentration.
 
 **Lynx–hare: a decade of pelts does not fix the lynx death rate.** Rates
 from 0.55 to 1.50 per year both fit the first 11 years within ±10 thousand
-pelts, almost a factor of three; the upper twin sits at the edge of the prior
+pelts, almost a factor of three; the upper twin sits just below the edge of the prior
 box, so the true range may be wider still.
 
 **BIOMD3** tests the SBML pipeline on a curated model rather than
@@ -129,7 +129,7 @@ limit), starting from the published fit:
 |---|---|
 | Bertozzi_PNAS2020 (both states) | R0 not pinned down (above) |
 | Perelson_Science1996 | c and δ not pinned down (above, ±0.35 log10) |
-| Bruno_JExpBot2016 (carotenoid cleavage by CCD4) | `init_b10_1` = 3.81 **and** 4.66 both fit |
+| Bruno_JExpBot2016 (carotenoid cleavage by CCD4) | `init_b10_1` = 3.814 **and** 4.660 both fit |
 | Zhao_QuantBiol2020 (COVID-19 in China, 21 free parameters) | runs to completion (12 min) and certifies `R_Stage_I_Wuhan` over its whole prior, but the noise σ is a placeholder (1000 cases), so this says little |
 | Armistead_CellDeathDis2024 (sphingolipids in zebrafish) | k00 = 0.00124 **and** 265.8 both fit at 2 σ (the published fit misses one of 29 points by more than 2 σ, but a minimax fit reaches 1.77 σ; an earlier version stopped at the published fit and reported INVALID). At 3 σ, k00 spans five decades (above) |
 | Okuonghae_ChaosSolitonsFractals2020 (COVID-19 in Lagos) | INVALID: the noise σ is a placeholder (1 case, on counts in the hundreds), so even the published fit misses; give a real `--eps` |

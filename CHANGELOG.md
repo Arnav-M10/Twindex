@@ -15,6 +15,21 @@ All notable changes to this project are documented here. The format follows
   solution. Inner denominators now stay in D (`(a/b)/(c/d) = ad²/(bcd)`,
   `(a/b)^(−k) = b^(k+1)/(aᵏb)`), so the tube's sign check covers them
   (THEORY §7.5). No certificate in the repository changed verdict.
+- **Soundness fix, zero powers.** The same rules turned `(a/b)^0` into `1/1`,
+  dropping `b`: `y' = -(1/y)**0` was certified past the point where `y = 0`.
+  `(a/b)^0` is now `b/b` in both checkers. No certificate in the repository
+  changed verdict.
+- **Checker agreement and denial of service (second adversarial round).** No
+  false claim was accepted, but the two checkers disagreed on some malformed
+  inputs: Python keywords (`lambda`, `None`, `True`, ...) are now rejected as
+  names in both; a leading space in an expression is accepted by both; the
+  reference checker reads an empty `"s": []` on a paving leaf as no
+  sensitivities, like the main checker; and `twindex_ref.load` decodes files
+  as strictly as the main checker (no duplicate keys, floats or NaN). Powers
+  whose coefficients would exceed 65,536 bits are refused, so nested constant
+  powers such as `((((10**64)**64)**64)**64)` no longer stall either checker.
+  A non-UTF-8 file is INVALID instead of a traceback, and the problem SHA-256
+  covers a pair's `target_expr`. The cases are kept in `tests/data/redteam2/`.
 - **Soundness fix, expression grammar.** Python's `ast` NFKC-normalises
   identifiers and drops `#` comments, so a model text could declare a
   look-alike parameter (a math-italic k) that never entered the dynamics, and
@@ -28,6 +43,15 @@ All notable changes to this project are documented here. The format follows
   is about.
 
 ### Added
+
+- `studies/bound_shape.py`: theophylline with a combined absolute + relative
+  bound at 1.5, 2 and 3 times its smallest feasible value, and HIV-1 without
+  its t = 0 measurement; every certificate replays VALID under both checkers.
+- `studies/profile_recheck.py`: multistart re-check of the profile at every
+  twin's value; `studies/figure_bod.py`: the BOD paving, compatible set, twins
+  and joint likelihood region in one figure.
+- Coverage study: projection of the joint 95% likelihood region (the
+  like-for-like comparator of the compatible set) and its width.
 
 - `studies/bound_sweep.py`: the certified twins for BOD, theophylline and
   lynx–hare at bounds of 1.1, 1.5, 2 and 3 times the smallest feasible bound.

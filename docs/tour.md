@@ -53,7 +53,7 @@ would.
 to exact rational polynomials, and a small checker bounds how far each candidate
 can be from the *true* solution, using maximum-principle barriers for PDEs and a
 logarithmic-norm tube argument for ODEs. All of this is computed in exact
-arithmetic. The checker is about 4,400 lines of standard-library Python, type
+arithmetic. The checker is about 5,900 lines of standard-library Python, type
 checked with `mypy --strict`, and every theorem it relies on is written out in
 [THEORY](THEORY.md).
 

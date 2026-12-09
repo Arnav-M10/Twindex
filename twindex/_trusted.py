@@ -34,7 +34,7 @@ TRUSTED_MODULES = (
 # Standard-library modules the trusted core may import.
 ALLOWED_STDLIB = frozenset({
     "__future__", "ast", "collections", "dataclasses", "enum", "fractions", "functools",
-    "heapq", "itertools", "json", "math", "pathlib", "re", "sys", "typing",
+    "heapq", "itertools", "json", "keyword", "math", "pathlib", "re", "sys", "typing",
 })
 
 

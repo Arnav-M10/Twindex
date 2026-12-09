@@ -21,9 +21,11 @@ LABELS = [
     ('AR(1), rho 0.8, clipped at b', r'AR(1), $\phi=0.8$'),
 ]
 HEADS = {
-    'bod': r'BOD, 6 points, $b=3.2$ mg/L, target $\theta_2=0.531$ (1/day)',
-    'bod_n12': r'BOD model, 12 points, $b=3.2$ mg/L, target $\theta_2=0.531$ (1/day)',
-    'theophylline': r'Theophylline, 11 points, $b=1$ mg/L, target $k_a=2.47$ (1/h)',
+    'bod': r'BOD, 6 points, $b=3.2$~\textup{mg/L}, target $\theta_2=0.531$ (\textup{1/day})',
+    'bod_n12': r'BOD model, 12 points, $b=3.2$~\textup{mg/L}, target $\theta_2=0.531$ '
+               r'(\textup{1/day})',
+    'theophylline': r'Theophylline, 11 points, $b=1$~\textup{mg/L}, target $k_a=2.47$ '
+                    r'(\textup{1/h})',
 }
 
 
@@ -58,14 +60,14 @@ def markdown():
     out = []
     for name, head in MD_HEADS.items():
         out += [head, '', '| Errors | σ known | σ estimated + F | drift term | AR(1) | '
-                'compatible set | width: F | width: drift term | width: set |',
-                '|---|---|---|---|---|---|---|---|---|']
+                'compatible set | width: F | width: joint region | width: drift term | width: set |',
+                '|---|---|---|---|---|---|---|---|---|---|']
         for key, label in MD_LABELS.items():
             r = res[name]['results'][key]
             cov = [r[f'coverage_{c}'] for c in ('known', 'F', 'drift_term', 'ar1')]
             cov.append(r['compatible_set_coverage'])
             cells = ['100%' if x == 1 else f'{min(round(100 * x, 1), 99.9):.1f}%' for x in cov]
-            cells += [f"{r[f'median_width_{c}']:.2f}" for c in ('F', 'drift_term')]
+            cells += [f"{r[f'median_width_{c}']:.2f}" for c in ('F', 'joint', 'drift_term')]
             cells.append(f"{r['median_compatible_set_width']:.2f}")
             out.append(f"| {label} | {' | '.join(cells)} |")
         out.append('')
@@ -80,12 +82,12 @@ def main():
     for k, (name, head) in enumerate(HEADS.items()):
         if k:
             out.append(r'\midrule')
-        out.append(rf'\multicolumn{{9}}{{@{{}}l}}{{\emph{{{head}}}}} \\')
+        out.append(rf'\multicolumn{{10}}{{@{{}}l}}{{\emph{{{head}}}}} \\')
         for key, label in LABELS:
             r = res[name]['results'][key]
             cells = [pct(r[f'coverage_{c}']) for c in ('known', 'F', 'drift_term', 'ar1')]
             cells.append(pct(r['compatible_set_coverage']))
-            cells += [f"{r[f'median_width_{c}']:.2f}" for c in ('F', 'drift_term')]
+            cells += [f"{r[f'median_width_{c}']:.2f}" for c in ('F', 'joint', 'drift_term')]
             cells.append(f"{r['median_compatible_set_width']:.2f}")
             out.append(f"{label} & {' & '.join(cells)} \\\\")
     print('\n'.join(out))
