@@ -60,7 +60,8 @@ def markdown():
     out = []
     for name, head in MD_HEADS.items():
         out += [head, '', '| Errors | σ known | σ estimated + F | drift term | AR(1) | '
-                'compatible set | width: F | width: joint region | width: drift term | width: set |',
+                'compatible set | width: F | width: joint region | width: drift term | '
+                'width: set |',
                 '|---|---|---|---|---|---|---|---|---|---|']
         for key, label in MD_LABELS.items():
             r = res[name]['results'][key]
