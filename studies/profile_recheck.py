@@ -33,7 +33,8 @@ def main(names):
         problem, forward, y, b, box, log, twins = P.setup(obj)
         lik = P.Likelihood(forward, y, b, P.SIGMAS.get(name, 2), name in P.LOG10)
         k = problem.target
-        zbox = [tuple(P.to_z([v], [lg])[0] for v in pair) for pair, lg in zip(box, log)]
+        zbox = [tuple(P.to_z([v], [lg])[0] for v in pair)
+                for pair, lg in zip(box, log, strict=True)]
         rng = np.random.default_rng(1)
         rows = saved[name]['known']['twins']
         best = lik.nll(twins[0], False) - rows[0]['twin_delta']
