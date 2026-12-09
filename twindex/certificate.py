@@ -709,8 +709,12 @@ def read_certificate_json(path: str | Path) -> Any:
     p = Path(path)
     if p.stat().st_size > MAX_CERTIFICATE_BYTES:
         raise CertificateError(f"certificate larger than {MAX_CERTIFICATE_BYTES} bytes")
-    with open(p, encoding="utf-8") as f:
-        return loads_certificate_json(f.read())
+    try:
+        with open(p, encoding="utf-8") as f:
+            text = f.read()
+    except UnicodeDecodeError as exc:
+        raise CertificateError(f"certificate is not UTF-8 text: {exc}") from None
+    return loads_certificate_json(text)
 
 
 def load_certificate(path: str | Path) -> Certificate:

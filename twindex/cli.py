@@ -302,7 +302,12 @@ def main(argv=None):
                 if isinstance(cert, dict) and isinstance(cert.get('problem'), dict):
                     # What the claim is about (model, data, bounds, box, target):
                     # compare this with the problem you meant to check.
-                    canon = json.dumps(cert['problem'], sort_keys=True, separators=(',', ':'),
+                    about = cert['problem']
+                    claim = cert.get('claim')
+                    if isinstance(claim, dict) and 'target_expr' in claim:
+                        # a derived-quantity claim is about this expression too
+                        about = {'problem': about, 'target_expr': claim['target_expr']}
+                    canon = json.dumps(about, sort_keys=True, separators=(',', ':'),
                                        ensure_ascii=True)
                     digest = hashlib.sha256(canon.encode()).hexdigest()
             except (OSError, CertificateError) as exc:

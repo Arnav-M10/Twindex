@@ -634,13 +634,13 @@ powers. Then each component is an exact quotient `F_i = N_i / D_i` of
 polynomials in `(t, u, θ)`; the checker builds `N_i, D_i` from the model string
 by the rules `a/b ± c/d = (ad ± cb)/(bd)` (or `(a ± c)/b` when `b = d`),
 `(a/b)(c/d) = ac/(bd)`, `(a/b)/(c/d) = ad/(bc)` when `d = 1` and
-`(a d²)/(b c d)` otherwise, `(a/b)^k = a^k/b^k`, and `(a/b)^(−k) = b^k/a^k`
+`(a d²)/(b c d)` otherwise, `(a/b)^k = a^k/b^k` for `k ≥ 1`, `(a/b)^0 = b/b`, and `(a/b)^(−k) = b^k/a^k`
 when `b = 1` and `b^(k+1)/(a^k b)` otherwise. The quotient is not reduced. It
 equals `F` wherever `D_i ≠ 0`, and every denominator of every subexpression
 divides `D_i`, so `D_i ≠ 0` also means the model *as written* is defined there:
 `x′ = 1/(1/y)` keeps `y` in its denominator instead of simplifying to `y`,
-which would hide the singularity at `y = 0` (found in an outside audit,
-December 2026).
+which would hide the singularity at `y = 0`, and `(1/y)**0` keeps `y` as `y/y`
+instead of becoming `1` (both found in internal adversarial audits, December 2026).
 
 **Theorem 13 (direct rational tubes).** Let a candidate for the user's states
 satisfy the hypotheses of Theorem 11 with `F = N/D`, where on segment `k`, for

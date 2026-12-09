@@ -11,6 +11,7 @@ so a model written as a string has an exact meaning.
 from __future__ import annotations
 
 import ast
+import keyword
 import re
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
@@ -23,6 +24,7 @@ __all__ = ["MPoly", "ExpressionError", "parse_expression", "evaluate_rational"]
 
 Exps = tuple[int, ...]
 _MAX_DEGREE = 64
+_MAX_POWER_BITS = 1 << 16   # cap on the coefficient size a power may produce
 _MAX_TERMS = 20000
 
 
@@ -121,6 +123,10 @@ class MPoly:
             raise ValueError("exponent must be a nonnegative int")
         if self.degree() * k > _MAX_DEGREE:
             raise ValueError(f"total degree would exceed {_MAX_DEGREE}")
+        bits = max((c.numerator.bit_length() + c.denominator.bit_length()
+                    for _, c in self._terms), default=0)
+        if bits * k > _MAX_POWER_BITS:
+            raise ValueError("a power would produce coefficients that are too large")
         out = MPoly.const(self._names, 1)
         for _ in range(k):
             out = out * self
@@ -220,7 +226,8 @@ _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 def is_plain_identifier(name: object) -> TypeGuard[str]:
     """An ASCII identifier ``[A-Za-z_][A-Za-z0-9_]*`` (the only names the checker accepts)."""
-    return isinstance(name, str) and _IDENT.fullmatch(name) is not None
+    return (isinstance(name, str) and _IDENT.fullmatch(name) is not None
+            and not keyword.iskeyword(name))
 
 
 def check_expression_text(text: object, limit: int, what: str = "expression") -> str:
@@ -238,6 +245,7 @@ def parse_expression(text: str, names: Sequence[str]) -> MPoly:
     """Parse a polynomial expression over ``names`` exactly (see module docstring)."""
     check_expression_text(text, 20000)
     try:
+        text = text.lstrip(" ")  # a leading space is not an indentation error
         tree = ast.parse(text, mode="eval")
     except SyntaxError as e:
         raise ExpressionError(f"cannot parse {text[:80]!r}: {e.msg}") from None
@@ -324,6 +332,7 @@ def evaluate_rational(text: str, values: Mapping[str, Fraction]) -> Fraction:
     """
     check_expression_text(text, 2000, "target expression")
     try:
+        text = text.lstrip(" ")  # a leading space is not an indentation error
         tree = ast.parse(text, mode="eval")
     except (SyntaxError, RecursionError, MemoryError, ValueError) as e:
         raise ExpressionError(f"cannot parse target expression: {e}") from None

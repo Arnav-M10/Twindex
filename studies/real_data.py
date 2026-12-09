@@ -56,9 +56,9 @@ def replay(cert_path):
     production = check_certificate(cert)
     # The reference checker gets its own decode of the file (stdlib only), so the
     # two replays share nothing but the bytes on disk.
-    import gzip
     raw = Path(cert_path).read_bytes()
-    ref_cert = json.loads(gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw)
+    from twindex_ref import load as ref_load
+    ref_cert = ref_load(raw)
     cells = 16
     reference = ref_check(ref_cert, cells)
     if reference['verdict'] == 'INCONCLUSIVE':     # finer grid, still sound, slower

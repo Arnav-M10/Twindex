@@ -53,7 +53,7 @@ $R_0 \approx 1.72$ both fit every measurement.
 
 * **No floating point in the checker.** Every number is an exact `Fraction`;
   floats are rejected at every entry point, including JSON decoding.
-* **A small trusted core.** About 4,400 lines of standard-library Python. The
+* **A small trusted core.** About 5,900 lines of standard-library Python. The
   solver and search may use floats freely, because they only *propose*
   certificates.
 * **Every step is proved.** Barrier theorems (PDEs) and a tube theorem (ODEs)

@@ -1,0 +1,122 @@
+{
+ "theophylline": [
+  {
+   "twin_target": 1.373516191712,
+   "profile_delta_saved": 8.536679420389344,
+   "profile_delta_multistart": 8.536679419838933
+  },
+  {
+   "twin_target": 4.371582094016,
+   "profile_delta_saved": 6.291956685044497,
+   "profile_delta_multistart": 6.291956680418306
+  }
+ ],
+ "hiv_perelson/c": [
+  {
+   "twin_target": 1.229377047649,
+   "profile_delta_saved": 10.43621204196539,
+   "profile_delta_multistart": 10.43621204193687
+  },
+  {
+   "twin_target": 2.479728147941,
+   "profile_delta_saved": 5.091852101403898,
+   "profile_delta_multistart": 5.091852101395576
+  }
+ ],
+ "hiv_perelson/delta": [
+  {
+   "twin_target": 0.352629715528,
+   "profile_delta_saved": 4.310770497388409,
+   "profile_delta_multistart": 4.310770497388496
+  },
+  {
+   "twin_target": 1.005832030005,
+   "profile_delta_saved": 11.508159703731373,
+   "profile_delta_multistart": 11.508159703692478
+  }
+ ],
+ "lynx_hare_1900_1910": [
+  {
+   "twin_target": 0.546070429768,
+   "profile_delta_saved": 9.029934729423708,
+   "profile_delta_multistart": 9.029934728394572
+  },
+  {
+   "twin_target": 1.499672057047,
+   "profile_delta_saved": 3.467929731691221,
+   "profile_delta_multistart": 3.46792971048
+  }
+ ],
+ "bod": [
+  {
+   "twin_target": 0.198654485498,
+   "profile_delta_saved": 2.907778642791701,
+   "profile_delta_multistart": 2.9077786426853063
+  },
+  {
+   "twin_target": 1.887041458855,
+   "profile_delta_saved": 4.950198099037566,
+   "profile_delta_multistart": 4.950198098981767
+  }
+ ],
+ "bod_eps32": [
+  {
+   "twin_target": 0.48344716655,
+   "profile_delta_saved": 0.0744590919749939,
+   "profile_delta_multistart": 0.07445909166621334
+  },
+  {
+   "twin_target": 0.679821975302,
+   "profile_delta_saved": 0.5262460483162013,
+   "profile_delta_multistart": 0.5262460483651363
+  }
+ ],
+ "carotenoid_bruno": [
+  {
+   "twin_target": 3.813302536171,
+   "profile_delta_saved": 1.4510873195205374,
+   "profile_delta_multistart": 1.4510873189689306
+  },
+  {
+   "twin_target": 4.660320791584,
+   "profile_delta_saved": 1.496921971004424,
+   "profile_delta_multistart": 1.4969219710041397
+  }
+ ],
+ "covid_california": [
+  {
+   "twin_target": 1.503401076619,
+   "profile_delta_saved": 1.3721965163718721,
+   "profile_delta_multistart": 1.3721965163394287
+  },
+  {
+   "twin_target": 4.999901076619,
+   "profile_delta_saved": 4.2299973301851423e-08,
+   "profile_delta_multistart": -1.3691305866814218e-09
+  }
+ ],
+ "covid_new_york": [
+  {
+   "twin_target": 1.5,
+   "profile_delta_saved": 0.0,
+   "profile_delta_multistart": -1.4193420838637394e-07
+  },
+  {
+   "twin_target": 4.9965,
+   "profile_delta_saved": 0.00459751569340483,
+   "profile_delta_multistart": 0.004597511164419643
+  }
+ ],
+ "sphingolipid_armistead_2sigma": [
+  {
+   "twin_target": 0.001236944953,
+   "profile_delta_saved": 1.2875034371973015e-09,
+   "profile_delta_multistart": -2.842170943040401e-14
+  },
+  {
+   "twin_target": 265.890247155103,
+   "profile_delta_saved": 5.379395909577852,
+   "profile_delta_multistart": 5.375913640296886
+  }
+ ]
+}

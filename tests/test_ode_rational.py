@@ -142,7 +142,8 @@ def test_identically_zero_denominator_is_a_verdict_not_a_crash(rhs):
     assert check_certificate(cert).verdict is Verdict.INVALID
 
 
-@pytest.mark.parametrize('rhs', ['1/(1/y)', '(1/y)**(-1)', 'y**2/(y**2/y)'])
+@pytest.mark.parametrize('rhs', ['1/(1/y)', '(1/y)**(-1)', 'y**2/(y**2/y)',
+                                 'y*(1/y)**0', 'y + (k/y)**0 - 1'])
 def test_inner_denominator_crossing_zero_is_not_valid(rhs):
     """x' = 1/(1/y) is undefined where y = 0, although it simplifies to y.
 

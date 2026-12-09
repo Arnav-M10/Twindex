@@ -289,44 +289,65 @@ def main(names, only=None):
 
 
 LABELS = {
-    'theophylline': 'Theophylline, absorption ka',
-    'hiv_perelson/c': 'HIV-1, virion clearance c',
-    'hiv_perelson/delta': 'HIV-1, infected-cell death δ',
-    'lynx_hare_1900_1910': 'Lynx–hare 1900–10, lynx death c',
-    'bod': 'BOD, rate θ₂ (±4.6)',
-    'bod_eps32': 'BOD, rate θ₂ (±3.2)',
-    'carotenoid_bruno': 'Carotenoids, init_b10_1',
-    'sphingolipid_armistead_2sigma': 'Sphingolipids, k00',
-    'covid_california': 'COVID-19 CA, R0',
-    'covid_new_york': 'COVID-19 NY, R0',
+    'theophylline': r'Theophylline, $k_a$ (1/h)',
+    'hiv_perelson/c': r'HIV-1, clearance $c$ (1/day)',
+    'hiv_perelson/delta': r'HIV-1, death rate $\delta$ (1/day)',
+    'lynx_hare_1900_1910': r'Lynx--hare, death rate $c$ (1/yr)'.replace('--', '–'),
+    'bod': r'BOD $\pm4.6$, $\theta_2$ (1/day)',
+    'bod_eps32': r'BOD $\pm3.2$, $\theta_2$ (1/day)',
+    'carotenoid_bruno': r'Carotenoids, init_b10_1',
+    'sphingolipid_armistead_2sigma': r'Sphingolipids, $k_{00}$',
+    'covid_california': r'COVID-19 CA, $R_0$',
+    'covid_new_york': r'COVID-19 NY, $R_0$',
 }
 
 
+def _fmt(v):
+    return f'{v:.3g}'
+
+
 def plot(path=ROOT / 'studies/results/profile_vs_twins.png'):
-    """Each case: the 95% interval (sigma known) and the two certified twins, / MLE."""
+    """Each case on its own prior box, log scale: the 95% interval (sigma = b/2),
+    the maximum-likelihood estimate and the two certified twins."""
+    import math
+
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
 
     results = json.loads(OUT.read_text())
     names = [n for n in LABELS if n in results]
-    fig = Figure(figsize=(8, 0.45 * len(names) + 1.4), layout='constrained')
+    fig = Figure(figsize=(7.4, 0.42 * len(names) + 1.5), layout='constrained')
     FigureCanvasAgg(fig)
     ax = fig.subplots()
     for row, name in enumerate(reversed(names)):
         res = results[name]['known']
-        ref = res['mle_target']
+        lo_box, hi_box = (float(v) for v in res['box'])
+        span = math.log(hi_box / lo_box)
+
+        def x(v, lo_box=lo_box, span=span):
+            return math.log(v / lo_box) / span
+
+        ax.barh(row, 1, left=0, height=0.62, color='#eef1f5', edgecolor='#c9d1dc', lw=0.6,
+                zorder=0, label='prior box' if row == 0 else None)
         lo, hi = res['ci95']
-        ax.plot([lo / ref, hi / ref], [row, row], color='0.3', lw=6, solid_capstyle='butt',
-                label='95% profile-likelihood interval' if row == 0 else None)
-        xs = [t['target'] / ref for t in res['twins']]
-        ax.plot(xs, [row] * 2, 'o', color='C1', ms=8, zorder=3,
+        ax.plot([x(lo), x(hi)], [row, row], color='0.3', lw=6, solid_capstyle='butt', zorder=1,
+                label=r'95% profile-likelihood interval ($\sigma=b/2$)' if row == 0 else None)
+        ax.plot(x(res['mle_target']), row, '|', color='white', ms=9, mew=1.6, zorder=2)
+        xs = [x(t['target']) for t in res['twins']]
+        ax.plot(xs, [row] * 2, 'o', mfc='none', mec='#d9661f', mew=1.8, ms=8, zorder=3,
                 label='certified twins (each fits every point within its bound)'
                 if row == 0 else None)
-    ax.set_yticks(range(len(names)), [LABELS[n] for n in reversed(names)])
-    ax.set_xscale('log')
-    ax.axvline(1, color='0.8', lw=1, zorder=0)
-    ax.set_xlabel('parameter value / maximum-likelihood estimate')
-    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.16), ncol=1, fontsize=8, frameon=False)
+        ax.text(-0.01, row, _fmt(lo_box), ha='right', va='center', fontsize=6.5, color='0.45')
+        ax.text(1.01, row, _fmt(hi_box), ha='left', va='center', fontsize=6.5, color='0.45')
+    ax.set_yticks(range(len(names)), [LABELS[n] for n in reversed(names)], fontsize=8.5)
+    ax.tick_params(axis='y', pad=22, length=0)
+    ax.set_xlim(-0.005, 1.005)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ['lower edge', '', '', '', 'upper edge'], fontsize=8)
+    ax.set_xlabel('position in the prior box (log scale); white tick: maximum-likelihood estimate',
+                  fontsize=8.5)
+    ax.spines[['top', 'right', 'left']].set_visible(False)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.13), ncol=2, fontsize=7.5,
+              frameon=False)
     fig.savefig(path, dpi=300)
     fig.savefig(path.with_suffix('.pdf'))
 

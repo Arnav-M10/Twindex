@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage[section]{placeins}
 \usepackage{xcolor}
 \usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
@@ -24,7 +25,7 @@
 \newcommand{\Cy}{\mathcal{C}_y}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
-\title{Replayable certificates of practical non-identifiability\\
+\title{Replayable certificates of parameter ambiguity\\
 for ODE models under bounded measurement error}
 \author{Arnav Mittal\\[2pt]
 \small University of North Texas, Denton, Texas, USA\\
@@ -36,35 +37,36 @@ for ODE models under bounded measurement error}
 \maketitle
 
 \begin{abstract}
-Parameter estimates for mechanistic ODE models are usually reported with a
-95\% profile-likelihood or Bayesian interval, which assumes independent
-Gaussian errors. We ask a different question with a checkable answer: if each
-measurement error is only known to lie within a stated bound, how far apart
-can two parameter values be when both fit every measurement? Twindex, an
-open-source system, answers with \emph{certificates}: files containing two
-parameter vectors (``twins''), polynomial approximations of their
-trajectories, and exact rational numbers from which a checker using only
-exact arithmetic proves, by validated tube integration, that each true ODE
-solution fits every measurement within its bound. A second, separately
-written checker replays every certificate.
+Parameter estimates for ODE models usually come with a 95\% interval
+computed under independent Gaussian errors. We ask a question with a
+checkable answer: if each measurement error is only known to lie within a stated bound, how far
+apart can two parameter values be when both fit every measurement? Twindex answers
+with \emph{certificates}: files holding two
+parameter vectors (``twins'') and exact numbers from which a checker using only
+exact rational arithmetic proves, by validated tube integration, that each
+true ODE solution fits every measurement within its bound. A second checker
+replays every certificate.
 
-On published data (biochemical oxygen demand, theophylline pharmacokinetics,
-lynx--hare pelts, and four PEtab benchmark problems: HIV-1 viral load,
-early COVID-19 cases, carotenoid cleavage and sphingolipid metabolism) all ten
-twin certificates replay as VALID under both checkers. A sweep
-over the bound shows how the certified ambiguity grows from just above the
-smallest feasible bound. Because the bounded-error set admits errors that line
-up, it can contain values that a Gaussian 95\% interval excludes: with
-$\sigma$ set to half the bound, in six of ten problems, and between zero and
+On published data (oxygen demand, theophylline, lynx--hare pelts and four
+PEtab benchmark problems) all ten twin certificates replay VALID
+under both checkers, and a sweep shows how the certified ambiguity grows with
+the bound. Because the bounded-error set admits errors that line up, it can
+contain values that a Gaussian 95\% interval excludes: for six of the ten
+certified parameters with $\sigma$ set to half the bound, and for zero to
 eight depending on how the bound becomes $\sigma$ and on whether the interval
-is marginal or joint. In a coverage simulation, under slow drift of half the
-bound or more the usual interval contains the true BOD rate constant in
-24--61\% of trials, while the bounded-error set always does; under
-independent Gaussian errors the interval is sharper, and the bounded-error set
-is 1.8 to 2.6 times as wide even when both are 95\% statements. We report
-every failure, including models that do not finish, long oscillatory horizons
-and a paving that proves nothing.
+is marginal or joint. Under slow drift with amplitudes up to half the bound or
+more, the usual interval covers the true BOD rate constant in only 24--61\%
+of trials; a drift term restores coverage, and on theophylline
+drift does no harm. Under Gaussian errors the bounded-error set is about
+twice as wide as the joint 95\% likelihood region, and when the bound is
+violated it can exclude the truth without signalling it. Every failure is
+reported.
 \end{abstract}
+
+\noindent\textbf{Keywords:} bounded-error estimation; set-membership;
+practical identifiability; validated numerics; certifying algorithms;
+profile likelihood\\
+\textbf{MSC 2020:} 34A55, 65G20, 65L09, 62F25, 92C45
 
 \section{Introduction}
 
@@ -80,31 +82,35 @@ Experimentalists often know something weaker and more robust: a bound on each
 measurement's error, from instrument resolution, calibration tolerance or the
 spread of replicates. Bias, drift and correlated sampling errors are all
 compatible with such a bound and none is independent Gaussian. Set-membership
-(bounded-error) estimation has studied this setting for three
-decades~\citep{milanese1982estimation,milanese1991optimal,jaulin1993set,milanese1996bounding,jaulin2001applied}:
+(bounded-error) estimation has studied this setting since the
+1980s~\citep{milanese1982estimation,walter1990estimation,milanese1991optimal,jaulin1993set,milanese1996bounding,jaulin2001applied}:
 given a prior box $\Theta$ of parameters, the object of interest is the set of
 parameters compatible with the bound,
 \[
   \Cy = \bigl\{\theta\in\Theta : |h_i(u_\theta(t_i)) - y_i| \le b_i \text{ for every measurement } i\bigr\},
 \]
-where $u_\theta$ is the true solution of the ODE, $h_i$ an observable, $y_i$
+where $u_\theta$ is the (unique, maximal) solution of the ODE, $h_i$ an observable, $y_i$
 the datum and $b_i$ its error bound. Provided the model and the bounds are
 correct, every parameter outside $\Cy$ is excluded with certainty and every
 parameter inside is possible; the set says nothing about which is more
-likely. ($\Cy$ is exactly the set where the likelihood under independent
-errors uniform on $[-b_i,b_i]$ is positive.)
+likely. ($\Cy$ is exactly the set of $\theta\in\Theta$ where the likelihood
+under independent errors uniform on $[-b_i,b_i]$ is positive.)
 
-This paper contributes a way to make claims about $\Cy$ \emph{checkable by
-anyone}. A Twindex certificate for a target parameter $\theta_j$ exhibits two
+Interval methods already prove claims about $\Cy$ rigorously. This paper
+makes such claims \emph{replayable}: a claim is a file that a reader can
+re-check with a small exact checker, without trusting the software that found
+it. A Twindex certificate for a target parameter $\theta_j$ exhibits two
 parameter vectors $\theta,\theta'\in\Cy$; replaying it proves
 \[
   \operatorname{diam}_j \Cy \;\ge\; |\theta_j-\theta'_j|,
 \]
 and therefore that no estimator can guarantee an error below
-$|\theta_j-\theta'_j|/2$ on these data (\cref{cor:estimator}; this is the
-classical worst-case uncertainty interval of bounded-error
-estimation~\citep{milanese1982estimation,micchelli1977survey}, here with a
-checkable hypothesis). The proof does
+$|\theta_j-\theta'_j|/2$ on these data (\cref{cor:estimator}; $\operatorname{diam}_j\Cy$
+is the length of the classical uncertainty interval of bounded-error
+estimation~\citep{milanese1982estimation,micchelli1977survey}, and the
+certificate proves a lower bound on it). We call this width the
+\emph{ambiguity} in $\theta_j$; it is a number, and whether it counts as
+practical non-identifiability depends on the purpose. The proof does
 not trust the optimiser that found the twins or the floating-point integrator
 that suggested their trajectories: it is recomputed from the certificate in
 exact rational arithmetic by a checker that imports only the Python standard
@@ -133,12 +139,13 @@ The mathematics is not new. Validated integration, Bernstein enclosures,
 logarithmic-norm error bounds and polynomial recasting are classical;
 interval methods already enclose parameter sets of ODE
 models~\citep{granvilliers2004parameter,lin2006deterministic,raissi2004interval,johnson2008rigorous,kieffer2011guaranteed,paulen2016guaranteed};
-and set-based methods for biochemical networks already produce
+and barrier-certificate and set-based methods already produce
 certificates that whole parameter regions or models are inconsistent with
-data~\citep{anderson2009validation,rumschinski2010set,hasenauer2010parameter,streif2012admit}.
+data~\citep{prajna2006barrier,anderson2009validation,rumschinski2010set,hasenauer2010parameter,streif2012admit}.
 What we add is narrower: pair, witness and paving claims written as
 exact-rational certificate files that two separately written checkers replay,
-in the spirit of certifying algorithms~\citep{mcconnell2011certifying},
+in the spirit of certifying algorithms~\citep{mcconnell2011certifying} and of
+exact certificates for integer programming~\citep{cheung2017verifying},
 applied to published datasets and compared directly with the standard
 statistical analysis.
 
@@ -156,7 +163,9 @@ Sloppiness analyses show that poorly determined parameter combinations are the
 rule in systems biology~\citep{gutenkunst2007universally}. Twindex addresses
 practical identifiability under a bounded-error noise
 model~\citep{walter1997identification}, and its claims are proofs rather than
-statistical statements.
+statistical statements. \citet{braems2001guaranteed} argued that once data
+are collected a guaranteed, data-based notion is the pertinent one and tested
+it numerically with interval methods.
 
 \paragraph{Set-membership estimation.}
 Worst-case estimation theory for unknown-but-bounded errors defines the
@@ -165,10 +174,16 @@ instantiates~\citep{milanese1982estimation,milanese1991optimal,micchelli1977surv
 Set inversion via interval analysis~\citep{jaulin1993set,jaulin2001applied}
 and its extensions to ODE models through validated
 integration~\citep{granvilliers2004parameter,raissi2004interval,lin2006deterministic,johnson2008rigorous,kieffer2011guaranteed,paulen2016guaranteed}
-compute inner and outer approximations of $\Cy$;
-\citet{granvilliers2004parameter} include a pharmacokinetic example.
-Set-membership identifiability was formalised by~\citet{jauberthie2016set}.
-\citet{anderson2009validation}, \citet{rumschinski2010set} and
+compute inner and outer approximations of $\Cy$. Bounded-error estimation
+has been applied in pharmacokinetics since OMNE~\citep{pietlahanier1987omne},
+which also tolerates a prescribed number of measurements that violate the
+bound, and to physiological models such as the glucose minimal
+model~\citep{herrero2016robust}. Set-membership identifiability, an
+injectivity property rather than a width, was defined
+by~\citet{jauberthie2011set} and developed
+by~\citet{ravanbod2014determination} and~\citet{jauberthie2016set}.
+\citet{prajna2006barrier} introduced barrier certificates for model
+validation; \citet{anderson2009validation}, \citet{rumschinski2010set} and
 \citet{hasenauer2010parameter} certify that models or parameter regions of
 biochemical networks are inconsistent with uncertain data through
 semidefinite-programming infeasibility certificates, and the ADMIT
@@ -186,7 +201,10 @@ separately written checker replays.
 
 \paragraph{Checkable certificates.}
 Certifying algorithms~\citep{mcconnell2011certifying} return, with each
-answer, a witness that a simple checker can verify. Proof-producing decision
+answer, a witness that a simple checker can verify; VIPR~\citep{cheung2017verifying}
+does this for mixed-integer programs with exact rational certificate files.
+Verification methods in floating point~\citep{rump2010verification,tucker2011validated}
+prove results with directed rounding rather than writing a certificate. Proof-producing decision
 procedures~\citep{gao2014proof} and formally verified ODE
 solvers~\citep{immler2018verified} apply the same pattern of untrusted search
 with trusted checking to forward problems. Twindex applies it
@@ -196,14 +214,15 @@ formally verified, and both follow the same written theory.
 \section{Certificates}\label{sec:certificates}
 
 A problem consists of an ODE model $u'=F(t,u;\theta)$, $u(0)=u_0(\theta)$ on a
-horizon $[0,H]$; observables $h_i(u)=\kappa_i\cdot u+\kappa_{i,0}$, affine in the
+horizon $[0,H]$ with $H=\max_it_i$; observables $h_i(u)=\kappa_i\cdot u+\kappa_{i,0}$, affine in the
 state; measurements $(t_i,y_i)$, $i=1,\dots,n$, with error bounds $b_i>0$; a
 prior box $\Theta$; and a target coordinate $j$. All data are exact rationals
 (decimal inputs are read exactly). The model is assumed correct: every claim
 below is about the model as stated, under the stated bounds. A parameter whose
 solution does not exist on $[0,\max_it_i]$ as the model is written (because it
 blows up or a denominator in the right-hand side or initial values vanishes)
-explains no data and is not in $\Cy$. We write
+explains no data and is not in $\Cy$; otherwise $u_\theta$ is the unique
+solution on $[0,H]$. We write
 $\operatorname{diam}_j\Cy=\sup\{|\theta_j-\theta'_j|:\theta,\theta'\in\Cy\}$ for
 the extent of the $j$-th coordinate projection of $\Cy$.
 
@@ -211,10 +230,11 @@ the extent of the $j$-th coordinate projection of $\Cy$.
 A \emph{witness} for $\theta\in\Theta$ is a piecewise-polynomial candidate
 trajectory together with state weights and a tube radius (\cref{sec:tubes}).
 It is \emph{VALID} if the checker proves $\theta\in\Cy$, \emph{INVALID} if it
-proves $\theta\notin\Cy$ or the certificate is malformed, and
-\emph{INCONCLUSIVE} otherwise. A \emph{pair} certificate consists of two
-witnesses and a claimed gap $g\le|\theta_j-\theta'_j|$, both parameters checked
-to lie in $\Theta$.
+proves $\theta\notin\Cy$ or the certificate is malformed (the checker
+reports the two cases separately), and \emph{INCONCLUSIVE} otherwise. A
+\emph{pair} certificate consists of two witnesses and a claimed gap
+$\Delta\le|\theta_j-\theta'_j|$, both parameters checked to lie in
+$\Theta$.
 \end{definition}
 
 The checker proves an error bound $B(t)$ with $|u_\theta(t)-p(t)|_w\le B(t)$
@@ -225,7 +245,7 @@ witness is VALID when every sum is at most $b_i$ and INVALID when some
 difference exceeds $b_i$. INVALID is sound because the true solution is unique
 and lies within $B$ of the candidate.
 
-\begin{corollary}[estimator lower bound]\label{cor:estimator}
+\begin{proposition}[estimator lower bound]\label{cor:estimator}
 Let $\mathcal{E}(y)$ be the set of all explanations of the observed data: pairs
 $(\vartheta,\epsilon)$ with $\vartheta\in\Theta$, $|\epsilon_i|\le b_i$ and
 $y_i=h_i(u_\vartheta(t_i))+\epsilon_i$ for every $i$. If a pair certificate for
@@ -236,7 +256,7 @@ estimator at the observed data)
   \sup_{(\vartheta,\epsilon)\in\mathcal{E}(y)}\bigl|c-\vartheta_j\bigr|
   \;\ge\;\tfrac12|\theta_j-\theta'_j|.
 \]
-\end{corollary}
+\end{proposition}
 \begin{proof}
 VALID proves $\theta,\theta'\in\Cy$, which gives the bound on
 $\operatorname{diam}_j\Cy$ by definition. With
@@ -251,8 +271,9 @@ only the bound, no method can guarantee an error below half the certified gap
 on \emph{these} data. What is new is that its hypothesis is checkable. A
 \emph{paving} certificate is a bisection tree over $\Theta$ whose leaves are
 either proved disjoint from $\Cy$ or left unresolved. Every compatible
-parameter therefore lies in an unresolved leaf, and the hull of the unresolved
-leaves bounds $\operatorname{diam}_j\Cy$ from above; leaves are decided with
+parameter therefore lies in an unresolved leaf, and the extent in
+coordinate $j$ of the hull of the unresolved leaves bounds
+$\operatorname{diam}_j\Cy$ from above; leaves are decided with
 tube bounds that hold uniformly over the leaf (\cref{app:proofs}).
 
 \section{Validated tubes}\label{sec:tubes}
@@ -283,9 +304,15 @@ $[0,a_K]$ and, for $t=a_k+s$ with $0\le s\le\tau_k$,
 We write $B(t)=B_k(t-a_k)$ for $t\in[a_k,a_{k+1}]$.
 \end{theorem}
 
-The proof is in \cref{app:proofs}. For a polynomial right-hand side, the
-residual $p_k'-F(t,p_k)$ is a polynomial in the segment's local time, and its
-components are enclosed by exact Bernstein bounds with subdivision. The
+This is the classical defect estimate with a logarithmic
+norm~\citep[\S I.10]{hairer1993solving}, stated in the form the checker
+uses; the proof is in \cref{app:proofs}. The checker applies it in two modes:
+for one parameter vector (witnesses and pairs), and with $E_0$, $\rho_k$ and
+$\mu_k$ bounding every parameter in a box and every initial value in an
+interval (pavings; \cref{par:initial}); the proof is the same. For a
+polynomial right-hand side, the residual $p_k'-F(t,p_k)$ is a polynomial in
+the segment's local time, and its components are enclosed by exact Bernstein
+bounds~\citep{farouki2012bernstein} with subdivision. The
 Jacobian over the tube is expanded around the candidate: the part evaluated at
 $v=p_k(t)$ is again a univariate polynomial and is enclosed the same way, and
 the part that depends on the deviation $v-p_k(t)$ is bounded in absolute value
@@ -293,12 +320,12 @@ using $|v_m-p_{k,m}(t)|\le\eta w_m$. Rational right-hand sides $F=N/D$ are
 certified directly on the user's states by bounding $D$ away from zero on the
 tube and bounding $(p'D-N)/D$ and the quotient-rule Jacobian
 (\cref{thm:rational}); this avoids the stiff
-auxiliary states that lifting $1/D$ introduces, and turned a 2.5-hour
-INCONCLUSIVE run on BioModels BIOMD0000000003 into three certified pairs.
+auxiliary states that lifting $1/D$ introduces, and is what certifies the
+BioModels example of \cref{app:biomd}.
 Elementary right-hand sides with $\exp$, $\sin$ or $\cos$ are recast as
 polynomial systems with auxiliary
 states~\citep{hemery2021polynomialization}, whose irrational initial values
-enter as exact rational intervals (\cref{thm:lift}).
+enter as exact rational intervals (\cref{thm:lift,par:initial}).
 
 \section{Exact replay and the trust boundary}\label{sec:replay}
 
@@ -315,26 +342,31 @@ A second checker, \texttt{twindex\_ref} (about 1{,}560 lines), was written
 separately and imports nothing from Twindex. It has its own tokenizer and
 parser and re-implements the model translation, the tube theorems and the
 polynomial enclosures from the written theory. It covers the ODE certificates
-used here (it declines heat-equation, 2-D and oriented pavings); every
+used here (it declines the PDE certificates and oriented pavings, which this
+paper does not use); every
 certificate in this paper is replayed by both, and the two never contradict
 each other (one VALID and the other INVALID). The reference checker is more
 conservative in places: it sometimes needs a finer subdivision of the
-segments (we replay with 16 cells, then 64), and on BOD at twice the minimal
+segments (we replay with 16, then 64, Bernstein subdivision cells per
+segment), and on BOD at twice the minimal
 bound (\cref{tab:sweep}) and on one paving (\cref{sec:limitations}) it answers
-INCONCLUSIVE where the main checker proves the claim. Because both
-follow the same written theory, an error in a theorem or in a shared
-translation rule would affect both. An internal adversarial review for this
-paper found two such errors, both now fixed and covered by tests, and neither
-affecting any certificate reported here: the rules that turn a rational
-right-hand side into $N/D$ dropped the condition that an inner denominator
-is nonzero (so $1/(1/y)$ was treated as $y$, also where $y=0$), and the main
+INCONCLUSIVE where the main checker proves the claim. The two checkers are
+not independent in the sense of N-version programming: both were written by
+the author, with the same AI coding assistant, from the same written theory.
+The second checker guards against slips in implementation, not against an
+error in a theorem or in a shared translation rule, which would affect both. Internal adversarial reviews for this paper found three such errors, all now fixed and covered by tests, and none affecting any certificate reported here: twice the rules that turn a rational right-hand side into $N/D$ dropped the condition that an inner denominator is nonzero (so $1/(1/y)$ was treated as $y$, and $(1/y)^0$ as $1$, also where $y=0$), and the main
 checker's expression reader accepted look-alike Unicode identifiers and
 comments, so that the text a person reads could differ from the model
 checked. The expression grammar is now plain ASCII in both checkers. Further
-evidence: an adversarial corpus of malformed and subtly wrong certificates,
-133 mutations of real certificates (every mutation that made a claim false was
-rejected by both checkers), mutation testing of the trusted core, and a test
-suite of 1{,}124 test cases (including parametrised cases). Neither checker is
+evidence: an adversarial corpus of 91 malformed and subtly wrong
+certificates; a second adversarial round of 107 mutants and attack
+certificates, in which no false claim was accepted by either checker, but
+which found inputs on which the checkers disagreed (Python keywords accepted
+as names, a leading space, an empty sensitivity list) or that stalled both
+(nested constant powers), now fixed and kept as tests; mutation testing of
+the trusted core; and a test suite of 1{,}151 test cases (including
+parametrised cases). Run time is limited by size caps, not by a time budget,
+so a large enough certificate can still take long to check. Neither checker is
 formally verified, and \texttt{twindex check} prints a SHA-256 digest of the
 problem inside a certificate so that a reader can confirm which model, data
 and bounds a verdict is about.
@@ -347,7 +379,8 @@ continuation along the boundary of the feasible set so that thin, curved sets
 are crossed end to end. Candidate trajectories come from a high-order
 integrator, are fitted segment by segment with polynomials, and are tightened
 until the checker accepts them or a budget runs out. The search can fail; it
-cannot make the checker accept a false claim.
+cannot make the checker accept a false claim. The software, including both
+checkers, was developed with an AI coding assistant (see the declarations).
 
 \section{Results on published data}\label{sec:realdata}
 
@@ -357,22 +390,19 @@ are regenerated by one script.
 
 \paragraph{How the bounds were chosen.} The bound is the assumption every
 claim rests on, so we state how each was set. For the PEtab problems other
-than HIV-1 it is twice the problem's own noise standard deviation. (For the
-sphingolipid problem an earlier version of the workflow ended INVALID at
-$2\sigma$, because it judged the published fit, which misses one of 29 points
-by more than $2\sigma$; a minimax fit reaches $1.77\sigma$, and the current
-workflow certifies at $2\sigma$. A run at $3\sigma$ certifies a wider gap,
-$0.001$ to $330.3$.) For the
+than HIV-1 it is twice the problem's own noise standard deviation. (The
+sphingolipid problem's published fit misses one of 29 points by more than
+$2\sigma$, but a minimax fit reaches $1.77\sigma$; a run at $3\sigma$
+certifies a wider gap, $0.001$ to $330.3$.) For the
 other data the bound is our choice. For BOD, $\pm4.6$ mg/L is a loose bound
 and $\pm3.2$ mg/L sits just above the smallest achievable worst-case misfit
-(2.96 mg/L), chosen to show a case where the data constrain the rate from both
-sides. For HIV-1 the PEtab noise parameter was not usable
+(2.96 mg/L), chosen to show what happens when the bound is barely feasible. For HIV-1 the PEtab noise parameter was not usable
 (\cref{sec:limitations}); we bounded the error on $\log_{10}$ viral load by
 $\pm0.35$ after $\pm0.2$ proved too tight (below), and narrowed the PEtab box
 ($10^{-5}$ to $10^5$) to $c\in[0.1,100]$, $\delta\in[0.01,10]$ per day. Bounds
 chosen after seeing the data are a modelling choice, not a measured
 instrument tolerance. Three facts limit the damage. First, $\Cy$ only grows
-with the bound, so every twin certificate remains valid for any larger bound.
+with the bound, so every twin claim also holds for any larger bound.
 Second, the column $b/b_{\min}$ in \cref{tab:results} shows how much room each
 bound leaves: where it is close to 1 (BOD at $\pm3.2$, COVID-19 California), a
 slightly smaller bound could change the result. Third, \cref{tab:sweep}
@@ -394,10 +424,10 @@ Data & Parameter & Bound & $b/b_{\min}$ & Proved \\
 BOD, 6 points~\citep{marske1967biochemical,bates1988nonlinear} & rate $\theta_2$ (1/day) & $\pm4.6$ mg/L & 1.55 & 0.199 and 1.887 both fit \\
 BOD & rate $\theta_2$ (1/day) & $\pm3.2$ mg/L & 1.08 & 0.484 and 0.679 fit; every fit in $[0.449,0.752]$ \\
 Theophylline, subject 3~\citep{boeckmann1994nonmem,pinheiro2000mixed} & absorption $k_a$ (1/h) & $\pm1$ mg/L & 3.32 & 1.374 and 4.371 both fit \\
-Lynx--hare pelts 1900--1910~\citep{maclulich1937fluctuations} & lynx death rate $c$ (1/year) & $\pm10$k pelts & 1.51 & 0.547 and 1.499$^\dagger$ both fit \\
-Lynx--hare pelts 1900--1920 & lynx death rate $c$ (1/year) & $\pm10$k pelts & 1.50 & INCONCLUSIVE \\
-HIV-1, one patient~\citep{perelson1996hiv} & clearance $c$ (1/day) & $\pm0.35\log_{10}$$^\S$ & 1.36 & 1.230 and 2.479 both fit \\
-HIV-1 & death rate $\delta$ (1/day) & $\pm0.35\log_{10}$$^\S$ & 1.36 & 0.353 and 1.005 both fit \\
+Lynx--hare pelts 1900--1910~\citep{maclulich1937fluctuations} & lynx death rate $c$ (1/year) & $\pm10{,}000$ pelts & 1.51 & 0.547 and 1.499$^\dagger$ both fit \\
+Lynx--hare pelts 1900--1920 & lynx death rate $c$ (1/year) & $\pm10{,}000$ pelts & 1.49 & INCONCLUSIVE \\
+HIV-1, one patient~\citep{perelson1996hiv} & clearance $c$ (1/day) & $\pm0.35\log_{10}$$^\S$ & $\le$1.36 & 1.230 and 2.479 both fit \\
+HIV-1 & death rate $\delta$ (1/day) & $\pm0.35\log_{10}$$^\S$ & $\le$1.36 & 0.353 and 1.005 both fit \\
 COVID-19, California~\citep{bertozzi2020challenges} & $R_0$ & $2\sigma$ & 1.09 & 1.504 and 4.999 both fit$^\ddagger$ \\
 COVID-19, New York & $R_0$ & $2\sigma$ & 1.28 & 1.500 and 4.996 both fit$^\ddagger$ \\
 Carotenoids~\citep{bruno2016carotenoid} & \texttt{init\_b10\_1} & $2\sigma$ & 1.23 & 3.814 and 4.660 both fit$^\ddagger$ \\
@@ -411,7 +441,8 @@ rounded inward, so each displayed gap is at most the certified gap.
 $b/b_{\min}$ is the stated bound divided by the smallest bound any parameter
 in the box can meet (the minimax misfit, computed numerically, on the scale
 of the stated bound); near 1, the bound leaves little room. For HIV-1,
-$b_{\min}=0.257\log_{10}$ is set by the fixed initial viral load at $t=0$.
+$b_{\min}\ge0.257\log_{10}$, the misfit of the fixed initial viral load at
+$t=0$, so $b/b_{\min}\le1.36$.
 Run times range from 8~s to 6~min on a laptop. $^\dagger$Within
 $4\times10^{-4}$ of the prior's upper edge. $^\ddagger$At least one parameter
 of a twin lies on, or within $10^{-4}$ of, an edge of the prior box, so the
@@ -432,18 +463,18 @@ Problem & $b_{\min}$ & $1.1\,b_{\min}$ & $1.5\,b_{\min}$ & $2\,b_{\min}$ & $3\,b
 \midrule
 BOD, $\theta_2$ (1/day) & 2.96 mg/L & 0.469--0.711 & 0.226--1.601 & 0.094--10$^{*}$ & 0.063--10$^{*}$ \\
 Theophylline, $k_a$ (1/h) & 0.301 mg/L & 2.190--2.680 & 2.007--2.909 & 1.805--3.232 & 1.469--4.043 \\
-Lynx--hare 1900--1910, $c$ (1/year) & 6.61k pelts & one point$^\ddagger$ & 1.017--1.499 & 0.4$^{*}$--1.5$^{*}$ & 0.4$^{*}$--1.5$^{*}$ \\
+Lynx--hare 1900--1910, $c$ (1/year) & 6{,}610 pelts & one point$^\P$ & 1.017--1.499 & 0.4$^{*}$--1.5$^{*}$ & 0.4$^{*}$--1.5$^{*}$ \\
 \bottomrule
 \end{tabular}
 \caption{The certified twins as the bound grows from just above the smallest
 feasible bound $b_{\min}$. Every pair replays VALID under the main checker and
-under the reference checker except BOD at $2b_{\min}$ (reference
+under the reference checker except BOD at $2\,b_{\min}$ (reference
 INCONCLUSIVE). $^{*}$An edge of the prior box. Values rounded inward.
-$^\ddagger$The search found a single compatible parameter ($c=1.172$), which
+$^\P$The search found a single compatible parameter ($c=1.172$), which
 proves $\Cy\ne\emptyset$ but no gap. The twins come from a heuristic search,
-so the certified lower bounds need not grow monotonically: at $1.5\,b_{\min}$
-the lynx--hare search certified $[1.017,1.499]$, at $1.51\,b_{\min}$
-(\cref{tab:results}) $[0.547,1.499]$.}
+so a certified range can understate the ambiguity and need not grow smoothly
+with the bound: at $1.5\,b_{\min}$ the lynx--hare search certified
+$[1.017,1.499]$, at $1.51\,b_{\min}$ (\cref{tab:results}) $[0.547,1.499]$.}
 \label{tab:sweep}
 \end{table}
 
@@ -452,7 +483,8 @@ the lynx--hare search certified $[1.017,1.499]$, at $1.51\,b_{\min}$
 \includegraphics[width=\linewidth]{figure_theophylline.pdf}
 \caption{Theophylline, subject 3. (a) The two certified twins against the 11
 concentrations and their $\pm1$ mg/L bounds; trajectories are drawn from a
-floating-point simulation, while the fit is proved by the certificate. (b) The
+floating-point simulation, while the fit is proved by the certificate, whose
+tube around each trajectory has radius at most $10^{-5}$ mg/L. (b) The
 misfit of each twin at every measurement, inside the $\pm1$ band (grey); time
 on a symmetric-log axis. The twins trade absorption against elimination and
 initial amount, and several misfits sit at the bound, which is why the
@@ -463,27 +495,63 @@ Gaussian likelihood rejects them (\cref{sec:likelihood}).}
 \paragraph{What the twins mean.} For theophylline (\cref{fig:theoph}), one
 subject's curve does not separate absorption from elimination: $k_a=1.37$
 with $k_e=0.125$ and $k_a=4.37$ with $k_e=0.056$ per hour both reproduce all
-11 concentrations within $\pm1$ mg/L. The elimination half-lives are 5.5 and
-12.3 hours, a difference that would matter for dosing. The prior box on the
-initial amount ($G_0\in[5.3,16]$) excludes the flip-flop mirror solution in
-which absorption is slower than elimination. The twins' misfits alternate in
+11 concentrations within $\pm1$ mg/L. The elimination half-lives are 5.6 and
+12.3 hours, a difference that would matter for dosing. The initial amount
+$G_0$ is the dose times the unknown bioavailability over the unknown volume,
+on the concentration scale, so it is fitted; its prior box ($G_0\in[5.3,16]$)
+excludes the flip-flop mirror solution in which absorption is slower than
+elimination. The twins' misfits alternate in
 sign and several reach the bound (\cref{fig:theoph}b); they are not drift.
 The bounded-error set admits any error pattern within the bound, and a bound
-of $\pm1$ mg/L is loose at the last sample (1.05 mg/L at 24 hours); a relative or time-varying bound, which Twindex accepts per
-measurement, would be the next analysis for a pharmacometric application. For
+of $\pm1$ mg/L is about as large as the last concentration (1.05 mg/L at 24
+hours). The ambiguity is much smaller at tighter bounds (\cref{tab:sweep}:
+about $\pm10\%$ at $1.1\,b_{\min}$), and \cref{sec:shape} repeats the
+analysis with a combined absolute and relative bound. For
 the lynx--hare pelts, a decade of data allows lynx death rates from 0.55 to
-1.50 per year, almost a factor of three. For HIV-1 under ritonavir, at
+1.50 per year, almost a factor of three; the upper end is the prior's edge,
+so the factor is a lower bound set by the prior. For HIV-1 under ritonavir, at
 $\pm0.35\log_{10}$ the infected-cell death rate ranges at least from 0.353 to
 1.005 per day (half-lives of 2.0 and 0.69 days; the PEtab problem's nominal
-$\delta=0.53$ corresponds to 1.3 days).
+$\delta=0.53$ corresponds to 1.3 days). The bound itself is set by a misfit
+at $t=0$ (below), but that misfit does not create the ambiguity: with the
+$t=0$ measurement removed, the same twin pairs replay VALID under both
+checkers.
+
+\paragraph{A combined error bound.}\label{sec:shape} Pharmacometric error
+models are usually combined additive and proportional. We repeated the
+theophylline analysis with $b_i=s\,(0.1\text{ mg/L}+0.1\,y_i)$, which is
+about $\pm1$ mg/L at the peak and $\pm0.2$ mg/L at 24 hours, with $s$ at 1.5,
+2 and 3 times its smallest feasible value $s_{\min}=0.598$ (computed
+numerically). Every pair replays VALID under both checkers, and the certified
+ranges of $k_a$ are $[1.822,2.956]$, $[1.618,3.458]$ and $[1.268,4.662]$:
+close to the absolute-bound sweep at the same multiples of $b_{\min}$
+(\cref{tab:sweep}), so the ambiguity in $k_a$ is not an artefact of a bound
+that is loose at late times.
 
 \paragraph{Both directions.} For BOD at $\pm3.2$ mg/L, a 4{,}000-box paving
 proves that every compatible $\theta_2$ lies in $[0.449,0.752]$, while the
 twins prove the set extends at least over $[0.484,0.679]$. The numerical
 audit's estimate of the extremes is 0.4834 and 0.6799; the certified twins
-reach 0.4835 and 0.6798, so the lower bound is nearly tight and the remaining
-slack is in the paving. Here the bounded-error analysis is the \emph{sharper} one: the 95\%
-profile interval is wider (\cref{sec:likelihood}).
+reach 0.4835 and 0.6798, so the twins nearly reach the numerical extremes
+and the remaining slack is in the paving (\cref{fig:bod}). This enclosure is
+narrower than the 95\% profile interval (\cref{sec:likelihood}), but that is
+a warning rather than a strength: at $1.08\,b_{\min}$ the bound is barely
+consistent with the model, $\Cy$ shrinks towards the minimax fit as the
+bound decreases, and a slightly smaller bound would leave it empty. At
+$2\,b_{\min}$ the twins already reach the prior's edge (\cref{tab:sweep}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{figure_bod.pdf}
+\caption{What Twindex computes, on BOD at $\pm3.2$ mg/L. Light boxes: the
+unresolved leaves of the certified paving; every compatible parameter lies in
+them, and the rest of the prior box $[1,60]\times[0.01,10]$ is proved
+incompatible. Dark: $\Cy$ evaluated on a grid in floating point (for display
+only). Orange: the two certified twins, which prove that $\Cy$ extends over
+$\theta_2\in[0.4835,0.6798]$. Dashed: the joint 95\% likelihood region with
+$\sigma=b/2$ (numerical).}
+\label{fig:bod}
+\end{figure}
 
 \paragraph{A fixed initial condition that does not fit.} In the HIV-1 PEtab
 problem the initial viral load is fixed at $1.86\times10^6$ copies/mL, while
@@ -491,8 +559,7 @@ the first measurement, at $t=0$, is $1.03\times10^6$, $0.257\log_{10}$ away. So 
 $\pm0.2\log_{10}$ the problem's nominal parameters ($c=2.06$, $\delta=0.53$),
 and indeed every parameter vector, are incompatible already at $t=0$; no ODE
 solution is involved. We mention it because it is the kind of inconsistency a
-checker exposes immediately, not as a result about the dynamics. Numerically,
-freeing the initial load still leaves a misfit of $0.217\log_{10}$ (not proved).
+checker exposes immediately, not as a result about the dynamics.
 
 \paragraph{Early epidemics.} On the first days of confirmed COVID-19 cases in
 California and New York, as specified in the PEtab benchmark
@@ -503,21 +570,12 @@ deviations. The twins differ in the recovery rate
 $\gamma$ by a factor of 6 (California) to 8 (New York): early counts fix the
 growth rate $\gamma(R_0-1)$, not $R_0$. \citet{sauer2021early} derived this kind of
 unidentifiability manifold for SEIR models from pre-peak case data; here it
-comes with a proof attached to the actual data. Two twins sit on a prior
-edge (California's $\gamma=0.2$, New York's $R_0=1.5$) and a third within
-$10^{-4}$ of one (California's $R_0$).
-
-\paragraph{A curated SBML model on simulated data.} As a test of the SBML
-import and the direct rational tubes rather than of identifiability from
-measurements, we used Goldbeter's mitotic oscillator (BioModels
-BIOMD0000000003~\citep{goldbeter1991minimal}; three states, rational
-right-hand side). The data are five noise-free values of the cyclin
-concentration $C$ at $t=0,1,\dots,4$, simulated at the model's default
-parameters ($V_{\mathrm{M1}}=3$, $V_{\mathrm{M3}}=1$, $K_c=0.5$) and rounded to 12 decimals, with
-bound $\pm0.01$. Early cyclin barely depends on the kinase and phosphatase
-rates, and Twindex proves it: for $K_c$ and $V_{\mathrm{M3}}$ the twins sit at the two
-ends of the box, and for $V_{\mathrm{M1}}$ at 0.3 and 29.97 in $[0.3,30]$ (39~minutes
-for all three).
+comes with a proof attached to the actual data. Two twin coordinates sit on
+a prior edge (California's $\gamma=0.2$, New York's $R_0=1.5$) and a third
+lies within $10^{-4}$ of one (California's $R_0$). Here, and for the
+carotenoid and sphingolipid problems (\cref{tab:results}, $^\ddagger$), the
+certificates show that the data do not exclude parameters at the edges of the
+prior box; the ambiguity is bounded by the prior, not by the data.
 
 \paragraph{PEtab coverage.} The importer turns 9 of the 35 problems in the
 PEtab benchmark collection~\citep{hass2019benchmark,schmiester2021petab} into
@@ -556,10 +614,12 @@ the bound is turned into a standard deviation.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.85\linewidth]{profile_vs_twins.pdf}
-\caption{95\% profile-likelihood intervals (grey, $\sigma=b/2$) and certified
-twins (orange) for ten problems, as a ratio to the maximum-likelihood estimate
-(log scale).
-Each twin provably fits every measurement within its bound.}
+\caption{95\% profile-likelihood intervals (dark, $\sigma=b/2$; white tick:
+maximum-likelihood estimate) and certified twins (orange) for the ten
+certified parameters, each drawn on its own prior box (light, log scale; the
+box's ends are printed beside it). Each twin provably fits every measurement
+within its bound. For the carotenoid problem the interval is hidden by the
+twins.}
 \label{fig:vs}
 \end{figure}
 
@@ -586,48 +646,59 @@ COVID-19 NY, $R_0$ & 1.5$^*$--5$^*$ & 1.5$^*$--5$^*$ & 1.5$^*$--5$^*$ & 1.500 an
 $\sigma=b/2$; $\sigma$ calibrated so that Gaussian errors stay within the
 bound at all $n$ points with probability 95\%; and $\sigma=b$. Bold twins lie
 outside the $\sigma=b/2$ interval. $^\dagger$The twin's value also lies
-outside the projection of the joint 95\% likelihood region
-(profile above $\chi^2_{q,0.95}/2$, $\sigma=b/2$). $^*$The interval reaches the
-prior box.}
+outside the projection of the joint 95\% likelihood region (profiled negative
+log-likelihood more than $\chi^2_{q,0.95}/2$ above its minimum, $q$ the
+number of fitted parameters; $\sigma=b/2$). $^*$The interval reaches the
+prior box. Twin values rounded inward.}
 \label{tab:vs}
 \end{table}
 
-\paragraph{Marginal intervals.} In six of ten problems
-(\cref{fig:vs,tab:vs}) a parameter value that fits every measurement within
-its stated bound lies outside the $\sigma=b/2$ interval; for the five problems
-where both twins lie outside, they are 1.6 to 2.3 times as far apart as the
-interval is wide. This is not an optimiser failure: the profile was started
-from the twins, and at no twin's value is the profiled likelihood lower than
-the twin's own.
+\paragraph{Marginal intervals.} For six of the ten certified parameters
+(five of the seven datasets; \cref{fig:vs,tab:vs}) a parameter value that
+fits every measurement within its stated bound lies outside the $\sigma=b/2$
+interval; for the five parameters where both twins lie outside, they are 1.6
+to 2.3 times as far apart as the interval is wide, and the farthest twin lies
+1.1 interval widths beyond the interval's end. This is not an optimiser
+failure: the profile grid includes every twin's value, the profiled
+likelihood there is never worse than the twin's own, and re-optimising the
+profile at each twin's value from the twin and 20 random starts
+(\texttt{studies/profile\_recheck.py}) reproduces all twenty profile
+values to within $10^{-7}$, except one (the upper sphingolipid twin, lower
+by 0.004, still far above the cut-off of 1.92).
 
 \paragraph{Like-for-like comparisons.} The comparison above sets a marginal
 interval for $\theta_j$ against the projection of a set for the whole vector
 $\theta$. The like-for-like statistical object is the projection of the joint
-95\% likelihood region (profile below $\chi^2_{q,0.95}/2$, with $q$ the number
-of fitted parameters). It is at least as wide, yet a twin still lies
-outside it in five of ten problems (marked $^\dagger$). Testing each twin as
-a complete parameter vector, a likelihood-ratio test with $q$ degrees of
-freedom, rejects at least one twin in six problems and both in four.
+95\% likelihood region (profiled negative log-likelihood within
+$\chi^2_{q,0.95}/2$ of its minimum, with $q$ the number of fitted
+parameters). It is at least as wide, yet a twin still lies outside it for
+five of the ten (marked $^\dagger$). Testing each twin as a complete
+parameter vector, a likelihood-ratio test with $q$ degrees of freedom,
+rejects at least one twin for six and both for four.
 A rejected twin vector does not mean that its value of $\theta_j$ is
 implausible, only that other vectors with the same $\theta_j$ fit better
 under the Gaussian model. Twins on the edge of the prior box also fall outside
 the regularity conditions of the $\chi^2$
-approximation~\citep{self1987asymptotic}; this does not change the counts.
+approximation~\citep{self1987asymptotic}; this does not change the counts,
+because with $k$ parameters on the boundary the correct cut lies between the
+$\chi^2_{q-k}$ and $\chi^2_q$ quantiles, and every count above holds at both.
 
 \paragraph{How the bound becomes a standard deviation.} Reading $b$ as
 $2\sigma$ is a convention, and it mixes calibration levels: with $n$
 independent Gaussian errors, all of them stay within $2\sigma$ only with
 probability $0.954^n$ (0.60 for $n=11$, 0.36 for $n=22$). The calibrated
 column instead chooses $\sigma$ so that the bound holds at all $n$ points
-with probability 95\% (\v{S}id\'ak), which gives $b/\sigma$ between 2.6 and
-3.1. Under that Gaussian model both $\Cy$ and the joint likelihood region are
-exact 95\% confidence sets for $\theta$; a point inside one and outside the
-other shows that the bounded-error test has less power under Gaussian errors,
-not that either is wrong. Against the marginal calibrated interval a twin lies
-outside in eight of ten problems; against the joint region, in six. With
+with probability 95\% (\v{S}id\'ak: $\sigma=b/\Phi^{-1}((1+0.95^{1/n})/2)$),
+which gives $b/\sigma$ between 2.6 and 3.1; \citet{murphy2024implementing}
+discuss such choices of measurement-error model for likelihood-based
+identifiability analysis. Under that Gaussian model $\Cy$ is an exact 95\%
+confidence set for $\theta$ and the joint likelihood region an approximate
+one; a point inside one and outside the other reflects their different shapes,
+not an error in either. Against the marginal calibrated interval a twin lies
+outside for eight of the ten; against the joint region, for six. With
 $\sigma$ estimated from the data (except for the carotenoid problem, which
 has as many parameters as points), or $\sigma=b/\sqrt3$ (the standard
-deviation of a uniform error), the same six problems have a twin outside the marginal
+deviation of a uniform error), the same six have a twin outside the marginal
 interval. Only the most generous reading,
 $\sigma=b$, under which a Gaussian error breaks the bound a third of the time,
 reduces the count to four against the marginal interval (theophylline, both
@@ -636,7 +707,9 @@ HIV-1 parameters, lynx--hare) and zero against the joint region.
 The bounded-error analysis is not always the wider one: for BOD at
 $\pm3.2$ mg/L the certified enclosure $[0.449,0.752]$ is narrower than the
 $\sigma=b/2$ interval $[0.321,0.855]$, because the bound sits close to the
-smallest achievable worst-case misfit and leaves little room.
+smallest achievable worst-case misfit and leaves little room
+(\cref{fig:bod}). This is a sign of a bound that is barely feasible, not of
+informative data (\cref{sec:realdata}).
 
 \paragraph{Coverage.} Which summary is better depends on the errors. We
 simulated three settings: the BOD model at its six measurement times, the
@@ -644,14 +717,19 @@ same model at 12 equally spaced times in $[1,7]$ (a hypothetical design), and
 the theophylline model at its 11 times, with the truth set to the
 least-squares fit to the real data (amplitude in the certificate's box). In
 each setting one parameter enters linearly and is profiled out in closed form
-while the others lie on a fine grid (BOD: $\theta_2$ on a grid; theophylline:
-$301\times201$ values of $(k_a,k_e)$), so no optimiser can miss a fit. The
+while the others lie on a grid (BOD: 4{,}001 log-spaced values of
+$\theta_2$ in $[0.01,10]$; theophylline: $301\times201$ values of
+$(k_a,k_e)$, steps of 2--3\%), so no optimiser can miss a fit; the truth is
+the grid point nearest the least-squares fit (theophylline: $k_a=2.47$
+against 2.45). A three-times finer theophylline grid changes coverage by at
+most 0.5 percentage points and widths by less than 6\%. The
 error models are: Gaussian with $\sigma=b/2$, either redrawn until within $b$
 or untruncated; Gaussian with the calibrated $\sigma$ of the previous
 paragraph; uniform on $[-b,b]$; a constant bias drawn uniformly from
-$[-b/2,b/2]$; a gain error, a multiple of the true curve drawn uniformly from
-$[-b/20,b/20]$ per unit response; a linear drift in time with end-point
-amplitude drawn uniformly from $[-a,a]$, $a\in\{0.3b,0.5b,0.7b\}$; and AR(1)
+$[-b/2,b/2]$; a gain error $g\,f(t_i)$ proportional to the true curve $f$,
+with $g$ uniform on $[-b/20,b/20]$ ($b$ taken as a number: $\pm16\%$ for BOD,
+$\pm5\%$ for theophylline); a linear drift in time with end-point
+amplitude drawn uniformly from $[-a,a]$ (so up to $a$), $a\in\{0.3b,0.5b,0.7b\}$; and AR(1)
 errors with correlation $\phi=0.8$ in measurement order and marginal
 standard deviation $b/2$. Bias, gain and drift errors include independent
 Gaussian noise of standard deviation $b/6$; these and the AR(1) errors are
@@ -665,50 +743,50 @@ computed on the same grid the target's extent over $\Cy$, and counted it as
 covering when some compatible parameter has the true target value.
 \Cref{tab:coverage} reports the results.
 
-\begin{table}[t]
+\begin{table}[!tbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcccccccc@{}}
+\begin{tabular}{@{}lccccccccc@{}}
 \toprule
- & \multicolumn{5}{c}{Contains the truth (\%)} & \multicolumn{3}{c}{Median width} \\
-\cmidrule(lr){2-6}\cmidrule(l){7-9}
-Errors & $\sigma$ known & $\sigma$ est., $F$ & drift term & AR(1) & $\Cy$ & $F$ & drift term & $\Cy$ \\
+ & \multicolumn{5}{c}{Contains the truth (\%)} & \multicolumn{4}{c}{Median width} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-10}
+Errors & $\sigma$ known & $\sigma$ est., $F$ & drift term & AR(1) & $\Cy$ & $F$ & joint & drift term & $\Cy$ \\
 \midrule
-\multicolumn{9}{@{}l}{\emph{BOD, 6 points, $b=3.2$ mg/L, target $\theta_2=0.531$ (1/day)}} \\
-Gaussian, $\sigma=b/2$, truncated at $b$ & 98.1 & 95.0 & 95.9 & 99.7 & 100 & 0.64 & 9.93 & 0.84 \\
-Gaussian, $\sigma=b/2$, untruncated$^*$ & 94.8 & 94.7 & 96.2 & 99.6 & 93.8 & 0.72 & 9.93 & 0.79 \\
-Gaussian, $\sigma$ calibrated$^*$ & 95.1 & 94.8 & 96.1 & 99.7 & 99.7 & 0.51 & 3.20 & 0.92 \\
-Uniform on $[-b,b]$ & 91.2 & 94.9 & 96.9 & 99.4 & 100 & 0.95 & 9.93 & 0.64 \\
-Constant bias + noise & 100 & 90.1 & 93.8 & 99.3 & 100 & 0.23 & 1.10 & 1.06 \\
-Gain error + noise & 100 & 95.6 & 94.2 & 99.8 & 100 & 0.22 & 1.08 & 1.06 \\
-Linear drift $\pm0.3b$ + noise & 99.9 & \textbf{81.2} & 94.4 & 98.0 & 100 & 0.22 & 1.08 & 1.06 \\
-Linear drift $\pm0.5b$ + noise & 99.6 & \textbf{61.3} & 94.5 & 94.0 & 100 & 0.22 & 1.06 & 1.06 \\
-Linear drift $\pm0.7b$ + noise & 93.5 & \textbf{45.5} & 94.4 & \textbf{86.3} & 100 & 0.22 & 1.07 & 1.07 \\
-AR(1), $\phi=0.8$ & 94.8 & \textbf{69.5} & \textbf{89.7} & 94.7 & 100 & 0.30 & 1.37 & 1.02 \\
+\multicolumn{10}{@{}l}{\emph{BOD, 6 points, $b=3.2$~\textup{mg/L}, target $\theta_2=0.531$ (\textup{1/day})}} \\
+Gaussian, $\sigma=b/2$, truncated at $b$ & 98.1 & 95.0 & 95.9 & 99.7 & 100 & 0.64 & 0.68 & 9.93 & 0.84 \\
+Gaussian, $\sigma=b/2$, untruncated$^*$ & 94.8 & 94.7 & 96.2 & 99.6 & 93.8 & 0.72 & 0.68 & 9.93 & 0.79 \\
+Gaussian, $\sigma$ calibrated$^*$ & 95.1 & 94.8 & 96.1 & 99.7 & 99.7 & 0.51 & 0.50 & 3.20 & 0.92 \\
+Uniform on $[-b,b]$ & 91.2 & 94.9 & 96.9 & 99.4 & 100 & 0.95 & 0.68 & 9.93 & 0.64 \\
+Constant bias + noise & 100 & 90.1 & 93.8 & 99.3 & 100 & 0.23 & 0.69 & 1.10 & 1.06 \\
+Gain error + noise & 100 & 95.6 & 94.2 & 99.8 & 100 & 0.22 & 0.69 & 1.08 & 1.06 \\
+Linear drift $\pm0.3b$ + noise & 99.9 & \textbf{81.2} & 94.4 & 98.0 & 100 & 0.22 & 0.69 & 1.08 & 1.06 \\
+Linear drift $\pm0.5b$ + noise & 99.6 & \textbf{61.3} & 94.5 & 94.0 & 100 & 0.22 & 0.69 & 1.06 & 1.06 \\
+Linear drift $\pm0.7b$ + noise & 93.5 & \textbf{45.5} & 94.4 & \textbf{86.3} & 100 & 0.22 & 0.69 & 1.07 & 1.07 \\
+AR(1), $\phi=0.8$ & 94.8 & \textbf{69.5} & \textbf{89.7} & 94.7 & 100 & 0.30 & 0.68 & 1.37 & 1.02 \\
 \midrule
-\multicolumn{9}{@{}l}{\emph{BOD model, 12 points, $b=3.2$ mg/L, target $\theta_2=0.531$ (1/day)}} \\
-Gaussian, $\sigma=b/2$, truncated at $b$ & 97.6 & 94.8 & 96.0 & 100 & 100 & 0.37 & 1.80 & 0.59 \\
-Gaussian, $\sigma=b/2$, untruncated$^*$ & 95.1 & 95.4 & 95.9 & 100 & \textbf{82.2} & 0.42 & 2.11 & 0.51 \\
-Gaussian, $\sigma$ calibrated$^*$ & 95.2 & 94.8 & 95.6 & 100 & 99.7 & 0.28 & 1.35 & 0.74 \\
-Uniform on $[-b,b]$ & 91.9 & 95.2 & 97.0 & 100 & 100 & 0.50 & 3.00 & 0.36 \\
-Constant bias + noise & 100 & \textbf{83.8} & 93.3 & 99.9 & 100 & 0.14 & 0.71 & 0.97 \\
-Gain error + noise & 100 & 95.2 & 94.8 & 100 & 100 & 0.13 & 0.69 & 0.97 \\
-Linear drift $\pm0.3b$ + noise & 99.9 & \textbf{56.7} & 95.2 & 99.5 & 100 & 0.14 & 0.71 & 0.98 \\
-Linear drift $\pm0.5b$ + noise & \textbf{88.9} & \textbf{34.0} & 95.2 & 95.0 & 100 & 0.14 & 0.71 & 0.98 \\
-Linear drift $\pm0.7b$ + noise & \textbf{66.2} & \textbf{23.9} & 94.7 & \textbf{82.5} & 100 & 0.13 & 0.70 & 0.96 \\
-AR(1), $\phi=0.8$ & \textbf{78.3} & \textbf{54.0} & \textbf{77.8} & 94.8 & 99.8 & 0.23 & 0.90 & 0.86 \\
+\multicolumn{10}{@{}l}{\emph{BOD model, 12 points, $b=3.2$~\textup{mg/L}, target $\theta_2=0.531$ (\textup{1/day})}} \\
+Gaussian, $\sigma=b/2$, truncated at $b$ & 97.6 & 94.8 & 96.0 & 100 & 100 & 0.37 & 0.48 & 1.80 & 0.59 \\
+Gaussian, $\sigma=b/2$, untruncated$^*$ & 95.1 & 95.4 & 95.9 & 100 & \textbf{82.2} & 0.42 & 0.48 & 2.11 & 0.51 \\
+Gaussian, $\sigma$ calibrated$^*$ & 95.2 & 94.8 & 95.6 & 100 & 99.7 & 0.28 & 0.33 & 1.35 & 0.74 \\
+Uniform on $[-b,b]$ & 91.9 & 95.2 & 97.0 & 100 & 100 & 0.50 & 0.47 & 3.00 & 0.36 \\
+Constant bias + noise & 100 & \textbf{83.8} & 93.3 & 99.9 & 100 & 0.14 & 0.48 & 0.71 & 0.97 \\
+Gain error + noise & 100 & 95.2 & 94.8 & 100 & 100 & 0.13 & 0.48 & 0.69 & 0.97 \\
+Linear drift $\pm0.3b$ + noise & 99.9 & \textbf{56.7} & 95.2 & 99.5 & 100 & 0.14 & 0.48 & 0.71 & 0.98 \\
+Linear drift $\pm0.5b$ + noise & \textbf{88.9} & \textbf{34.0} & 95.2 & 95.0 & 100 & 0.14 & 0.49 & 0.71 & 0.98 \\
+Linear drift $\pm0.7b$ + noise & \textbf{66.2} & \textbf{23.9} & 94.7 & \textbf{82.5} & 100 & 0.13 & 0.47 & 0.70 & 0.96 \\
+AR(1), $\phi=0.8$ & \textbf{78.3} & \textbf{54.0} & \textbf{77.8} & 94.8 & 99.8 & 0.23 & 0.48 & 0.90 & 0.86 \\
 \midrule
-\multicolumn{9}{@{}l}{\emph{Theophylline, 11 points, $b=1$ mg/L, target $k_a=2.47$ (1/h)}} \\
-Gaussian, $\sigma=b/2$, truncated at $b$ & 97.3 & 94.8 & 94.6 & 98.0 & 100 & 1.45 & 1.52 & 2.57 \\
-Gaussian, $\sigma=b/2$, untruncated$^*$ & 95.4 & 95.5 & 95.6 & 98.0 & \textbf{89.9} & 1.65 & 1.72 & 2.41 \\
-Gaussian, $\sigma$ calibrated$^*$ & 94.8 & 94.5 & 95.0 & 98.0 & 99.7 & 1.12 & 1.17 & 2.84 \\
-Uniform on $[-b,b]$ & 91.1 & 95.0 & 94.7 & 98.1 & 100 & 2.01 & 2.10 & 2.04 \\
-Constant bias + noise & 100 & 92.2 & 92.2 & 98.5 & 100 & 0.59 & 0.63 & 3.13 \\
-Gain error + noise & 100 & 95.5 & 94.9 & 97.9 & 100 & 0.50 & 0.51 & 3.14 \\
-Linear drift $\pm0.3b$ + noise & 100 & 95.2 & 95.1 & 98.5 & 100 & 0.50 & 0.51 & 3.15 \\
-Linear drift $\pm0.5b$ + noise & 100 & 96.0 & 94.9 & 98.3 & 100 & 0.55 & 0.51 & 3.12 \\
-Linear drift $\pm0.7b$ + noise & 100 & 97.0 & 94.9 & 98.5 & 100 & 0.58 & 0.52 & 3.11 \\
-AR(1), $\phi=0.8$ & 97.3 & \textbf{82.4} & \textbf{80.3} & 94.9 & 100 & 0.83 & 0.81 & 3.05 \\
+\multicolumn{10}{@{}l}{\emph{Theophylline, 11 points, $b=1$~\textup{mg/L}, target $k_a=2.47$ (\textup{1/h})}} \\
+Gaussian, $\sigma=b/2$, truncated at $b$ & 97.3 & 94.8 & 94.6 & 98.0 & 100 & 1.45 & 2.16 & 1.52 & 2.57 \\
+Gaussian, $\sigma=b/2$, untruncated$^*$ & 95.4 & 95.5 & 95.6 & 98.0 & \textbf{89.9} & 1.65 & 2.15 & 1.72 & 2.41 \\
+Gaussian, $\sigma$ calibrated$^*$ & 94.8 & 94.5 & 95.0 & 98.0 & 99.7 & 1.12 & 1.45 & 1.17 & 2.84 \\
+Uniform on $[-b,b]$ & 91.1 & 95.0 & 94.7 & 98.1 & 100 & 2.01 & 2.15 & 2.10 & 2.04 \\
+Constant bias + noise & 100 & 92.2 & 92.2 & 98.5 & 100 & 0.59 & 2.16 & 0.63 & 3.13 \\
+Gain error + noise & 100 & 95.5 & 94.9 & 97.9 & 100 & 0.50 & 2.15 & 0.51 & 3.14 \\
+Linear drift $\pm0.3b$ + noise & 100 & 95.2 & 95.1 & 98.5 & 100 & 0.50 & 2.15 & 0.51 & 3.15 \\
+Linear drift $\pm0.5b$ + noise & 100 & 96.0 & 94.9 & 98.3 & 100 & 0.55 & 2.15 & 0.51 & 3.12 \\
+Linear drift $\pm0.7b$ + noise & 100 & 97.0 & 94.9 & 98.5 & 100 & 0.58 & 2.15 & 0.52 & 3.11 \\
+AR(1), $\phi=0.8$ & 97.3 & \textbf{82.4} & \textbf{80.3} & 94.9 & 100 & 0.83 & 2.15 & 0.81 & 3.05 \\
 \bottomrule
 \end{tabular}
 \caption{Coverage of nominal 95\% profile intervals and of the bounded-error
@@ -716,22 +794,25 @@ set $\Cy$ (4{,}000 trials per row; Monte Carlo standard error about 0.35
 percentage points at 95\%). Every error lies within the bound except in the
 rows marked $^*$, where independent Gaussian errors may exceed it (in the
 calibrated rows, with probability 5\%). Bold: below 90\%. Widths are in the
-target's units. $\Cy$ contains the truth whenever every error is within the
+target's units; ``joint'' is the projection of the joint 95\% likelihood
+region with $\sigma$ known, the like-for-like comparator of $\Cy$. $\Cy$ contains the truth whenever every error is within the
 bound (the 99.8\% entry is floating-point rounding at errors exactly equal to
-the bound). The drift-term interval on six BOD points spans almost the whole
+the bound). Coverages below 100\% are shown as at most 99.9. The drift-term interval on six BOD points spans almost the whole
 box ($[0.05,10]$) when the errors do not drift: one parameter too many for six
 points.}
 \label{tab:coverage}
 \end{table}
 
 Five findings stand out. First, under independent errors within the bound
-(Gaussian, uniform) every interval keeps roughly its nominal coverage; $\Cy$
-is wider than the $F$ interval under Gaussian errors, and narrower or about
-as wide under uniform errors, whose likelihood it is. Under a gain error the amplitude absorbs the error exactly,
+(Gaussian, uniform) the $F$ interval keeps its nominal coverage; the
+$\sigma$-known interval falls to about 91\% under uniform errors, and the
+AR(1) interval over-covers (98--100\%). $\Cy$ is wider than the $F$ interval
+under Gaussian errors, and narrower or about as wide under uniform errors,
+whose likelihood it is. Under a gain error the amplitude absorbs the error exactly,
 so the intervals keep their coverage by construction. Second, under a slow
 drift the usual interval (estimated $\sigma$, $F$ correction) fails on the
 BOD model: with drift amplitude $0.3b$ to $0.7b$ it contains the truth in
-45--81\% of trials with six points and 24--57\% with twelve; more data make it
+46--81\% of trials with six points and 24--57\% with twelve; more data make it
 worse, because the interval shrinks around a biased estimate. With twelve
 points even the interval with $\sigma$ known covers only 66\% at the largest
 drift. Third, the failure is not universal: on theophylline, drift of the same
@@ -744,14 +825,19 @@ structure: the drift term covers 78--90\% under AR(1) errors, and AR(1) least
 squares 82--86\% under the strongest drift on the BOD model.
 
 Fifth, $\Cy$ needs no knowledge of the error structure, which is its
-advantage and its cost. It contained the truth in every trial in which the
-errors respected the bound, but under bias and drift it is 4.7 to 7.2 times as
+advantage and its cost. It contains the truth whenever the errors respect
+the bound, which holds by construction in every row except those marked
+$^*$, so its 100\% entries are not an empirical finding. Under bias and drift it is 4.7 to 7.2 times as
 wide as the usual interval, and wider than the drift-term interval on twelve
 BOD points (0.96--0.98 against 0.70--0.71) and on theophylline (3.1 against
-0.5--0.6). When both are 95\% statements (calibrated rows), $\Cy$ is 1.8 (BOD, six
-points), 2.6 (twelve points) and 2.5 (theophylline) times as wide as the $F$
-interval: under Gaussian errors the bounded-error set is the less efficient
-procedure. When the bound fails (untruncated Gaussian errors), $\Cy$ misses
+0.5--0.6); on theophylline part of its width can come from the prior box. In the calibrated rows $\Cy$ is an
+exact 95\% joint confidence set, and its like-for-like comparator is the
+projection of the joint 95\% likelihood region (both cover the target in
+about 99\% of trials): $\Cy$ is 1.8 (BOD, six points), 2.3 (twelve points)
+and 2.0 (theophylline) times as wide, so under Gaussian errors the
+bounded-error set is the less efficient procedure. (Against the marginal
+$F$ interval, which answers a one-parameter question at 95\%, the ratios are
+1.8, 2.6 and 2.5.) When the bound fails (untruncated Gaussian errors), $\Cy$ misses
 the truth in 6--18\% of trials; it is empty, which signals that the bound is
 wrong, in only 1--8\%, and in the remaining 3--10\% it is non-empty and silently
 excludes the truth. Twindex certifies enclosures of $\Cy$ (pavings) and lower
@@ -787,13 +873,16 @@ ambiguity remains whatever the errors' pattern within the bound.
         may do better here; we have not compared them.
   \item \emph{Model scope.} Observables must be affine in the states; events,
         switches in time, delays, pre-equilibration and non-integer powers are
-        not supported; 26 of 35 PEtab benchmark problems are refused for such
-        reasons. The HIV-1 problem's own noise parameter gives a bound of
-        $2\times10^5$ on $\log_{10}$ data, which the importer refuses as
-        meaningless; we used a stated $\log_{10}$ bound instead.
+        not supported (\cref{sec:realdata}, PEtab coverage). The HIV-1
+        problem's own noise parameter gives a bound of $2\times10^5$ on
+        $\log_{10}$ data, which the importer refuses as meaningless; we used a
+        stated $\log_{10}$ bound instead.
   \item \emph{Size.} Exact checks scale with the number of states and the size
-        of the rational right-hand sides; models with 33--35 states did not
-        finish in 20--40 minutes.
+        of the rational right-hand sides.
+  \item \emph{A bound that fails.} If some errors exceed the bound, $\Cy$ can
+        exclude the truth without becoming empty (\cref{sec:likelihood}).
+        Robust variants that allow a prescribed number of violated
+        bounds~\citep{pietlahanier1987omne} are not implemented.
   \item \emph{The bound is an assumption, and covers measurement error only.}
         Every claim is conditional on the stated bounds and on the model being
         exactly right. Model discrepancy is covered only if the user widens
@@ -806,70 +895,37 @@ ambiguity remains whatever the errors' pattern within the bound.
         only; posterior credible intervals under a Gaussian likelihood would
         be expected to behave similarly, but we have not computed them.
   \item \emph{No outside audit yet.} The checkers have been tested
-        adversarially, reviewed internally (which found and fixed the two
+        adversarially, reviewed internally (which found and fixed the three
         errors described in \cref{sec:replay}), and cross-checked by a
-        separately written implementation that follows the same theory, but
-        they have not been audited by an outside expert or formally verified.
+        second implementation by the same author from the same theory, but
+        they have not been audited by an outside expert, compared with an
+        independent validated integrator, or formally verified.
   \item \emph{One subject, no population model.} The theophylline example
-        uses a single subject and an absolute bound; a pharmacometric
-        analysis would use the population, a relative or combined error
-        bound, and derived quantities such as clearance and AUC.
+        uses a single subject (with an absolute and a combined bound); a
+        pharmacometric analysis would use the population and derived
+        quantities such as clearance and AUC.
 \end{itemize}
 
 \section{Conclusion}
 
 Twindex turns claims about the bounded-error set of an ODE model into files
-that two separately written exact checkers replay. On published data the
-certified ambiguity is often large, and it grows smoothly with the bound from
-just above the smallest feasible one. Because the bounded-error set admits
-errors that line up, it can contain values that a Gaussian 95\% interval
-excludes, by up to 2.3 interval widths on our problems; how often depends on
-how the bound is turned into a standard deviation. Under systematic errors
-that the likelihood does not model, an interval with estimated noise can miss
-the truth most of the time; with the right error model it is the sharper
-answer, and even when both are 95\% statements the bounded-error set is 1.8
-to 2.6 times as wide. Twindex does not replace the interval; it adds a statement that
+that two exact checkers replay. On published data the certified ambiguity is
+often large, and it grows quickly with the bound from just above the smallest
+feasible one. Because the bounded-error set admits errors that line up, it
+can contain values that a Gaussian 95\% interval excludes; where both twins
+lie outside the interval, they are up to 2.3 times as far apart as the
+interval is wide, and how often this happens depends on how the bound is
+turned into a standard deviation. Under systematic errors that the
+likelihood does not model, an interval with estimated noise can miss the
+truth most of the time; with the right error model it is the sharper answer,
+and under Gaussian errors the bounded-error set is about twice as wide as the
+joint 95\% likelihood region. When the bound is wrong, the bounded-error set
+can exclude the truth silently. Twindex does not replace the interval; it adds a statement that
 holds under the weaker assumption and that a stranger can verify from a
 file. All code,
 data, certificates and the scripts that regenerate the results in this paper
 are at \url{https://github.com/Arnav-M10/Twindex} (MIT licence;
 \texttt{pip install twindex}).
-
-\section*{Statements and declarations}
-\paragraph{Code and data availability.} Twindex is open source under the MIT
-licence at \url{https://github.com/Arnav-M10/Twindex} and on PyPI
-(\texttt{pip install twindex}). Every certificate, input file and replay
-record behind this paper is in the repository. The datasets are public: BOD
-and theophylline as distributed with R~\citep{rcore2024}, the lynx--hare series as compiled by
-\citet{carpenter2018predator}, and the PEtab problems from the benchmark
-collection~\citep{hass2019benchmark}. The numbers in this paper are
-regenerated by \texttt{studies/real\_data.py} (all certificates and
-pavings, about one hour on a laptop), \texttt{studies/bound\_sweep.py} (the
-bound sweep, about ten minutes), \texttt{studies/profile\_all.py} (profiles,
-about 40 minutes) and \texttt{studies/coverage.py} (coverage, a few minutes);
-any certificate is replayed with \texttt{twindex check}. A few statements
-describe earlier exploratory runs whose outputs are not archived: the
-2.5-hour BIOMD3 run before direct rational tubes, the HIV-1 paving at
-$\pm0.2\log_{10}$, the finer subdivisions tried for the 20-year lynx--hare
-series, the first sphingolipid run at $2\sigma$, and the misfit with the HIV-1
-initial load freed.
-
-\paragraph{Funding.} This work received no specific funding.
-
-\paragraph{Competing interests.} The author declares no competing interests.
-
-\paragraph{Author contributions.} A.M. is the sole author: conception,
-methodology, software, analysis and writing.
-
-\paragraph{Ethics.} Not applicable: the study uses only previously published,
-de-identified data.
-
-\paragraph{Use of AI tools.} An AI coding assistant (Claude, Anthropic) was
-used to help write software, run the studies and draft and edit the text. The
-author designed the project, directed the work, and checked and takes
-responsibility for all content. Correctness of every certified claim rests on
-the replayable certificates, not on any tool used to produce them.
-
 
 \appendix
 \section{Proofs}\label{app:proofs}
@@ -918,8 +974,10 @@ then the conclusions of \cref{thm:tube} hold for the system as written.
 \begin{proof}
 On $T_k$, $D_m\ge L_m>0$; since every denominator of every subexpression
 divides $D_m$, none vanishes, so the expression as written is defined, equals
-$N_m/D_m$, and is smooth there. The proof of \cref{thm:tube} uses $F$ only on
-the tube. At the candidate, $p_{k,m}'-F_m=(p_{k,m}'D_m-N_m)/D_m$ and
+$N_m/D_m$, and is smooth there. By continuity and compactness, $D_m\ge
+L_m/2$ on a neighbourhood of $T_k$, where $F$ is therefore continuously
+differentiable, as \cref{thm:tube} requires; its proof uses $F$ only on the
+tube. At the candidate, $p_{k,m}'-F_m=(p_{k,m}'D_m-N_m)/D_m$ and
 $|D_m|\ge L_m$, so (ii) bounds the residual. On the tube
 $\partial_lF_m=P_{ml}/D_m^2$ with $D_m^2\in[L_m^2,U_m^2]$: if $S_m>0$ then
 $P_{mm}/D_m^2\le S_m/L_m^2$, and if $S_m\le0$ then $P_{mm}/D_m^2\le
@@ -930,10 +988,14 @@ $\mu_w(\partial_uF)\le\mu_k$ on the tube.
 \begin{remark}\label{rem:quotient}
 The quotient is built bottom-up: $a/b\pm c/d=(ad\pm cb)/(bd)$, or
 $(a\pm c)/b$ when $b=d$; $(a/b)(c/d)=ac/(bd)$; $(a/b)/(c/d)=ad/(bc)$ when
-$d=1$ and $ad^2/(bcd)$ otherwise; $(a/b)^k=a^k/b^k$; and $(a/b)^{-k}=b^k/a^k$
-when $b=1$ and $b^{k+1}/(a^kb)$ otherwise. Keeping $d$ and $b$ in the
-denominator matters: $1/(1/y)$ becomes $y^2/y$, not $y$, so the singularity of
-the model as written at $y=0$ is not hidden.
+$d=1$ and $ad^2/(bcd)$ otherwise; $(a/b)^k=a^k/b^k$ for $k\ge1$;
+$(a/b)^0=b/b$; and $(a/b)^{-k}=b^k/a^k$ when $b=1$ and $b^{k+1}/(a^kb)$
+otherwise. By induction on the expression, every denominator of a
+subexpression, and every divisor, is a factor of the final $D_m$; so $D_m\ne0$
+on the tube implies that the expression as written is defined there. Keeping
+these factors matters: $1/(1/y)$ becomes $y^2/y$, not $y$, and $(1/y)^0$
+becomes $y/y$, not $1$, so the singularity of the model as written at $y=0$ is
+not hidden.
 \end{remark}
 
 \begin{theorem}[polynomial recasting]\label{thm:lift}
@@ -965,7 +1027,7 @@ same linear system with the same initial value, so they coincide by
 uniqueness. So the lifted right-hand side equals $F$ along the solution.
 \end{proof}
 
-\paragraph{Initial intervals and pavings.} An initial value known only as a
+\paragraph{Initial intervals and pavings.}\label{par:initial} An initial value known only as a
 rational interval $[\alpha,\beta]$ contributes
 $\max(|p_{0,m}(0)-\alpha|,|p_{0,m}(0)-\beta|)/w_m$ to $E_0$, which bounds the initial
 error for every value in the interval. Paving leaves are decided on the
@@ -976,6 +1038,63 @@ $E_0=\max_m\sup_{\theta}|p_m(0)-u_{0,m}(\theta)|/w_m$, since initial values may
 depend on parameters. A leaf is outside $\Cy$ if the INVALID test holds with
 these uniform bounds; otherwise it is unresolved. (Inside leaves, which would
 give inner approximations, are not used by the ODE pavings in this paper.)
+
+\section{A curated SBML model on simulated data}\label{app:biomd}
+As a test of the SBML
+import and the direct rational tubes rather than of identifiability from
+measurements, we used Goldbeter's mitotic oscillator (BioModels
+BIOMD0000000003~\citep{goldbeter1991minimal}; three states, rational
+right-hand side). The data are five noise-free values of the cyclin
+concentration $C$ at $t=0,1,\dots,4$, simulated at the model's default
+parameters ($V_{\mathrm{M1}}=3$, $V_{\mathrm{M3}}=1$, $K_c=0.5$) and rounded to 12 decimals, with
+bound $\pm0.01$. Early cyclin barely depends on the kinase and phosphatase
+rates, and Twindex proves it: for $K_c$ and $V_{\mathrm{M3}}$ the twins sit at the two
+ends of the box, and for $V_{\mathrm{M1}}$ at 0.3 and 29.97 in $[0.3,30]$ (39~minutes
+for all three).
+
+\section*{Statements and declarations}
+\paragraph{Code and data availability.} Twindex is open source under the MIT
+licence at \url{https://github.com/Arnav-M10/Twindex} and on PyPI
+(\texttt{pip install twindex}). Every certificate, input file and replay
+record behind this paper is in the repository. The datasets are public: BOD
+and theophylline as distributed with R~\citep{rcore2024}, the lynx--hare series as compiled by
+\citet{carpenter2018predator}, and the PEtab problems from the benchmark
+collection~\citep{hass2019benchmark}. The numbers in this paper are
+regenerated by \texttt{studies/real\_data.py} (all certificates and
+pavings, about one hour on a laptop), \texttt{studies/bound\_sweep.py} (the
+bound sweep, about ten minutes), \texttt{studies/profile\_all.py} (profiles,
+about 1.5 hours) and \texttt{studies/coverage.py} (coverage, a few minutes),
+\texttt{studies/bound\_shape.py} (combined bound and HIV-1 without $t=0$,
+about ten minutes) and \texttt{studies/profile\_recheck.py};
+any certificate is replayed with \texttt{twindex check}. The repository tag
+\texttt{paper-v1} marks the exact version used. Two negative results in
+\cref{sec:limitations} come from exploratory runs whose outputs are not
+archived: the HIV-1 paving at $\pm0.2\log_{10}$ and the finer subdivisions
+tried for the 20-year lynx--hare series.
+
+\paragraph{Funding.} This work received no specific funding.
+
+\paragraph{Competing interests.} The author declares no competing interests.
+
+\paragraph{CRediT authorship contribution statement.} Arnav Mittal:
+Conceptualization, Methodology, Software, Validation, Formal analysis,
+Investigation, Data curation, Visualization, Writing -- original draft,
+Writing -- review \& editing.
+
+\paragraph{Ethics and consent.} Not applicable: the study uses only
+previously published, de-identified data. Consent for publication: not
+applicable.
+
+\paragraph{Acknowledgements.} None.
+
+\paragraph{Declaration of generative AI and AI-assisted technologies.}
+During the preparation of this work the author used Claude (Anthropic; Claude
+Code with Claude Opus models, 2026) to help write the software, run the
+studies, audit the proofs, code and numbers, and draft and edit the text.
+After using this tool, the author reviewed and edited the content as needed
+and takes full responsibility for the content of the publication. Correctness
+of every certified claim rests on the replayable certificates, not on any
+tool used to produce them.
 
 \bibliography{references}
 
