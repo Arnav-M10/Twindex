@@ -42,7 +42,13 @@ from .elementary import (
     rational_form,
 )
 from .model import ProblemError
-from .mpoly import ExpressionError, MPoly, evaluate_rational, parse_expression
+from .mpoly import (
+    ExpressionError,
+    MPoly,
+    evaluate_rational,
+    is_plain_identifier,
+    parse_expression,
+)
 from .poly import Poly, _bernstein_numerators, _split_half, sup_abs_bound
 from .rational import format_rational, parse_rational
 
@@ -55,9 +61,9 @@ _RESERVED = {"t"}
 
 
 def _ident(n: object, what: str) -> str:
-    if (not isinstance(n, str) or not n.isidentifier() or n in _RESERVED
+    if (not is_plain_identifier(n) or n in _RESERVED
             or n.startswith("__") or n in ("exp", "sin", "cos")):
-        raise ProblemError(f"{what} {n!r} must be an identifier other than 't', "
+        raise ProblemError(f"{what} {n!r} must be an ASCII identifier other than 't', "
                            "'exp', 'sin', 'cos' and not starting with '__'")
     return n
 

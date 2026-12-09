@@ -1,0 +1,529 @@
+{
+  "format": "twindex-numerical-audit",
+  "version": 1,
+  "problem": {
+    "data": [
+      0.0,
+      4.4,
+      6.9,
+      8.2,
+      7.8,
+      7.5,
+      6.2,
+      5.3,
+      4.9,
+      3.7,
+      1.05
+    ],
+    "epsilon": [
+      0.902904,
+      0.902904,
+      0.902904,
+      0.902904,
+      0.902904,
+      0.902904,
+      0.902904,
+      0.902904,
+      0.902904,
+      0.902904,
+      0.902904
+    ],
+    "prior": [
+      [
+        0.01,
+        5.0
+      ],
+      [
+        0.01,
+        5.0
+      ],
+      [
+        5.3,
+        16.0
+      ]
+    ],
+    "noise_model": "componentwise_bounded"
+  },
+  "local": {
+    "reference": [
+      2.247807513683987,
+      0.0814364412166444,
+      9.32069896539565
+    ],
+    "prediction": [
+      0.0,
+      4.189689939630173,
+      6.599032922623282,
+      7.923552269006851,
+      8.100967077404533,
+      7.1990329225789145,
+      6.394420012020955,
+      5.437849182095063,
+      4.646951902210412,
+      3.595513122760514,
+      1.3509670774209404
+    ],
+    "max_scaled_misfit": 0.3333323115426286,
+    "active_parameters": [
+      0,
+      1,
+      2
+    ],
+    "scaled_jacobian": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        7.478168765824038,
+        -3.428906424916973,
+        5.326912780078076
+      ],
+      [
+        7.807134406779234,
+        -12.735075109935288,
+        8.390234316382685
+      ],
+      [
+        4.773203487424493,
+        -29.958026538408177,
+        10.074271993358225
+      ],
+      [
+        0.40297633457601845,
+        -70.92260976514787,
+        10.299842580997167
+      ],
+      [
+        -0.608772263457293,
+        -125.71746314146382,
+        9.153093076621216
+      ],
+      [
+        -0.5880163065554947,
+        -163.21477792662185,
+        8.130081106891481
+      ],
+      [
+        -0.5025415882690091,
+        -198.6014736103573,
+        6.913864715320264
+      ],
+      [
+        -0.42949011207173216,
+        -219.28230321273452,
+        5.908291258993256
+      ],
+      [
+        -0.33231238223444054,
+        -232.26024689734894,
+        4.571456244438784
+      ],
+      [
+        -0.1248621956688595,
+        -177.01336401147626,
+        1.7176653834116182
+      ]
+    ],
+    "singular_values": [
+      470.7626060727279,
+      19.586710505085964,
+      7.350176524639522
+    ],
+    "rank": 3,
+    "rank_threshold": 0.0047076260607272795,
+    "rank_rtol": 1e-05,
+    "derivative_source": "finite_difference",
+    "singular_value_ratios": [
+      1.0,
+      0.04160634309612098,
+      0.015613339780653684
+    ],
+    "null_direction_meaning": "numerically rank-deficient directions (ratio <= rank_rtol)",
+    "null_directions_scaled": [],
+    "linearised_ranges": [
+      {
+        "parameter": 0,
+        "status": "solved",
+        "range": [
+          1.3398912004796852,
+          3.5105418412899896
+        ],
+        "messages": [
+          "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+        ],
+        "max_scaled_violation": 7.771561172376096e-16
+      },
+      {
+        "parameter": 1,
+        "status": "solved",
+        "range": [
+          0.055596713736152645,
+          0.11307840658460534
+        ],
+        "messages": [
+          "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+        ],
+        "max_scaled_violation": 7.771561172376096e-16
+      },
+      {
+        "parameter": 2,
+        "status": "solved",
+        "range": [
+          7.860267777125001,
+          10.55663401857792
+        ],
+        "messages": [
+          "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+        ],
+        "max_scaled_violation": 1.5543122344752192e-15
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "parameter": 0,
+      "status": "separated_samples_found",
+      "low": {
+        "theta": [
+          1.4678298424636114,
+          0.11874205432524491,
+          10.880165051373204
+        ],
+        "prediction": [
+          0.0,
+          3.499878183076279,
+          5.9970960000013624,
+          7.838654240591806,
+          8.702903999999718,
+          7.6434859235970425,
+          6.469065633356547,
+          5.112657810170727,
+          4.0658139284108055,
+          2.797096000005703,
+          0.6711935855798891
+        ],
+        "max_scaled_misfit": 0.9999999999996876
+      },
+      "high": {
+        "theta": [
+          4.045479760724665,
+          0.05923662273325403,
+          8.055183005739048
+        ],
+        "prediction": [
+          0.0,
+          5.302903999992291,
+          7.116328069298964,
+          7.563622386787062,
+          7.250643630664778,
+          6.5970960000375625,
+          6.050522441146346,
+          5.37771597779111,
+          4.796742600416425,
+          3.980238336192565,
+          1.952903999783295
+        ],
+        "max_scaled_misfit": 0.9999999999914619
+      },
+      "observed_gap": 2.5776499182610535,
+      "prior_fraction": 0.5165631098719546
+    },
+    {
+      "parameter": 1,
+      "status": "separated_samples_found",
+      "low": {
+        "theta": [
+          4.045479760724665,
+          0.05923662273325403,
+          8.055183005739048
+        ],
+        "prediction": [
+          0.0,
+          5.302903999992291,
+          7.116328069298964,
+          7.563622386787062,
+          7.250643630664778,
+          6.5970960000375625,
+          6.050522441146346,
+          5.37771597779111,
+          4.796742600416425,
+          3.980238336192565,
+          1.952903999783295
+        ],
+        "max_scaled_misfit": 0.9999999999914619
+      },
+      "high": {
+        "theta": [
+          1.4678298424636114,
+          0.11874205432524491,
+          10.880165051373204
+        ],
+        "prediction": [
+          0.0,
+          3.499878183076279,
+          5.9970960000013624,
+          7.838654240591806,
+          8.702903999999718,
+          7.6434859235970425,
+          6.469065633356547,
+          5.112657810170727,
+          4.0658139284108055,
+          2.797096000005703,
+          0.6711935855798891
+        ],
+        "max_scaled_misfit": 0.9999999999996876
+      },
+      "observed_gap": 0.059505431591990884,
+      "prior_fraction": 0.011924936190779736
+    },
+    {
+      "parameter": 2,
+      "status": "separated_samples_found",
+      "low": {
+        "theta": [
+          4.045479760724665,
+          0.05923662273325403,
+          8.055183005739048
+        ],
+        "prediction": [
+          0.0,
+          5.302903999992291,
+          7.116328069298964,
+          7.563622386787062,
+          7.250643630664778,
+          6.5970960000375625,
+          6.050522441146346,
+          5.37771597779111,
+          4.796742600416425,
+          3.980238336192565,
+          1.952903999783295
+        ],
+        "max_scaled_misfit": 0.9999999999914619
+      },
+      "high": {
+        "theta": [
+          1.4678298424636114,
+          0.11874205432524491,
+          10.880165051373204
+        ],
+        "prediction": [
+          0.0,
+          3.499878183076279,
+          5.9970960000013624,
+          7.838654240591806,
+          8.702903999999718,
+          7.6434859235970425,
+          6.469065633356547,
+          5.112657810170727,
+          4.0658139284108055,
+          2.797096000005703,
+          0.6711935855798891
+        ],
+        "max_scaled_misfit": 0.9999999999996876
+      },
+      "observed_gap": 2.8249820456341563,
+      "prior_fraction": 0.2640170136106688
+    }
+  ],
+  "search": {
+    "starts": 2,
+    "seed": 0,
+    "max_iter": 60,
+    "diff_step": 1e-05,
+    "targets": [
+      0
+    ],
+    "forward_calls": 1361,
+    "failed_evaluations": 0,
+    "feasible_samples": 26,
+    "runs": [
+      {
+        "stage": "fit",
+        "success": true,
+        "message": "`ftol` termination condition is satisfied."
+      },
+      {
+        "stage": "fit",
+        "success": true,
+        "message": "`ftol` termination condition is satisfied."
+      },
+      {
+        "stage": "fit",
+        "success": true,
+        "message": "`xtol` termination condition is satisfied."
+      },
+      {
+        "stage": "minimax",
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "continuation",
+        "parameter": 0,
+        "sign": 1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "extreme",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      },
+      {
+        "stage": "continuation",
+        "parameter": 0,
+        "sign": -1,
+        "success": true,
+        "message": "Optimization terminated successfully"
+      }
+    ]
+  },
+  "evidence": "numerical_only",
+  "certified": false,
+  "limitations": [
+    "Not a proof: forward error and floating-point error are not bounded.",
+    "Search can miss disconnected feasible components and global extrema.",
+    "Small observed gaps and full local rank do not prove identifiability.",
+    "No feasible sample does not prove that the compatible set is empty."
+  ]
+}

@@ -6,8 +6,37 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- **Soundness fix, direct rational tubes.** Turning a rational right-hand side
+  into one quotient N/D dropped the condition that an inner denominator is
+  nonzero, so `1/(1/y)` was treated as `y`, also where `y = 0`, and both
+  checkers could accept a parameter at which the model as written has no
+  solution. Inner denominators now stay in D (`(a/b)/(c/d) = ad²/(bcd)`,
+  `(a/b)^(−k) = b^(k+1)/(aᵏb)`), so the tube's sign check covers them
+  (THEORY §7.5). No certificate in the repository changed verdict.
+- **Soundness fix, expression grammar.** Python's `ast` NFKC-normalises
+  identifiers and drops `#` comments, so a model text could declare a
+  look-alike parameter (a math-italic k) that never entered the dynamics, and
+  the main checker accepted the claim. Model expressions, names and rationals
+  are now plain ASCII in both checkers (letters, digits, `_`, `+ - * / ** ( ) .`
+  and spaces); literals go through the exact-rational parser with its limits,
+  which also removes a disagreement between the checkers on huge literals and
+  a slow path. Found by an internal adversarial review.
+- `twindex check` prints a SHA-256 digest of the problem stored in each
+  certificate, so a reader can confirm which model, data and bounds a verdict
+  is about.
+
 ### Added
 
+- `studies/bound_sweep.py`: the certified twins for BOD, theophylline and
+  lynx–hare at bounds of 1.1, 1.5, 2 and 3 times the smallest feasible bound.
+- The sphingolipid problem certifies at 2σ (k00 = 0.00124 and 265.8).
+- `studies/coverage.py`: a calibrated-σ error model (C_y is then a 95% set
+  too), the drift-term interval width, and the split of C_y misses into empty
+  and silent; theophylline C_y coverage now tests k_a alone, like the
+  intervals. `studies/coverage_table.py` generates the paper's and the docs'
+  tables from the JSON.
 - [Certified twins vs 95% intervals](https://arnav-m10.github.io/Twindex/vs-likelihood/): profile
   likelihoods for every certified real-data problem (`studies/profile_all.py`)
   and a coverage simulation with bounded, non-Gaussian errors

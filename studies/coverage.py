@@ -17,10 +17,13 @@ can miss a fit):
 The truth is the least-squares fit to the real data. Errors come from several
 models, most within the bound; ``gaussian, untruncated`` is not, so the bound
 can be violated and the compatible set can then miss the truth or be empty.
+``gaussian, sigma calibrated`` uses sigma = b / z with z the Sidak quantile, so
+that every error is within b with probability 0.95: the compatible set is then a
+95% set like the intervals, and their widths can be compared like for like.
 
 Intervals for the target (all likelihood-ratio intervals at 95%):
 
-* ``known``: Gaussian, sigma = b / 2;
+* ``known``: Gaussian, sigma = b / 2 (the true sigma for the calibrated kind);
 * ``estimated``: sigma estimated;
 * ``F``: sigma estimated, small-sample F correction
   RSS(target) / RSS_min <= 1 + F(1, n - p; 0.95) / (n - p);
@@ -166,12 +169,30 @@ class Setting:
         if not ok.any():
             return None, False
         idx = np.unique(self.rows_target[ok])
+        # Covered = some parameter with the true target value is compatible
+        # (the same marginal question the profile intervals answer).
         return (float(self.target_grid[idx.min()]), float(self.target_grid[idx.max()])), \
-            bool(ok[self.truth_row])
+            bool(np.any(ok & (self.rows_target == self.truth_target)))
+
+
+def sidak_sigma(s):
+    """sigma at which |e_i| <= b holds for all n Gaussian errors with probability 0.95."""
+    from scipy.stats import norm
+    return s.bound / float(norm.ppf((1 + 0.95 ** (1 / s.n)) / 2))
+
+
+def known_sigma(kind, s):
+    """The sigma the 'sigma known' likelihood uses: b/2, or the true sigma when calibrated."""
+    return sidak_sigma(s) if kind == CALIBRATED else s.bound / 2
+
+
+CALIBRATED = 'gaussian, sigma calibrated (bound holds w.p. 95%)'
 
 
 def errors(kind, rng, s):
     b, n, t = s.bound, s.n, s.t
+    if kind == CALIBRATED:
+        return rng.normal(0, sidak_sigma(s), n)
     if kind == 'gaussian, truncated at 2 sigma':
         e = rng.normal(0, b / 2, n)
         while np.any(np.abs(e) > b):
@@ -202,17 +223,17 @@ def errors(kind, rng, s):
 KINDS = ['gaussian, truncated at 2 sigma', 'gaussian, untruncated (bound can fail)',
          'uniform on [-b, b]', 'constant bias + small noise', 'gain error + small noise',
          'linear drift ±0.3b', 'linear drift ±0.5b', 'linear drift ±0.7b',
-         'AR(1), rho 0.8, clipped at b']
+         'AR(1), rho 0.8, clipped at b', CALIBRATED]
 
 
 def run(s, trials, seed):
     rng = np.random.default_rng(seed)
     tt = s.truth_target
-    sig2 = (s.bound / 2) ** 2
     out = {}
     for kind in KINDS:
+        sig2 = known_sigma(kind, s) ** 2
         cov = dict(known=0, estimated=0, F=0, drift_term=0, ar1=0)
-        w = dict(F=[], drift_term=[], ar1=[])
+        w = dict(known=[], F=[], drift_term=[], ar1=[])
         set_cov = set_empty = 0
         set_w = []
         for _ in range(trials):
@@ -220,6 +241,7 @@ def run(s, trials, seed):
             p1 = s.profile(s.rss_plain(y))
             m1 = p1.min()
             cov['known'] += (p1[tt] - m1) / sig2 <= CHI
+            w['known'].append(s.interval(p1, lambda p, m=m1, v=sig2: (p - m) / v <= CHI))
             cov['estimated'] += s.n * math.log(p1[tt] / m1) <= CHI
             thr = 1 + s.F / (s.n - s.p)
             cov['F'] += p1[tt] / m1 <= thr
@@ -245,9 +267,12 @@ def run(s, trials, seed):
                for k, v in w.items()},
             'compatible_set_coverage': set_cov / trials,
             'compatible_set_empty': set_empty / trials,
+            'compatible_set_silent_miss': 1 - set_cov / trials - set_empty / trials,
+            'sigma_known': known_sigma(kind, s),
             'median_compatible_set_width': float(np.median(set_w)) if set_w else None,
         }
         r = out[kind]
+        print(f"  widths: known {r['median_width_known']:.3f}", end='  ')
         print(f"{s.name:13s} {kind:40s} known {r['coverage_known']:6.1%} est "
               f"{r['coverage_estimated']:6.1%} F {r['coverage_F']:6.1%} drift-term "
               f"{r['coverage_drift_term']:6.1%} AR1 {r['coverage_ar1']:6.1%} | set "

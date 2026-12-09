@@ -292,18 +292,31 @@ def main(argv=None):
     if args.command == "check":
         if args.depth < 0:
             parser.error("--depth must be nonnegative")
+        import hashlib
         rows = []
         for path in args.files:
+            digest = None
             try:
-                report = check_certificate(read_certificate_file(path), args.depth)
+                cert = read_certificate_file(path)
+                report = check_certificate(cert, args.depth)
+                if isinstance(cert, dict) and isinstance(cert.get('problem'), dict):
+                    # What the claim is about (model, data, bounds, box, target):
+                    # compare this with the problem you meant to check.
+                    canon = json.dumps(cert['problem'], sort_keys=True, separators=(',', ':'),
+                                       ensure_ascii=True)
+                    digest = hashlib.sha256(canon.encode()).hexdigest()
             except (OSError, CertificateError) as exc:
                 report = Report(Verdict.INVALID, (str(exc),))
-            rows.append({"file": path, **report.to_dict()})
+            rows.append({"file": path, **report.to_dict(), "problem_sha256": digest})
         if args.json:
             print(json.dumps(rows, indent=2))
         else:
             for row in rows:
                 print(f"{row['file']}: {row['verdict']}: {'; '.join(row['reasons'])}")
+                if row['problem_sha256']:
+                    print(f"  about: problem sha256 {row['problem_sha256']} (the model, data, "
+                          "bounds, box and target stored in the certificate; the verdict is "
+                          "about that problem, so check it is the one you meant)")
         verdicts = {row['verdict'] for row in rows}
         return 1 if "INVALID" in verdicts else 2 if "INCONCLUSIVE" in verdicts else 0
     if args.command == "example":

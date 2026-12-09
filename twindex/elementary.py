@@ -27,7 +27,8 @@ from fractions import Fraction
 from math import factorial
 from typing import Any
 
-from .mpoly import ExpressionError, MPoly, syntax_hint
+from .mpoly import ExpressionError, MPoly, check_expression_text, syntax_hint
+from .rational import parse_rational
 
 __all__ = ["Lifted", "lift_system", "exp_interval", "sin_interval", "cos_interval",
            "UndefinedInitial", "UndecidedInitial"]
@@ -132,8 +133,7 @@ def _iatom(kind: str, arg: Interval) -> Interval:
 
 # -- parsing to a tree ---------------------------------------------------------------------
 def _parse(text: str, names: Sequence[str]) -> Node:
-    if not isinstance(text, str) or len(text) > 20000:
-        raise ExpressionError("expression must be a string of at most 20000 characters")
+    check_expression_text(text, 20000)
     try:
         tree = ast.parse(text, mode="eval")
     except (SyntaxError, RecursionError, MemoryError, ValueError) as e:
@@ -148,7 +148,7 @@ def _parse(text: str, names: Sequence[str]) -> Node:
                 raise ExpressionError("only numeric literals are allowed")
             src = ast.get_source_segment(text, n)
             try:
-                return ("num", Fraction((src or "").replace("_", "")))
+                return ("num", parse_rational((src or "").replace("_", "")))
             except ValueError:
                 raise ExpressionError(f"unsupported literal {src!r}") from None
         if isinstance(n, ast.Name):
@@ -234,7 +234,9 @@ def rational_form(states: Sequence[str], params: Sequence[str], rhs: Sequence[st
             elif kind == "div":
                 if not c.terms:
                     raise ExpressionError("division by zero")
-                out = (a * d, b * c)
+                # (a/b)/(c/d) = ad/(bc) only where d != 0 too; keep d in the
+                # denominator so the tube's sign check on D also covers it.
+                out = (a * d, b * c) if d == one else (a * d * d, b * c * d)
             elif b == d:
                 out = (a + c if kind == "add" else a - c, b)
             else:
@@ -248,8 +250,10 @@ def rational_form(states: Sequence[str], params: Sequence[str], rhs: Sequence[st
             if k < 0:
                 if not a.terms:
                     raise ExpressionError("division by zero")
-                a, b, k = b, a, -k
-            out = (a ** k, b ** k)
+                # (a/b)^(-k) = b^k/a^k only where b != 0: keep b in D.
+                out = (b ** -k, a ** -k) if b == one else (b ** (1 - k), a ** -k * b)
+            else:
+                out = (a ** k, b ** k)
             if size(out) > MAX_RATIONAL_TERMS:
                 raise OverflowError
             return out

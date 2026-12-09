@@ -29,14 +29,14 @@ class Unsupported(Exception):
 
 
 # -- expressions: own tokenizer and recursive-descent parser (no ``ast``) ------------
-_TOKEN = re.compile(r"\s*(?:(?P<num>(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)"
+_TOKEN = re.compile(r" *(?:(?P<num>(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)"
                     r"|(?P<name>[A-Za-z_][A-Za-z0-9_]*)|(?P<op>\*\*|[-+*/()]))")
 
 
 def tokens(text):
     if type(text) is not str or len(text) > 20000:
         raise Unsupported("expression")
-    out, pos, text = [], 0, text.rstrip()
+    out, pos, text = [], 0, text.rstrip(" ")
     while pos < len(text):
         m = _TOKEN.match(text, pos)
         if not m or m.end() == pos:
@@ -552,8 +552,10 @@ def quotient(tree, names):
             k = node[2]
             if abs(k) > MAX_POWER:
                 raise Unsupported("exponent range")
-            if k < 0:                     # (a/b)^(-k) = b^k / a^k
-                a, b, k = b, a, -k
+            if k < 0:     # (a/b)^(-k) = b^k / a^k, valid only where b != 0
+                if b == one:
+                    return power(b, -k), power(a, -k)
+                return power(b, 1 - k), m_mul(power(a, -k), b)   # keep b in D
             return power(a, k), power(b, k)
         a, b = go(node[1])
         c, d = go(node[2])
@@ -564,14 +566,19 @@ def quotient(tree, names):
             return m_add(m_mul(a, d), m_mul(c, b), sign), m_mul(b, d)
         if tag == "*":
             return m_mul(a, c), m_mul(b, d)
-        return m_mul(a, d), m_mul(b, c)  # '/': (a/b)/(c/d) = ad/(bc)
+        # '/': (a/b)/(c/d) = ad/(bc), valid only where d != 0 as well; keep d
+        # in the denominator so the tube's strict-sign check on D covers it.
+        if d == one:
+            return m_mul(a, d), m_mul(b, c)
+        return m_mul(m_mul(a, d), d), m_mul(m_mul(b, c), d)
 
     return go(tree)
 
 
 # -- certificate ---------------------------------------------------------------------
 def ident(name):
-    require(type(name) is str and name.isidentifier() and name != "t"
+    require(type(name) is str and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) is not None
+            and name != "t"
             and not name.startswith("__") and name not in ("exp", "sin", "cos"))
     return name
 

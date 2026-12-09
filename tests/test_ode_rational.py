@@ -140,3 +140,23 @@ def test_identically_zero_denominator_is_a_verdict_not_a_crash(rhs):
     cert = json.loads((root / 'examples/gallery/michaelis_menten.json').read_text())
     cert['problem']['model']['rhs'] = [rhs]
     assert check_certificate(cert).verdict is Verdict.INVALID
+
+
+@pytest.mark.parametrize('rhs', ['1/(1/y)', '(1/y)**(-1)', 'y**2/(y**2/y)'])
+def test_inner_denominator_crossing_zero_is_not_valid(rhs):
+    """x' = 1/(1/y) is undefined where y = 0, although it simplifies to y.
+
+    With y = 1/2 - t the solution of the simplified system crosses y = 0 at
+    t = 1/2, so the model as written has no solution on [0, 1]. Neither checker
+    may call the parameter data-compatible.
+    """
+    import twindex_ref
+    m = ODEModel(['x', 'y'], ['k'], [rhs, '-k'], ['0', '1/2'], {'x': 'x', 'y': 'y'})
+    px, py = Poly([F(0), F(1, 2), F(-1, 2)]), Poly([F(1, 2), F(-1)])
+    cand = ODECandidate((F(0), F(1)), ((px, py),), F(1, 100), (F(10), F(1)))
+    pr = ODEProblem(m, ((F(1), 'x', F(0)), (F(1), 'y', F(-1, 2))), F(1, 10),
+                    ((F(0), F(2)),), 0)
+    assert check_witness_ode(pr, [F(1)], cand).verdict != Verdict.VALID
+    cert = json.loads(json.dumps(make_certificate_ode(pr, [([F(1)], cand)])))
+    assert check_certificate(cert).verdict != Verdict.VALID
+    assert twindex_ref.check_certificate(cert)['verdict'] != 'VALID'

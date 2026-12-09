@@ -296,7 +296,7 @@ LABELS = {
     'bod': 'BOD, rate θ₂ (±4.6)',
     'bod_eps32': 'BOD, rate θ₂ (±3.2)',
     'carotenoid_bruno': 'Carotenoids, init_b10_1',
-    'sphingolipid_armistead': 'Sphingolipids, k00 (3σ)',
+    'sphingolipid_armistead_2sigma': 'Sphingolipids, k00',
     'covid_california': 'COVID-19 CA, R0',
     'covid_new_york': 'COVID-19 NY, R0',
 }
@@ -327,7 +327,8 @@ def plot(path=ROOT / 'studies/results/profile_vs_twins.png'):
     ax.axvline(1, color='0.8', lw=1, zorder=0)
     ax.set_xlabel('parameter value / maximum-likelihood estimate')
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.16), ncol=1, fontsize=8, frameon=False)
-    fig.savefig(path, dpi=140)
+    fig.savefig(path, dpi=300)
+    fig.savefig(path.with_suffix('.pdf'))
 
 
 if __name__ == '__main__':

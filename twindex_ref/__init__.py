@@ -24,11 +24,11 @@ def rational(value):
     require(type(value) is str)
     s = value.strip()
     require(len(s) <= 4000)
-    if re.fullmatch(r"[+-]?\d+/\d+", s):
+    if re.fullmatch(r"[+-]?[0-9]+/[0-9]+", s):
         a, b = s.split("/")
         require(int(b) > 0)
         return Q(int(a), int(b))
-    require(re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", s))
+    require(re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", s))
     parts = re.split("[eE]", s)
     exponent = int(parts[1]) if len(parts) == 2 else 0
     require(abs(exponent) <= 1000)

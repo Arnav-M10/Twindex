@@ -28,7 +28,7 @@ certificates and reports in `studies/results/real_data_runs/`.
 | same | infected-cell death δ (1/day) | ±0.35 log10 | 0.35 **and** 1.01 both fit | |
 | same | published c = 2.06, δ = 0.53 | ±0.2 log10 | **proved not to fit** | 5 s |
 | Carotenoid cleavage by CCD4, Bruno et al. 2016 (PEtab, condition 1) | initial amount `init_b10_1` | 2 σ | 3.81 **and** 4.66 both fit (several rate constants sit at their lower PEtab bound in both) | 1 min |
-| Sphingolipid metabolism, Armistead et al. 2024 (PEtab, wild type) | rate k00 | 3 σ | 0.001 **and** 330 both fit (other rates at their PEtab bounds 10⁻³ – 10³ in both) | 3 min |
+| Sphingolipid metabolism, Armistead et al. 2024 (PEtab, wild type) | rate k00 | 2 σ | 0.00124 **and** 265.8 both fit (at 3 σ: 0.001 and 330) | 6 min |
 | BIOMD0000000003 (simulated data) | VM1, VM3, Kc | ±0.01 | each spans its whole prior box | 39 min, all three |
 
 "Both fit" means each parameter set provably reproduces every measurement
@@ -105,7 +105,7 @@ box, so the true range may be wider still.
 identifiability from measurements: five early measurements of C barely depend
 on the phosphatase and kinase rates, and Twindex proves it for each parameter.
 Before direct rational tubes (THEORY §7.5) this ran 2.5 hours and proved
-nothing. (Timings vary with machine load; 5 minutes on an idle laptop.)
+nothing. It now takes 5 minutes on an idle laptop and 39 minutes in the recorded run, which shared the machine with other jobs.
 
 ## PEtab coverage
 
@@ -131,7 +131,7 @@ limit), starting from the published fit:
 | Perelson_Science1996 | c and δ not pinned down (above, ±0.35 log10) |
 | Bruno_JExpBot2016 (carotenoid cleavage by CCD4) | `init_b10_1` = 3.81 **and** 4.66 both fit |
 | Zhao_QuantBiol2020 (COVID-19 in China, 21 free parameters) | runs to completion (12 min) and certifies `R_Stage_I_Wuhan` over its whole prior, but the noise σ is a placeholder (1000 cases), so this says little |
-| Armistead_CellDeathDis2024 (sphingolipids in zebrafish) | INVALID at 2 σ: even the published fit misses one of 29 points by more than 2 σ. At 3 σ, k00 spans five decades (above) |
+| Armistead_CellDeathDis2024 (sphingolipids in zebrafish) | k00 = 0.00124 **and** 265.8 both fit at 2 σ (the published fit misses one of 29 points by more than 2 σ, but a minimax fit reaches 1.77 σ; an earlier version stopped at the published fit and reported INVALID). At 3 σ, k00 spans five decades (above) |
 | Okuonghae_ChaosSolitonsFractals2020 (COVID-19 in Lagos) | INVALID: the noise σ is a placeholder (1 case, on counts in the hundreds), so even the published fit misses; give a real `--eps` |
 | Crauste_CellSystems2017 (T-cell response) | INCONCLUSIVE: during clonal expansion the weighted log-norm stays near 10, so the tube bound grows by about e⁵⁰ |
 | Lucarelli_CellSystems2018 (TGF-β/SMAD signalling, 33 states, 69 free parameters) | not finished in 20 minutes |
