@@ -23,3 +23,5 @@ studies/results/real_data_runs/**/numerical-audit.json
 studies/results/real_data_runs/**/replay.json
 studies/results/real_data_runs/**/result.json
 studies/results/real_data_runs/**/search_telemetry.json
+paper/*.blg
+paper/*.bbl

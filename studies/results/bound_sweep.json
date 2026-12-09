@@ -1,0 +1,442 @@
+{
+ "bod": {
+  "b_min": "2.95908",
+  "runs": [
+   {
+    "case": "bod",
+    "factor": "11/10",
+    "eps": "3.25499",
+    "target": "theta2",
+    "seconds": 10.8,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 16,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; theta2 differs by 30355029247/125000000000 across data-compatible parameters",
+     "reference": "VALID",
+     "claim": {
+      "gap": "30355029247/125000000000"
+     },
+     "twins": [
+      [
+       "20855878851833/1000000000000",
+       "468776565149/1000000000000"
+      ],
+      [
+       "17857098830159/1000000000000",
+       "5692934393/8000000000"
+      ]
+     ]
+    },
+    "twins": [
+     0.468776565149,
+     0.711616799125
+    ],
+    "certified_gap": "30355029247/125000000000"
+   },
+   {
+    "case": "bod",
+    "factor": "3/2",
+    "eps": "4.43862",
+    "target": "theta2",
+    "seconds": 18.0,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 16,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; theta2 differs by 86028253823/62500000000 across data-compatible parameters",
+     "reference": "VALID",
+     "claim": {
+      "gap": "86028253823/62500000000"
+     },
+     "twins": [
+      [
+       "3707998455203/125000000000",
+       "225065502449/1000000000000"
+      ],
+      [
+       "7681127373573/500000000000",
+       "1601517563617/1000000000000"
+      ]
+     ]
+    },
+    "twins": [
+     0.225065502449,
+     1.601517563617
+    ],
+    "certified_gap": "86028253823/62500000000"
+   },
+   {
+    "case": "bod",
+    "factor": "2",
+    "eps": "5.91816",
+    "target": "theta2",
+    "seconds": 12.9,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 64,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; theta2 differs by 4953363863881/500000000000 across data-compatible parameters",
+     "reference": "INCONCLUSIVE",
+     "claim": {
+      "gap": "4953363863881/500000000000"
+     },
+     "twins": [
+      [
+       "53624724861091/1000000000000",
+       "46636136119/500000000000"
+      ],
+      [
+       "347046002439/25000000000",
+       "10"
+      ]
+     ]
+    },
+    "twins": [
+     0.093272272238,
+     10.0
+    ],
+    "certified_gap": "4953363863881/500000000000"
+   },
+   {
+    "case": "bod",
+    "factor": "3",
+    "eps": "8.87724",
+    "target": "theta2",
+    "seconds": 8.4,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 64,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; theta2 differs by 4968957308303/500000000000 across data-compatible parameters",
+     "reference": "VALID",
+     "claim": {
+      "gap": "4968957308303/500000000000"
+     },
+     "twins": [
+      [
+       "60",
+       "31042691697/500000000000"
+      ],
+      [
+       "1365345002143/125000000000",
+       "10"
+      ]
+     ]
+    },
+    "twins": [
+     0.062085383394,
+     10.0
+    ],
+    "certified_gap": "4968957308303/500000000000"
+   }
+  ]
+ },
+ "theophylline": {
+  "b_min": "0.300968",
+  "runs": [
+   {
+    "case": "theophylline",
+    "factor": "11/10",
+    "eps": "0.331065",
+    "target": "ka",
+    "seconds": 43.9,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 64,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; ka differs by 490970435423/1000000000000 across data-compatible parameters",
+     "reference": "VALID",
+     "claim": {
+      "gap": "490970435423/1000000000000"
+     },
+     "twins": [
+      [
+       "2189485790271/1000000000000",
+       "84633276309/1000000000000",
+       "2352013771143/250000000000"
+      ],
+      [
+       "1340228112847/500000000000",
+       "40077615211/500000000000",
+       "9296836535379/1000000000000"
+      ]
+     ]
+    },
+    "twins": [
+     2.189485790271,
+     2.680456225694
+    ],
+    "certified_gap": "490970435423/1000000000000"
+   },
+   {
+    "case": "theophylline",
+    "factor": "3/2",
+    "eps": "0.451452",
+    "target": "ka",
+    "seconds": 50.1,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 64,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; ka differs by 902965443299/1000000000000 across data-compatible parameters",
+     "reference": "VALID",
+     "claim": {
+      "gap": "902965443299/1000000000000"
+     },
+     "twins": [
+      [
+       "25085431477/12500000000",
+       "91526530403/1000000000000",
+       "1935249510731/200000000000"
+      ],
+      [
+       "2909799961459/1000000000000",
+       "37632384571/500000000000",
+       "1127174494061/125000000000"
+      ]
+     ]
+    },
+    "twins": [
+     2.00683451816,
+     2.909799961459
+    ],
+    "certified_gap": "902965443299/1000000000000"
+   },
+   {
+    "case": "theophylline",
+    "factor": "2",
+    "eps": "0.601936",
+    "target": "ka",
+    "seconds": 44.7,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 64,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; ka differs by 1428100638653/1000000000000 across data-compatible parameters",
+     "reference": "VALID",
+     "claim": {
+      "gap": "1428100638653/1000000000000"
+     },
+     "twins": [
+      [
+       "902192630871/500000000000",
+       "10067544651/100000000000",
+       "1255422347993/125000000000"
+      ],
+      [
+       "646497180079/200000000000",
+       "1087002161/15625000000",
+       "347329253293/40000000000"
+      ]
+     ]
+    },
+    "twins": [
+     1.804385261742,
+     3.232485900395
+    ],
+    "certified_gap": "1428100638653/1000000000000"
+   },
+   {
+    "case": "theophylline",
+    "factor": "3",
+    "eps": "0.902904",
+    "target": "ka",
+    "seconds": 46.8,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 64,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; ka differs by 2575072268343/1000000000000 across data-compatible parameters",
+     "reference": "VALID",
+     "claim": {
+      "gap": "2575072268343/1000000000000"
+     },
+     "twins": [
+      [
+       "293721964027/200000000000",
+       "118694325907/1000000000000",
+       "2719441347627/250000000000"
+      ],
+      [
+       "2021841044239/500000000000",
+       "59254893747/1000000000000",
+       "8056316452163/1000000000000"
+      ]
+     ]
+    },
+    "twins": [
+     1.468609820135,
+     4.043682088478
+    ],
+    "certified_gap": "2575072268343/1000000000000"
+   }
+  ]
+ },
+ "lynx_hare_1900_1910": {
+  "b_min": "6.60611",
+  "runs": [
+   {
+    "case": "lynx_hare_1900_1910",
+    "factor": "11/10",
+    "eps": "7.26672",
+    "target": "c",
+    "seconds": 43.9,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 64,
+     "kind": "witness_ode",
+     "production": "VALID",
+     "production_reason": "theta is data-compatible",
+     "reference": "VALID",
+     "claim": null,
+     "twins": [
+      [
+       "394786943353/1000000000000",
+       "4970399939/250000000000",
+       "1172057046899/1000000000000",
+       "16425209069/500000000000",
+       "36606110581727/1000000000000",
+       "1647621308381/500000000000"
+      ]
+     ]
+    },
+    "twins": [
+     1.172057046899
+    ],
+    "certified_gap": null
+   },
+   {
+    "case": "lynx_hare_1900_1910",
+    "factor": "3/2",
+    "eps": "9.90917",
+    "target": "c",
+    "seconds": 89.7,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 64,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; c differs by 482838175107/1000000000000 across data-compatible parameters",
+     "reference": "VALID",
+     "claim": {
+      "gap": "482838175107/1000000000000"
+     },
+     "twins": [
+      [
+       "480599692141/1000000000000",
+       "5932822423/250000000000",
+       "50841694097/50000000000",
+       "28945520559/1000000000000",
+       "868054509939/25000000000",
+       "3954791732171/1000000000000"
+      ],
+      [
+       "349979210239/1000000000000",
+       "21123504317/1000000000000",
+       "1499672057047/1000000000000",
+       "43733878539/1000000000000",
+       "18385172608779/500000000000",
+       "1284315570167/1000000000000"
+      ]
+     ]
+    },
+    "twins": [
+     1.01683388194,
+     1.499672057047
+    ],
+    "certified_gap": "482838175107/1000000000000"
+   },
+   {
+    "case": "lynx_hare_1900_1910",
+    "factor": "2",
+    "eps": "13.2122",
+    "target": "c",
+    "seconds": 77.1,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 64,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; c differs by 11/10 across data-compatible parameters",
+     "reference": "VALID",
+     "claim": {
+      "gap": "11/10"
+     },
+     "twins": [
+      [
+       "53648179559/62500000000",
+       "36013131221/1000000000000",
+       "2/5",
+       "12781462619/1000000000000",
+       "38622353911531/1000000000000",
+       "5203677537833/500000000000"
+      ],
+      [
+       "109757396129/500000000000",
+       "695344769/50000000000",
+       "3/2",
+       "42882330731/1000000000000",
+       "43211809508603/1000000000000",
+       "365730630049/250000000000"
+      ]
+     ]
+    },
+    "twins": [
+     0.4,
+     1.5
+    ],
+    "certified_gap": "11/10"
+   },
+   {
+    "case": "lynx_hare_1900_1910",
+    "factor": "3",
+    "eps": "19.8183",
+    "target": "c",
+    "seconds": 52.6,
+    "exit_code": 0,
+    "replay": {
+     "reference_cells": 64,
+     "kind": "pair_ode",
+     "production": "VALID",
+     "production_reason": "twins certified; c differs by 11/10 across data-compatible parameters",
+     "reference": "VALID",
+     "claim": {
+      "gap": "11/10"
+     },
+     "twins": [
+      [
+       "561322425143/1000000000000",
+       "13842786701/500000000000",
+       "2/5",
+       "14905859653/1000000000000",
+       "35182971878329/1000000000000",
+       "1835256420187/250000000000"
+      ],
+      [
+       "378514262409/1000000000000",
+       "3931573263/200000000000",
+       "3/2",
+       "948735449/25000000000",
+       "17380815416551/500000000000",
+       "196783172799/100000000000"
+      ]
+     ]
+    },
+    "twins": [
+     0.4,
+     1.5
+    ],
+    "certified_gap": "11/10"
+   }
+  ]
+ }
+}

@@ -455,11 +455,11 @@ and Twindex proves that it rules out both. Try it, and replay every certificate 
 | Oxygen demand (6 points), ±3.2 mg/L | rate 0.483 **and** 0.680 both fit, and **every fit lies in [0.449, 0.752]** |
 | Theophylline, subject 3, ±1 mg/L | absorption 1.37/h **and** 4.37/h both fit |
 | Lynx–hare pelts 1900–1910, ±10k | lynx death rate 0.55 **and** 1.50/yr both fit |
-| Sphingolipid metabolism in zebrafish (Armistead et al. 2024, via PEtab), 3 σ | rate k00 = 0.001 **and** 330 both fit |
+| Sphingolipid metabolism in zebrafish (Armistead et al. 2024, via PEtab), 2 σ | rate k00 = 0.00124 **and** 265.8 both fit |
 | BIOMD0000000003 imported from SBML | VM1, VM3, Kc each across their whole box |
 
-Every certificate was replayed by both independent checkers. Where the extremes
-can be found by brute force (BOD), the proved twins reach them to 0.0001. PEtab
+Every certificate was replayed by both independent checkers. For BOD at ±3.2
+mg/L the proved twins reach the numerically estimated extremes to 0.0001. PEtab
 problems import with one command (`twindex import-petab`). The full 20-year
 lynx–hare series is still INCONCLUSIVE (long oscillations are a known limit).
 Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
@@ -468,17 +468,18 @@ Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
 
 <p align="center"><img src="docs/assets/profile_vs_twins.png" alt="95% profile-likelihood intervals and certified twins for ten real-data problems" width="80%"></p>
 
-In six of these ten problems, the 95% profile-likelihood interval excludes a
-parameter value that provably fits **every** measurement within its stated
-bound; in eight when σ is calibrated so that the bound is itself a 95%
-statement. The profile did not miss anything: the two answer different
-questions. The interval assumes independent Gaussian errors; the certificate
-assumes only the bound, so it also covers calibration bias, drift and
-correlated errors. In simulations where errors stay within the bound but
-drift slowly, the usual 95% interval contained the true BOD rate 24–46% of
-the time; the bounded-error set always does, at the cost of being several
-times wider. With independent errors, or the right error model, the interval
-is the sharper answer. [Full comparison](https://arnav-m10.github.io/Twindex/vs-likelihood/).
+The two answers differ by design. The interval assumes independent Gaussian
+errors; the certificate assumes only the bound, so it also covers calibration
+bias, drift and correlated errors. In six of these ten problems a parameter
+value that provably fits **every** measurement within its stated bound lies
+outside the 95% profile-likelihood interval (σ = bound/2), and in five
+outside the joint 95% likelihood region; how many depends on how the bound is
+turned into σ. In simulations where errors stay within the bound but drift by
+half the bound or more, the usual 95% interval contained the true BOD rate in
+24–61% of trials; the bounded-error set always did. Under independent Gaussian
+errors, or with the right error model, the interval is the sharper answer:
+even when both are 95% statements the bounded-error set is 1.8 to 2.6 times
+as wide. [Full comparison](https://arnav-m10.github.io/Twindex/vs-likelihood/).
 
 ### Certified identifiability: when the data *do* pin a parameter down
 

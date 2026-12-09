@@ -36,6 +36,8 @@ PETAB = {
     'carotenoid_bruno': ('Bruno_JExpBot2016', 'model1_data1', ['--sigmas', '2'], 'init_b10_1', []),
     'sphingolipid_armistead': ('Armistead_CellDeathDis2024', 'wild_type', ['--sigmas', '3'],
                                'k00', []),
+    'sphingolipid_armistead_2sigma': ('Armistead_CellDeathDis2024', 'wild_type',
+                                      ['--sigmas', '2'], 'k00', []),
     'hiv_perelson': ('Perelson_Science1996', None, ['--eps', '35/100'], 'all',
                      ['c=1/10,100', 'delta=1/100,10']),
 }

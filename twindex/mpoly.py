@@ -11,6 +11,7 @@ so a model written as a string has an exact meaning.
 from __future__ import annotations
 
 import ast
+import re
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
 
@@ -44,7 +45,7 @@ class MPoly:
 
     def __init__(self, names: Sequence[str], terms: Mapping[Exps, Fraction] | None = None):
         names = tuple(names)
-        if any(not isinstance(n, str) or not n.isidentifier() for n in names) or len(
+        if any(not is_plain_identifier(n) for n in names) or len(
             set(names)
         ) != len(names):
             raise ValueError("variable names must be distinct identifiers")
@@ -208,11 +209,33 @@ class MPoly:
 
 _MAX_POWER = _MAX_DEGREE
 
+# Expressions are read with Python's ``ast``, which silently NFKC-normalises
+# identifiers (a math-italic k is read as k) and drops ``#`` comments. Both would
+# let the text a person reads differ from what is checked, so the trusted grammar
+# is restricted to plain ASCII: names, decimal literals, + - * / ** ( ) . and spaces.
+_EXPR_TEXT = re.compile(r"[A-Za-z0-9_+\-*/(). ]*")
+_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def is_plain_identifier(name: object) -> bool:
+    """An ASCII identifier ``[A-Za-z_][A-Za-z0-9_]*`` (the only names the checker accepts)."""
+    return isinstance(name, str) and _IDENT.fullmatch(name) is not None
+
+
+def check_expression_text(text: object, limit: int, what: str = "expression") -> str:
+    """Reject anything outside the plain-ASCII expression grammar before parsing."""
+    if not isinstance(text, str) or len(text) > limit:
+        raise ExpressionError(f"{what} must be a string of at most {limit} characters")
+    if _EXPR_TEXT.fullmatch(text) is None:
+        bad = next(c for c in text if _EXPR_TEXT.fullmatch(c) is None)
+        raise ExpressionError(f"{what} may use only ASCII letters, digits, _, + - * / ** "
+                              f"( ) . and spaces; found {bad!r}{syntax_hint(text)}")
+    return text
+
 
 def parse_expression(text: str, names: Sequence[str]) -> MPoly:
     """Parse a polynomial expression over ``names`` exactly (see module docstring)."""
-    if not isinstance(text, str) or len(text) > 20000:
-        raise ExpressionError("expression must be a string of at most 20000 characters")
+    check_expression_text(text, 20000)
     try:
         tree = ast.parse(text, mode="eval")
     except SyntaxError as e:
@@ -242,7 +265,7 @@ def parse_expression(text: str, names: Sequence[str]) -> MPoly:
             if src is None:
                 raise ExpressionError("cannot read a numeric literal")
             try:
-                return MPoly.const(names, Fraction(src.replace("_", "")))
+                return MPoly.const(names, parse_rational(src.replace("_", "")))
             except ValueError:
                 raise ExpressionError(f"unsupported literal {src!r}") from None
         if isinstance(node, ast.Name):
@@ -298,8 +321,7 @@ def evaluate_rational(text: str, values: Mapping[str, Fraction]) -> Fraction:
     Used for derived targets such as R0 = beta/gamma. Names must be keys of
     ``values``; division by zero, functions and non-integer powers are errors.
     """
-    if not isinstance(text, str) or len(text) > 2000:
-        raise ExpressionError("target expression must be a string of at most 2000 characters")
+    check_expression_text(text, 2000, "target expression")
     try:
         tree = ast.parse(text, mode="eval")
     except (SyntaxError, RecursionError, MemoryError, ValueError) as e:

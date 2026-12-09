@@ -1,0 +1,620 @@
+{
+  "status": "certified_pair",
+  "lower": "30355029247/125000000000",
+  "replay": {
+    "verdict": "VALID",
+    "code": "VALID_PROVED",
+    "reasons": [
+      "twins certified; theta2 differs by 30355029247/125000000000 across data-compatible parameters"
+    ],
+    "details": {
+      "witnesses": [
+        {
+          "verdict": "VALID",
+          "code": "VALID_PROVED",
+          "reasons": [
+            "theta is data-compatible"
+          ],
+          "details": {
+            "delta": "1/100000000",
+            "segments": [
+              {
+                "start": "0",
+                "end": "7/8",
+                "rho": "1376504334659417621/9903520314283042199192993792",
+                "mu": "-9285076471625898973431821379/19807040628566084398385987584",
+                "entry_error": "101/4503599627370496",
+                "tube_bound": "9637307153406409363/79228162514264337593543950336"
+              },
+              {
+                "start": "7/8",
+                "end": "7/4",
+                "rho": "15719304678145448221/79228162514264337593543950336",
+                "mu": "-9285076471625898973431821379/19807040628566084398385987584",
+                "entry_error": "9637933823807651481/79228162514264337593543950336",
+                "tube_bound": "187138603337479349395/633825300114114700748351602688"
+              },
+              {
+                "start": "7/4",
+                "end": "21/8",
+                "rho": "10069902982535800465/39614081257132168796771975168",
+                "mu": "-9285076471625898973431821379/19807040628566084398385987584",
+                "entry_error": "20589357820530468899/79228162514264337593543950336",
+                "tube_bound": "152846752159872478851/316912650057057350374175801344"
+              },
+              {
+                "start": "21/8",
+                "end": "7/2",
+                "rho": "25200525984103096231/79228162514264337593543950336",
+                "mu": "-9285076471625898973431821379/19807040628566084398385987584",
+                "entry_error": "32223996482394010433/79228162514264337593543950336",
+                "tube_bound": "434195653747873757081/633825300114114700748351602688"
+              },
+              {
+                "start": "7/2",
+                "end": "35/8",
+                "rho": "22457270023108322291/79228162514264337593543950336",
+                "mu": "-9285076471625898973431821379/19807040628566084398385987584",
+                "entry_error": "44902557802945484469/79228162514264337593543950336",
+                "tube_bound": "516421352585322131789/633825300114114700748351602688"
+              },
+              {
+                "start": "35/8",
+                "end": "21/4",
+                "rho": "22108889655039251927/79228162514264337593543950336",
+                "mu": "-9285076471625898973431821379/19807040628566084398385987584",
+                "entry_error": "25746387922712364071/39614081257132168796771975168",
+                "tube_bound": "566704434348672588625/633825300114114700748351602688"
+              },
+              {
+                "start": "21/4",
+                "end": "49/8",
+                "rho": "11830682024508838063/39614081257132168796771975168",
+                "mu": "-9285076471625898973431821379/19807040628566084398385987584",
+                "entry_error": "13965513314648795205/19807040628566084398385987584",
+                "tube_bound": "306262987205942589721/316912650057057350374175801344"
+              },
+              {
+                "start": "49/8",
+                "end": "7",
+                "rho": "11864556045172231899/39614081257132168796771975168",
+                "mu": "-9285076471625898973431821379/19807040628566084398385987584",
+                "entry_error": "15079669077775775685/19807040628566084398385987584",
+                "tube_bound": "324326597560618034253/316912650057057350374175801344"
+              }
+            ],
+            "measurements": [
+              {
+                "t": "1",
+                "observable": "y",
+                "deviation": "3780257220487425372413592103/7636112945392072907303157760",
+                "error_bound": "14854310794029777256513790863996626009473105983127/106318744147397682848962896818619113278692335871898144473088"
+              },
+              {
+                "t": "2",
+                "observable": "y",
+                "deviation": "18242927823837245375081623917/7636112945392072907303157760",
+                "error_bound": "4153833704196574937572748864151024968984328047603/14025482566076059184569145358239445487468373079046467092480"
+              },
+              {
+                "t": "3",
+                "observable": "y",
+                "deviation": "9941201199512709453680438389/3054445178156829162921263104",
+                "error_bound": "54934215989328223063261825658594025712974403492445/118088976909819264104143428913212014520801633392845329006592"
+              },
+              {
+                "t": "4",
+                "observable": "y",
+                "deviation": "1265965265652953980624161679/763611294539207290730315776",
+                "error_bound": "4655688735935197254614343337426261708543464260761/7748380830689378420733355935031779071366017634582432579584"
+              },
+              {
+                "t": "5",
+                "observable": "y",
+                "deviation": "49706005983458374877222221983/15272225890784145814606315520",
+                "error_bound": "87923383512608658810426110918955213259094734549437/129859209672240845359323961007804915762910930913792513540096"
+              },
+              {
+                "t": "7",
+                "observable": "y",
+                "deviation": "6130177618984141/22517998136852480",
+                "error_bound": "11357920591469313385128159396176705605393144437069/14162944243466242661450449310239781700502022843473969807360"
+              }
+            ]
+          }
+        },
+        {
+          "verdict": "VALID",
+          "code": "VALID_PROVED",
+          "reasons": [
+            "theta is data-compatible"
+          ],
+          "details": {
+            "delta": "1/100000000",
+            "segments": [
+              {
+                "start": "0",
+                "end": "7/8",
+                "rho": "20570365471037477231/79228162514264337593543950336",
+                "mu": "-56380091408956100072456151203/79228162514264337593543950336",
+                "entry_error": "125/4503599627370496",
+                "tube_bound": "144010150483306756617/633825300114114700748351602688"
+              },
+              {
+                "start": "7/8",
+                "end": "7/4",
+                "rho": "1731269497092639709/9903520314283042199192993792",
+                "mu": "-56380091408956100072456151203/79228162514264337593543950336",
+                "entry_error": "2250174068753622419/9903520314283042199192993792",
+                "tube_bound": "30120279029677457315/79228162514264337593543950336"
+              },
+              {
+                "start": "7/4",
+                "end": "21/8",
+                "rho": "29462303063504501845/79228162514264337593543950336",
+                "mu": "-56380091408956100072456151203/79228162514264337593543950336",
+                "entry_error": "11606806072398999197/39614081257132168796771975168",
+                "tube_bound": "391945018602915500067/633825300114114700748351602688"
+              },
+              {
+                "start": "21/8",
+                "end": "7/2",
+                "rho": "40489217372170943229/79228162514264337593543950336",
+                "mu": "-56380091408956100072456151203/79228162514264337593543950336",
+                "entry_error": "40086218453446441179/79228162514264337593543950336",
+                "tube_bound": "604114269232768132035/633825300114114700748351602688"
+              },
+              {
+                "start": "7/2",
+                "end": "35/8",
+                "rho": "9043235679650078795/19807040628566084398385987584",
+                "mu": "-56380091408956100072456151203/79228162514264337593543950336",
+                "entry_error": "60132308633127234077/79228162514264337593543950336",
+                "tube_bound": "183567267023805019719/158456325028528675187087900672"
+              },
+              {
+                "start": "35/8",
+                "end": "21/4",
+                "rho": "19437602981135626047/79228162514264337593543950336",
+                "mu": "-56380091408956100072456151203/79228162514264337593543950336",
+                "entry_error": "68711259930478532713/79228162514264337593543950336",
+                "tube_bound": "685753300311777644033/633825300114114700748351602688"
+              },
+              {
+                "start": "21/4",
+                "end": "49/8",
+                "rho": "14694537990456150795/39614081257132168796771975168",
+                "mu": "-56380091408956100072456151203/79228162514264337593543950336",
+                "entry_error": "3709547945376242561/4951760157141521099596496896",
+                "tube_bound": "340272834437272579469/316912650057057350374175801344"
+              },
+              {
+                "start": "49/8",
+                "end": "7",
+                "rho": "24426764464419828785/79228162514264337593543950336",
+                "mu": "-56380091408956100072456151203/79228162514264337593543950336",
+                "entry_error": "15573196713696942969/19807040628566084398385987584",
+                "tube_bound": "669329646089240976503/633825300114114700748351602688"
+              }
+            ],
+            "measurements": [
+              {
+                "t": "1",
+                "observable": "y",
+                "deviation": "3023682203298027093941783351/3818056472696036453651578880",
+                "error_bound": "12604669576566881646228723908476692273206465555895/54683704927811298620005349912113004501811550777883414757376"
+              },
+              {
+                "t": "2",
+                "observable": "y",
+                "deviation": "49706855949833822229819239499/15272225890784145814606315520",
+                "error_bound": "40424813249296620417624699484242280685885614115359/118301191945058302258648768877129355349608516000109106823168"
+              },
+              {
+                "t": "3",
+                "observable": "y",
+                "deviation": "9941371191880540320164389089/3054445178156829162921263104",
+                "error_bound": "300795618579151671204215790395762752276448975202255/508939896137976029109147351720130806782375721777805536526336"
+              },
+              {
+                "t": "4",
+                "observable": "y",
+                "deviation": "1253103662531845333994973191/1527222589078414581460631552",
+                "error_bound": "6706988667158929926616401302901904073985252290497/8510547257745607018495306686433503002598709055549603840000"
+              },
+              {
+                "t": "5",
+                "observable": "y",
+                "deviation": "13350139748482363933724099499/7636112945392072907303157760",
+                "error_bound": "437405048109508098624857216836028367967038363545557/580410152853461669258251904143357577550259037332543754993664"
+              },
+              {
+                "t": "7",
+                "observable": "y",
+                "deviation": "46510707967344119/22517998136852480",
+                "error_bound": "491720041260909837520935971672577247817211456779459/651880409568947309407356456566584348318142352887281973460992"
+              }
+            ]
+          }
+        }
+      ],
+      "actual_gap": "30355029247/125000000000",
+      "target": "theta2"
+    }
+  },
+  "paths": {
+    "certificate": "/Users/arnav/Documents/OpenSourcePINN/Twindex/studies/results/bound_sweep/bod_x11_10/certificate.json",
+    "report": "/Users/arnav/Documents/OpenSourcePINN/Twindex/studies/results/bound_sweep/bod_x11_10/report.md",
+    "replay": "/Users/arnav/Documents/OpenSourcePINN/Twindex/studies/results/bound_sweep/bod_x11_10/replay.json",
+    "figure": "/Users/arnav/Documents/OpenSourcePINN/Twindex/studies/results/bound_sweep/bod_x11_10/observations.png",
+    "numerical_audit": "/Users/arnav/Documents/OpenSourcePINN/Twindex/studies/results/bound_sweep/bod_x11_10/numerical-audit.json",
+    "telemetry": "/Users/arnav/Documents/OpenSourcePINN/Twindex/studies/results/bound_sweep/bod_x11_10/search_telemetry.json",
+    "result": "/Users/arnav/Documents/OpenSourcePINN/Twindex/studies/results/bound_sweep/bod_x11_10/result.json"
+  },
+  "numerical_audit": {
+    "format": "twindex-numerical-audit",
+    "version": 1,
+    "problem": {
+      "data": [
+        8.3,
+        10.3,
+        19.0,
+        16.0,
+        15.6,
+        19.8
+      ],
+      "epsilon": [
+        3.25499,
+        3.25499,
+        3.25499,
+        3.25499,
+        3.25499,
+        3.25499
+      ],
+      "prior": [
+        [
+          1.0,
+          60.0
+        ],
+        [
+          0.01,
+          10.0
+        ]
+      ],
+      "noise_model": "componentwise_bounded"
+    },
+    "local": {
+      "reference": [
+        19.801640700033968,
+        0.5537180725047743
+      ],
+      "prediction": [
+        8.419486299643259,
+        13.259079871146684,
+        16.040920128851972,
+        17.639945978028564,
+        18.559079871147215,
+        19.39109240664359
+      ],
+      "max_scaled_misfit": 0.9090903109220082,
+      "active_parameters": [
+        0,
+        1
+      ],
+      "scaled_jacobian": [
+        [
+          7.70702455796308,
+          34.93335544799802
+        ],
+        [
+          12.13708667834775,
+          40.159991212372816
+        ],
+        [
+          14.683526785837811,
+          34.62646620516813
+        ],
+        [
+          16.147240575692894,
+          26.538122968836266
+        ],
+        [
+          16.988596943262266,
+          19.06792849241639
+        ],
+        [
+          17.750206502923096,
+          8.82019485914661
+        ]
+      ],
+      "singular_values": [
+        78.42055507394916,
+        17.741344945950775
+      ],
+      "rank": 2,
+      "rank_threshold": 0.0007842055507394916,
+      "rank_rtol": 1e-05,
+      "derivative_source": "finite_difference",
+      "singular_value_ratios": [
+        1.0,
+        0.22623335079968523
+      ],
+      "null_direction_meaning": "numerically rank-deficient directions (ratio <= rank_rtol)",
+      "null_directions_scaled": [],
+      "linearised_ranges": [
+        {
+          "parameter": 0,
+          "status": "solved",
+          "range": [
+            17.43405677446982,
+            20.7358818061255
+          ],
+          "messages": [
+            "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+          ],
+          "max_scaled_violation": 5.551115123125783e-17
+        },
+        {
+          "parameter": 1,
+          "status": "solved",
+          "range": [
+            0.4604096852522393,
+            0.6974868583337575
+          ],
+          "messages": [
+            "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+          ],
+          "max_scaled_violation": 5.551115123125783e-17
+        }
+      ]
+    },
+    "parameters": [
+      {
+        "parameter": 0,
+        "status": "separated_samples_found",
+        "low": {
+          "theta": [
+            17.855660047566968,
+            0.7117748559085816
+          ],
+          "prediction": [
+            9.092595380668431,
+            13.554989999993087,
+            15.745010000040317,
+            16.81981131410166,
+            17.34729410619775,
+            17.7332162866646
+          ],
+          "max_scaled_misfit": 0.9999999999978759
+        },
+        "high": {
+          "theta": [
+            20.857177737519468,
+            0.4686915386147909
+          ],
+          "prediction": [
+            7.804326358395601,
+            12.688434522697642,
+            15.745010000037052,
+            17.657877883425734,
+            18.85498999999089,
+            20.073018073733863
+          ],
+          "max_scaled_misfit": 0.9999999999972019
+        },
+        "observed_gap": 3.0015176899525002,
+        "prior_fraction": 0.0508731811856356
+      },
+      {
+        "parameter": 1,
+        "status": "separated_samples_found",
+        "low": {
+          "theta": [
+            20.857177737519468,
+            0.4686915386147909
+          ],
+          "prediction": [
+            7.804326358395601,
+            12.688434522697642,
+            15.745010000037052,
+            17.657877883425734,
+            18.85498999999089,
+            20.073018073733863
+          ],
+          "max_scaled_misfit": 0.9999999999972019
+        },
+        "high": {
+          "theta": [
+            17.855660047566968,
+            0.7117748559085816
+          ],
+          "prediction": [
+            9.092595380668431,
+            13.554989999993087,
+            15.745010000040317,
+            16.81981131410166,
+            17.34729410619775,
+            17.7332162866646
+          ],
+          "max_scaled_misfit": 0.9999999999978759
+        },
+        "observed_gap": 0.24308331729379068,
+        "prior_fraction": 0.02433266439377284
+      }
+    ],
+    "search": {
+      "starts": 2,
+      "seed": 0,
+      "max_iter": 60,
+      "diff_step": 1e-05,
+      "targets": [
+        1
+      ],
+      "forward_calls": 808,
+      "failed_evaluations": 0,
+      "feasible_samples": 16,
+      "runs": [
+        {
+          "stage": "fit",
+          "success": true,
+          "message": "`ftol` termination condition is satisfied."
+        },
+        {
+          "stage": "fit",
+          "success": true,
+          "message": "`ftol` termination condition is satisfied."
+        },
+        {
+          "stage": "fit",
+          "success": true,
+          "message": "`ftol` termination condition is satisfied."
+        },
+        {
+          "stage": "minimax",
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": 1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": 1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": 1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": 1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": 1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": 1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": 1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": 1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "continuation",
+          "parameter": 1,
+          "sign": 1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": -1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": -1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": -1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": -1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": -1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": -1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": -1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "extreme",
+          "parameter": 1,
+          "sign": -1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        },
+        {
+          "stage": "continuation",
+          "parameter": 1,
+          "sign": -1,
+          "success": true,
+          "message": "Optimization terminated successfully"
+        }
+      ]
+    },
+    "evidence": "numerical_only",
+    "certified": false,
+    "limitations": [
+      "Not a proof: forward error and floating-point error are not bounded.",
+      "Search can miss disconnected feasible components and global extrema.",
+      "Small observed gaps and full local rank do not prove identifiability.",
+      "No feasible sample does not prove that the compatible set is empty."
+    ]
+  },
+  "notes": [
+    "No U claimed; failure or a small L proves no identifiability.",
+    "Incompatible means the attempted witness only, never the whole prior."
+  ]
+}

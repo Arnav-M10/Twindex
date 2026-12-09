@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "workflow": "identify_ode",
+  "proof_input": false,
+  "times_seconds": {
+    "numerical_audit": 19.041245125001296,
+    "candidate_generation": 3.539157083025202,
+    "pair_generation": 14.925168166053481,
+    "final_replay": 0.8366130420472473
+  },
+  "rejections": {
+    "Pair search: No positive pair gap certified; no upper bound is claimed": 1
+  },
+  "history": [
+    {
+      "elapsed_seconds": 38.3722094160039,
+      "lower": null,
+      "upper": null
+    }
+  ],
+  "lower": null,
+  "upper": null,
+  "termination_reason": "witness_only",
+  "replay_verdict": "VALID",
+  "certificate_bytes": 84776,
+  "box_counts": null,
+  "volumes": null,
+  "wall_seconds": 42.615377457928844,
+  "peak_rss_bytes": 128057344,
+  "rss_scope": "process_lifetime_high_water"
+}

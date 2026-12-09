@@ -26,9 +26,9 @@ MAX_RATIONAL_CHARS = 4000
 #: Largest accepted decimal exponent magnitude (as in "1e-300").
 MAX_EXPONENT = 1000
 
-_INT = r"[+-]?\d+"
-_FRACTION_RE = re.compile(rf"^({_INT})/(\d+)$")
-_DECIMAL_RE = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
+_INT = r"[+-]?[0-9]+"
+_FRACTION_RE = re.compile(rf"^({_INT})/([0-9]+)$")
+_DECIMAL_RE = re.compile(r"^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$")
 
 
 class RationalError(ValueError):
@@ -65,7 +65,7 @@ def parse_rational(value: str | int | Fraction) -> Fraction:
                 raise RationalError(f"zero denominator in {value!r}")
             return Fraction(int(m.group(1)), den)
         if _DECIMAL_RE.match(s):
-            exp_match = re.search(r"[eE]([+-]?\d+)$", s)
+            exp_match = re.search(r"[eE]([+-]?[0-9]+)$", s)
             if exp_match and abs(int(exp_match.group(1))) > MAX_EXPONENT:
                 raise RationalError(f"exponent too large in {value!r}")
             return Fraction(s)  # Fraction parses finite decimals exactly
