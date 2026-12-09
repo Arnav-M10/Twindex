@@ -14,6 +14,7 @@ import ast
 import re
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
+from typing import TypeGuard
 
 from .poly import Poly
 from .rational import parse_rational
@@ -217,7 +218,7 @@ _EXPR_TEXT = re.compile(r"[A-Za-z0-9_+\-*/(). ]*")
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
-def is_plain_identifier(name: object) -> bool:
+def is_plain_identifier(name: object) -> TypeGuard[str]:
     """An ASCII identifier ``[A-Za-z_][A-Za-z0-9_]*`` (the only names the checker accepts)."""
     return isinstance(name, str) and _IDENT.fullmatch(name) is not None
 
