@@ -6,15 +6,7 @@
 # [y - b, y + b]. Prints one JSON line per twin.
 using TaylorModels, TaylorModels.ValidatedInteg, IntervalArithmetic, JSON3
 
-# TaylorModels.jl 0.13.1: `validated_integ` (and `validated_integ2`) do not enclose the terms cut
-# at order Q in the initial-value variables, nor propagate earlier remainders, so on boxes of
-# visible width they miss true solutions. `validated_integ3` keeps every truncation and rounding
-# error in the remainders; as shipped it stops on an ambiguous `evaluate`, which these methods
-# (the package's own routine) resolve.
-for N in 1:60, C in (Float64, Interval{Float64})
-    @eval TaylorModels.evaluate(tm::TaylorModel1{TaylorModelN{$N,$C,Float64},Float64},
-                                a::Interval{Float64}) = TaylorModels.__evaluate!(zero(tm[0]), tm, a)
-end
+include("taylormodels_fixes.jl")
 
 hexf(s) = parse(Float64, s)
 

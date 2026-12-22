@@ -7,15 +7,7 @@
 # leaves.json: [[beta_lo, beta_hi, gamma_lo, gamma_hi], ...] as fraction strings.
 using TaylorModels, TaylorModels.ValidatedInteg, IntervalArithmetic, JSON3
 
-# TaylorModels.jl 0.13.1: `validated_integ` (and `validated_integ2`) do not enclose the terms cut
-# at order Q in the initial-value variables, nor propagate earlier remainders, so on boxes of
-# visible width they miss true solutions. `validated_integ3` keeps every truncation and rounding
-# error in the remainders; as shipped it stops on an ambiguous `evaluate`, which these methods
-# (the package's own routine) resolve.
-for N in 1:60, C in (Float64, Interval{Float64})
-    @eval TaylorModels.evaluate(tm::TaylorModel1{TaylorModelN{$N,$C,Float64},Float64},
-                                a::Interval{Float64}) = TaylorModels.__evaluate!(zero(tm[0]), tm, a)
-end
+include("taylormodels_fixes.jl")
 
 const DATA = [8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4]
 
@@ -59,10 +51,15 @@ end
 frac(s) = (p = split(s, '/'); length(p) == 2 ? parse(BigInt, p[1]) // parse(BigInt, p[2]) :
            parse(BigInt, s) // 1)
 
+const ERRORS = Dict{String,Int}()          # printed with every result: none may pass unseen
+
 function attempt(box, b, Q, horizon)
     try
         return excluding_day(box, b, Q, horizon)
-    catch
+    catch e
+        e isa InterruptException && rethrow()
+        key = first(sprint(showerror, e), 80)
+        ERRORS[key] = get(ERRORS, key, 0) + 1
         return 0
     end
 end
@@ -71,12 +68,13 @@ function main()
     boxes = [frac.(String.(collect(x))) for x in JSON3.read(read(ARGS[1], String))]
     b, Q, part, parts = parse.(Int, ARGS[2:5])
     attempt(boxes[1], b, Q, 5)                      # compile before timing
+    empty!(ERRORS)
     done, total, t0 = 0, 0, time()
     for k in part:parts:length(boxes)
         total += 1
         done += attempt(boxes[k], b, Q, 13) > 0
     end
-    println(JSON3.write((b=b, Q=Q, excluded=done, leaves=total,
+    println(JSON3.write((b=b, Q=Q, excluded=done, leaves=total, errors=ERRORS,
                          seconds=round(time() - t0, digits=1))))
 end
 
