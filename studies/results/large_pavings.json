@@ -1,0 +1,550 @@
+{
+ "sir_i0_b20": {
+  "box": [
+   [
+    "1",
+    "4"
+   ],
+   [
+    "1/10",
+    "1"
+   ],
+   [
+    "1",
+    "10"
+   ]
+  ],
+  "claim": {
+   "upper": "0"
+  },
+  "same_problem_and_claim": true,
+  "parts_tile_the_box": true,
+  "excluded": 1080,
+  "parts": [
+   {
+    "file": "sir_i0_b20_order2.json.gz",
+    "sha256": "44599342f3d668ca4261bd032e980ff1a13af3d8f5883076426fac0907954b9c",
+    "kib": 14942,
+    "box": [
+     [
+      "1",
+      "4"
+     ],
+     [
+      "1/10",
+      "1"
+     ],
+     [
+      "1",
+      "10"
+     ]
+    ],
+    "excluded": 1080,
+    "unresolved": 0
+   }
+  ],
+  "leaves_repaired_before_splitting": 4,
+  "both_checkers_accept_every_leaf": true,
+  "location": "GitHub release v0.14.0"
+ },
+ "sibr_b20": {
+  "box": [
+   [
+    "1",
+    "6"
+   ],
+   [
+    "1/5",
+    "3"
+   ],
+   [
+    "1/10",
+    "2"
+   ]
+  ],
+  "claim": {
+   "upper": "0"
+  },
+  "same_problem_and_claim": true,
+  "parts_tile_the_box": true,
+  "excluded": 1598,
+  "parts": [
+   {
+    "file": "sibr_b20_order2_part00.json.gz",
+    "sha256": "bfbd748f4c812c264407caf79e2f2620d15f7708941b66316badc72c9e542b6f",
+    "kib": 20920,
+    "box": [
+     [
+      "1",
+      "7/2"
+     ],
+     [
+      "1/5",
+      "3"
+     ],
+     [
+      "1/10",
+      "2"
+     ]
+    ],
+    "excluded": 871,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr_b20_order2_part01.json.gz",
+    "sha256": "e8f0412c1344d160c8c250353e576eda0f321b9bd94cddae6b70b497fa118c91",
+    "kib": 13564,
+    "box": [
+     [
+      "7/2",
+      "6"
+     ],
+     [
+      "1/5",
+      "3"
+     ],
+     [
+      "1/10",
+      "2"
+     ]
+    ],
+    "excluded": 727,
+    "unresolved": 0
+   }
+  ],
+  "leaves_repaired_before_splitting": 6,
+  "both_checkers_accept_every_leaf": true,
+  "location": "GitHub release v0.14.0"
+ },
+ "sibr4s_b20": {
+  "box": [
+   [
+    "1",
+    "6"
+   ],
+   [
+    "1/5",
+    "2"
+   ],
+   [
+    "1/5",
+    "1"
+   ],
+   [
+    "1",
+    "5"
+   ]
+  ],
+  "claim": {
+   "upper": "0"
+  },
+  "same_problem_and_claim": true,
+  "parts_tile_the_box": true,
+  "excluded": 10399,
+  "parts": [
+   {
+    "file": "sibr4s_b20_order2_part00.json.gz",
+    "sha256": "09c647dfa080a12b0ec9206338a4f3f09b3c578ccd42675f8402ec8522bc1b80",
+    "kib": 23834,
+    "box": [
+     [
+      "7/2",
+      "6"
+     ],
+     [
+      "1/5",
+      "2"
+     ],
+     [
+      "1/5",
+      "1"
+     ],
+     [
+      "1",
+      "5"
+     ]
+    ],
+    "excluded": 1116,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part01.json.gz",
+    "sha256": "ba3e200129abffb66d12b3c72869e76363d128f49c86519d3e964824f9f48492",
+    "kib": 10787,
+    "box": [
+     [
+      "1",
+      "9/4"
+     ],
+     [
+      "1/5",
+      "2"
+     ],
+     [
+      "1/5",
+      "1"
+     ],
+     [
+      "1",
+      "5"
+     ]
+    ],
+    "excluded": 370,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part02.json.gz",
+    "sha256": "fe0198200d38267c2d143184d4ff2d9c6e93badee0ab108e05491f0c9b3a7284",
+    "kib": 29431,
+    "box": [
+     [
+      "23/8",
+      "7/2"
+     ],
+     [
+      "1/5",
+      "11/10"
+     ],
+     [
+      "1/5",
+      "1"
+     ],
+     [
+      "1",
+      "5"
+     ]
+    ],
+    "excluded": 870,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part03.json.gz",
+    "sha256": "39df0c5738b5305d70d266c052e5feefca7be64786acca97de2d10771793a07c",
+    "kib": 44395,
+    "box": [
+     [
+      "9/4",
+      "23/8"
+     ],
+     [
+      "11/10",
+      "2"
+     ],
+     [
+      "1/5",
+      "1"
+     ],
+     [
+      "1",
+      "5"
+     ]
+    ],
+    "excluded": 1242,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part04.json.gz",
+    "sha256": "e3c0acdf876531c31629ad7040a8535540d71ecce7ef6ccb4104d221e13a65d6",
+    "kib": 25998,
+    "box": [
+     [
+      "9/4",
+      "23/8"
+     ],
+     [
+      "1/5",
+      "11/10"
+     ],
+     [
+      "1/5",
+      "1"
+     ],
+     [
+      "3",
+      "5"
+     ]
+    ],
+    "excluded": 704,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part05.json.gz",
+    "sha256": "ec16e9b9c30980accb762a9dbeb2338e17a3b8f6d3d78565494d3d762584a9d4",
+    "kib": 37577,
+    "box": [
+     [
+      "9/4",
+      "41/16"
+     ],
+     [
+      "1/5",
+      "11/10"
+     ],
+     [
+      "1/5",
+      "1"
+     ],
+     [
+      "1",
+      "3"
+     ]
+    ],
+    "excluded": 876,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part06.json.gz",
+    "sha256": "2c3bd2f844c8b798f9c301a1e2d2d173a1bf8c326c43cce9907d803fe109a50a",
+    "kib": 48317,
+    "box": [
+     [
+      "23/8",
+      "7/2"
+     ],
+     [
+      "31/20",
+      "2"
+     ],
+     [
+      "1/5",
+      "1"
+     ],
+     [
+      "1",
+      "5"
+     ]
+    ],
+    "excluded": 1332,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part07.json.gz",
+    "sha256": "5346c31294847d38c9806d24463e22fed438f50efda824a85bf7c40136d29651",
+    "kib": 23606,
+    "box": [
+     [
+      "41/16",
+      "23/8"
+     ],
+     [
+      "1/5",
+      "13/20"
+     ],
+     [
+      "1/5",
+      "1"
+     ],
+     [
+      "1",
+      "3"
+     ]
+    ],
+    "excluded": 527,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part08.json.gz",
+    "sha256": "1ec84fa80ddbf176bc55fccd042f2b40ce30cf7e1cb32c3872791700e4fa14ad",
+    "kib": 3318,
+    "box": [
+     [
+      "41/16",
+      "23/8"
+     ],
+     [
+      "13/20",
+      "11/10"
+     ],
+     [
+      "3/5",
+      "1"
+     ],
+     [
+      "1",
+      "3"
+     ]
+    ],
+    "excluded": 82,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part09.json.gz",
+    "sha256": "c9f587ab096027b9547be88c3373c08139365c0ed9a13b666c52f39986bc3990",
+    "kib": 11092,
+    "box": [
+     [
+      "41/16",
+      "23/8"
+     ],
+     [
+      "13/20",
+      "11/10"
+     ],
+     [
+      "1/5",
+      "3/5"
+     ],
+     [
+      "2",
+      "3"
+     ]
+    ],
+    "excluded": 296,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part10.json.gz",
+    "sha256": "587d2730ee6b698bb90e87163d701bc91e5e45bd7afec0bdbfde0df517931f39",
+    "kib": 4792,
+    "box": [
+     [
+      "23/8",
+      "7/2"
+     ],
+     [
+      "11/10",
+      "31/20"
+     ],
+     [
+      "3/5",
+      "1"
+     ],
+     [
+      "1",
+      "5"
+     ]
+    ],
+    "excluded": 160,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part11.json.gz",
+    "sha256": "1de9207fd3d550f8b5d202ec4c5c061bd6a1f9790f107eabbd7fe00df184a540",
+    "kib": 672,
+    "box": [
+     [
+      "23/8",
+      "7/2"
+     ],
+     [
+      "11/10",
+      "31/20"
+     ],
+     [
+      "1/5",
+      "3/5"
+     ],
+     [
+      "3",
+      "5"
+     ]
+    ],
+    "excluded": 45,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part12.json.gz",
+    "sha256": "ca38334d16306a489b220e29003c06a2a9c366969892a4eb97137b4b798ed82f",
+    "kib": 13398,
+    "box": [
+     [
+      "41/16",
+      "23/8"
+     ],
+     [
+      "13/20",
+      "11/10"
+     ],
+     [
+      "1/5",
+      "2/5"
+     ],
+     [
+      "1",
+      "2"
+     ]
+    ],
+    "excluded": 263,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part13.json.gz",
+    "sha256": "0b61a29879745414a6d1668d180c82d5c869f85fae5b2c98d6e0bf95db4ad606",
+    "kib": 53194,
+    "box": [
+     [
+      "41/16",
+      "23/8"
+     ],
+     [
+      "13/20",
+      "11/10"
+     ],
+     [
+      "2/5",
+      "3/5"
+     ],
+     [
+      "1",
+      "2"
+     ]
+    ],
+    "excluded": 1140,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part14.json.gz",
+    "sha256": "9660f9098abbf75b19cf63da4396a038fc7518c2e0722fa9e91b82e0f96c6cc9",
+    "kib": 50633,
+    "box": [
+     [
+      "23/8",
+      "51/16"
+     ],
+     [
+      "11/10",
+      "31/20"
+     ],
+     [
+      "1/5",
+      "3/5"
+     ],
+     [
+      "1",
+      "3"
+     ]
+    ],
+    "excluded": 1178,
+    "unresolved": 0
+   },
+   {
+    "file": "sibr4s_b20_order2_part15.json.gz",
+    "sha256": "981e4ddb8094566fa0ec66fb44c94744a76685a4631c3ff8fa35a7a2d80fc8c2",
+    "kib": 6486,
+    "box": [
+     [
+      "51/16",
+      "7/2"
+     ],
+     [
+      "11/10",
+      "31/20"
+     ],
+     [
+      "1/5",
+      "3/5"
+     ],
+     [
+      "1",
+      "3"
+     ]
+    ],
+    "excluded": 198,
+    "unresolved": 0
+   }
+  ],
+  "leaves_repaired_before_splitting": 59,
+  "both_checkers_accept_every_leaf": true,
+  "location": "GitHub release v0.14.0"
+ }
+}

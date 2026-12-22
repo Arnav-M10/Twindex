@@ -22,22 +22,22 @@ contributions are:
 
 - a soundness theorem for pair and paving certificates, with the link to the
   radius of information;
-- a tube theorem for boxes of parameters whose candidate solutions are affine in
-  the parameters, so that only a second-order remainder is amplified by the
-  logarithmic norm;
-- a tube theorem for rational right-hand sides that keeps every denominator of
-  the model as written and adds no auxiliary states.
+- a theorem that lets a certificate store its own error bound: a candidate solution of
+  any order in the parameters and a polynomial envelope of its error, whose validity
+  reduces to finitely many inequalities between rational numbers. It covers single
+  parameters and whole boxes, and keeps rational right-hand sides as written, without
+  auxiliary states.
 
 **Evidence.** On tumour volumes from 20 animals, with a published
 measurement-error model, the certificates settle all 40 cases of two growth
 laws: the Gompertz law is infeasible for nine animals and the logistic law for
-eleven, and in the other 20 cases lower and upper bounds agree within 6%. For the
-standard epidemic model of a school influenza outbreak, a coupled nonlinear
-system, they prove that no parameters in the stated box reproduce the data within
-20 pupils and enclose the transmission rate from both sides at 40; a
-three-parameter pharmacokinetic model is also enclosed from both sides. Two
+eleven, and in the other 20 cases lower and upper bounds agree within 6%. For a
+school influenza outbreak they prove that no model of an epidemic family with up to
+four parameters, in the stated boxes, reproduces the data within 20 pupils. At 40 pupils they
+determine the range of feasible transmission rates within 2%, and they do the same for the
+absorption rate in a three-parameter pharmacokinetic model. Two
 separately written exact checkers accept the certificates, and an independent
-Taylor-model integrator confirms all 72 feasible parameter vectors and refutes 66
+Taylor-model integrator confirms all 74 feasible parameter vectors and refutes 68
 nearby ones.
 
 The manuscript is original, has not been published, and is not under

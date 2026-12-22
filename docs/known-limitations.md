@@ -94,18 +94,20 @@ HIV-1 twins in the paper pass both ways.
   twin pairs in 5–11 minutes. Models with `exp`, `sin` or `cos` still use lifting,
   which can be stiff when an argument is large; most BioModels entries remain
   untested.
-- **Long oscillatory horizons.** The tube bound charges the worst-case
-  (log-norm) growth on every segment, so for oscillators the bound grows each
-  cycle even when the true error only rotates. On the Hudson Bay lynx–hare
-  data with Lotka–Volterra, 10 years certify in seconds but 20 years fail
-  around year 12 even with the maximum 2,000 segments
-  (`examples/real_data/`).
+- **Long oscillatory horizons.** The built-in search uses one tube radius, whose
+  bound grows with the log-norm on every segment. On the Hudson Bay lynx–hare data
+  with Lotka–Volterra it certifies 10 years but fails around year 12 of 20.
+  A stored error envelope (THEORY Theorem 14) certifies all 20 years in a second
+  (`studies/lynx_twins.py`), but it ignores cancellation between states too, so its
+  bound still grows on much longer horizons. The built-in search does not
+  produce envelopes yet.
 - **Cost of upper bounds.** The number of leaves grows quickly with the number of
-  parameters and as the bound nears the edge of feasibility. With candidates affine in
-  the parameters we certify two-sided results for a coupled two-parameter SIR model
-  (`studies/sir_paving.py`) and for the three parameters of theophylline at ±0.4 mg/L
-  (`studies/theophylline_paving.py`), but not at ±1 mg/L, where even the edge of the box
-  misses the data by little. Built-in pavings (`identify_ode`) still use candidates
+  parameters and as the bound nears the edge of feasibility. With candidates of
+  second order in the parameters and stored envelopes we enclose the feasible range of a
+  parameter within 2% for a coupled SIR model (93 leaves) and for the three-parameter
+  theophylline model (157 and 205 leaves), and prove epidemic models with three and four
+  parameters infeasible, which takes from 360 to 10,399 leaves
+  (`studies/flu_models.py`, `studies/theophylline_order.py`). Built-in pavings (`identify_ode`) still use candidates
   independent of the parameters.
   Each datum is tested as soon as the tube is proved up to its time, and data at
   t = 0 need no tube at all, so parameters that blow up after a violated datum
@@ -125,6 +127,7 @@ HIV-1 twins in the paper pass both ways.
 - **Transient growth.** The tube bound uses one diagonal weighting per segment
   sequence; models with a strong transient expansion (Crauste et al. 2017, T
   cells) have a weighted log-norm near 10 for days, which no mesh can absorb.
+  We have not tried stored envelopes on it.
 - **Arbitrary code.** `twindex audit-model module:function` imports and runs
   your Python code. Use it only on code you trust.
 - **Expert review.** The trusted core has had adversarial review by a second AI

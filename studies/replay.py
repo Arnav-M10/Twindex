@@ -1,6 +1,7 @@
 """Replay certificates with both exact checkers and record verdict, size and time.
 
-Run: PYTHONPATH=. python studies/replay.py main|second out.json file.json.gz ...
+Run: PYTHONPATH=. python studies/replay.py main|second[:cells] out.json file.json.gz ...
+With cells given, the second checker starts at that many cells per segment.
 """
 import gzip
 import json
@@ -10,7 +11,7 @@ from pathlib import Path
 
 
 def main():
-    checker, out = sys.argv[1], Path(sys.argv[2])
+    (checker, _, first), out = sys.argv[1].partition(':'), Path(sys.argv[2])
     if checker == 'main':
         from twindex.checker import check_certificate
     else:
@@ -26,7 +27,7 @@ def main():
             row.update(verdict=rep.verdict.value, empty=rep.details.get('empty'),
                        hull=rep.details.get('hull'))
         else:
-            for cells in (4, 8, 16, 32):
+            for cells in (c for c in (2, 4, 8, 16, 32) if c >= int(first or 4)):
                 row.update(verdict=ref_check(cert, cells)['verdict'], cells=cells)
                 if row['verdict'] == 'VALID':
                     break

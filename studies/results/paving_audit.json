@@ -33,5 +33,138 @@
   "samples": 4650,
   "compatible": 0,
   "smallest_misfit_over_bound": 1.0042
+ },
+ {
+  "file": "flu_models/sibr_b20_order2_part00.json.gz",
+  "leaves": 871,
+  "samples": 43550,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.2021
+ },
+ {
+  "file": "flu_models/sibr_b20_order2_part01.json.gz",
+  "leaves": 727,
+  "samples": 36350,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.4685
+ },
+ {
+  "file": "flu_models/sir_i0_b20_order2.json.gz",
+  "leaves": 1080,
+  "samples": 54000,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.2189
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part00.json.gz",
+  "leaves": 1116,
+  "samples": 55800,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.472
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part01.json.gz",
+  "leaves": 370,
+  "samples": 18500,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 2.1536
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part02.json.gz",
+  "leaves": 870,
+  "samples": 43500,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.2077
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part03.json.gz",
+  "leaves": 1242,
+  "samples": 62100,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.2332
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part04.json.gz",
+  "leaves": 704,
+  "samples": 35200,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.4297
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part05.json.gz",
+  "leaves": 876,
+  "samples": 43800,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.3387
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part06.json.gz",
+  "leaves": 1332,
+  "samples": 66600,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.3583
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part07.json.gz",
+  "leaves": 527,
+  "samples": 26350,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.3578
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part08.json.gz",
+  "leaves": 82,
+  "samples": 4100,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 3.2928
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part09.json.gz",
+  "leaves": 296,
+  "samples": 14800,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.2943
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part10.json.gz",
+  "leaves": 160,
+  "samples": 8000,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 3.9593
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part11.json.gz",
+  "leaves": 45,
+  "samples": 2250,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.7436
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part12.json.gz",
+  "leaves": 263,
+  "samples": 13150,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.4676
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part13.json.gz",
+  "leaves": 1140,
+  "samples": 57000,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.2011
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part14.json.gz",
+  "leaves": 1178,
+  "samples": 58900,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.2097
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part15.json.gz",
+  "leaves": 198,
+  "samples": 9900,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.3111
  }
 ]
