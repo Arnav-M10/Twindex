@@ -1,0 +1,252 @@
+{
+ "machine": "arm64 arm 26.7",
+ "python": "3.11.17",
+ "rows": [
+  {
+   "case": "BOD, b = 4.6",
+   "file": "bod/certificate.json",
+   "bytes": 7351,
+   "json_bytes": 7351,
+   "kind": "pair_ode",
+   "states": 1,
+   "params": 2,
+   "measurements": 6,
+   "segments": [
+    8,
+    8
+   ],
+   "candidate_states": 1,
+   "max_degree": 14,
+   "main_verdict": "VALID",
+   "main_seconds": 0.01,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 0.19
+  },
+  {
+   "case": "BOD, b = 3.2",
+   "file": "bod_eps32/certificate.json",
+   "bytes": 7435,
+   "json_bytes": 7435,
+   "kind": "pair_ode",
+   "states": 1,
+   "params": 2,
+   "measurements": 6,
+   "segments": [
+    8,
+    8
+   ],
+   "candidate_states": 1,
+   "max_degree": 14,
+   "main_verdict": "VALID",
+   "main_seconds": 0.02,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 0.21
+  },
+  {
+   "case": "BOD, b = 3.2 (paving)",
+   "file": "bod_eps32/paving.json.gz",
+   "bytes": 3292239,
+   "json_bytes": 22190769,
+   "kind": "paving_ode",
+   "states": 1,
+   "params": 2,
+   "measurements": 6,
+   "leaves": null,
+   "main_verdict": "VALID",
+   "main_seconds": 45.67,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 907.83
+  },
+  {
+   "case": "Theophylline",
+   "file": "theophylline/certificate.json",
+   "bytes": 222965,
+   "json_bytes": 222965,
+   "kind": "pair_ode",
+   "states": 2,
+   "params": 3,
+   "measurements": 11,
+   "segments": [
+    128,
+    128
+   ],
+   "candidate_states": 2,
+   "max_degree": 26,
+   "main_verdict": "VALID",
+   "main_seconds": 0.38,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 19.85
+  },
+  {
+   "case": "Lynx-hare 1900-1910",
+   "file": "lynx_hare_1900_1910/certificate.json",
+   "bytes": 249981,
+   "json_bytes": 249981,
+   "kind": "pair_ode",
+   "states": 2,
+   "params": 6,
+   "measurements": 22,
+   "segments": [
+    128,
+    64
+   ],
+   "candidate_states": 2,
+   "max_degree": 26,
+   "main_verdict": "VALID",
+   "main_seconds": 1.91,
+   "reference_verdict": "VALID",
+   "reference_cells": 64,
+   "reference_seconds": 253.25
+  },
+  {
+   "case": "Lynx-hare 1900-1920",
+   "file": "lynx_hare_1900_1920/certificate.json",
+   "bytes": 168930,
+   "json_bytes": 168930,
+   "kind": "witness_ode",
+   "states": 2,
+   "params": 6,
+   "measurements": 42,
+   "segments": [
+    128
+   ],
+   "candidate_states": 2,
+   "max_degree": 26,
+   "main_verdict": "INCONCLUSIVE",
+   "main_seconds": 0.64,
+   "reference_verdict": "INCONCLUSIVE",
+   "reference_cells": 64,
+   "reference_seconds": 96.05
+  },
+  {
+   "case": "HIV-1, c",
+   "file": "hiv_perelson/c/certificate.json",
+   "bytes": 752425,
+   "json_bytes": 752425,
+   "kind": "pair_ode",
+   "states": 4,
+   "params": 2,
+   "measurements": 16,
+   "segments": [
+    128,
+    128
+   ],
+   "candidate_states": 4,
+   "max_degree": 26,
+   "main_verdict": "VALID",
+   "main_seconds": 2.15,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 64.14
+  },
+  {
+   "case": "HIV-1, delta",
+   "file": "hiv_perelson/delta/certificate.json",
+   "bytes": 756078,
+   "json_bytes": 756078,
+   "kind": "pair_ode",
+   "states": 4,
+   "params": 2,
+   "measurements": 16,
+   "segments": [
+    128,
+    128
+   ],
+   "candidate_states": 4,
+   "max_degree": 26,
+   "main_verdict": "VALID",
+   "main_seconds": 1.88,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 55.36
+  },
+  {
+   "case": "COVID-19 CA",
+   "file": "covid_california/certificate.json",
+   "bytes": 21954,
+   "json_bytes": 21954,
+   "kind": "pair_ode",
+   "states": 3,
+   "params": 3,
+   "measurements": 11,
+   "segments": [
+    8,
+    8
+   ],
+   "candidate_states": 3,
+   "max_degree": 14,
+   "main_verdict": "VALID",
+   "main_seconds": 0.06,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 1.36
+  },
+  {
+   "case": "COVID-19 NY",
+   "file": "covid_new_york/certificate.json",
+   "bytes": 22145,
+   "json_bytes": 22145,
+   "kind": "pair_ode",
+   "states": 3,
+   "params": 3,
+   "measurements": 11,
+   "segments": [
+    8,
+    8
+   ],
+   "candidate_states": 3,
+   "max_degree": 14,
+   "main_verdict": "VALID",
+   "main_seconds": 0.08,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 2.17
+  },
+  {
+   "case": "Carotenoids",
+   "file": "carotenoid_bruno/certificate.json",
+   "bytes": 14197,
+   "json_bytes": 14197,
+   "kind": "pair_ode",
+   "states": 7,
+   "params": 7,
+   "measurements": 7,
+   "segments": [
+    8,
+    8
+   ],
+   "candidate_states": 7,
+   "max_degree": 14,
+   "main_verdict": "VALID",
+   "main_seconds": 0.06,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 0.87
+  },
+  {
+   "case": "Sphingolipids",
+   "file": "sphingolipid_armistead_2sigma/certificate.json",
+   "bytes": 442400,
+   "json_bytes": 442400,
+   "kind": "pair_ode",
+   "states": 4,
+   "params": 10,
+   "measurements": 29,
+   "segments": [
+    128,
+    128
+   ],
+   "candidate_states": 4,
+   "max_degree": 26,
+   "main_verdict": "VALID",
+   "main_seconds": 1.89,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 41.57
+  }
+ ]
+}

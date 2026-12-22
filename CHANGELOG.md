@@ -6,8 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Independent confirmation of every paper twin pair with TaylorModels.jl, a
+  validated Taylor-model integrator that shares no code with Twindex, with
+  negative controls (`studies/external/`).
+- Checking-cost table for every paper certificate (`studies/cost_table.py`),
+  direct-rational versus recast ablation on Goldbeter's oscillator
+  (`studies/rational_ablation.py`), and the JAMC manuscript (`paper/jamc/`).
+
 ### Security
 
+- **PEtab log-scale bounds and twin claims.** `twindex import-petab` turns a
+  bound on a log-scale observable into a linear interval rounded *outward* by a
+  relative 1e-9. That is the safe direction for excluding parameters, but a
+  twin proved on such data is proved for an interval about 1e-9 wider than the
+  stated log bound. `studies/hiv_inward.py` rebuilds the HIV-1 intervals rounded
+  inward and replays the paper's twins: both pairs stay VALID under both
+  checkers. Until the importer offers both directions, twin claims on imported
+  log-scale data hold for the slightly wider intervals (docs/known-limitations.md).
 - **Soundness fix, direct rational tubes.** Turning a rational right-hand side
   into one quotient N/D dropped the condition that an inner denominator is
   nonzero, so `1/(1/y)` was treated as `y`, also where `y = 0`, and both
