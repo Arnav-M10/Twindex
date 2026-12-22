@@ -1,0 +1,120 @@
+"""Replay every twin pair of the paper with TaylorModels.jl (an independent validated
+integrator), plus negative controls: measurements shifted by 2.1 and 3 times their bound, on
+which every twin is provably incompatible and which the check must reject.
+
+Run from the repository root: python studies/external/run_all.py
+Needs `julia` with TaylorModels, IntervalArithmetic and JSON3 installed.
+Writes studies/results/external_taylormodels.json.
+"""
+import copy
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from fractions import Fraction
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+from export_problem import export  # noqa: E402
+
+RUNS = ROOT / 'studies/results/real_data_runs'
+CASES = [
+    ('BOD, b = 4.6', 'bod'), ('BOD, b = 3.2', 'bod_eps32'), ('Theophylline', 'theophylline'),
+    ('Lynx-hare 1900-1910', 'lynx_hare_1900_1910'),
+    ('HIV-1, c', 'hiv_perelson/c/certificate_inward.json'),
+    ('HIV-1, delta', 'hiv_perelson/delta/certificate_inward.json'),
+    ('COVID-19 CA', 'covid_california'),
+    ('COVID-19 NY', 'covid_new_york'), ('Carotenoids', 'carotenoid_bruno'),
+    ('Sphingolipids', 'sphingolipid_armistead_2sigma'),
+]
+JULIA = shutil.which('julia') or '/opt/homebrew/bin/julia'
+
+
+def control_theta(cert, k, target, outward):
+    """First outward factor whose float simulation misses some datum by >= 1.2 bounds."""
+    import numpy as np
+
+    from twindex.ode import parse_certificate_ode
+    from twindex.solver_ode import ode_forward
+    _, problem, witnesses, _ = parse_certificate_ode(cert)
+    forward = ode_forward(problem)
+    y = np.array([float(m[2]) for m in problem.measurements])
+    b = np.array([float(problem.bound(i)) for i in range(len(y))])
+    base = list(witnesses[k][0])
+    for factor in (1.05, 1.1, 1.2, 1.35, 1.5, 2, 3, 5):
+        theta = list(base)
+        theta[target] = base[target] * Fraction(factor) ** outward
+        misfit = float(np.max(np.abs(forward([float(x) for x in theta]) - y) / b))
+        if misfit >= 1.2:
+            return factor, theta, misfit
+    return None
+
+
+def run(problems):
+    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+        json.dump(problems, f)
+    out = subprocess.run([JULIA, str(HERE / 'validate.jl'), f.name], capture_output=True,
+                         text=True, timeout=3600)
+    lines = [json.loads(x) for x in out.stdout.splitlines() if x.startswith('{')]
+    if len(lines) != len(problems):
+        raise RuntimeError(out.stderr[-2000:])
+    return lines
+
+
+def main():
+    only = set(sys.argv[1:])
+    rows = []
+    for label, rel in CASES:
+        if only and rel not in only:
+            continue
+        path = RUNS / rel if rel.endswith('.json') else RUNS / rel / 'certificate.json'
+        cert = json.loads(path.read_text())
+        # Negative controls: each twin's target pushed outward (lower twin down, upper
+        # twin up) by the first factor at which a float simulation misses some datum by
+        # at least 1.2 bounds. TaylorModels.jl must then prove the control infeasible on
+        # its own: some enclosure disjoint from its data interval.
+        target = cert['problem']['target']
+        problems = export(cert)
+        values = [Fraction(w['theta'][target]) for w in cert['witnesses']]
+        controls, labels, skipped = [], [], []
+        for k, v in enumerate(values):
+            outward = 1 if v >= max(values) else -1
+            choice = control_theta(cert, k, target, outward)
+            if choice is None:
+                # e.g. a twin on the boundary of the parameter box whose data never
+                # exclude more extreme values: no outward control exists.
+                skipped.append(k + 1)
+                continue
+            factor, theta, misfit = choice
+            bad = copy.deepcopy(cert)
+            bad['witnesses'][k]['theta'] = [str(x) for x in theta]
+            prob = export(bad)[k]
+            labels.append({'twin': k + 1, 'factor': factor, 'direction': outward,
+                           'float_misfit_over_bound': round(misfit, 3)})
+            controls.append(prob)
+        results = run(problems + controls)
+        twins = results[:len(problems)]
+        controls = [{**lab, **res} for lab, res in zip(labels, results[len(problems):],
+                                                        strict=True)]
+        row = {'case': label, 'dir': rel, 'twins': twins, 'controls': controls,
+               'twins_without_control': skipped,
+               'twins_confirmed': all(t.get('all_ok') for t in twins),
+               'controls_rejected': bool(controls) and all(
+                   c.get('excluded') and not c.get('all_ok') for c in controls)}
+        print(json.dumps({k: row[k] for k in ('case', 'twins_confirmed', 'controls_rejected')},
+                         ), [t.get('seconds', t.get('error')) for t in twins], flush=True)
+        rows.append(row)
+    path = ROOT / 'studies/results/external_taylormodels.json'
+    old = json.loads(path.read_text()) if path.exists() and only else []
+    done = {x['dir'] for x in rows}
+    keep = [r for r in old if 'case' in r and r['dir'] not in done]
+    order = [rel for _, rel in CASES]
+    path.write_text(json.dumps(sorted(keep + rows, key=lambda r: order.index(r['dir'])),
+                               indent=1) + '\n')
+
+
+if __name__ == '__main__':
+    main()

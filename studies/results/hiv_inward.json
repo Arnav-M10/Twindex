@@ -1,0 +1,12 @@
+{
+ "c": {
+  "main": "VALID",
+  "reference": "VALID",
+  "max_relative_shrink": 2.2387209266133887e-09
+ },
+ "delta": {
+  "main": "VALID",
+  "reference": "VALID",
+  "max_relative_shrink": 2.2387209266133887e-09
+ }
+}

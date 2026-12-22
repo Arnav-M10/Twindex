@@ -169,8 +169,13 @@ class Setting:
         with np.errstate(divide='ignore', invalid='ignore'):
             lo = np.where(pos, (y - b) / np.where(pos, self.G, 1), -np.inf).max(axis=1)
             hi = np.where(pos, (y + b) / np.where(pos, self.G, 1), np.inf).min(axis=1)
-        zero_ok = np.all(np.where(pos, True, np.abs(y) <= b), axis=1)
-        ok = zero_ok & (np.maximum(lo, self.amp_box[0]) <= np.minimum(hi, self.amp_box[1]))
+        zero_ok = np.all(np.where(pos, True, np.abs(y) <= b * (1 + 1e-12)), axis=1)
+        # An error exactly on the bound makes the feasible amplitude interval a single
+        # point; a relative tolerance of 1e-12 keeps floating-point rounding of that
+        # tie from excluding it.
+        top = np.minimum(hi, self.amp_box[1])
+        bottom = np.maximum(lo, self.amp_box[0])
+        ok = zero_ok & (bottom <= top + 1e-12 * np.maximum(np.abs(top), 1.0))
         if not ok.any():
             return None, False
         idx = np.unique(self.rows_target[ok])

@@ -355,9 +355,9 @@
     "median_width_F": 0.22653144288622976,
     "median_width_drift_term": 0.8969424214148438,
     "median_width_ar1": 0.6639440755456838,
-    "compatible_set_coverage": 0.998,
+    "compatible_set_coverage": 1.0,
     "compatible_set_empty": 0.0,
-    "compatible_set_silent_miss": 0.0020000000000000018,
+    "compatible_set_silent_miss": 0.0,
     "sigma_known": 1.6,
     "median_compatible_set_width": 0.8600956622968708
    },

@@ -48,6 +48,16 @@ L, and failing to find a pair proves nothing.
   `twindex audit-model`) are **numerical evidence only**. They never produce
   VALID unless a separate exact problem is certified with `certify_audit`.
 
+## Imported log-scale bounds
+
+PEtab observables on a log scale have bounds such as ±0.35 log10. The importer
+converts each to a linear interval with exact rational ends, rounded outward
+by a relative 1e-9. Outward is the safe direction for excluding parameters
+(pavings, INVALID); for a twin it means the fit is proved for an interval
+slightly wider than the stated log bound. `studies/hiv_inward.py` shows how to
+rebuild the intervals rounded inward and replay a certificate on them; the
+HIV-1 twins in the paper pass both ways.
+
 ## Examples and their assumptions
 
 - **1978 influenza (real data).** The counting-error allowance 3√c + 5 boys is
