@@ -1,6 +1,6 @@
 Dear Editor-in-Chief,
 
-Please consider the enclosed manuscript, "Exact, checkable certificates of
+Please consider the enclosed manuscript, "Exact certificates of
 parameter ambiguity and infeasibility in nonlinear ordinary differential
 equations", for publication as an original research article in the Journal of
 Applied Mathematics and Computing.
@@ -36,7 +36,7 @@ two growth laws, and where the law is feasible lower and upper bounds agree with
 five epidemic models, with two to four parameters in stated boxes, reproduces a school
 influenza outbreak within 20 pupils. Two
 separately written exact checkers accept every certificate, and an independent
-Taylor-model integrator confirms all 74 feasible parameter vectors and refutes 68
+Taylor-model integrator confirms all 74 feasible parameter vectors of the main results and refutes 68
 nearby ones.
 
 The manuscript is original, has not been published, and is not under
