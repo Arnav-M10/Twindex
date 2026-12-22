@@ -29,30 +29,30 @@
 \hypersetup{hypertexnames=false}
 \begin{document}
 
-\title[Certificates of parameter ambiguity and infeasibility]{Exact, checkable certificates of parameter ambiguity and infeasibility in nonlinear ordinary differential equations}
+\title[Certificates of parameter ambiguity and infeasibility]{Exact certificates of parameter ambiguity and infeasibility in nonlinear ordinary differential equations}
 
 \author*[1]{\fnm{Arnav} \sur{Mittal}}\email{ArnavMittal@my.unt.edu}
 
-\affil*[1]{\orgname{University of North Texas}, \orgaddress{\city{Denton}, \state{Texas}, \country{USA}}}
+\affil*[1]{\orgname{University of North Texas}, \orgaddress{\city{Denton}, \state{Texas}, \country{USA}. ORCID: 0009-0004-5500-1155}}
 
-\abstract{Fitting a nonlinear ordinary differential equation to data returns an
-estimate, but no proof of how well the data determine the parameters, or that
-any parameter fits. When each measurement error is only known to be
-bounded, both questions concern the feasible set: the parameters whose solutions
-meet every bound. We turn claims about this set into certificates that a separate
-checker verifies in exact arithmetic, trusting neither optimiser nor integrator. Two
-feasible parameter vectors bound the set's extent, hence every estimator's
-worst-case error, from below; a paving of the parameter box bounds it from above or proves
-the set empty. A certificate stores an approximate solution, polynomial in time
-and parameters, with a polynomial bound on its error, which finitely many
-rational inequalities prove for a whole parameter box. For rational models this is complete: some certificate excludes every strictly refuted parameter. On tumour volumes from 20 animals, with a published
-error model at joint level 95\% and stated parameter boxes, the certificates
-settle all 40 cases of two growth laws: the Gompertz law is infeasible for nine
-animals, the logistic for eleven, and in the other 20 lower and upper bounds agree
-within 6\%. None of five epidemic models, with two to four parameters in stated
-boxes, reproduces an influenza outbreak within 20 pupils. Two-sided bounds on one rate agree within 2\% for the simplest
-epidemic model (bound 40) and a pharmacokinetic model. Two exact checkers accept every certificate; an
-independent Taylor-model integrator confirms all 74 feasible vectors.}
+\abstract{Fitting a nonlinear ordinary differential equation to data yields an estimate, but no
+proof of how well the data determine the parameters, or that any parameter fits. When
+measurement errors are known only to be bounded, both questions concern the feasible set: the
+parameters whose solutions meet every bound. We give certificates that prove the answers in
+exact rational arithmetic, so neither the optimiser nor the integrator needs to be trusted. Two
+feasible parameter vectors bound the extent of this set, hence every estimator's worst-case
+error, from below; a paving of the parameter box bounds it from above or proves the set empty.
+Each certificate stores approximate solutions and, where needed, polynomial error bounds;
+finitely many rational inequalities prove the bounds, even for a whole parameter box. We prove
+the method sound and, for rational models, complete: every parameter whose solution strictly
+violates a bound is excluded by some certificate. On tumour volumes from 20 animals, in stated
+parameter boxes and with joint 95\% bounds derived from a published error model, the
+certificates settle all 40 cases of two growth laws: the Gompertz law is infeasible for nine
+animals and the logistic for eleven, and in the other 20 lower and upper bounds agree
+within 6\%. None of five epidemic models, with two to four parameters in stated boxes,
+reproduces a school influenza outbreak within 20 pupils. Two separately written checkers accept
+every certificate, and an independent Taylor-model integrator confirms all 74 feasible vectors
+of the main results.}
 
 \keywords{validated numerics, a posteriori error bounds, ordinary differential equations, inverse problems, certifying algorithms, set-membership estimation}
 
@@ -965,8 +965,7 @@ non-financial interests to disclose.
 
 \bmhead{Author contributions} Arnav Mittal is the sole author and carried out
 the conceptualization, methodology, software, validation, formal analysis,
-investigation, data curation, visualization and writing (ORCID
-0009-0004-5500-1155).
+investigation, data curation, visualization and writing.
 
 \bmhead{Ethics approval and consent} Not applicable: the study uses only
 previously published, de-identified data.
