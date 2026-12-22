@@ -9,6 +9,7 @@ include("sir_boxes.jl")
 function pave(b, Q, limit, keep)
     root = [1 // 1, 4 // 1, 1 // 10, 1 // 1]
     attempt(BigInt.(numerator.(root)) .// BigInt.(denominator.(root)), b, Q, 3)
+    empty!(ERRORS)
     t0, stack, out, tried = time(), [Rational{BigInt}.(root)], 0, 0
     while !isempty(stack) && time() - t0 < limit
         x = pop!(stack)
@@ -27,7 +28,7 @@ function pave(b, Q, limit, keep)
         left[j+1], right[j] = at, at
         push!(stack, left, right)
     end
-    println(JSON3.write((b=b, Q=Q, finished=isempty(stack), excluded=out, tried=tried,
+    println(JSON3.write((b=b, Q=Q, finished=isempty(stack), excluded=out, tried=tried, errors=ERRORS,
                          seconds=round(time() - t0, digits=1))))
 end
 

@@ -1,41 +1,53 @@
 {
  "b": 20,
- "note": "TaylorModels.jl 0.13.1, validated_integ3, time order 10, tolerance 1e-12, one process each, machine under load",
+ "note": "TaylorModels.jl 0.13.1, validated_integ3 with studies/external/taylormodels_fixes.jl; time order 10, tolerance 1e-12; one process per run, six runs at once; no run raised an error",
  "twindex_leaves": [
   {
-   "order": 2,
-   "excluded": 387,
+   "order": 1,
+   "excluded": 324,
    "leaves": 448,
-   "seconds": 412.4
+   "seconds": 217.3
+  },
+  {
+   "order": 2,
+   "excluded": 438,
+   "leaves": 448,
+   "seconds": 89.0
   },
   {
    "order": 3,
-   "excluded": 417,
+   "excluded": 438,
    "leaves": 448,
-   "seconds": 538.4
+   "seconds": 171.9
   }
  ],
  "own_paving": [
   {
    "order": 1,
-   "finished": false,
-   "excluded": 881,
-   "tried": 1771,
-   "seconds": 1500.1
+   "finished": true,
+   "excluded": 570,
+   "tried": 1139,
+   "seconds": 664.6
   },
   {
    "order": 2,
    "finished": true,
-   "excluded": 465,
-   "tried": 929,
-   "seconds": 1231.3
+   "excluded": 194,
+   "tried": 387,
+   "seconds": 293.6
   },
   {
    "order": 3,
    "finished": true,
-   "excluded": 251,
-   "tried": 501,
-   "seconds": 1415.1
+   "excluded": 169,
+   "tried": 337,
+   "seconds": 520.0
   }
- ]
+ ],
+ "twindex_search": {
+  "leaves": 448,
+  "seconds": 21,
+  "processes": 8,
+  "note": "studies/sir_paving.py 20 8, machine under load"
+ }
 }
