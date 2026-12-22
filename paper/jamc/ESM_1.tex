@@ -15,10 +15,55 @@ Arnav Mittal, University of North Texas, Denton, Texas, USA\\
 ArnavMittal@my.unt.edu
 \end{center}
 \medskip
-\noindent\textbf{Caption.} Coverage study of bounded-error sets and Gaussian intervals; certified
+\noindent\textbf{Caption.} Quotient rules and the recasting theorem; coverage study of bounded-error sets and Gaussian intervals; certified
 twins for a range of error bounds; the paving for oxygen-demand data; details of the confirmation
-with TaylorModels.jl; and details of the comparison of rational right-hand sides with recasting.
+with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; and the cost of checking every certificate of the article.
 Notation is that of the article. BOD: biochemical oxygen demand.
+
+\section{Rational and elementary right-hand sides}
+\paragraph{Quotient rules.}
+The quotient $N_m/D_m$ is built bottom-up: $a/b\pm c/d=(ad\pm cb)/(bd)$, or
+$(a\pm c)/b$ when $b=d$; $(a/b)(c/d)=ac/(bd)$; $(a/b)/(c/d)=ad/(bc)$ when
+$d=1$ and $ad^2/(bcd)$ otherwise; $(a/b)^k=a^k/b^k$ for $k\ge1$;
+$(a/b)^0=b/b$; and $(a/b)^{-k}=b^k/a^k$ when $b=1$ and $b^{k+1}/(a^kb)$
+otherwise. By induction, every denominator of a subexpression, and every
+divisor, divides $D_m$, so $D_m\ne0$ implies that the expression as written
+is defined; conversely, each rule multiplies only such factors, so $D_m=0$ implies that one of them vanishes.
+Nothing is ever cancelled.
+
+\paragraph{Theorem S1 (polynomial recasting).} \itshape
+Process the atoms $1/D$, $\exp(g)$, $\sin(g)$, $\cos(g)$ whose argument
+depends on time or the state, innermost first. Each becomes an auxiliary
+state, and its argument is rewritten in terms of the original states and
+earlier auxiliary states, giving a polynomial right-hand side $\tilde F$ on
+the extended state $\tilde u$. For a polynomial $q(t,\tilde u)$ write
+$\dot q=\partial_tq+\nabla_{\tilde u}q\cdot\tilde F$. The auxiliary equations
+are $z'=-z^2\dot D$ for $z=1/D$; $z'=z\dot g$ for $z=\exp(g)$; and
+$z_s'=z_c\dot g$, $z_c'=-z_s\dot g$ for $(z_s,z_c)=(\sin g,\cos g)$, with
+initial values $1/D(0)$, $\exp(g(0))$ and $(\sin g(0),\cos g(0))$, where
+$D(0)\ne0$ is required. If the lifted system has a solution on $[0,H]$, its
+first components solve the original system there, every denominator stays
+nonzero, and these components equal $u_\theta$. Atoms that depend on the
+parameters only are constants: they are lifted with zero derivative, or for
+$1/D(\theta)$ replaced by a derived constant, and in pavings enclosed by
+intervals over the leaf.
+\upshape
+
+\noindent\emph{Proof.}
+Take the atoms in creation order; each argument involves only states and
+earlier atoms, which already equal their intended expressions, so $\dot q$
+along the lifted solution is the ordinary time derivative of $q$. For a
+reciprocal, $\omega=Dz$ satisfies $\omega'=\dot Dz(1-\omega)$, $\omega(0)=1$,
+a linear equation with continuous coefficient, so $\omega\equiv1$; hence
+$z=1/D$ and $D\ne0$. For an exponential, $\omega=ze^{-g}$ has $\omega'=0$
+and $\omega(0)=1$. For sine and cosine, $(z_s,z_c)$ and $(\sin g,\cos g)$
+solve the same linear system with the same initial value, so they coincide.
+So the lifted right-hand side equals $F$ along the solution, and the first
+components solve the original system. Since $F$ is locally Lipschitz on the
+open set where all denominators are nonzero, that solution is unique and
+equals $u_\theta$.
+\hfill$\square$
+
 
 \section{Coverage study}
 \paragraph{Design.} The truth is the least-squares fit to the real data. In
@@ -49,7 +94,7 @@ within the bound except in the rows marked $^*$. Bold: below 90\%. Widths in
 the target's units; ``joint'' is the projection of the joint 95\% region
 with $\sigma$ known. Coverages below 100\% are shown as at most 99.9. In
 rows without $^*$, $\Cy$ covers the truth in every trial, by the definition of $\Cy$ (errors clipped exactly to the bound are
-tested with a relative tolerance of $10^{-12}$). On six BOD points the drift-term
+tested with a relative tolerance of $10^{-12}$). In the rows marked $^*$ with $\sigma=b/2$, $\Cy$ is empty in 1.2, 7.9 and 7.1\% of trials (in table order). On six BOD points the drift-term
 interval spans almost the whole box (median width 9.93 of 9.99) when errors
 do not drift: one parameter too many for six points.}\label{tab:coverage}
 \begin{tabular}{@{}lccccccccc@{}}
@@ -102,21 +147,18 @@ AR(1), $\phi=0.8$ & 97.3 & \textbf{82.4} & \textbf{80.3} & 94.9 & 100 & 0.83 & 2
 \begin{table}[!ht]
 \centering\footnotesize
 \caption{Certified twins as the bound grows from just above $b_{\min}$. Every
-pair is VALID under both checkers except BOD at $2\,b_{\min}$ (second checker
-INCONCLUSIVE). $^{*}$An edge of the box. Values rounded inward.
-$^\P$The search found one feasible parameter ($c=1.172$), which proves
-$\Cy\ne\emptyset$ but no gap. The twins come from a heuristic search, so a
-certified range can understate the ambiguity and need not grow smoothly with
-the bound.}\label{tab:sweep}
+pair stores its error envelopes and is VALID under both checkers. $^{\mathrm a}$ An edge of the box. Values rounded inward.
+The twins come from a heuristic search, so a
+certified range can understate the ambiguity}\label{tab:sweep}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
  & & \multicolumn{4}{c}{Certified twins at $b=$} \\
 \cmidrule(l){3-6}
 Problem & $b_{\min}$ & $1.1\,b_{\min}$ & $1.5\,b_{\min}$ & $2\,b_{\min}$ & $3\,b_{\min}$ \\
 \midrule
-BOD, $\theta_2$ (1/day) & 2.96 mg/L & 0.469--0.711 & 0.226--1.601 & 0.094--10$^{*}$ & 0.063--10$^{*}$ \\
-Theophylline, $k_a$ (1/h) & 0.301 mg/L & 2.190--2.680 & 2.007--2.909 & 1.805--3.232 & 1.469--4.043 \\
-Lynx--hare, $c$ (1/year) & 6{,}610 & one point$^\P$ & 1.017--1.499 & 0.4$^{*}$--1.5$^{*}$ & 0.4$^{*}$--1.5$^{*}$ \\
+BOD, $\theta_2$ (1/day) & 2.96 mg/L & 0.469--0.711 & 0.226--1.601 & 0.094--10$^{\mathrm a}$ & 0.062--10$^{\mathrm a}$ \\
+Theophylline, $k_a$ (1/h) & 0.301 mg/L & 2.190--2.680 & 2.007--2.910 & 1.805--3.232 & 1.469--4.044 \\
+Lynx--hare, $c$ (1/year) & 6{,}610 & 0.887--1.495 & 0.554--1.5$^{\mathrm a}$ & 0.4$^{\mathrm a}$--1.5$^{\mathrm a}$ & 0.4$^{\mathrm a}$--1.5$^{\mathrm a}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -150,7 +192,8 @@ integration when a step shrinks to zero, is corrected. Both are in
 only the first, and none reached the second fault; the box comparison in the main text uses both. The
 older \texttt{validated\_integ} and \texttt{validated\_integ2} do not enclose the terms cut in the
 initial-value variables: on boxes of visible width we found true solutions outside their enclosures,
-so we use neither. The factor for a negative control is the first in $1.05,1.1,1.2,\dots,5$ at
+so we use neither. Qian and Platzer (arXiv:2611.25303, Appendix C) give an explicit example for \texttt{validated\_integ2} (version 0.10.2): for $x'=x^2$, $x(0)=1$, the
+returned enclosure at $t=1/8$ misses the solution $8/7$ by $1.8\times10^{-6}$. The factor for a negative control is the first in $1.05,1.1,1.2,\dots,5$ at
 which a floating-point simulation misses some datum by at least 1.2 bounds. Our checker returns
 INVALID on each of the 68 controls in under 10\,s. Julia times were taken under varying load and
 are indicative.
@@ -224,6 +267,61 @@ $V_{\mathrm{M3}}$ & 0.1 & VALID & blows up & INCONCL. (677) & INCONCL. (780) \\
 $V_{\mathrm{M3}}$ & 10 & VALID & blows up & INCONCL. (685) & INCONCL. (722) \\
 \bottomrule
 \end{tabular}
+\end{table}
+
+\clearpage
+\section{Cost of every certificate of the article}
+\begin{table}[!ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\caption{Cost of checking the certificates on one core of an Apple M5 Pro laptop
+(Python 3.11). $N$, $P$, $n$: states, parameters, measurements. Segments and
+degree are per witness; sizes are those of JSON files (pavings gzip-compressed). Elapsed time to
+check, not to search, three checks at a time unless marked d; tumour rows give the worst case. Sizes of the pavings with
+a stage in bed add up 2 and 16 files. HIV-1: human immunodeficiency virus; SIR: susceptible--infected--recovered}\label{tab:cost}
+\begin{tabular}{@{}lrrrcrrrr@{}}
+\toprule
+Certificate & $N$ & $P$ & $n$ & segments & degree & size (KiB) & main (s) & second (s)$^{\mathrm a}$ \\
+\midrule
+BOD, $b=4.6$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.01 \\
+BOD, $b=3.2$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.01 \\
+BOD, $b=3.2$ (paving, 697 leaves) & 1 & 2 & 6 & -- & -- & 96 & 0.71 & 0.48$^{\mathrm c}$ \\
+Gompertz (11 pairs) & 1 & 2 & 6--11 & 32, 32 & 22 & 63 & 0.08 & 0.69$^{\mathrm b}$ \\
+Gompertz (20 pavings, 90--657 leaves) & 1 & 2 & 6--12 & -- & -- & 111 & 0.95 & 0.67$^{\mathrm c}$ \\
+Logistic (9 pairs) & 1 & 2 & 6--10 & 16, 16 & 18 & 17 & 0.03 & 0.21$^{\mathrm b}$ \\
+Logistic (20 pavings, 86--3{,}499 leaves) & 1 & 2 & 6--12 & -- & -- & 4{,}857 & 159 & 105$^{\mathrm c}$ \\
+SIR, $b=25$ (pair) & 2 & 2 & 13 & 64, 32 & 26 & 87 & 0.18 & 0.46 \\
+SIR, $b=40$ (pair) & 2 & 2 & 13 & 32, 32 & 22 & 62 & 0.13 & 0.32 \\
+SIR, $b=20$ (paving, 73 boxes) & 2 & 2 & 13 & -- & -- & 477 & 12 & 20$^{\mathrm c}$ \\
+SIR, saturated, $b=20$ (paving, 360 boxes) & 2 & 3 & 13 & -- & -- & 4{,}699 & 333 & 618$^{\mathrm c}$ \\
+SIR, free $I(0)$, $b=20$ (paving, 1{,}080 boxes) & 2 & 3 & 13 & -- & -- & 14{,}942 & 13\,min$^{\mathrm d}$ & 1.8\,h$^{\mathrm d}$ \\
+Stage in bed, $b=20$ (paving, 1{,}598 boxes) & 3 & 3 & 13 & -- & -- & 34{,}484 & 15\,min$^{\mathrm d}$ & 2.1\,h$^{\mathrm d}$ \\
+\quad free $i_0$ (paving, 10{,}399 boxes) & 3 & 4 & 13 & -- & -- & 387{,}530 & 3.8\,h$^{\mathrm d}$ & 28\,h$^{\mathrm d}$ \\
+SIR, $b=40$ (paving, 94 boxes) & 2 & 2 & 13 & -- & -- & 645 & 18 & 29$^{\mathrm c}$ \\
+Theophylline, $b=1$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 218 & 0.18 & 0.50 \\
+Theophylline, $b=0.4$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 214 & 0.18 & 1.8$^{\mathrm b}$ \\
+Theophylline, $b=1$ (paving, 158 boxes) & 2 & 3 & 11 & -- & -- & 257 & 4.3 & 4.6$^{\mathrm c}$ \\
+Theophylline, $b=0.4$ (paving, 206 boxes) & 2 & 3 & 11 & -- & -- & 323 & 6.3 & 6.6$^{\mathrm c}$ \\
+Lynx--hare 1900--1910 (pair) & 2 & 6 & 22 & 128, 64 & 26 & 244 & 0.52 & 4.3$^{\mathrm b}$ \\
+Lynx--hare 1900--1920 (pair) & 2 & 6 & 42 & 320, 320 & 9 & 512 & 0.94 & 1.8 \\
+HIV-1, $c$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 921 & 0.53 & 1.5 \\
+HIV-1, $\delta$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 925 & 0.53 & 1.5 \\
+COVID-19 CA (pair) & 3 & 3 & 11 & 8, 8 & 14 & 21 & 0.03 & 0.07 \\
+COVID-19 NY (pair) & 3 & 3 & 11 & 8, 8 & 14 & 22 & 0.03 & 0.07 \\
+Carotenoids (pair) & 7 & 7 & 7 & 8, 8 & 14 & 14 & 0.02 & 0.05 \\
+Sphingolipids (pair) & 4 & 10 & 29 & 128, 128 & 26 & 432 & 0.41 & 1.2 \\
+HIV-1, $\pm0.2\log_{10}$ (paving, 1 leaf) & 4 & 2 & 16 & -- & -- & 1 & $<0.01$ & $<0.01^{\mathrm c}$ \\
+Goldbeter, $K_c$ (pair) & 3 & 1 & 5 & 469, 739 & 10 & 1{,}377 & 14 & 16 \\
+Goldbeter, $V_{\mathrm{M1}}$ (pair) & 3 & 1 & 5 & 469, 251 & 10 & 854 & 8 & 10 \\
+Goldbeter, $V_{\mathrm{M3}}$ (pair) & 3 & 1 & 5 & 469, 555 & 10 & 1{,}212 & 12 & 14 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\linewidth}{\footnotesize $^{\mathrm a}$ Time of the accepting run; coarser grids tried
+first are not counted. 16 cells per segment unless marked. $^{\mathrm b}$ 64 cells for some or all. $^{\mathrm c}$ 2 or 8 cells.
+$^{\mathrm d}$ Total for whole files with 13 processes at once, up to 32 cells, including
+runs of the second checker on grids too coarse to succeed}
 \end{table}
 
 \end{document}

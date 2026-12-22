@@ -33,6 +33,7 @@ def ranges(ax, rows, scale, low):
                 label='certified enclosure' if k == 1 else None)
         ax.plot([k, k], tw, 'o-', color=BLUE, ms=2.8, lw=1.2,
                 label='certified twins' if k == 1 else None)
+    ax.axhline(0, color='0.6', lw=.6, zorder=0)         # infeasible animals sit below the axis
     ax.set_xticks([1, 5, 10, 15, 20])
     ax.set_xticks(range(1, 21), minor=True)
 
@@ -51,10 +52,12 @@ def main():
     fig = Figure(figsize=(WIDTH, 3.9), layout='constrained')
     FigureCanvasAgg(fig)
     ax = fig.subplot_mosaic([['a', 'c'], ['b', 'c']], width_ratios=[1.15, 1])
-    ranges(ax['a'], json.loads((res / 'gompertz.json').read_text()), 1, .01)
-    ranges(ax['b'], json.loads((res / 'logistic.json').read_text()), 1000, .12)
-    ax['a'].set(ylabel='Gompertz $\\beta$ (1/day)', ylim=(0, .40), xlabel='animal')
-    ax['b'].set(ylabel='logistic $10^3\\kappa$ (1/mm$^3$)', ylim=(0, 3.1), xlabel='animal')
+    ranges(ax['a'], json.loads((res / 'gompertz.json').read_text()), 1, -.03)
+    ranges(ax['b'], json.loads((res / 'logistic.json').read_text()), 1000, -.23)
+    ax['a'].set(ylabel='Gompertz $\\beta$ (1/day)', ylim=(-.06, .40), xlabel='animal',
+                yticks=[0, .1, .2, .3, .4])
+    ax['b'].set(ylabel='logistic $10^3\\kappa$ (1/mm$^3$)', ylim=(-.46, 3.1), xlabel='animal',
+                yticks=[0, 1, 2, 3])
     ax['a'].legend(frameon=False, loc='upper center', borderaxespad=0, labelspacing=.2)
 
     data = gompertz.animals()[SHOW]

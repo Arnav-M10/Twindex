@@ -25,12 +25,10 @@ RUN = Path(__file__).resolve().parent / 'results/real_data_runs/lynx_hare_1900_1
 MARGIN = .003                                          # of the bound, left for the proof
 
 
-def main():
-    from twindex_ref import check_certificate as ref_check
-    per_unit, degree = [int(v) for v in sys.argv[1:3]] or (16, 8)
-    _, problem, seed, _ = parse_certificate_ode(json.loads((RUN / 'certificate.json').read_text()))
+def extremes(problem, start, margin=MARGIN):
+    """Lowest misfit over the bound, and the two parameter vectors with extreme target."""
     model, target = Model(problem), problem.target
-    start = np.array([float(v) for v in seed[0][0]])
+    start = np.array([float(v) for v in start])
     low, high = (np.array([float(ab[i]) for ab in problem.box]) for i in (0, 1))
     rhs = [compile(r.to_string(), 'rhs', 'eval') for r in problem.model.rhs]
     init = [compile(r.to_string(), 'initial', 'eval') for r in problem.model.initial]
@@ -53,21 +51,30 @@ def main():
     x = np.ones(len(start))
     best = minimize(lambda z: z[-1], np.r_[x, 1.0], method='SLSQP', bounds=[*bounds, (0, 9)],
                     constraints={'type': 'ineq', 'fun': slack}, options={'maxiter': 120})
-    print('smallest misfit / bound', round(float(np.abs(misfits(best.x[:-1])).max()), 4),
-          flush=True)
+    lowest = float(np.abs(misfits(best.x[:-1])).max())
+    print('smallest misfit / bound', round(lowest, 4), flush=True)
     ends = []
     for sign in (1, -1):
         x = best.x[:-1]
         for _ in range(4):
             res = minimize(lambda z, s=sign: s * z[target], x, method='SLSQP', bounds=bounds,
                            constraints={'type': 'ineq', 'fun': lambda z: np.r_[
-                               1 - MARGIN - misfits(z), 1 - MARGIN + misfits(z)]},
+                               1 - margin - misfits(z), 1 - margin + misfits(z)]},
                            options={'maxiter': 80, 'ftol': 1e-9})
-            if np.abs(misfits(res.x)).max() < 1 - MARGIN / 2:
+            if np.abs(misfits(res.x)).max() < 1 - margin / 2:
                 x = res.x
         ends.append([F(round(float(v) * 10 ** 9), 10 ** 9) for v in x * start])
         print('end', [round(float(v), 5) for v in ends[-1]],
               round(float(np.abs(misfits(x)).max()), 5), flush=True)
+    return lowest, ends
+
+
+def main():
+    from twindex_ref import check_certificate as ref_check
+    per_unit, degree = [int(v) for v in sys.argv[1:3]] or (16, 8)
+    _, problem, seed, _ = parse_certificate_ode(json.loads((RUN / 'certificate.json').read_text()))
+    model, target = Model(problem), problem.target
+    _, ends = extremes(problem, seed[0][0])
     gap = abs(ends[0][target] - ends[1][target])
     cert = make_certificate_ode(problem, [(e, witness(model, e, per_unit, degree)) for e in ends],
                                 gap)
