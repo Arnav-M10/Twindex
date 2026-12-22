@@ -1557,5 +1557,2675 @@
   ],
   "twins_confirmed": true,
   "controls_rejected": false
+ },
+ {
+  "case": "Gompertz, animal 1 (exp)",
+  "dir": "gompertz/animal_1/pair",
+  "twins": [
+   {
+    "theta": [
+     "737864889689/1000000000000",
+     "15393932073/200000000000"
+    ],
+    "steps": 114,
+    "excluded": false,
+    "reached": 19.0,
+    "seconds": 37.34,
+    "all_ok": true,
+    "max_enclosure_width": 8.185452315956354e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "881496229839/1000000000000",
+     "22101241247/200000000000"
+    ],
+    "steps": 132,
+    "excluded": false,
+    "reached": 19.0,
+    "seconds": 3.32,
+    "all_ok": true,
+    "max_enclosure_width": 5.4569682106375694e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 2.445,
+    "theta": [
+     "737864889689/1000000000000",
+     "16925807311457404059648/230897441832960009765625"
+    ],
+    "steps": 114,
+    "excluded": true,
+    "reached": 19.0,
+    "seconds": 2.63,
+    "all_ok": false,
+    "max_enclosure_width": 1.0459189070388675e-11,
+    "failures": [
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       823.6181944957439,
+       823.6181944957477
+      ],
+      "width": 3.865352482534945e-12,
+      "bound": [
+       529.8370000000001,
+       798.837
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       1596.2961591840096,
+       1596.2961591840178
+      ],
+      "width": 8.185452315956354e-12,
+      "bound": [
+       938.1700000000001,
+       1365.2099999999998
+      ]
+     },
+     {
+      "s": 19,
+      "ok": false,
+      "enc": [
+       1930.6244758710425,
+       1930.624475871053
+      ],
+      "width": 1.0459189070388675e-11,
+      "bound": [
+       1096.14,
+       1580.62
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.967,
+    "theta": [
+     "881496229839/1000000000000",
+     "104511898936635372583599187/900719925474099200000000000"
+    ],
+    "steps": 131,
+    "excluded": true,
+    "reached": 19.0,
+    "seconds": 2.62,
+    "all_ok": false,
+    "max_enclosure_width": 3.751665644813329e-12,
+    "failures": [
+     {
+      "s": 14,
+      "ok": false,
+      "enc": [
+       445.9733047029569,
+       445.9733047029587
+      ],
+      "width": 1.8189894035458565e-12,
+      "bound": [
+       453.761,
+       691.141
+      ]
+     },
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       525.4399146028537,
+       525.439914602856
+      ],
+      "width": 2.2737367544323206e-12,
+      "bound": [
+       529.8370000000001,
+       798.837
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       777.4644020107545,
+       777.4644020107579
+      ],
+      "width": 3.410605131648481e-12,
+      "bound": [
+       938.1700000000001,
+       1365.2099999999998
+      ]
+     },
+     {
+      "s": 19,
+      "ok": false,
+      "enc": [
+       861.889838063063,
+       861.8898380630668
+      ],
+      "width": 3.751665644813329e-12,
+      "bound": [
+       1096.14,
+       1580.62
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Gompertz, animal 2 (exp)",
+  "dir": "gompertz/animal_2/pair",
+  "twins": [
+   {
+    "theta": [
+     "34984108481/40000000000",
+     "10273807463/100000000000"
+    ],
+    "steps": 138,
+    "excluded": false,
+    "reached": 20.0,
+    "seconds": 37.24,
+    "all_ok": true,
+    "max_enclosure_width": 8.412825991399586e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "95901021773/100000000000",
+     "30716682517/250000000000"
+    ],
+    "steps": 146,
+    "excluded": false,
+    "reached": 20.0,
+    "seconds": 3.38,
+    "all_ok": true,
+    "max_enclosure_width": 5.6843418860808015e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 2.836,
+    "theta": [
+     "34984108481/40000000000",
+     "22592341534200693784576/230897441832960009765625"
+    ],
+    "steps": 138,
+    "excluded": true,
+    "reached": 20.0,
+    "seconds": 2.7,
+    "all_ok": false,
+    "max_enclosure_width": 1.1823431123048067e-11,
+    "failures": [
+     {
+      "s": 11,
+      "ok": false,
+      "enc": [
+       362.0706610775698,
+       362.07066107757123
+      ],
+      "width": 1.4210854715202004e-12,
+      "bound": [
+       197.77300000000002,
+       325.373
+      ]
+     },
+     {
+      "s": 13,
+      "ok": false,
+      "enc": [
+       622.255000605535,
+       622.2550006055375
+      ],
+      "width": 2.5011104298755527e-12,
+      "bound": [
+       380.641,
+       596.261
+      ]
+     },
+     {
+      "s": 14,
+      "ok": false,
+      "enc": [
+       785.9286074416992,
+       785.9286074417026
+      ],
+      "width": 3.410605131648481e-12,
+      "bound": [
+       487.33500000000004,
+       750.375
+      ]
+     },
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       971.2808051719653,
+       971.2808051719696
+      ],
+      "width": 4.320099833421409e-12,
+      "bound": [
+       635.9970000000001,
+       961.997
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       1640.288468469797,
+       1640.2884684698047
+      ],
+      "width": 7.73070496506989e-12,
+      "bound": [
+       986.34,
+       1451.1
+      ]
+     },
+     {
+      "s": 19,
+      "ok": false,
+      "enc": [
+       1892.7684121597251,
+       1892.7684121597342
+      ],
+      "width": 9.094947017729282e-12,
+      "bound": [
+       1151.96,
+       1678.9799999999998
+      ]
+     },
+     {
+      "s": 20,
+      "ok": false,
+      "enc": [
+       2155.157962378747,
+       2155.157962378759
+      ],
+      "width": 1.1823431123048067e-11,
+      "bound": [
+       1147.47,
+       1672.83
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.988,
+    "theta": [
+     "95901021773/100000000000",
+     "145252421934499986766395857/1125899906842624000000000000"
+    ],
+    "steps": 145,
+    "excluded": true,
+    "reached": 20.0,
+    "seconds": 2.68,
+    "all_ok": false,
+    "max_enclosure_width": 5.229594535194337e-12,
+    "failures": [
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       578.3483673763047,
+       578.3483673763077
+      ],
+      "width": 2.9558577807620168e-12,
+      "bound": [
+       635.9970000000001,
+       961.997
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       816.2103145255102,
+       816.2103145255147
+      ],
+      "width": 4.547473508864641e-12,
+      "bound": [
+       986.34,
+       1451.1
+      ]
+     },
+     {
+      "s": 19,
+      "ok": false,
+      "enc": [
+       891.4939880747455,
+       891.4939880747503
+      ],
+      "width": 4.774847184307873e-12,
+      "bound": [
+       1151.96,
+       1678.9799999999998
+      ]
+     },
+     {
+      "s": 20,
+      "ok": false,
+      "enc": [
+       963.3789333411355,
+       963.3789333411407
+      ],
+      "width": 5.229594535194337e-12,
+      "bound": [
+       1147.47,
+       1672.83
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Gompertz, animal 7 (exp)",
+  "dir": "gompertz/animal_7/pair",
+  "twins": [
+   {
+    "theta": [
+     "999156756539/1000000000000",
+     "123554044503/1000000000000"
+    ],
+    "steps": 121,
+    "excluded": false,
+    "reached": 15.0,
+    "seconds": 37.26,
+    "all_ok": true,
+    "max_enclosure_width": 3.865352482534945e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "572222540091/500000000000",
+     "15632867897/100000000000"
+    ],
+    "steps": 133,
+    "excluded": false,
+    "reached": 15.0,
+    "seconds": 3.45,
+    "all_ok": true,
+    "max_enclosure_width": 4.547473508864641e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.919,
+    "theta": [
+     "999156756539/1000000000000",
+     "135849108589801874915328/1154487209164800048828125"
+    ],
+    "steps": 121,
+    "excluded": true,
+    "reached": 15.0,
+    "seconds": 2.54,
+    "all_ok": false,
+    "max_enclosure_width": 5.002220859751105e-12,
+    "failures": [
+     {
+      "s": 11,
+      "ok": false,
+      "enc": [
+       475.31699943845217,
+       475.3169994384538
+      ],
+      "width": 1.6484591469634324e-12,
+      "bound": [
+       259.03700000000003,
+       407.23699999999997
+      ]
+     },
+     {
+      "s": 14,
+      "ok": false,
+      "enc": [
+       949.7041285729139,
+       949.7041285729176
+      ],
+      "width": 3.751665644813329e-12,
+      "bound": [
+       613.9580000000001,
+       911.098
+      ]
+     },
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       1138.7111992808482,
+       1138.7111992808532
+      ],
+      "width": 5.002220859751105e-12,
+      "bound": [
+       749.1880000000001,
+       1098.2479999999998
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.92,
+    "theta": [
+     "572222540091/500000000000",
+     "73924386937444462042108837/450359962737049600000000000"
+    ],
+    "steps": 133,
+    "excluded": true,
+    "reached": 15.0,
+    "seconds": 2.61,
+    "all_ok": false,
+    "max_enclosure_width": 3.524291969370097e-12,
+    "failures": [
+     {
+      "s": 12,
+      "ok": false,
+      "enc": [
+       403.26269417892297,
+       403.26269417892513
+      ],
+      "width": 2.1600499167107046e-12,
+      "bound": [
+       427.73100000000005,
+       649.631
+      ]
+     },
+     {
+      "s": 13,
+      "ok": false,
+      "enc": [
+       467.2275405530425,
+       467.227540553045
+      ],
+      "width": 2.5011104298755527e-12,
+      "bound": [
+       536.6700000000001,
+       803.1899999999999
+      ]
+     },
+     {
+      "s": 14,
+      "ok": false,
+      "enc": [
+       529.4067238890398,
+       529.406723889043
+      ],
+      "width": 3.183231456205249e-12,
+      "bound": [
+       613.9580000000001,
+       911.098
+      ]
+     },
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       588.6218469980987,
+       588.6218469981022
+      ],
+      "width": 3.524291969370097e-12,
+      "bound": [
+       749.1880000000001,
+       1098.2479999999998
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Gompertz, animal 8 (exp)",
+  "dir": "gompertz/animal_8/pair",
+  "twins": [
+   {
+    "theta": [
+     "129461927737/200000000000",
+     "15291014023/250000000000"
+    ],
+    "steps": 101,
+    "excluded": false,
+    "reached": 19.0,
+    "seconds": 37.21,
+    "all_ok": true,
+    "max_enclosure_width": 7.275957614183426e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "861148864151/1000000000000",
+     "6808550057/62500000000"
+    ],
+    "steps": 130,
+    "excluded": false,
+    "reached": 19.0,
+    "seconds": 3.38,
+    "all_ok": true,
+    "max_enclosure_width": 4.547473508864641e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 2.177,
+    "theta": [
+     "129461927737/200000000000",
+     "67250590875097489211392/1154487209164800048828125"
+    ],
+    "steps": 103,
+    "excluded": true,
+    "reached": 19.0,
+    "seconds": 1.94,
+    "all_ok": false,
+    "max_enclosure_width": 8.412825991399586e-12,
+    "failures": [
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       1363.7209624970662,
+       1363.7209624970728
+      ],
+      "width": 6.59383658785373e-12,
+      "bound": [
+       806.5920000000001,
+       1177.1719999999998
+      ]
+     },
+     {
+      "s": 19,
+      "ok": false,
+      "enc": [
+       1699.9319768912187,
+       1699.9319768912271
+      ],
+      "width": 8.412825991399586e-12,
+      "bound": [
+       999.44,
+       1440.36
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.951,
+    "theta": [
+     "861148864151/1000000000000",
+     "32196132674620499127674197/281474976710656000000000000"
+    ],
+    "steps": 129,
+    "excluded": true,
+    "reached": 19.0,
+    "seconds": 2.58,
+    "all_ok": false,
+    "max_enclosure_width": 3.751665644813329e-12,
+    "failures": [
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       711.9450172057464,
+       711.9450172057495
+      ],
+      "width": 3.183231456205249e-12,
+      "bound": [
+       806.5920000000001,
+       1177.1719999999998
+      ]
+     },
+     {
+      "s": 19,
+      "ok": false,
+      "enc": [
+       789.8369646537657,
+       789.8369646537694
+      ],
+      "width": 3.751665644813329e-12,
+      "bound": [
+       999.44,
+       1440.36
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Gompertz, animal 10 (exp)",
+  "dir": "gompertz/animal_10/pair",
+  "twins": [
+   {
+    "theta": [
+     "551621067719/1000000000000",
+     "46972228363/1000000000000"
+    ],
+    "steps": 98,
+    "excluded": false,
+    "reached": 21.0,
+    "seconds": 37.14,
+    "all_ok": true,
+    "max_enclosure_width": 8.640199666842818e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "148390285557/200000000000",
+     "45099829279/500000000000"
+    ],
+    "steps": 125,
+    "excluded": false,
+    "reached": 21.0,
+    "seconds": 3.31,
+    "all_ok": true,
+    "max_enclosure_width": 5.9117155615240335e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 2.009,
+    "theta": [
+     "551621067719/1000000000000",
+     "51646511267668125810688/1154487209164800048828125"
+    ],
+    "steps": 98,
+    "excluded": true,
+    "reached": 21.0,
+    "seconds": 2.04,
+    "all_ok": false,
+    "max_enclosure_width": 9.549694368615746e-12,
+    "failures": [
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       915.1843545933767,
+       915.1843545933815
+      ],
+      "width": 4.774847184307873e-12,
+      "bound": [
+       592.9250000000001,
+       896.9849999999999
+      ]
+     },
+     {
+      "s": 20,
+      "ok": false,
+      "enc": [
+       1466.7984944573027,
+       1466.7984944573109
+      ],
+      "width": 8.185452315956354e-12,
+      "bound": [
+       876.7700000000001,
+       1293.85
+      ]
+     },
+     {
+      "s": 21,
+      "ok": false,
+      "enc": [
+       1828.6455525649442,
+       1828.6455525649537
+      ],
+      "width": 9.549694368615746e-12,
+      "bound": [
+       1083.6200000000001,
+       1578.76
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.886,
+    "theta": [
+     "148390285557/200000000000",
+     "213267153052146263565595859/2251799813685248000000000000"
+    ],
+    "steps": 125,
+    "excluded": true,
+    "reached": 21.0,
+    "seconds": 2.21,
+    "all_ok": false,
+    "max_enclosure_width": 4.206412995699793e-12,
+    "failures": [
+     {
+      "s": 19,
+      "ok": false,
+      "enc": [
+       691.1415773876621,
+       691.1415773876655
+      ],
+      "width": 3.410605131648481e-12,
+      "bound": [
+       797.2320000000001,
+       1183.4319999999998
+      ]
+     },
+     {
+      "s": 20,
+      "ok": false,
+      "enc": [
+       776.9843780823003,
+       776.9843780823041
+      ],
+      "width": 3.865352482534945e-12,
+      "bound": [
+       876.7700000000001,
+       1293.85
+      ]
+     },
+     {
+      "s": 21,
+      "ok": false,
+      "enc": [
+       864.2970371249146,
+       864.2970371249188
+      ],
+      "width": 4.206412995699793e-12,
+      "bound": [
+       1083.6200000000001,
+       1578.76
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Gompertz, animal 12 (exp)",
+  "dir": "gompertz/animal_12/pair",
+  "twins": [
+   {
+    "theta": [
+     "297697614261/500000000000",
+     "57693135881/1000000000000"
+    ],
+    "steps": 107,
+    "excluded": false,
+    "reached": 22.0,
+    "seconds": 37.19,
+    "all_ok": true,
+    "max_enclosure_width": 8.640199666842818e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "654021072579/1000000000000",
+     "2939844883/40000000000"
+    ],
+    "steps": 116,
+    "excluded": false,
+    "reached": 22.0,
+    "seconds": 3.28,
+    "all_ok": true,
+    "max_enclosure_width": 7.503331289626658e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 2.306,
+    "theta": [
+     "297697614261/500000000000",
+     "63434273744020261830656/1154487209164800048828125"
+    ],
+    "steps": 107,
+    "excluded": true,
+    "reached": 22.0,
+    "seconds": 2.13,
+    "all_ok": false,
+    "max_enclosure_width": 1.0459189070388675e-11,
+    "failures": [
+     {
+      "s": 16,
+      "ok": false,
+      "enc": [
+       565.4026378097645,
+       565.4026378097674
+      ],
+      "width": 2.8421709430404007e-12,
+      "bound": [
+       323.30600000000004,
+       503.986
+      ]
+     },
+     {
+      "s": 17,
+      "ok": false,
+      "enc": [
+       719.1313710211355,
+       719.1313710211389
+      ],
+      "width": 3.410605131648481e-12,
+      "bound": [
+       430.995,
+       658.7349999999999
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       902.9721277690587,
+       902.9721277690628
+      ],
+      "width": 4.092726157978177e-12,
+      "bound": [
+       600.6550000000001,
+       898.3349999999999
+      ]
+     },
+     {
+      "s": 21,
+      "ok": false,
+      "enc": [
+       1665.9943387686112,
+       1665.9943387686199
+      ],
+      "width": 8.640199666842818e-12,
+      "bound": [
+       1074.48,
+       1551.1799999999998
+      ]
+     },
+     {
+      "s": 22,
+      "ok": false,
+      "enc": [
+       2000.0120981388718,
+       2000.0120981388823
+      ],
+      "width": 1.0459189070388675e-11,
+      "bound": [
+       1160.96,
+       1668.56
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.746,
+    "theta": [
+     "654021072579/1000000000000",
+     "13901878535586152969279543/180143985094819840000000000"
+    ],
+    "steps": 116,
+    "excluded": true,
+    "reached": 22.0,
+    "seconds": 2.21,
+    "all_ok": false,
+    "max_enclosure_width": 5.4569682106375694e-12,
+    "failures": [
+     {
+      "s": 14,
+      "ok": false,
+      "enc": [
+       269.8960787943773,
+       269.8960787943785
+      ],
+      "width": 1.2505552149377763e-12,
+      "bound": [
+       304.42900000000003,
+       476.589
+      ]
+     },
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       334.1874170147111,
+       334.18741701471265
+      ],
+      "width": 1.5347723092418164e-12,
+      "bound": [
+       337.18800000000005,
+       524.088
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       579.4689945954697,
+       579.4689945954726
+      ],
+      "width": 2.9558577807620168e-12,
+      "bound": [
+       600.6550000000001,
+       898.3349999999999
+      ]
+     },
+     {
+      "s": 21,
+      "ok": false,
+      "enc": [
+       896.7440501252775,
+       896.7440501252822
+      ],
+      "width": 4.774847184307873e-12,
+      "bound": [
+       1074.48,
+       1551.1799999999998
+      ]
+     },
+     {
+      "s": 22,
+      "ok": false,
+      "enc": [
+       1015.6244326897886,
+       1015.624432689794
+      ],
+      "width": 5.4569682106375694e-12,
+      "bound": [
+       1160.96,
+       1668.56
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Gompertz, animal 14 (exp)",
+  "dir": "gompertz/animal_14/pair",
+  "twins": [
+   {
+    "theta": [
+     "30531405827/62500000000",
+     "3583718761/100000000000"
+    ],
+    "steps": 88,
+    "excluded": false,
+    "reached": 21.0,
+    "seconds": 25.56,
+    "all_ok": true,
+    "max_enclosure_width": 5.4569682106375694e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "530975527981/1000000000000",
+     "48249247971/1000000000000"
+    ],
+    "steps": 94,
+    "excluded": false,
+    "reached": 21.0,
+    "seconds": 2.86,
+    "all_ok": true,
+    "max_enclosure_width": 6.366462912410498e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.785,
+    "theta": [
+     "30531405827/62500000000",
+     "7880680896796999811072/230897441832960009765625"
+    ],
+    "steps": 88,
+    "excluded": true,
+    "reached": 21.0,
+    "seconds": 2.09,
+    "all_ok": false,
+    "max_enclosure_width": 6.366462912410498e-12,
+    "failures": [
+     {
+      "s": 21,
+      "ok": false,
+      "enc": [
+       1515.1180211759672,
+       1515.1180211759736
+      ],
+      "width": 6.366462912410498e-12,
+      "bound": [
+       934.0100000000001,
+       1351.37
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.305,
+    "theta": [
+     "530975527981/1000000000000",
+     "228160059942257382852776391/4503599627370496000000000000"
+    ],
+    "steps": 93,
+    "excluded": true,
+    "reached": 21.0,
+    "seconds": 4.64,
+    "all_ok": false,
+    "max_enclosure_width": 4.888534022029489e-12,
+    "failures": [
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       264.78552953524564,
+       264.7855295352469
+      ],
+      "width": 1.2505552149377763e-12,
+      "bound": [
+       289.50300000000004,
+       451.563
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Gompertz, animal 15 (exp)",
+  "dir": "gompertz/animal_15/pair",
+  "twins": [
+   {
+    "theta": [
+     "993424721239/1000000000000",
+     "113484159281/1000000000000"
+    ],
+    "steps": 92,
+    "excluded": false,
+    "reached": 11.0,
+    "seconds": 25.52,
+    "all_ok": true,
+    "max_enclosure_width": 2.0463630789890885e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "807254648277/500000000000",
+     "128203883201/500000000000"
+    ],
+    "steps": 137,
+    "excluded": false,
+    "reached": 11.0,
+    "seconds": 2.97,
+    "all_ok": true,
+    "max_enclosure_width": 2.0463630789890885e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.936,
+    "theta": [
+     "993424721239/1000000000000",
+     "124777152697843167789056/1154487209164800048828125"
+    ],
+    "steps": 90,
+    "excluded": true,
+    "reached": 11.0,
+    "seconds": 2.0,
+    "all_ok": false,
+    "max_enclosure_width": 2.2737367544323206e-12,
+    "failures": [
+     {
+      "s": 11,
+      "ok": false,
+      "enc": [
+       597.1450326906998,
+       597.1450326907021
+      ],
+      "width": 2.2737367544323206e-12,
+      "bound": [
+       335.552,
+       513.7719999999999
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.746,
+    "theta": [
+     "807254648277/500000000000",
+     "606247908642047927175086221/2251799813685248000000000000"
+    ],
+    "steps": 137,
+    "excluded": true,
+    "reached": 11.0,
+    "seconds": 5.29,
+    "all_ok": false,
+    "max_enclosure_width": 1.6484591469634324e-12,
+    "failures": [
+     {
+      "s": 10,
+      "ok": false,
+      "enc": [
+       267.91394905375824,
+       267.9139490537596
+      ],
+      "width": 1.3642420526593924e-12,
+      "bound": [
+       334.18100000000004,
+       511.82099999999997
+      ]
+     },
+     {
+      "s": 11,
+      "ok": false,
+      "enc": [
+       294.8679963116833,
+       294.867996311685
+      ],
+      "width": 1.6484591469634324e-12,
+      "bound": [
+       335.552,
+       513.7719999999999
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Gompertz, animal 16 (exp)",
+  "dir": "gompertz/animal_16/pair",
+  "twins": [
+   {
+    "theta": [
+     "633508687381/1000000000000",
+     "23659441401/500000000000"
+    ],
+    "steps": 92,
+    "excluded": false,
+    "reached": 17.0,
+    "seconds": 25.54,
+    "all_ok": true,
+    "max_enclosure_width": 8.185452315956354e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "331547005751/500000000000",
+     "1435322211/25000000000"
+    ],
+    "steps": 95,
+    "excluded": false,
+    "reached": 17.0,
+    "seconds": 2.76,
+    "all_ok": true,
+    "max_enclosure_width": 6.366462912410498e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.828,
+    "theta": [
+     "633508687381/1000000000000",
+     "52027661854168791908352/1154487209164800048828125"
+    ],
+    "steps": 92,
+    "excluded": true,
+    "reached": 17.0,
+    "seconds": 2.02,
+    "all_ok": false,
+    "max_enclosure_width": 8.640199666842818e-12,
+    "failures": [
+     {
+      "s": 9,
+      "ok": false,
+      "enc": [
+       108.5271222560582,
+       108.52712225605859
+      ],
+      "width": 3.836930773104541e-13,
+      "bound": [
+       58.15260000000001,
+       105.6926
+      ]
+     },
+     {
+      "s": 16,
+      "ok": false,
+      "enc": [
+       1369.4259853393858,
+       1369.4259853393921
+      ],
+      "width": 6.366462912410498e-12,
+      "bound": [
+       829.6,
+       1222.6399999999999
+      ]
+     },
+     {
+      "s": 17,
+      "ok": false,
+      "enc": [
+       1850.7520735807798,
+       1850.7520735807884
+      ],
+      "width": 8.640199666842818e-12,
+      "bound": [
+       1134.5200000000002,
+       1641.02
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.31,
+    "theta": [
+     "331547005751/500000000000",
+     "6787322403347006543695431/112589990684262400000000000"
+    ],
+    "steps": 95,
+    "excluded": true,
+    "reached": 17.0,
+    "seconds": 4.75,
+    "all_ok": false,
+    "max_enclosure_width": 5.4569682106375694e-12,
+    "failures": [
+     {
+      "s": 11,
+      "ok": false,
+      "enc": [
+       206.88016992573657,
+       206.88016992573733
+      ],
+      "width": 7.673861546209082e-13,
+      "bound": [
+       223.14600000000002,
+       359.686
+      ]
+     },
+     {
+      "s": 14,
+      "ok": false,
+      "enc": [
+       528.3516940907315,
+       528.351694090734
+      ],
+      "width": 2.5011104298755527e-12,
+      "bound": [
+       573.5500000000001,
+       865.2299999999999
+      ]
+     },
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       696.779173060849,
+       696.779173060852
+      ],
+      "width": 3.069544618483633e-12,
+      "bound": [
+       716.668,
+       1065.848
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Gompertz, animal 18 (exp)",
+  "dir": "gompertz/animal_18/pair",
+  "twins": [
+   {
+    "theta": [
+     "91541582329/200000000000",
+     "2958160529/200000000000"
+    ],
+    "steps": 106,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 25.62,
+    "all_ok": true,
+    "max_enclosure_width": 4.547473508864641e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "310018732923/500000000000",
+     "14829458433/250000000000"
+    ],
+    "steps": 93,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 2.86,
+    "all_ok": true,
+    "max_enclosure_width": 4.433786671143025e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.287,
+    "theta": [
+     "91541582329/200000000000",
+     "3252531898463503253504/230897441832960009765625"
+    ],
+    "steps": 109,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 2.14,
+    "all_ok": false,
+    "max_enclosure_width": 5.002220859751105e-12,
+    "failures": [
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       1446.937122602383,
+       1446.937122602388
+      ],
+      "width": 5.002220859751105e-12,
+      "bound": [
+       952.49,
+       1384.81
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.608,
+    "theta": [
+     "310018732923/500000000000",
+     "70125240646613315464614093/1125899906842624000000000000"
+    ],
+    "steps": 92,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 4.44,
+    "all_ok": false,
+    "max_enclosure_width": 3.865352482534945e-12,
+    "failures": [
+     {
+      "s": 17,
+      "ok": false,
+      "enc": [
+       666.4752286253702,
+       666.4752286253731
+      ],
+      "width": 2.9558577807620168e-12,
+      "bound": [
+       682.312,
+       1012.3119999999999
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       820.9898527020689,
+       820.9898527020728
+      ],
+      "width": 3.865352482534945e-12,
+      "bound": [
+       952.49,
+       1384.81
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Gompertz, animal 19 (exp)",
+  "dir": "gompertz/animal_19/pair",
+  "twins": [
+   {
+    "theta": [
+     "660690488491/1000000000000",
+     "59390252649/1000000000000"
+    ],
+    "steps": 100,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 25.58,
+    "all_ok": true,
+    "max_enclosure_width": 7.275957614183426e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "25371627327/31250000000",
+     "95553980563/1000000000000"
+    ],
+    "steps": 118,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 2.84,
+    "all_ok": true,
+    "max_enclosure_width": 5.4569682106375694e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 2.09,
+    "theta": [
+     "660690488491/1000000000000",
+     "65300273364129885978624/1154487209164800048828125"
+    ],
+    "steps": 100,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 2.02,
+    "all_ok": false,
+    "max_enclosure_width": 8.185452315956354e-12,
+    "failures": [
+     {
+      "s": 16,
+      "ok": false,
+      "enc": [
+       1048.791489337846,
+       1048.791489337851
+      ],
+      "width": 5.002220859751105e-12,
+      "bound": [
+       679.638,
+       1008.578
+      ]
+     },
+     {
+      "s": 17,
+      "ok": false,
+      "enc": [
+       1360.0189481524549,
+       1360.0189481524615
+      ],
+      "width": 6.59383658785373e-12,
+      "bound": [
+       827.4000000000001,
+       1213.1
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       1738.579560844869,
+       1738.5795608448773
+      ],
+      "width": 8.185452315956354e-12,
+      "bound": [
+       1027.98,
+       1487.8799999999999
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.71,
+    "theta": [
+     "25371627327/31250000000",
+     "451853714820159157573648823/4503599627370496000000000000"
+    ],
+    "steps": 118,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 4.74,
+    "all_ok": false,
+    "max_enclosure_width": 3.979039320256561e-12,
+    "failures": [
+     {
+      "s": 14,
+      "ok": false,
+      "enc": [
+       448.4705148589065,
+       448.4705148589084
+      ],
+      "width": 1.9326762412674725e-12,
+      "bound": [
+       526.7750000000001,
+       794.515
+      ]
+     },
+     {
+      "s": 16,
+      "ok": false,
+      "enc": [
+       643.5277836464967,
+       643.5277836464998
+      ],
+      "width": 3.069544618483633e-12,
+      "bound": [
+       679.638,
+       1008.578
+      ]
+     },
+     {
+      "s": 17,
+      "ok": false,
+      "enc": [
+       751.5239335123728,
+       751.5239335123762
+      ],
+      "width": 3.410605131648481e-12,
+      "bound": [
+       827.4000000000001,
+       1213.1
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       864.7418648990845,
+       864.7418648990885
+      ],
+      "width": 3.979039320256561e-12,
+      "bound": [
+       1027.98,
+       1487.8799999999999
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Logistic, animal 1",
+  "dir": "logistic/animal_1/pair",
+  "twins": [
+   {
+    "theta": [
+     "517696100027/1000000000000",
+     "207009621/250000000000"
+    ],
+    "steps": 261,
+    "excluded": false,
+    "reached": 19.0,
+    "seconds": 4.65,
+    "all_ok": true,
+    "max_enclosure_width": 5.9117155615240335e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "523712295481/1000000000000",
+     "864621949/1000000000000"
+    ],
+    "steps": 264,
+    "excluded": false,
+    "reached": 19.0,
+    "seconds": 0.37,
+    "all_ok": true,
+    "max_enclosure_width": 5.9117155615240335e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.1,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.38,
+    "theta": [
+     "517696100027/1000000000000",
+     "16859961877852061696/22397459084325927734375"
+    ],
+    "steps": 262,
+    "excluded": true,
+    "reached": 19.0,
+    "seconds": 0.36,
+    "all_ok": false,
+    "max_enclosure_width": 6.366462912410498e-12,
+    "failures": [
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       849.9171294670664,
+       849.9171294670696
+      ],
+      "width": 3.183231456205249e-12,
+      "bound": [
+       529.8370000000001,
+       798.837
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.205,
+    "theta": [
+     "523712295481/1000000000000",
+     "4088606641699389769371929/4503599627370496000000000000"
+    ],
+    "steps": 263,
+    "excluded": true,
+    "reached": 19.0,
+    "seconds": 0.37,
+    "all_ok": false,
+    "max_enclosure_width": 5.002220859751105e-12,
+    "failures": [
+     {
+      "s": 19,
+      "ok": false,
+      "enc": [
+       1046.5594274036453,
+       1046.5594274036503
+      ],
+      "width": 5.002220859751105e-12,
+      "bound": [
+       1096.14,
+       1580.62
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Logistic, animal 6",
+  "dir": "logistic/animal_6/pair",
+  "twins": [
+   {
+    "theta": [
+     "13150537981/25000000000",
+     "804439321/1000000000000"
+    ],
+    "steps": 252,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 4.66,
+    "all_ok": true,
+    "max_enclosure_width": 5.4569682106375694e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "527178304757/1000000000000",
+     "8204429/10000000000"
+    ],
+    "steps": 252,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 0.36,
+    "all_ok": true,
+    "max_enclosure_width": 5.4569682106375694e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.1,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.228,
+    "theta": [
+     "13150537981/25000000000",
+     "442245193639865090048/604731395276800048828125"
+    ],
+    "steps": 252,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 0.37,
+    "all_ok": false,
+    "max_enclosure_width": 5.6843418860808015e-12,
+    "failures": [
+     {
+      "s": 13,
+      "ok": false,
+      "enc": [
+       554.7941376748291,
+       554.7941376748312
+      ],
+      "width": 2.0463630789890885e-12,
+      "bound": [
+       343.485,
+       533.185
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.1,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.223,
+    "theta": [
+     "527178304757/1000000000000",
+     "20322204862953231760617/22517998136852480000000000"
+    ],
+    "steps": 251,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 0.36,
+    "all_ok": false,
+    "max_enclosure_width": 4.320099833421409e-12,
+    "failures": [
+     {
+      "s": 14,
+      "ok": false,
+      "enc": [
+       655.6447676371806,
+       655.644767637183
+      ],
+      "width": 2.3874235921539366e-12,
+      "bound": [
+       692.893,
+       1027.013
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Logistic, animal 8",
+  "dir": "logistic/animal_8/pair",
+  "twins": [
+   {
+    "theta": [
+     "2961416999/6250000000",
+     "341686443/500000000000"
+    ],
+    "steps": 238,
+    "excluded": false,
+    "reached": 19.0,
+    "seconds": 4.65,
+    "all_ok": true,
+    "max_enclosure_width": 5.002220859751105e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "486984197791/1000000000000",
+     "904768799/1000000000000"
+    ],
+    "steps": 245,
+    "excluded": false,
+    "reached": 19.0,
+    "seconds": 0.36,
+    "all_ok": true,
+    "max_enclosure_width": 3.637978807091713e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.1,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.238,
+    "theta": [
+     "2961416999/6250000000",
+     "125229405710640480256/201577131758933349609375"
+    ],
+    "steps": 238,
+    "excluded": true,
+    "reached": 19.0,
+    "seconds": 0.35,
+    "all_ok": false,
+    "max_enclosure_width": 5.002220859751105e-12,
+    "failures": [
+     {
+      "s": 14,
+      "ok": false,
+      "enc": [
+       516.5598771068117,
+       516.559877106813
+      ],
+      "width": 1.3642420526593924e-12,
+      "bound": [
+       323.389,
+       500.529
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       1221.297484069093,
+       1221.2974840690972
+      ],
+      "width": 4.320099833421409e-12,
+      "bound": [
+       806.5920000000001,
+       1177.1719999999998
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.1,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.376,
+    "theta": [
+     "486984197791/1000000000000",
+     "2241094034318068337628627/2251799813685248000000000000"
+    ],
+    "steps": 244,
+    "excluded": true,
+    "reached": 19.0,
+    "seconds": 0.34,
+    "all_ok": false,
+    "max_enclosure_width": 3.637978807091713e-12,
+    "failures": [
+     {
+      "s": 19,
+      "ok": false,
+      "enc": [
+       916.5879268098006,
+       916.5879268098042
+      ],
+      "width": 3.637978807091713e-12,
+      "bound": [
+       999.44,
+       1440.36
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Logistic, animal 10",
+  "dir": "logistic/animal_10/pair",
+  "twins": [
+   {
+    "theta": [
+     "430647009893/1000000000000",
+     "685142969/1000000000000"
+    ],
+    "steps": 239,
+    "excluded": false,
+    "reached": 21.0,
+    "seconds": 4.46,
+    "all_ok": true,
+    "max_enclosure_width": 5.002220859751105e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "89180268747/200000000000",
+     "418549919/500000000000"
+    ],
+    "steps": 249,
+    "excluded": false,
+    "reached": 21.0,
+    "seconds": 0.36,
+    "all_ok": true,
+    "max_enclosure_width": 4.547473508864641e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.1,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.349,
+    "theta": [
+     "430647009893/1000000000000",
+     "376661330552235753472/604731395276800048828125"
+    ],
+    "steps": 239,
+    "excluded": true,
+    "reached": 21.0,
+    "seconds": 0.36,
+    "all_ok": false,
+    "max_enclosure_width": 5.229594535194337e-12,
+    "failures": [
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       950.0073457366045,
+       950.0073457366075
+      ],
+      "width": 2.9558577807620168e-12,
+      "bound": [
+       592.9250000000001,
+       896.9849999999999
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.1,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.364,
+    "theta": [
+     "89180268747/200000000000",
+     "1036739692584393289794387/1125899906842624000000000000"
+    ],
+    "steps": 248,
+    "excluded": true,
+    "reached": 21.0,
+    "seconds": 0.38,
+    "all_ok": false,
+    "max_enclosure_width": 3.751665644813329e-12,
+    "failures": [
+     {
+      "s": 21,
+      "ok": false,
+      "enc": [
+       993.5484991679226,
+       993.5484991679264
+      ],
+      "width": 3.751665644813329e-12,
+      "bound": [
+       1083.6200000000001,
+       1578.76
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Logistic, animal 14",
+  "dir": "logistic/animal_14/pair",
+  "twins": [
+   {
+    "theta": [
+     "193536232381/500000000000",
+     "4452479/10000000000"
+    ],
+    "steps": 206,
+    "excluded": false,
+    "reached": 21.0,
+    "seconds": 4.46,
+    "all_ok": true,
+    "max_enclosure_width": 4.092726157978177e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "420077228641/1000000000000",
+     "461584177/500000000000"
+    ],
+    "steps": 232,
+    "excluded": false,
+    "reached": 21.0,
+    "seconds": 0.36,
+    "all_ok": true,
+    "max_enclosure_width": 3.410605131648481e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.1,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.373,
+    "theta": [
+     "193536232381/500000000000",
+     "9791104865856913408/24189255811072001953125"
+    ],
+    "steps": 205,
+    "excluded": true,
+    "reached": 21.0,
+    "seconds": 0.33,
+    "all_ok": false,
+    "max_enclosure_width": 5.002220859751105e-12,
+    "failures": [
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       742.6227498184485,
+       742.6227498184508
+      ],
+      "width": 2.2737367544323206e-12,
+      "bound": [
+       492.021,
+       740.481
+      ]
+     },
+     {
+      "s": 21,
+      "ok": false,
+      "enc": [
+       1429.2750923666442,
+       1429.2750923666492
+      ],
+      "width": 5.002220859751105e-12,
+      "bound": [
+       934.0100000000001,
+       1351.37
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.1,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.355,
+    "theta": [
+     "420077228641/1000000000000",
+     "1143334680145524480949821/1125899906842624000000000000"
+    ],
+    "steps": 231,
+    "excluded": true,
+    "reached": 21.0,
+    "seconds": 0.36,
+    "all_ok": false,
+    "max_enclosure_width": 3.183231456205249e-12,
+    "failures": [
+     {
+      "s": 21,
+      "ok": false,
+      "enc": [
+       859.9603337436586,
+       859.9603337436617
+      ],
+      "width": 3.183231456205249e-12,
+      "bound": [
+       934.0100000000001,
+       1351.37
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Logistic, animal 15",
+  "dir": "logistic/animal_15/pair",
+  "twins": [
+   {
+    "theta": [
+     "706194049971/1000000000000",
+     "381101893/250000000000"
+    ],
+    "steps": 198,
+    "excluded": false,
+    "reached": 11.0,
+    "seconds": 4.45,
+    "all_ok": true,
+    "max_enclosure_width": 1.9326762412674725e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "43027370531/50000000000",
+     "2809375551/1000000000000"
+    ],
+    "steps": 237,
+    "excluded": false,
+    "reached": 11.0,
+    "seconds": 0.35,
+    "all_ok": true,
+    "max_enclosure_width": 2.1600499167107046e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.222,
+    "theta": [
+     "706194049971/1000000000000",
+     "1676103850883779919872/1154487209164800048828125"
+    ],
+    "steps": 198,
+    "excluded": true,
+    "reached": 11.0,
+    "seconds": 0.33,
+    "all_ok": false,
+    "max_enclosure_width": 2.0463630789890885e-12,
+    "failures": [
+     {
+      "s": 11,
+      "ok": false,
+      "enc": [
+       533.5597806066608,
+       533.5597806066628
+      ],
+      "width": 2.0463630789890885e-12,
+      "bound": [
+       335.552,
+       513.7719999999999
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.1,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.322,
+    "theta": [
+     "43027370531/50000000000",
+     "6958766476545060596503923/2251799813685248000000000000"
+    ],
+    "steps": 236,
+    "excluded": true,
+    "reached": 11.0,
+    "seconds": 0.37,
+    "all_ok": false,
+    "max_enclosure_width": 1.9326762412674725e-12,
+    "failures": [
+     {
+      "s": 10,
+      "ok": false,
+      "enc": [
+       305.54428437352266,
+       305.54428437352414
+      ],
+      "width": 1.4779288903810084e-12,
+      "bound": [
+       334.18100000000004,
+       511.82099999999997
+      ]
+     },
+     {
+      "s": 11,
+      "ok": false,
+      "enc": [
+       315.7051291943451,
+       315.705129194347
+      ],
+      "width": 1.9326762412674725e-12,
+      "bound": [
+       335.552,
+       513.7719999999999
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Logistic, animal 18",
+  "dir": "logistic/animal_18/pair",
+  "twins": [
+   {
+    "theta": [
+     "215100727569/500000000000",
+     "321586993/1000000000000"
+    ],
+    "steps": 187,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 4.54,
+    "all_ok": true,
+    "max_enclosure_width": 4.320099833421409e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "454278962697/1000000000000",
+     "768999003/1000000000000"
+    ],
+    "steps": 211,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 0.33,
+    "all_ok": true,
+    "max_enclosure_width": 2.7284841053187847e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.2,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.351,
+    "theta": [
+     "215100727569/500000000000",
+     "353588638145019117568/1319413953331199951171875"
+    ],
+    "steps": 186,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 0.32,
+    "all_ok": false,
+    "max_enclosure_width": 4.547473508864641e-12,
+    "failures": [
+     {
+      "s": 16,
+      "ok": false,
+      "enc": [
+       773.6645227349431,
+       773.6645227349454
+      ],
+      "width": 2.2737367544323206e-12,
+      "bound": [
+       490.846,
+       743.766
+      ]
+     },
+     {
+      "s": 17,
+      "ok": false,
+      "enc": [
+       1070.273075970949,
+       1070.2730759709525
+      ],
+      "width": 3.410605131648481e-12,
+      "bound": [
+       682.312,
+       1012.3119999999999
+      ]
+     },
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       1425.7814448129204,
+       1425.781444812925
+      ],
+      "width": 4.547473508864641e-12,
+      "bound": [
+       952.49,
+       1384.81
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.1,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.3,
+    "theta": [
+     "454278962697/1000000000000",
+     "1904794992847495768388319/2251799813685248000000000000"
+    ],
+    "steps": 211,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 0.34,
+    "all_ok": false,
+    "max_enclosure_width": 2.7284841053187847e-12,
+    "failures": [
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       887.5485031600307,
+       887.5485031600334
+      ],
+      "width": 2.7284841053187847e-12,
+      "bound": [
+       952.49,
+       1384.81
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Logistic, animal 19",
+  "dir": "logistic/animal_19/pair",
+  "twins": [
+   {
+    "theta": [
+     "509689249109/1000000000000",
+     "750568247/1000000000000"
+    ],
+    "steps": 243,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 4.62,
+    "all_ok": true,
+    "max_enclosure_width": 5.002220859751105e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "536487848689/1000000000000",
+     "908810089/1000000000000"
+    ],
+    "steps": 255,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 0.37,
+    "all_ok": true,
+    "max_enclosure_width": 4.547473508864641e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.1,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.35,
+    "theta": [
+     "509689249109/1000000000000",
+     "412629257507974414336/604731395276800048828125"
+    ],
+    "steps": 244,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 0.35,
+    "all_ok": false,
+    "max_enclosure_width": 5.9117155615240335e-12,
+    "failures": [
+     {
+      "s": 15,
+      "ok": false,
+      "enc": [
+       861.8633764440677,
+       861.8633764440707
+      ],
+      "width": 2.9558577807620168e-12,
+      "bound": [
+       540.62,
+       814.04
+      ]
+     },
+     {
+      "s": 16,
+      "ok": false,
+      "enc": [
+       1031.5382612408882,
+       1031.5382612408923
+      ],
+      "width": 4.092726157978177e-12,
+      "bound": [
+       679.638,
+       1008.578
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.1,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.382,
+    "theta": [
+     "536487848689/1000000000000",
+     "2251104227994021199915797/2251799813685248000000000000"
+    ],
+    "steps": 254,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 0.35,
+    "all_ok": false,
+    "max_enclosure_width": 4.320099833421409e-12,
+    "failures": [
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       940.1878045315285,
+       940.1878045315328
+      ],
+      "width": 4.320099833421409e-12,
+      "bound": [
+       1027.98,
+       1487.8799999999999
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Logistic, animal 20",
+  "dir": "logistic/animal_20/pair",
+  "twins": [
+   {
+    "theta": [
+     "13971042391/25000000000",
+     "341806223/500000000000"
+    ],
+    "steps": 269,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 4.59,
+    "all_ok": true,
+    "max_enclosure_width": 6.821210263296962e-12,
+    "failures": []
+   },
+   {
+    "theta": [
+     "586762259633/1000000000000",
+     "927752981/1000000000000"
+    ],
+    "steps": 278,
+    "excluded": false,
+    "reached": 18.0,
+    "seconds": 0.36,
+    "all_ok": true,
+    "max_enclosure_width": 6.366462912410498e-12,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.278,
+    "theta": [
+     "13971042391/25000000000",
+     "68330893933581172736/104953382651345458984375"
+    ],
+    "steps": 269,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 0.36,
+    "all_ok": false,
+    "max_enclosure_width": 7.048583938740194e-12,
+    "failures": [
+     {
+      "s": 17,
+      "ok": false,
+      "enc": [
+       1377.7150995159993,
+       1377.7150995160057
+      ],
+      "width": 6.366462912410498e-12,
+      "bound": [
+       894.7600000000001,
+       1318.76
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.201,
+    "theta": [
+     "586762259633/1000000000000",
+     "4387139378499640383771601/4503599627370496000000000000"
+    ],
+    "steps": 278,
+    "excluded": true,
+    "reached": 18.0,
+    "seconds": 0.37,
+    "all_ok": false,
+    "max_enclosure_width": 5.4569682106375694e-12,
+    "failures": [
+     {
+      "s": 18,
+      "ok": false,
+      "enc": [
+       999.9963209980773,
+       999.9963209980828
+      ],
+      "width": 5.4569682106375694e-12,
+      "bound": [
+       1048.5500000000002,
+       1530.6499999999999
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
  }
 ]

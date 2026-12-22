@@ -1,0 +1,20 @@
+{
+ "case": "bod",
+ "leaves": 697,
+ "unresolved": 79,
+ "main": "VALID",
+ "main_seconds": 0.7,
+ "second": "VALID",
+ "second_seconds": 1.7,
+ "empty": false,
+ "hull": [
+  "78961/163840",
+  "2235563/3276800"
+ ],
+ "hull_float": [
+  0.481939697265625,
+  0.6822396850585938
+ ],
+ "search_seconds": 1.9,
+ "gzip_kib": 96
+}

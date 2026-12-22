@@ -117,9 +117,34 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
         initial_errors = [max(abs(c.pieces[0][i](0)-a), abs(c.pieces[0][i](0)-b))/w[i]
                           for i, (a, b) in enumerate([*u0.values(), *aux.values()])]
     e = _up(max(initial_errors))
-    starts: list[Fraction] = []
-    bounds: list[tuple[Fraction, Fraction]] = []
     segments: list[dict[str, str]] = []
+    measurements: list[dict[str, str]] = []
+
+    def excluded(i: int, bound: Fraction) -> Report | None:
+        """Report if measurement i excludes the box, given |u - p|_w <= bound at its time."""
+        t, name, y = problem.measurements[i]
+        obs = m.observable(name)
+        val = obs.compose([Poly.const(v) for v in c(t)[:len(m.user_states)]])(0)
+        weight = sum((abs(v)*w[ex.index(1)] for ex, v in obs.terms.items() if any(ex)),
+                     Fraction(0))
+        error = weight * bound
+        measurements.append({"measurement": str(i), "deviation": _fmt(abs(val-y)),
+                             "error_bound": _fmt(error)})
+        if abs(val-y) - error > problem.bound(i):
+            return Report(Verdict.VALID, ("entire parameter box proved incompatible",),
+                          {"excluded_by": i, "segments": segments,
+                           "measurements": measurements})
+        return None
+
+    # A measurement needs the tube only up to its own time: the theorem applies to every
+    # prefix of the breaks, and at t = 0 to the initial error alone. A parameter whose
+    # solution ends before the horizon is not in the feasible set either way.
+    due: dict[int, list[int]] = {}
+    for i, (t, _, _) in enumerate(problem.measurements):
+        due.setdefault(-1 if t == 0 else _segment(c.breaks, t), []).append(i)
+    for i in due.get(-1, []):
+        if (found := excluded(i, e)) is not None:
+            return found
     for k, ps in enumerate(c.pieces):
         if k:
             e = _up(e + max(abs(ps[i](0) - c.pieces[k-1][i](1)) / w[i]
@@ -149,25 +174,13 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
         worst_den = 1 - max(mu, Fraction(0)) * h
         if worst_den <= 0 or (e + rho*h) >= c.delta * worst_den:
             return Report(Verdict.INCONCLUSIVE, (f"segment {k}: uniform tube did not close",),
-                          {"segments": segments})
-        starts.append(e)
-        bounds.append((rho, mu))
+                          {"segments": segments, "measurements": measurements})
         segments.append({"rho": _fmt(rho), "mu": _fmt(mu), "entry_error": _fmt(e)})
+        for i in due.get(k, []):
+            s = problem.measurements[i][0] - c.breaks[k]
+            if (found := excluded(i, _propagate(e, rho, mu, s))) is not None:
+                return found
         e = _up(_propagate(e, rho, mu, h))
-    measurements = []
-    for i, (t, name, y) in enumerate(problem.measurements):
-        k = _segment(c.breaks, t)
-        bound = _propagate(starts[k], *bounds[k], t-c.breaks[k])
-        obs = m.observable(name)
-        val = obs.compose([Poly.const(v) for v in c(t)[:len(m.user_states)]])(0)
-        weight = sum((abs(v)*w[ex.index(1)] for ex, v in obs.terms.items() if any(ex)),
-                     Fraction(0))
-        error = weight * bound
-        measurements.append({"deviation": _fmt(abs(val-y)), "error_bound": _fmt(error)})
-        if abs(val-y) - error > problem.bound(i):
-            return Report(Verdict.VALID, ("entire parameter box proved incompatible",),
-                          {"excluded_by": i, "segments": segments,
-                           "measurements": measurements})
     return Report(Verdict.INCONCLUSIVE, ("uniform measurement bounds do not exclude box",),
                   {"segments": segments, "measurements": measurements})
 

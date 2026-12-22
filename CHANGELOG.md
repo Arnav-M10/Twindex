@@ -6,7 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Paving leaves use data on the proved prefix.** Both checkers now test each
+  datum as soon as the tube is validated up to its time (data at t = 0 need only
+  the initial error). Every previously VALID paving stays VALID; some that were
+  INCONCLUSIVE are now proved. HIV-1 at ±0.2 log10 is excluded by a single leaf.
+
 ### Added
+
+- Gompertz and logistic tumour growth on 20 animals with a published
+  measurement-error model (`studies/gompertz.py`, `studies/logistic.py`): every
+  case is proved infeasible (9 and 11 animals) or bracketed from both sides. The
+  logistic pavings certify a model nonlinear in the state. Tighter BOD, HIV-1 and theophylline pavings (`studies/tight_paving.py`)
+  and a closed-form audit of every excluded leaf (`studies/paving_closed_form.py`).
+- TaylorModels.jl translator: `exp`, `sin`, `cos` and explicit time.
 
 - Independent confirmation of every paper twin pair with TaylorModels.jl, a
   validated Taylor-model integrator that shares no code with Twindex, with

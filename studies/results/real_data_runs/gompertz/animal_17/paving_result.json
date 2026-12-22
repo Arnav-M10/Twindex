@@ -1,0 +1,15 @@
+{
+ "animal": 17,
+ "n": 7,
+ "leaves": 150,
+ "unresolved": 0,
+ "main": "VALID",
+ "main_seconds": 1.2,
+ "second": "VALID",
+ "second_seconds": 2.4,
+ "empty": true,
+ "hull": null,
+ "float_range": null,
+ "search_seconds": 1.8,
+ "gzip_kib": 32
+}

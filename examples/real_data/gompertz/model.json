@@ -1,0 +1,2 @@
+{"states": ["V"], "params": ["a", "beta"], "rhs": ["a*exp(-beta*t)*V"], "initial": ["1"],
+ "observables": {"V": "V"}, "prior": {"a": ["1/10", "3"], "beta": ["1/1000", "1"]}}

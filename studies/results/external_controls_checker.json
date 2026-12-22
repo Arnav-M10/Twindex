@@ -6,7 +6,7 @@
   "factor": 1.1,
   "direction": -1,
   "verdict": "INVALID",
-  "seconds": 0.79
+  "seconds": 0.29
  },
  {
   "case": "BOD, b = 4.6",
@@ -42,7 +42,7 @@
   "factor": 1.1,
   "direction": -1,
   "verdict": "INVALID",
-  "seconds": 1.76
+  "seconds": 1.0
  },
  {
   "case": "Theophylline",
@@ -51,7 +51,7 @@
   "factor": 1.1,
   "direction": 1,
   "verdict": "INVALID",
-  "seconds": 1.21
+  "seconds": 0.55
  },
  {
   "case": "Lynx-hare 1900-1910",
@@ -60,7 +60,7 @@
   "factor": 1.1,
   "direction": -1,
   "verdict": "INVALID",
-  "seconds": 2.19
+  "seconds": 1.08
  },
  {
   "case": "Lynx-hare 1900-1910",
@@ -69,7 +69,7 @@
   "factor": 1.1,
   "direction": 1,
   "verdict": "INVALID",
-  "seconds": 0.02
+  "seconds": 0.01
  },
  {
   "case": "HIV-1, c",
@@ -78,7 +78,7 @@
   "factor": 1.05,
   "direction": -1,
   "verdict": "INVALID",
-  "seconds": 3.95
+  "seconds": 1.48
  },
  {
   "case": "HIV-1, c",
@@ -87,7 +87,7 @@
   "factor": 1.5,
   "direction": 1,
   "verdict": "INVALID",
-  "seconds": 1.89
+  "seconds": 1.09
  },
  {
   "case": "HIV-1, delta",
@@ -96,7 +96,7 @@
   "factor": 1.1,
   "direction": -1,
   "verdict": "INVALID",
-  "seconds": 2.17
+  "seconds": 1.15
  },
  {
   "case": "HIV-1, delta",
@@ -105,7 +105,7 @@
   "factor": 1.2,
   "direction": 1,
   "verdict": "INVALID",
-  "seconds": 2.25
+  "seconds": 1.24
  },
  {
   "case": "COVID-19 CA",
@@ -123,7 +123,7 @@
   "factor": 1.1,
   "direction": 1,
   "verdict": "INVALID",
-  "seconds": 0.01
+  "seconds": 0.0
  },
  {
   "case": "COVID-19 NY",
@@ -132,7 +132,7 @@
   "factor": 1.1,
   "direction": -1,
   "verdict": "INVALID",
-  "seconds": 0.01
+  "seconds": 0.0
  },
  {
   "case": "COVID-19 NY",
@@ -150,7 +150,7 @@
   "factor": 1.1,
   "direction": -1,
   "verdict": "INVALID",
-  "seconds": 0.03
+  "seconds": 0.01
  },
  {
   "case": "Carotenoids",
@@ -159,7 +159,7 @@
   "factor": 1.05,
   "direction": 1,
   "verdict": "INVALID",
-  "seconds": 0.03
+  "seconds": 0.01
  },
  {
   "case": "Sphingolipids",
@@ -168,7 +168,7 @@
   "factor": 1.2,
   "direction": -1,
   "verdict": "INVALID",
-  "seconds": 1.7
+  "seconds": 0.95
  },
  {
   "case": "Sphingolipids",
@@ -177,6 +177,366 @@
   "factor": 1.1,
   "direction": 1,
   "verdict": "INVALID",
-  "seconds": 1.95
+  "seconds": 1.07
+ },
+ {
+  "case": "Gompertz, animal 1 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.68
+ },
+ {
+  "case": "Gompertz, animal 1 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.31
+ },
+ {
+  "case": "Gompertz, animal 2 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.32
+ },
+ {
+  "case": "Gompertz, animal 2 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.28
+ },
+ {
+  "case": "Gompertz, animal 7 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.22
+ },
+ {
+  "case": "Gompertz, animal 7 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.26
+ },
+ {
+  "case": "Gompertz, animal 8 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.25
+ },
+ {
+  "case": "Gompertz, animal 8 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.3
+ },
+ {
+  "case": "Gompertz, animal 10 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.23
+ },
+ {
+  "case": "Gompertz, animal 10 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.21
+ },
+ {
+  "case": "Gompertz, animal 12 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.22
+ },
+ {
+  "case": "Gompertz, animal 12 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.23
+ },
+ {
+  "case": "Gompertz, animal 14 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.16
+ },
+ {
+  "case": "Gompertz, animal 14 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.14
+ },
+ {
+  "case": "Gompertz, animal 15 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.15
+ },
+ {
+  "case": "Gompertz, animal 15 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.28
+ },
+ {
+  "case": "Gompertz, animal 16 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.23
+ },
+ {
+  "case": "Gompertz, animal 16 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.22
+ },
+ {
+  "case": "Gompertz, animal 18 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.15
+ },
+ {
+  "case": "Gompertz, animal 18 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.15
+ },
+ {
+  "case": "Gompertz, animal 19 (exp)",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.23
+ },
+ {
+  "case": "Gompertz, animal 19 (exp)",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.15
+ },
+ {
+  "case": "Logistic, animal 1",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 1",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 6",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 6",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 8",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 8",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.04
+ },
+ {
+  "case": "Logistic, animal 10",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 10",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 14",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 14",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 15",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.03
+ },
+ {
+  "case": "Logistic, animal 15",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.04
+ },
+ {
+  "case": "Logistic, animal 18",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.2,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.07
+ },
+ {
+  "case": "Logistic, animal 18",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.06
+ },
+ {
+  "case": "Logistic, animal 19",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.04
+ },
+ {
+  "case": "Logistic, animal 19",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 20",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.05
+ },
+ {
+  "case": "Logistic, animal 20",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.04
  }
 ]

@@ -1,24 +1,26 @@
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Independent confirmation with TaylorModels.jl. Each twin is integrated from its initial values and accepted only if every enclosure lies in its data interval. Width: the largest enclosure width at a measurement time. Controls: each twin\textquotesingle s target pushed outward (or, where the data barely constrain it, another parameter pushed up or down) until a float simulation misses some datum by $1.2$ bounds; a control counts as rejected only if TaylorModels.jl proves some enclosure disjoint from its data interval. Times include Julia compilation for the first twin.}\label{tab:external}
+\caption{Independent confirmation with TaylorModels.jl. Each twin is integrated from its initial values and accepted only if every enclosure lies in its data interval. Width: the largest enclosure width at a measurement time. Controls: the target of each twin pushed outward (or, where the data barely constrain it, another parameter pushed up or down) until a float simulation misses some datum by $1.2$ bounds; a control counts as rejected only if TaylorModels.jl proves some enclosure disjoint from its data interval. Times include Julia compilation for the first twin; $^*$range over the second twins.}\label{tab:external}
 \begin{tabular}{@{}lcrcc@{}}
 \toprule
 Pair & twins confirmed & time (s) & max width & controls rejected \\
 \midrule
-BOD, b = 4.6 & 2/2 & 11.5, 0.7 & $8.5\times10^{-14}$ & 2/2 \\
-BOD, b = 3.2 & 2/2 & 8.9, 0.6 & $6.0\times10^{-14}$ & 2/2 \\
+BOD, $b=4.6$ & 2/2 & 11.5, 0.7 & $8.5\times10^{-14}$ & 2/2 \\
+BOD, $b=3.2$ & 2/2 & 8.9, 0.6 & $6.0\times10^{-14}$ & 2/2 \\
 Theophylline & 2/2 & 10.9, 3.0 & $2.5\times10^{-14}$ & 2/2 \\
-Lynx-hare 1900-1910 & 2/2 & 13.6, 2.5 & $5.5\times10^{-13}$ & 2/2 \\
-HIV-1, c & 2/2 & 13.0, 3.6 & $2.9\times10^{-8}$ & 2/2 \\
-HIV-1, delta & 2/2 & 15.1, 3.3 & $2.5\times10^{-8}$ & 2/2 \\
+Lynx--hare 1900--1910 & 2/2 & 13.6, 2.5 & $5.5\times10^{-13}$ & 2/2 \\
+HIV-1, $c$ & 2/2 & 13.0, 3.6 & $2.9\times10^{-8}$ & 2/2 \\
+HIV-1, $\delta$ & 2/2 & 15.1, 3.3 & $2.5\times10^{-8}$ & 2/2 \\
 COVID-19 CA & 2/2 & 12.2, 0.9 & $5.9\times10^{-12}$ & 2/2 \\
 COVID-19 NY & 2/2 & 11.7, 0.8 & $3.7\times10^{-11}$ & 2/2 \\
 Carotenoids & 2/2 & 10.3, 0.7 & $5.3\times10^{-15}$ & 2/2 \\
 Sphingolipids & 2/2 & 732.8, 284.9 & $2.2\times10^{-13}$ & 2/2 \\
-Goldbeter, Kc (rational) & 2/2 & 580.9, 722.5 & $1.1\times10^{-16}$ & -- \\
-Goldbeter, VM1 (rational) & 2/2 & 707.4, 433.0 & $1.1\times10^{-16}$ & -- \\
-Goldbeter, VM3 (rational) & 2/2 & 629.1, 596.5 & $1.1\times10^{-16}$ & -- \\
+Goldbeter, $K_c$ & 2/2 & 580.9, 722.5 & $1.1\times10^{-16}$ & -- \\
+Goldbeter, $V_{\mathrm{M1}}$ & 2/2 & 707.4, 433.0 & $1.1\times10^{-16}$ & -- \\
+Goldbeter, $V_{\mathrm{M3}}$ & 2/2 & 629.1, 596.5 & $1.1\times10^{-16}$ & -- \\
+Gompertz, 11 animals & 22/22 & 2.8--3.5$^*$ & $8.6\times10^{-12}$ & 22/22 \\
+Logistic, 9 animals & 18/18 & 0.3--0.4$^*$ & $6.8\times10^{-12}$ & 18/18 \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -61,10 +61,11 @@ def poly_of(text, names):
     return {m: c for m, c in walk(ast.parse(text.strip(), mode='eval')).items() if c}
 
 
-def rational_code(text, states, env, lit):
+def rational_code(text, states, env, lit, clock=None):
     """Julia code for a rational expression: constant subexpressions are folded
     exactly; reciprocals of non-constant subexpressions become Julia divisions,
-    which TaylorModels.jl evaluates with validated remainders."""
+    which TaylorModels.jl evaluates with validated remainders, as it does exp, sin and
+    cos. `clock` is the code for the original time t, carried as a state."""
     def walk(n):
         if isinstance(n, ast.Expression):
             return walk(n.body)
@@ -75,10 +76,16 @@ def rational_code(text, states, env, lit):
                 return env[n.id]
             if n.id in states:
                 return f'x[{states.index(n.id) + 1}]'
+            if n.id == 't' and clock:
+                return clock
             raise ValueError(f'unknown name {n.id}')
         if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
             a = walk(n.operand)
             return -a if isinstance(a, Fraction) else f'(-{a})'
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and len(n.args) == 1
+                and n.func.id in ('exp', 'sin', 'cos') and not n.keywords):
+            a = walk(n.args[0])
+            return f'{n.func.id}({lit(a) if isinstance(a, Fraction) else a})'
         if isinstance(n, ast.BinOp):
             a = walk(n.left)
             if isinstance(n.op, ast.Pow):
@@ -188,9 +195,14 @@ def export(cert):
             return f'x[{len(states) + len(consts)}]'
         scale = Fraction(1, D)
         code = []
+        clock = None
+        if rhs is None and any(isinstance(n, ast.Name) and n.id == 't' for r in model['rhs']
+                               for n in ast.walk(ast.parse(r.strip(), mode='eval'))):
+            consts.append(Fraction(0))              # rescaled time s, with s' = 1
+            clock = f'({lit(scale)} * x[{len(states) + 1}])'
         if rhs is None:
             for i, r in enumerate(model['rhs']):
-                body = rational_code(r, states, env, lit)
+                body = rational_code(r, states, env, lit, clock)
                 code.append(f'dx[{i + 1}] = {lit(scale)} * {body}' if scale != 1
                             else f'dx[{i + 1}] = {body}')
         for i, p in enumerate(rhs or []):
@@ -209,7 +221,8 @@ def export(cert):
         x0 = [evaluate(p, env) for p in init]
         nconst = len(consts)
         for j in range(nconst):
-            code.append(f'dx[{len(states) + j + 1}] = zero(x[1])')
+            rate = 'one' if clock and j == 0 else 'zero'
+            code.append(f'dx[{len(states) + j + 1}] = {rate}(x[1])')
         box = [[down(q).hex(), up(q).hex()] for q in x0 + consts]
         meas = []
         for i, (m, t) in enumerate(zip(pr['measurements'], times, strict=True)):

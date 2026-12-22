@@ -100,11 +100,17 @@ HIV-1 twins in the paper pass both ways.
   data with Lotka–Volterra, 10 years certify in seconds but 20 years fail
   around year 12 even with the maximum 2,000 segments
   (`examples/real_data/`).
-- **Pavings over wide boxes of stiff models.** An upper bound needs every box
-  of the prior resolved. On Perelson's HIV model with clearance rates up to
-  100/day, 4,000 boxes were not enough to prove that no parameters fit at
-  ±0.2 log10, although every box contradicts the first measurement: each box
-  must first be bounded over the whole time horizon.
+- **Pavings in more than two dimensions.** A leaf uses one candidate that does
+  not depend on the parameters, so upper bounds are close to optimal for two
+  parameters and one state (BOD, Gompertz, logistic) but weak for three: on theophylline a few thousand
+  leaves bound the absorption rate from below only (`studies/tight_paving.py`).
+  Coupled nonlinear states also lose too much in a single weighted norm: for an
+  SIR model of the 1978 school influenza data the bound over a small parameter box
+  is about 8 times the true variation on day 5 and over 30 from day 6
+  (`studies/sir_norm_loss.py`).
+  Each datum is tested as soon as the tube is proved up to its time, and data at
+  t = 0 need no tube at all, so parameters that blow up after a violated datum
+  are still excluded.
 - **PEtab coverage.** `import-petab` turns 9 of the 35 Benchmark-Models-PEtab
   problems into Twindex problems; pre-equilibration, switches in time (`piecewise`),
   events, estimated scale factors and other non-affine observables are not

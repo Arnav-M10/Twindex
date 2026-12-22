@@ -1071,9 +1071,25 @@ def check_box(pr, box, cand, cells):
     except Undecided:
         return dict(verdict="INCONCLUSIVE", segments=[])
     e = up(e)
+    rows = []
+
+    def misses(idx, value, bound):
+        # Whole-box exclusion by one datum, given the state error bound at its time.
+        _, name, y = pr["meas"][idx]
+        obs = pr["observables"][name]
+        val = sum((c * (value[ex.index(1)] if any(ex) else 1) for ex, c in obs.items()), Q(0))
+        weight = sum((abs(c) * w[ex.index(1)] for ex, c in obs.items() if any(ex)), Q(0))
+        dev, err = abs(val - y), weight * bound
+        rows.append({"deviation": dev, "error_bound": err})
+        return dev - err > (pr["eps"] if pr["noise"] is None else pr["noise"][idx])
+
+    # Data at t = 0 depend on the initial state only, so no tube is needed for them.
+    for idx, (t, _, _) in enumerate(pr["meas"]):
+        if t == 0 and misses(idx, [p[0] for p in pieces[0]], e):
+            return dict(verdict="VALID", excluded_by=idx, segments=[], measurements=rows)
     names = pr["full"]
     jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in pr["f"]]
-    starts, segrows = [], []
+    segrows = []
     for k, ps in enumerate(pieces):
         if k:
             e = up(e + max(abs(ps[i][0] - sum(pieces[k - 1][i], Q(0))) / w[i]
@@ -1108,25 +1124,16 @@ def check_box(pr, box, cand, cells):
         mup = max(mu, Q(0))
         segrows.append({"rho": rho, "mu": mu, "entry_error": e})
         if mup * h >= 1 or not (e + rho * h) / (1 - mup * h) < delta:
-            return dict(verdict="INCONCLUSIVE", segments=segrows)
-        starts.append((e, rho, mu))
+            return dict(verdict="INCONCLUSIVE", segments=segrows, measurements=rows)
+        # The tube is proved up to breaks[k + 1]: test the data in (breaks[k], breaks[k + 1]].
+        for idx, (t, _, _) in enumerate(pr["meas"]):
+            if breaks[k] < t <= breaks[k + 1]:
+                s = t - breaks[k]
+                if misses(idx, [u_eval(p, s / h) for p in ps],
+                          e / (1 - mu * s) + rho * s / (1 - mup * s)):
+                    return dict(verdict="VALID", excluded_by=idx, segments=segrows,
+                                measurements=rows)
         e = up(e / (1 - mu * h) + rho * h / (1 - mup * h))
-    rows = []
-    for idx, (t, name, y) in enumerate(pr["meas"]):
-        k = next(i for i in range(len(breaks) - 1) if breaks[i] <= t <= breaks[i + 1])
-        s = t - breaks[k]
-        e0, rho, mu = starts[k]
-        bound = e0 / (1 - mu * s) + rho * s / (1 - max(mu, Q(0)) * s)
-        tau = s / (breaks[k + 1] - breaks[k])
-        obs = pr["observables"][name]
-        val = sum((c * (u_eval(pieces[k][ex.index(1)], tau) if any(ex) else 1)
-                   for ex, c in obs.items()), Q(0))
-        weight = sum((abs(c) * w[ex.index(1)] for ex, c in obs.items() if any(ex)), Q(0))
-        dev, err = abs(val - y), weight * bound
-        rows.append({"deviation": dev, "error_bound": err})
-        eps = pr["eps"] if pr["noise"] is None else pr["noise"][idx]
-        if dev - err > eps:
-            return dict(verdict="VALID", excluded_by=idx, segments=segrows, measurements=rows)
     return dict(verdict="INCONCLUSIVE", segments=segrows, measurements=rows)
 
 

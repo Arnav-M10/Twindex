@@ -21,7 +21,7 @@
    "main_seconds": 0.01,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 0.19
+   "reference_seconds": 0.09
   },
   {
    "case": "BOD, b = 3.2",
@@ -39,10 +39,10 @@
    "candidate_states": 1,
    "max_degree": 14,
    "main_verdict": "VALID",
-   "main_seconds": 0.02,
+   "main_seconds": 0.01,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 0.21
+   "reference_seconds": 0.09
   },
   {
    "case": "BOD, b = 3.2 (paving)",
@@ -55,10 +55,42 @@
    "measurements": 6,
    "leaves": null,
    "main_verdict": "VALID",
-   "main_seconds": 45.67,
+   "main_seconds": 5.37,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 907.83
+   "reference_seconds": 81.98
+  },
+  {
+   "case": "BOD, b = 3.2 (tight paving)",
+   "file": "bod_eps32/paving_tight.json.gz",
+   "bytes": 97833,
+   "json_bytes": 464870,
+   "kind": "paving_ode",
+   "states": 1,
+   "params": 2,
+   "measurements": 6,
+   "leaves": null,
+   "main_verdict": "VALID",
+   "main_seconds": 0.66,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 5.43
+  },
+  {
+   "case": "HIV-1, 0.2 log10 (paving)",
+   "file": "hiv_perelson/paving_tight.json.gz",
+   "bytes": 1141,
+   "json_bytes": 3220,
+   "kind": "paving_ode",
+   "states": 4,
+   "params": 2,
+   "measurements": 16,
+   "leaves": null,
+   "main_verdict": "VALID",
+   "main_seconds": 0.0,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 0.0
   },
   {
    "case": "Theophylline",
@@ -76,10 +108,10 @@
    "candidate_states": 2,
    "max_degree": 26,
    "main_verdict": "VALID",
-   "main_seconds": 0.38,
+   "main_seconds": 0.17,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 19.85
+   "reference_seconds": 5.21
   },
   {
    "case": "Lynx-hare 1900-1910",
@@ -97,10 +129,10 @@
    "candidate_states": 2,
    "max_degree": 26,
    "main_verdict": "VALID",
-   "main_seconds": 1.91,
+   "main_seconds": 0.5,
    "reference_verdict": "VALID",
    "reference_cells": 64,
-   "reference_seconds": 253.25
+   "reference_seconds": 70.56
   },
   {
    "case": "Lynx-hare 1900-1920",
@@ -117,16 +149,16 @@
    "candidate_states": 2,
    "max_degree": 26,
    "main_verdict": "INCONCLUSIVE",
-   "main_seconds": 0.64,
+   "main_seconds": 0.2,
    "reference_verdict": "INCONCLUSIVE",
    "reference_cells": 64,
-   "reference_seconds": 96.05
+   "reference_seconds": 28.14
   },
   {
    "case": "HIV-1, c",
-   "file": "hiv_perelson/c/certificate.json",
-   "bytes": 752425,
-   "json_bytes": 752425,
+   "file": "hiv_perelson/c/certificate_inward.json",
+   "bytes": 942905,
+   "json_bytes": 942905,
    "kind": "pair_ode",
    "states": 4,
    "params": 2,
@@ -138,16 +170,16 @@
    "candidate_states": 4,
    "max_degree": 26,
    "main_verdict": "VALID",
-   "main_seconds": 2.15,
+   "main_seconds": 0.52,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 64.14
+   "reference_seconds": 17.71
   },
   {
    "case": "HIV-1, delta",
-   "file": "hiv_perelson/delta/certificate.json",
-   "bytes": 756078,
-   "json_bytes": 756078,
+   "file": "hiv_perelson/delta/certificate_inward.json",
+   "bytes": 947080,
+   "json_bytes": 947080,
    "kind": "pair_ode",
    "states": 4,
    "params": 2,
@@ -159,10 +191,10 @@
    "candidate_states": 4,
    "max_degree": 26,
    "main_verdict": "VALID",
-   "main_seconds": 1.88,
+   "main_seconds": 0.52,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 55.36
+   "reference_seconds": 17.75
   },
   {
    "case": "COVID-19 CA",
@@ -180,10 +212,10 @@
    "candidate_states": 3,
    "max_degree": 14,
    "main_verdict": "VALID",
-   "main_seconds": 0.06,
+   "main_seconds": 0.03,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 1.36
+   "reference_seconds": 0.57
   },
   {
    "case": "COVID-19 NY",
@@ -201,10 +233,10 @@
    "candidate_states": 3,
    "max_degree": 14,
    "main_verdict": "VALID",
-   "main_seconds": 0.08,
+   "main_seconds": 0.02,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 2.17
+   "reference_seconds": 0.56
   },
   {
    "case": "Carotenoids",
@@ -222,10 +254,10 @@
    "candidate_states": 7,
    "max_degree": 14,
    "main_verdict": "VALID",
-   "main_seconds": 0.06,
+   "main_seconds": 0.01,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 0.87
+   "reference_seconds": 0.2
   },
   {
    "case": "Sphingolipids",
@@ -243,10 +275,10 @@
    "candidate_states": 4,
    "max_degree": 26,
    "main_verdict": "VALID",
-   "main_seconds": 1.89,
+   "main_seconds": 0.41,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 41.57
+   "reference_seconds": 11.17
   }
  ]
 }

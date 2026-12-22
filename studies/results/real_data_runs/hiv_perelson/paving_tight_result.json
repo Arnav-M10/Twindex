@@ -1,0 +1,14 @@
+{
+ "case": "hiv",
+ "leaves": 1,
+ "unresolved": 0,
+ "main": "VALID",
+ "main_seconds": 0.0,
+ "second": "VALID",
+ "second_seconds": 0.0,
+ "empty": true,
+ "hull": null,
+ "hull_float": null,
+ "search_seconds": 0.0,
+ "gzip_kib": 1
+}

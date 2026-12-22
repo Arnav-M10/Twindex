@@ -1,8 +1,8 @@
 Dear Editor-in-Chief,
 
-Please consider the enclosed manuscript, "Exact, independently checkable
-certificates of parameter ambiguity in nonlinear ODE inverse problems under
-bounded measurement error", for publication as an original research article
+Please consider the enclosed manuscript, "Exact, checkable certificates of
+parameter ambiguity and infeasibility for nonlinear ODE inverse problems with
+bounded errors", for publication as an original research article
 in the Journal of Applied Mathematics and Computing.
 
 **Subject area.** Numerical analysis and scientific computing: validated
@@ -27,14 +27,17 @@ mathematical contributions are:
   denominator of the model as written, so no singularity is simplified away
   and no auxiliary states are added.
 
-**Evidence.** On eight datasets from seven published sources, ten pair
-certificates are accepted by two separately written exact checkers, the main
-one taking at most 2.2 s each. All 26 certified parameter vectors, including
-six for a rational model, are confirmed by an independent validated integrator
-(TaylorModels.jl), and all 20 nearby perturbed parameter vectors are proved
-infeasible. On that rational model, direct tubes certify all six twins, while
-the standard recasting approach certifies none, even with twice the segment
-budget.
+**Evidence.** On tumour volumes from 20 animals, with error bounds derived from
+a published measurement-error model, the certificates settle all 40 cases of two
+growth laws: the Gompertz law is proved infeasible for nine animals and the
+logistic law for eleven, and in the other 20 cases certified lower and upper
+bounds on the extent of the feasible set agree within 6%. Eight further
+datasets give certified ambiguities, often by a factor of 2.7 or more. Two
+separately written exact checkers accept the certificates, and an independent
+validated integrator (TaylorModels.jl) confirms the 66 parameter vectors of the
+main results and refutes 60 nearby perturbed ones. On a rational model, direct
+tubes certify all six parameter vectors; the standard recasting approach, within
+the budgets tested, certifies none.
 
 **Fit with the journal.** The work is applied and computational mathematics:
 new error bounds, their exact implementation and cost, and their use on
