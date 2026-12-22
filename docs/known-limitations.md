@@ -100,14 +100,13 @@ HIV-1 twins in the paper pass both ways.
   data with Lotka–Volterra, 10 years certify in seconds but 20 years fail
   around year 12 even with the maximum 2,000 segments
   (`examples/real_data/`).
-- **Pavings in more than two dimensions.** A leaf uses one candidate that does
-  not depend on the parameters, so upper bounds are close to optimal for two
-  parameters and one state (BOD, Gompertz, logistic) but weak for three: on theophylline 1,500
-  leaves bound the absorption rate from below only (`studies/tight_paving.py`).
-  Coupled nonlinear states can lose much more in a single weighted norm: for an
-  SIR model of the 1978 school influenza data the bound over a small parameter box
-  is about 8 times the true variation on day 5 and over 30 from day 6
-  (`studies/sir_norm_loss.py`).
+- **Cost of upper bounds.** The number of leaves grows quickly with the number of
+  parameters and as the bound nears the edge of feasibility. With candidates affine in
+  the parameters we certify two-sided results for a coupled two-parameter SIR model
+  (`studies/sir_paving.py`) and for the three parameters of theophylline at ±0.4 mg/L
+  (`studies/theophylline_paving.py`), but not at ±1 mg/L, where even the edge of the box
+  misses the data by little. Built-in pavings (`identify_ode`) still use candidates
+  independent of the parameters.
   Each datum is tested as soon as the tube is proved up to its time, and data at
   t = 0 need no tube at all, so parameters that blow up after a violated datum
   are still excluded.

@@ -74,7 +74,8 @@ emptiness, with no lower bound inferred from the paving.
 
 Python callers can use `twindex.search_ode_bounds.sivia_ode(problem, ...)`, which
 returns a certificate and its fresh exact report. An optional
-`candidate_factory(problem, box)` returns a parameter-independent `ODECandidate`.
+`candidate_factory(problem, box)` returns an `ODECandidate`,
+or an `AffineCandidate` whose polynomials follow the parameters to first order.
 The default integrates at the box midpoint and tries several tube radii. Set
 `max_leaves`, `min_width`, and `fit_options` (for `candidate_ode`) to limit work.
 Integration or proof failure retains the box or triggers subdivision.
@@ -134,11 +135,25 @@ an exactly zero singleton, is retained as INCONCLUSIVE. Unsupported elementary
 initial ranges also remain INCONCLUSIVE. No singular box is discarded by a
 failure to initialize. Candidate-free unresolved pavings require no initialization.
 
+## Candidates affine in the parameters
+
+A leaf may add one array `sensitivities` to its candidate: for each parameter, one
+polynomial per segment and state, shaped like `pieces`. The candidate is then
+`p(t) + sum_j (theta_j - c_j) q_j(t)`, with `c` the centre of the leaf, and the tube
+theorem is applied to each parameter of the leaf with bounds uniform over the leaf.
+If `q_j` approximates the sensitivity of the solution to `theta_j`, first-order terms
+cancel in the defect, which becomes second order in the size of the leaf. At a
+measurement the checker charges the linear variation `sum_j r_j |h . q_j(t_i)|` in
+addition to the tube bound; jumps of the `q_j` between segments and their error at
+`t = 0` are charged too. Poor sensitivities make the test fail; they cannot make it
+unsound. Witnesses may not carry sensitivities. In Python, use
+`twindex.ode_bounds.AffineCandidate`; `studies/sir_paving.py` is a worked example.
+
 ## Current limits
 
 Polynomial and supported elementary ODE models, axis-aligned trees,
-parameter-independent candidates, and outside/unresolved leaves are supported.
-Parameter-affine candidates, oriented boxes and tensor Bernstein refinements
+parameter-independent or parameter-affine candidates, and outside/unresolved leaves are
+supported. Oriented boxes and tensor Bernstein refinements
 require further work. Paving
 cost can grow exponentially with parameter dimension. A coarse or failed search
 can leave U equal to the full prior width; that does not imply ambiguity or

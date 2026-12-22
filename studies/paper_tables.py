@@ -29,7 +29,7 @@ def external():
              r'barely constrain it, another parameter pushed up or down) until a float '
              r'simulation misses some datum by $1.2$ bounds; a control counts as rejected only '
              r'if TaylorModels.jl proves some enclosure disjoint from its data interval. Times '
-             r'include Julia compilation for the first twin; $^*$range over the second twins.}'
+             r'include Julia compilation for the first twin; $^*$range over the second twins}'
              r'\label{tab:external}',
              r'\begin{tabular}{@{}lcrcc@{}}', r'\toprule',
              r'Pair & twins confirmed & time (s) & max width & controls rejected \\', r'\midrule']
@@ -48,7 +48,10 @@ def external():
               'HIV-1, delta': r'HIV-1, $\delta$', 'BOD, b = 4.6': 'BOD, $b=4.6$',
               'BOD, b = 3.2': 'BOD, $b=3.2$', 'Goldbeter, Kc (rational)': 'Goldbeter, $K_c$',
               'Goldbeter, VM1 (rational)': r'Goldbeter, $V_{\mathrm{M1}}$',
-              'Goldbeter, VM3 (rational)': r'Goldbeter, $V_{\mathrm{M3}}$'}
+              'Goldbeter, VM3 (rational)': r'Goldbeter, $V_{\mathrm{M3}}$',
+              'SIR influenza, b = 25': 'SIR influenza, $b=25$',
+              'SIR influenza, b = 40': 'SIR influenza, $b=40$',
+              'Theophylline, b = 0.4': 'Theophylline, $b=0.4$'}
     for r in single + list(merged.values()):
         twins = r['twins']
         ok = sum(1 for t in twins if t.get('all_ok'))
@@ -77,13 +80,14 @@ def ablation():
             (json.loads(fine_path.read_text()) if fine_path.exists() else [])}
     names = {'Kc': r'$K_c$', 'VM1': r'$V_{\mathrm{M1}}$', 'VM3': r'$V_{\mathrm{M3}}$'}
     lines = [r'\begin{table}[t]', r'\centering\footnotesize', r'\setlength{\tabcolsep}{3.5pt}',
-             r'\caption{Direct rational tubes (\cref{thm:rational}, 3 states) against recasting '
-             r'(\cref{thm:lift}, 9 states) on the same twin parameters of '
+             r'\caption{Direct rational tubes (Theorem~6 of the article, 3 states) against '
+             r'recasting '
+             r'(Theorem~7, 9 states) on the same twin parameters of '
              r'the Goldbeter oscillator. Default budget: uniform meshes up to 512 '
              r'segments for direct tubes, 128 for recasting, then a graded mesh. Fine budget: '
              r'recasting with uniform meshes up to 1{,}024 segments. Times are search plus '
              r'checking. Every recast attempt stops '
-             r'because $\mu_0\tau_0\ge1$ on the first segment.}\label{tab:ablation}',
+             r'because $\mu_0\tau_0\ge1$ on the first segment}\label{tab:ablation}',
              r'\begin{tabular}{@{}llcrcrcr@{}}', r'\toprule',
              r' & & \multicolumn{2}{c}{direct} & \multicolumn{2}{c}{recast} & '
              r'\multicolumn{2}{c}{recast, fine} \\',
@@ -133,7 +137,7 @@ def growth():
              r'feasible values, rounded inward. Enclosure: every feasible value, rounded outward. '
              r'Ratio: extent of the enclosure over the gap of the twins, rounded up. '
              r'$\emptyset$: proved infeasible; there the numerically best parameter is also '
-             r'proved incompatible. All certificates are VALID under both checkers.}'
+             r'proved incompatible. All certificates are VALID under both checkers}'
              r'\label{tab:growth}',
              r'\begin{tabular}{@{}rrcccccccc@{}}', r'\toprule',
              r' & & \multicolumn{4}{c}{Gompertz, $\beta$ (1/day)} & '

@@ -10,6 +10,7 @@ Writes studies/results/cost_table.json.
 import gzip
 import json
 import platform
+import sys
 import time
 from pathlib import Path
 
@@ -21,6 +22,9 @@ CASES = [
     ('BOD, b = 3.2 (paving)', 'bod_eps32/paving.json.gz'),
     ('BOD, b = 3.2 (tight paving)', 'bod_eps32/paving_tight.json.gz'),
     ('HIV-1, 0.2 log10 (paving)', 'hiv_perelson/paving_tight.json.gz'),
+    ('SIR, b = 25', 'flu_sir/b25/pair/certificate.json'),
+    ('SIR, b = 40', 'flu_sir/b40/pair/certificate.json'),
+    ('Theophylline, b = 0.4', 'theophylline_b04/pair/certificate.json'),
     ('Theophylline', 'theophylline/certificate.json'),
     ('Lynx-hare 1900-1910', 'lynx_hare_1900_1910/certificate.json'),
     ('Lynx-hare 1900-1920', 'lynx_hare_1900_1920/certificate.json'),
@@ -64,8 +68,12 @@ def main():
     from twindex_ref import check_certificate as ref_check
     from twindex_ref import load as ref_load
 
-    rows = []
+    out = ROOT / 'studies/results/cost_table.json'
+    only = set(sys.argv[1:])                    # labels to re-time; the other rows are kept
+    rows = [r for r in json.loads(out.read_text())['rows'] if r['case'] not in only] if only else []
     for label, rel in CASES:
+        if only and label not in only:
+            continue
         path = RUNS / rel
         raw, text = read(path)
         obj = json.loads(text)
@@ -82,9 +90,11 @@ def main():
                'reference_cells': cells, 'reference_seconds': round(t_ref, 2)}
         print(row, flush=True)
         rows.append(row)
-    out = {'machine': f'{platform.machine()} {platform.processor()} {platform.mac_ver()[0]}',
+    order = [label for label, _ in CASES]
+    rows.sort(key=lambda r: order.index(r['case']))
+    data = {'machine': f'{platform.machine()} {platform.processor()} {platform.mac_ver()[0]}',
            'python': platform.python_version(), 'rows': rows}
-    (ROOT / 'studies/results/cost_table.json').write_text(json.dumps(out, indent=1) + '\n')
+    out.write_text(json.dumps(data, indent=1) + '\n')
 
 
 if __name__ == '__main__':

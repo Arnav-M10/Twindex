@@ -1,0 +1,1 @@
+{"states": ["S", "I"], "params": ["beta", "gamma"], "rhs": ["-beta*S*I", "beta*S*I - gamma*I"], "initial": ["760/763", "3/763"], "observables": {"I": "I"}, "prior": {"beta": ["1", "4"], "gamma": ["1/10", "1"]}}

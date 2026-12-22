@@ -93,6 +93,69 @@
    "reference_seconds": 0.0
   },
   {
+   "case": "SIR, b = 25",
+   "file": "flu_sir/b25/pair/certificate.json",
+   "bytes": 88625,
+   "json_bytes": 88625,
+   "kind": "pair_ode",
+   "states": 2,
+   "params": 2,
+   "measurements": 13,
+   "segments": [
+    64,
+    32
+   ],
+   "candidate_states": 2,
+   "max_degree": 26,
+   "main_verdict": "VALID",
+   "main_seconds": 0.35,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 8.8
+  },
+  {
+   "case": "SIR, b = 40",
+   "file": "flu_sir/b40/pair/certificate.json",
+   "bytes": 63945,
+   "json_bytes": 63945,
+   "kind": "pair_ode",
+   "states": 2,
+   "params": 2,
+   "measurements": 13,
+   "segments": [
+    32,
+    32
+   ],
+   "candidate_states": 2,
+   "max_degree": 22,
+   "main_verdict": "VALID",
+   "main_seconds": 0.24,
+   "reference_verdict": "VALID",
+   "reference_cells": 16,
+   "reference_seconds": 5.88
+  },
+  {
+   "case": "Theophylline, b = 0.4",
+   "file": "theophylline_b04/pair/certificate.json",
+   "bytes": 219322,
+   "json_bytes": 219322,
+   "kind": "pair_ode",
+   "states": 2,
+   "params": 3,
+   "measurements": 11,
+   "segments": [
+    128,
+    128
+   ],
+   "candidate_states": 2,
+   "max_degree": 26,
+   "main_verdict": "VALID",
+   "main_seconds": 0.31,
+   "reference_verdict": "VALID",
+   "reference_cells": 64,
+   "reference_seconds": 39.07
+  },
+  {
    "case": "Theophylline",
    "file": "theophylline/certificate.json",
    "bytes": 222965,

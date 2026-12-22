@@ -1,0 +1,65 @@
+[
+ {
+  "file": "flu_sir/b20",
+  "checker": "main",
+  "leaves": 448,
+  "kib": 1568,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 54.4
+ },
+ {
+  "file": "flu_sir/b20",
+  "checker": "second",
+  "leaves": 448,
+  "kib": 1568,
+  "verdict": "VALID",
+  "cells": 4,
+  "seconds": 215.4
+ },
+ {
+  "file": "flu_sir/b40",
+  "checker": "main",
+  "leaves": 709,
+  "kib": 3213,
+  "verdict": "VALID",
+  "empty": false,
+  "hull": [
+   "158349/100000",
+   "22397/12500"
+  ],
+  "seconds": 134.4
+ },
+ {
+  "file": "flu_sir/b40",
+  "checker": "second",
+  "leaves": 709,
+  "kib": 3213,
+  "verdict": "VALID",
+  "cells": 4,
+  "seconds": 437.8
+ },
+ {
+  "file": "theophylline/paving_affine_b0.4",
+  "checker": "main",
+  "leaves": 1700,
+  "kib": 1399,
+  "verdict": "VALID",
+  "empty": false,
+  "hull": [
+   "19/10",
+   "31/10"
+  ],
+  "seconds": 21.3
+ },
+ {
+  "file": "theophylline/paving_affine_b0.4",
+  "checker": "second",
+  "leaves": 1700,
+  "kib": 1399,
+  "verdict": "VALID",
+  "cells": 32,
+  "seconds": 300.6
+ }
+]

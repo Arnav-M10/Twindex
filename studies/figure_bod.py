@@ -6,7 +6,7 @@ on a fine grid (floating point, for display), the two certified twins, and the
 joint 95% likelihood region with sigma = b/2 (chi-square with 2 degrees of
 freedom). Only the paving and the twins are certified.
 
-Run: PYTHONPATH=. python studies/figure_bod.py
+Run: PYTHONPATH=.:studies python studies/figure_bod.py
 Writes studies/results/figure_bod.pdf and .png.
 """
 import gzip
@@ -15,6 +15,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
+from figure_style import WIDTH
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / 'studies/results/real_data_runs/bod_eps32'
@@ -56,7 +57,7 @@ def main():
     worst = np.abs(resid).max(axis=-1)
     nll = (resid ** 2).sum(axis=-1) / (2 * (B / 2) ** 2)
 
-    fig = Figure(figsize=(5.4, 3.5), layout='constrained')
+    fig = Figure(figsize=(WIDTH, 3.2), layout='constrained')
     FigureCanvasAgg(fig)
     ax = fig.subplots()
     for (a0, a1), (k0, k1) in unresolved:
@@ -76,7 +77,7 @@ def main():
            xlabel='asymptote $\\theta_1$ (mg/L)', ylabel='rate $\\theta_2$ (1/day)')
     for v in (0.481, 0.683):
         ax.axhline(v, color='#5b7fa8', lw=0.8, ls=':', zorder=0)
-    ax.legend(loc='upper right', fontsize=8, frameon=False)
+    ax.legend(loc='upper right', frameon=False)
     ax.spines[['top', 'right']].set_visible(False)
     fig.savefig(OUT.with_suffix('.pdf'))
     fig.savefig(OUT.with_suffix('.png'), dpi=200)

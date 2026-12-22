@@ -1,0 +1,16 @@
+[
+ {
+  "b": "20",
+  "leaves": 448,
+  "samples": 22400,
+  "compatible": 0,
+  "smallest_misfit": 24.881
+ },
+ {
+  "b": "40",
+  "leaves": 709,
+  "samples": 35450,
+  "compatible": 0,
+  "smallest_misfit": 43.821
+ }
+]
