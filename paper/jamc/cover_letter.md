@@ -27,12 +27,14 @@ mathematical contributions are:
   denominator of the model as written, so no singularity is simplified away
   and no auxiliary states are added.
 
-**Evidence.** On seven published datasets, ten certificates are accepted by
-two separately written exact checkers, each in at most 2.2 s. All 20
-certified parameter vectors are confirmed by an independent validated
-integrator (TaylorModels.jl), which also refutes nearby perturbations. An
-ablation shows that the direct rational tubes certify, in seconds, problems
-that the standard recasting approach does not certify within the same budget.
+**Evidence.** On eight datasets from seven published sources, ten pair
+certificates are accepted by two separately written exact checkers, the main
+one taking at most 2.2 s each. All 26 certified parameter vectors, including
+six for a rational model, are confirmed by an independent validated integrator
+(TaylorModels.jl), and all 20 nearby perturbed parameter vectors are proved
+infeasible. On that rational model, direct tubes certify all six twins, while
+the standard recasting approach certifies none, even with twice the segment
+budget.
 
 **Fit with the journal.** The work is applied and computational mathematics:
 new error bounds, their exact implementation and cost, and their use on
