@@ -1,0 +1,140 @@
+[
+ {
+  "target": "Kc",
+  "twin": 1,
+  "theta": [
+   "3/10",
+   "1/10",
+   "1/20"
+  ],
+  "direct": {
+   "verdict": "VALID",
+   "seconds": 8.1,
+   "segments": 128,
+   "states_in_candidate": 3,
+   "reason": "theta is data-compatible"
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 673.3,
+   "segments": 128,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ },
+ {
+  "target": "Kc",
+  "twin": 2,
+  "theta": [
+   "3/10",
+   "1/10",
+   "5"
+  ],
+  "direct": {
+   "verdict": "VALID",
+   "seconds": 8.9,
+   "segments": 128,
+   "states_in_candidate": 3,
+   "reason": "theta is data-compatible"
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 636.6,
+   "segments": 128,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ },
+ {
+  "target": "VM1",
+  "twin": 1,
+  "theta": [
+   "3/10",
+   "1/10",
+   "1/20"
+  ],
+  "direct": {
+   "verdict": "VALID",
+   "seconds": 10.3,
+   "segments": 128,
+   "states_in_candidate": 3,
+   "reason": "theta is data-compatible"
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 763.0,
+   "segments": 128,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ },
+ {
+  "target": "VM1",
+  "twin": 2,
+  "theta": [
+   "29972999997163/1000000000000",
+   "1/10",
+   "1937175682793/1000000000000"
+  ],
+  "direct": {
+   "verdict": "VALID",
+   "seconds": 216.5,
+   "segments": 512,
+   "states_in_candidate": 3,
+   "reason": "theta is data-compatible"
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 840.4,
+   "segments": 128,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ },
+ {
+  "target": "VM3",
+  "twin": 1,
+  "theta": [
+   "3/10",
+   "1/10",
+   "1/20"
+  ],
+  "direct": {
+   "verdict": "VALID",
+   "seconds": 10.1,
+   "segments": 128,
+   "states_in_candidate": 3,
+   "reason": "theta is data-compatible"
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 677.2,
+   "segments": 128,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ },
+ {
+  "target": "VM3",
+  "twin": 2,
+  "theta": [
+   "3/10",
+   "10",
+   "1/20"
+  ],
+  "direct": {
+   "verdict": "VALID",
+   "seconds": 14.1,
+   "segments": 256,
+   "states_in_candidate": 3,
+   "reason": "theta is data-compatible"
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 685.1,
+   "segments": 128,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ }
+]
