@@ -1005,6 +1005,37 @@ def expand_box(poly, names, tpoly, ps, centre, radius):
     return out
 
 
+def family_box(poly, tpoly, ps, qs, centre, radius):
+    """As expand_box, for states affine in the parameters: ps[i] + sum_j qs[j][i] r_j s_j.
+
+    Horner-free and deliberately plain: multiply out one factor at a time.
+    """
+    npar = len(centre)
+    zero = (0,) * npar
+    axis = [tuple(int(a == j) for a in range(npar)) for j in range(npar)]
+    factors = [{zero: tpoly}]
+    for i, p in enumerate(ps):
+        factors.append({zero: p, **{axis[j]: [radius[j] * x for x in q[i]]
+                                    for j, q in enumerate(qs)}})
+    factors += [{zero: [centre[j]], axis[j]: [radius[j]]} for j in range(npar)]
+    out = {}
+    for e, c in poly.items():
+        term = {zero: [c]}
+        for factor, k in zip(factors, e, strict=True):
+            for _ in range(k):
+                nxt = {}
+                for a, p in term.items():
+                    for b, q in factor.items():
+                        ab = tuple(x + y for x, y in zip(a, b, strict=True))
+                        nxt[ab] = u_add(nxt.get(ab, []), u_mul(p, q))
+                term = nxt
+                if len(term) > MAX_EXPANSION:
+                    raise Undecided("uniform expansion too large")
+        for a, p in term.items():
+            out[a] = u_add(out.get(a, []), p)
+    return out
+
+
 def total_sup(expansion, cells):
     """sup over tau in [0,1], |s| <= 1 of |sum_a p_a(tau) s^a| <= sum_a sup |p_a|."""
     return sum((sup_abs(p, cells) for p in expansion.values()), Q(0))
@@ -1039,6 +1070,9 @@ def check_box(pr, box, cand, cells):
     require(len(box) == len(pr["box"]) and all(
         a <= lo <= hi <= b for (lo, hi), (a, b) in zip(box, pr["box"], strict=True)))
     require(breaks[-1] >= max(t for t, _, _ in pr["meas"]))
+    slopes = cand.get("sensitivities", [])
+    require(len(slopes) in (0, len(box)))
+    halves = [(hi - lo) / 2 for lo, hi in box]
     try:
         intervals = box_parameters(pr, box)
         centre = [(lo + hi) / 2 for lo, hi in intervals]
@@ -1058,6 +1092,8 @@ def check_box(pr, box, cand, cells):
                 u0.append(env[name])
             e = max(max(abs(pieces[0][i][0] - lo), abs(pieces[0][i][0] - hi)) / w[i]
                     for i, (lo, hi) in enumerate(u0))
+            e += max(sum((r * abs(q[0][i][0]) for r, q in zip(halves, slopes, strict=False)),
+                         Q(0)) / w[i] for i in range(n))
         else:
             e = Q(0)
             for i, v in enumerate(pr["u0"]):
@@ -1065,6 +1101,9 @@ def check_box(pr, box, cand, cells):
                 ex = expand_box(poly, ["t", *pr["params"]], [Q(0)], [], centre, radius)
                 zero = (0,) * len(centre)
                 ex[zero] = u_add(ex.get(zero, []), [pieces[0][i][0]], -1)
+                for j, q in enumerate(slopes):
+                    one = tuple(int(a == j) for a in range(len(centre)))
+                    ex[one] = u_add(ex.get(one, []), [halves[j] * q[0][i][0]], -1)
                 err = sum((abs(sum(p, Q(0))) if a == zero else sum(abs(x) for x in p)
                            for a, p in ex.items()), Q(0))
                 e = max(e, err / w[i])
@@ -1073,33 +1112,50 @@ def check_box(pr, box, cand, cells):
     e = up(e)
     rows = []
 
-    def misses(idx, value, bound):
+    def misses(idx, value, bound, moves=()):
         # Whole-box exclusion by one datum, given the state error bound at its time.
+        # moves[j][i]: change of state i of the candidate over half the box in parameter j.
         _, name, y = pr["meas"][idx]
         obs = pr["observables"][name]
         val = sum((c * (value[ex.index(1)] if any(ex) else 1) for ex, c in obs.items()), Q(0))
         weight = sum((abs(c) * w[ex.index(1)] for ex, c in obs.items() if any(ex)), Q(0))
         dev, err = abs(val - y), weight * bound
+        for move in moves:
+            err += abs(sum((c * move[ex.index(1)] for ex, c in obs.items() if any(ex)), Q(0)))
         rows.append({"deviation": dev, "error_bound": err})
         return dev - err > (pr["eps"] if pr["noise"] is None else pr["noise"][idx])
 
     # Data at t = 0 depend on the initial state only, so no tube is needed for them.
     for idx, (t, _, _) in enumerate(pr["meas"]):
-        if t == 0 and misses(idx, [p[0] for p in pieces[0]], e):
+        if t == 0 and misses(idx, [p[0] for p in pieces[0]], e,
+                             [[r * p[0] for p in q[0]]
+                              for r, q in zip(halves, slopes, strict=False)]):
             return dict(verdict="VALID", excluded_by=idx, segments=[], measurements=rows)
     names = pr["full"]
     jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in pr["f"]]
     segrows = []
     for k, ps in enumerate(pieces):
         if k:
-            e = up(e + max(abs(ps[i][0] - sum(pieces[k - 1][i], Q(0))) / w[i]
-                           for i in range(n)))
+            e = up(e + max((abs(ps[i][0] - sum(pieces[k - 1][i], Q(0)))
+                            + sum((r * abs(q[k][i][0] - sum(q[k - 1][i], Q(0)))
+                                   for r, q in zip(halves, slopes, strict=False)), Q(0)))
+                           / w[i] for i in range(n)))
         b0, h = breaks[k], breaks[k + 1] - breaks[k]
         tpoly = [b0, h]
         rho = Q(0)
         try:
             for i in range(n):
-                ex = expand_box(pr["f"][i], names, tpoly, ps, centre, radius)
+                if slopes:
+                    padded = [q[k] for q in slopes]
+                    padded += [[[] for _ in ps]] * (len(centre) - len(slopes))
+                    ex = family_box(pr["f"][i], tpoly, ps, padded, centre, radius)
+                    for j, q in enumerate(slopes):
+                        one = tuple(int(a == j) for a in range(len(centre)))
+                        ex[one] = u_add(ex.get(one, []),
+                                        [m * c * halves[j] / h for m, c in enumerate(q[k][i])][1:],
+                                        -1)
+                else:
+                    ex = expand_box(pr["f"][i], names, tpoly, ps, centre, radius)
                 zero = (0,) * len(centre)
                 deriv = [j * c / h for j, c in enumerate(ps[i])][1:]
                 ex[zero] = u_add(deriv, ex.get(zero, []), -1)
@@ -1112,6 +1168,9 @@ def check_box(pr, box, cand, cells):
             ibox = [(b0 + h * a, b0 + h * b)]
             for i in range(n):
                 lo, hi = enclose(ps[i], a, b)
+                for r, q in zip(halves, slopes, strict=False):
+                    far = max(abs(v) for v in enclose(q[k][i], a, b)) * r
+                    lo, hi = lo - far, hi + far
                 ibox.append((lo - delta * w[i], hi + delta * w[i]))
             ibox += intervals
             for i in range(n):
@@ -1130,7 +1189,9 @@ def check_box(pr, box, cand, cells):
             if breaks[k] < t <= breaks[k + 1]:
                 s = t - breaks[k]
                 if misses(idx, [u_eval(p, s / h) for p in ps],
-                          e / (1 - mu * s) + rho * s / (1 - mup * s)):
+                          e / (1 - mu * s) + rho * s / (1 - mup * s),
+                          [[r * u_eval(p, s / h) for p in q[k]]
+                           for r, q in zip(halves, slopes, strict=False)]):
                     return dict(verdict="VALID", excluded_by=idx, segments=segrows,
                                 measurements=rows)
         e = up(e / (1 - mu * h) + rho * h / (1 - mup * h))
@@ -1138,10 +1199,18 @@ def check_box(pr, box, cand, cells):
 
 
 def load_candidate(obj, pr):
-    keys(obj, {"breaks", "pieces", "delta"}, {"scales"})
-    theta = [lo for lo, _ in pr["box"]]
-    return load_witness({**obj, "theta": [str(v) for v in theta]},
-                        len(pr["all_states"]), len(pr["params"]))
+    keys(obj, {"breaks", "pieces", "delta"}, {"scales", "sensitivities"})
+    plain = {k: v for k, v in obj.items() if k != "sensitivities"}
+    plain["theta"] = [str(lo) for lo, _ in pr["box"]]
+    n, npar = len(pr["all_states"]), len(pr["params"])
+    out = load_witness(plain, n, npar)
+    if "sensitivities" in obj:
+        # One array shaped like "pieces" per parameter, read by the same loader.
+        raw = array(obj["sensitivities"], npar)
+        require(len(raw) == npar)
+        out["sensitivities"] = [load_witness({**plain, "pieces": q}, n, npar)["pieces"]
+                                for q in raw]
+    return out
 
 
 def check_bounds(obj, cells):

@@ -5,6 +5,7 @@ normalized deviations bounds all parameter values, including their dependence
 in the initial data. A VALID box is an exclusion proof, not a compatible witness.
 """
 from collections.abc import Sequence
+from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any
 
@@ -60,11 +61,63 @@ def _expand(f: MPoly, t: Poly, ps: Sequence[Poly], radii: Sequence[Fraction]
     return _tube_expand(f, t, ps, radii)
 
 
+@dataclass(frozen=True)
+class AffineCandidate:
+    """A box candidate affine in the parameters: p(t) + sum_j (theta_j - c_j) q_j(t).
+
+    ``c`` is the centre of the box it is checked on, and ``sensitivities[j][k][i]`` is q_j
+    for state i on segment k, on the same breaks as ``base``. Any polynomials are sound:
+    the checker bounds the defect of the whole family.
+    """
+
+    base: ODECandidate
+    sensitivities: tuple[tuple[tuple[Poly, ...], ...], ...]
+
+    def __post_init__(self) -> None:
+        shape = [len(ps) for ps in self.base.pieces]
+        if not self.sensitivities or any([len(ps) for ps in q] != shape
+                                         for q in self.sensitivities):
+            raise ValueError("sensitivities need the segments and states of the candidate")
+
+
+_Form = dict[tuple[int, ...], Poly]
+
+
+def _form_mul(a: _Form, b: _Form) -> _Form:
+    if len(a) * len(b) > 20000:
+        raise _ExpansionLimit('uniform expansion exceeds 20000 terms')
+    out: _Form = {}
+    for ea, pa in a.items():
+        for eb, pb in b.items():
+            e = tuple(x + y for x, y in zip(ea, eb, strict=True))
+            out[e] = out.get(e, Poly()) + pa * pb
+    return out
+
+
+def _compose(f: MPoly, forms: Sequence[_Form], size: int) -> _Form:
+    """f with variable v replaced by forms[v], a polynomial in ``size`` deviations."""
+    out: _Form = {}
+    powers: list[list[_Form]] = [[{(0,) * size: Poly.const(1)}] for _ in forms]
+    for ex, c in f.terms.items():
+        term: _Form = {(0,) * size: Poly.const(c)}
+        for cache, form, k in zip(powers, forms, ex, strict=True):
+            while len(cache) <= k:
+                cache.append(_form_mul(cache[-1], form))
+            if k:
+                term = _form_mul(term, cache[k])
+        for e, q in term.items():
+            out[e] = out.get(e, Poly()) + q
+        if len(out) > 20000:
+            raise _ExpansionLimit('uniform expansion exceeds 20000 terms')
+    return out
+
+
 def _absolute(expansion: dict[tuple[int, ...], Poly], depth: int) -> Fraction:
     return sum((sup_abs_bound(p, depth) for p in expansion.values()), Fraction(0))
 
 
-def check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate, depth: int = 6) -> Report:
+def check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate | AffineCandidate,
+                  depth: int = 6) -> Report:
     """Prove exclusion of every theta in box; failed sufficient tests are inconclusive."""
     try:
         return _check_box_ode(problem, box, candidate, depth)
@@ -74,8 +127,11 @@ def check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate, depth:
                             else "INCONCLUSIVE_UNDECIDABLE_INITIAL"))
 
 
-def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
+def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate | AffineCandidate,
                    depth: int) -> Report:
+    slopes: tuple[tuple[tuple[Poly, ...], ...], ...] = ()
+    if isinstance(candidate, AffineCandidate):
+        slopes, candidate = candidate.sensitivities, candidate.base
     if not isinstance(problem, ODEProblem) or not isinstance(candidate, ODECandidate):
         return Report(Verdict.INVALID, ("expected ODEProblem and ODECandidate",))
     try:
@@ -91,6 +147,8 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
     n = len(m.states)
     if any(len(ps) != n for ps in c.pieces) or c.breaks[-1] < problem.horizon:
         return Report(Verdict.INVALID, ("candidate state count or horizon is wrong",))
+    if slopes and len(slopes) != len(box):
+        return Report(Verdict.INVALID, ("need one sensitivity per parameter",))
     center = tuple((a + b) / 2 for a, b in box)
     half = tuple((b - a) / 2 for a, b in box)
     param_env = dict(zip(m.params, box, strict=True))
@@ -100,6 +158,13 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
         center += tuple((a+b)/2 for a, b in derived.values())
         half += tuple((b-a)/2 for a, b in derived.values())
     cp = tuple(Poly.const(v) for v in center)
+    # The family at the normalized parameters s: p_i + sum_j slope[j][k][i] s_j, |s_j| <= 1.
+    slope = [[[q.scale(half[j]) for q in ps] for ps in qs] for j, qs in enumerate(slopes)]
+
+    def spread(k: int, i: int, x: int) -> Fraction:
+        """Largest parameter-dependent part of state i at the end x (0 or 1) of segment k."""
+        return sum((abs(q[k][i](x)) for q in slope), Fraction(0))
+
     w = c.scales
     assert w is not None
     # Initial polynomials have only parameter variables. Give them a dummy time axis.
@@ -109,12 +174,16 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
         ex = _expand(initial, Poly(), cp[:len(m.params)], half[:len(m.params)])
         zero = (0,) * len(m.params)
         ex[zero] = ex.get(zero, Poly()) - Poly.const(c.pieces[0][i](0))
+        for j, q in enumerate(slope):
+            unit = tuple(int(a == j) for a in range(len(m.params)))
+            ex[unit] = ex.get(unit, Poly()) - Poly.const(q[0][i](0))
         initial_errors.append(_absolute(ex, depth) / w[i])
     if m.lifted is not None:
         u0 = {s: _ieval(p, param_env) for s, p in
               zip(m.user_states, m.initial, strict=True)}
         aux = initial_enclosure_box(m.lifted, u0, param_env)
         initial_errors = [max(abs(c.pieces[0][i](0)-a), abs(c.pieces[0][i](0)-b))/w[i]
+                          + spread(0, i, 0)/w[i]
                           for i, (a, b) in enumerate([*u0.values(), *aux.values()])]
     e = _up(max(initial_errors))
     segments: list[dict[str, str]] = []
@@ -128,6 +197,13 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
         weight = sum((abs(v)*w[ex.index(1)] for ex, v in obs.terms.items() if any(ex)),
                      Fraction(0))
         error = weight * bound
+        if slope:
+            # The observable is affine in the state, so the family's value is affine in s.
+            k = _segment(c.breaks, t)
+            tau = (t - c.breaks[k]) / (c.breaks[k+1] - c.breaks[k])
+            for q in slope:
+                error += abs(sum((v * q[k][ex.index(1)](tau) for ex, v in obs.terms.items()
+                                  if any(ex)), Fraction(0)))
         measurements.append({"measurement": str(i), "deviation": _fmt(abs(val-y)),
                              "error_bound": _fmt(error)})
         if abs(val-y) - error > problem.bound(i):
@@ -147,25 +223,50 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
             return found
     for k, ps in enumerate(c.pieces):
         if k:
-            e = _up(e + max(abs(ps[i](0) - c.pieces[k-1][i](1)) / w[i]
-                            for i in range(n)))
+            e = _up(e + max((abs(ps[i](0) - c.pieces[k-1][i](1))
+                             + sum((abs(q[k][i](0) - q[k-1][i](1)) for q in slope),
+                                   Fraction(0))) / w[i] for i in range(n)))
         h = c.breaks[k+1] - c.breaks[k]
         tp = Poly([c.breaks[k], h])
         allps = (*ps, *cp)
+        def expand(f: MPoly, tube: bool, tp: Poly = tp, ps: tuple[Poly, ...] = ps,
+                   k: int = k, allps: tuple[Poly, ...] = allps) -> _Form:
+            """f over the leaf, on the candidate family or on the tube around it."""
+            if not slope:
+                return _expand(f, tp, allps, (*(c.delta * v if tube else Fraction(0)
+                                                for v in w), *half))
+            size = len(allps)
+
+            def mono(a: int) -> tuple[int, ...]:
+                return tuple(int(b == a) for b in range(size))
+            forms: list[_Form] = [{(0,) * size: tp}]
+            for i, p in enumerate(ps):
+                form = {(0,) * size: p}
+                if tube:
+                    form[mono(i)] = Poly.const(c.delta * w[i])
+                for j, q in enumerate(slope):
+                    if q[k][i].coeffs:
+                        form[mono(n + j)] = q[k][i]
+                forms.append(form)
+            forms += [{(0,) * size: v, mono(n + j): Poly.const(r)} if r else {(0,) * size: v}
+                      for j, (v, r) in enumerate(zip(cp, half, strict=True))]
+            return _compose(f, forms, size)
+
         # Residuals have parameter uncertainty but no state perturbations.
-        radii = (*(Fraction(0) for _ in ps), *half)
         zero = (0,) * len(allps)
         rho = Fraction(0)
         for i, f in enumerate(m.rhs):
-            ex = _expand(f, tp, allps, radii)
+            ex = expand(f, False)
             ex[zero] = ex.get(zero, Poly()) - ps[i].deriv().scale(1/h)
+            for j, q in enumerate(slope):
+                unit = tuple(int(b == n + j) for b in range(len(allps)))
+                ex[unit] = ex.get(unit, Poly()) - q[k][i].deriv().scale(1/h)
             rho = max(rho, _absolute(ex, depth) / w[i])
-        radii = (*(c.delta * v for v in w), *half)
         rows = []
         for i, f in enumerate(m.rhs):
             row = Fraction(0)
             for j, state in enumerate(m.states):
-                ex = _expand(f.diff(state), tp, allps, radii)
+                ex = expand(f.diff(state), True)
                 if i == j:
                     row += sup_upper_bound(ex.pop(zero, Poly()), depth)
                 row += w[j] / w[i] * _absolute(ex, depth)
@@ -185,18 +286,24 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: ODECandidate,
                   {"segments": segments, "measurements": measurements})
 
 
-def _candidate_dict(c: ODECandidate) -> dict[str, Any]:
+def _candidate_dict(c: ODECandidate | AffineCandidate) -> dict[str, Any]:
+    if isinstance(c, AffineCandidate):
+        return {**_candidate_dict(c.base), "sensitivities": [
+            [[[_fmt(v) for v in p.coeffs] or ["0"] for p in ps] for ps in q]
+            for q in c.sensitivities]}
     return {"breaks": [_fmt(b) for b in c.breaks],
             "pieces": [[[_fmt(v) for v in p.coeffs] or ["0"] for p in ps] for ps in c.pieces],
             "delta": _fmt(c.delta), "scales": [_fmt(v) for v in (c.scales or ())]}
 
 
 def make_certificate_bounds_ode(
-    problem: ODEProblem, candidates: Sequence[ODECandidate], paving: dict[str, Any],
+    problem: ODEProblem, candidates: Sequence[ODECandidate | AffineCandidate],
+    paving: dict[str, Any],
     upper: Fraction | int | str,
 ) -> dict[str, Any]:
     """Construct an upper-bound certificate; its claims still need exact replay."""
-    seed = candidates[0] if candidates else ODECandidate(
+    first = candidates[0] if candidates else None
+    seed = first.base if isinstance(first, AffineCandidate) else first or ODECandidate(
         (Fraction(0), max(problem.horizon, Fraction(1))),
         (tuple(Poly() for _ in problem.model.states),), Fraction(1))
     base = make_certificate_ode(problem, [([a for a, _ in problem.box], seed)])
@@ -226,7 +333,7 @@ def _check_certificate(obj: Any, depth: int) -> Report:
     # A dummy witness is schema validation only; it does not classify a box.
     pr = m["problem"]
     theta = [ab[0] for ab in pr["box"]]
-    candidates = []
+    candidates: list[ODECandidate | AffineCandidate] = []
     problem = None
     dummy = {"breaks": ["0", "1"], "pieces": [[["0"]] for _ in range(1)], "delta": "1"}
     if not raw:
@@ -243,15 +350,29 @@ def _check_certificate(obj: Any, depth: int) -> Report:
         model = ODEModel(st, pa, rhs, initial, obs)
         dummy["pieces"] = [[["0"] for _ in model.states]]
     for candidate in raw or [dummy]:
-        _okeys(candidate, {"breaks", "pieces", "delta", "scales"},
+        _okeys(candidate, {"breaks", "pieces", "delta", "scales", "sensitivities"},
                {"breaks", "pieces", "delta"}, "candidate")
-        witness = {**candidate, "theta": theta}
+        slopes = candidate.get("sensitivities", ())      # an explicit null is malformed
+        plain = {k: v for k, v in candidate.items() if k != "sensitivities"}
+        witness = {**plain, "theta": theta}
         base = {"format": m["format"], "version": m["version"], "kind": "witness_ode",
                 "problem": pr, "witnesses": [witness]}
         if "provenance" in m:
             base["provenance"] = m["provenance"]
         _, problem, ws, _ = parse_certificate_ode(base)
-        candidates.append(ws[0][1])
+        parsed = ws[0][1]
+        if "sensitivities" not in candidate:
+            candidates.append(parsed)
+            continue
+        # Each sensitivity has the shape of "pieces", so the same parser and limits apply.
+        family = []
+        for q in _olist(slopes, "sensitivities", LIMITS_ODE["params"]):
+            _, _, qs, _ = parse_certificate_ode(
+                {**base, "witnesses": [{**witness, "pieces": q}]})
+            family.append(qs[0][1].pieces)
+        if len(family) != len(theta):
+            raise CertificateODEError("need one sensitivity per parameter")
+        candidates.append(AffineCandidate(parsed, tuple(family)))
     assert problem is not None
     if not raw:
         candidates = []

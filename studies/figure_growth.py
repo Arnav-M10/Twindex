@@ -11,6 +11,7 @@ from fractions import Fraction
 
 import gompertz
 import numpy as np
+from figure_style import WIDTH
 from scipy.optimize import minimize
 from tumour_table import misfit
 
@@ -32,8 +33,8 @@ def ranges(ax, rows, scale, low):
                 label='certified enclosure' if k == 1 else None)
         ax.plot([k, k], tw, 'o-', color=BLUE, ms=2.8, lw=1.2,
                 label='certified twins' if k == 1 else None)
-    ax.set_xticks(range(1, 21))
-    ax.tick_params(axis='x', labelsize=7)
+    ax.set_xticks([1, 5, 10, 15, 20])
+    ax.set_xticks(range(1, 21), minor=True)
 
 
 def closest(model, data, starts):
@@ -47,18 +48,14 @@ def main():
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
     res = gompertz.ROOT / 'studies/results'
-    fig = Figure(figsize=(7.2, 3.6), layout='constrained')
+    fig = Figure(figsize=(WIDTH, 3.9), layout='constrained')
     FigureCanvasAgg(fig)
-    ax = fig.subplot_mosaic([['a', 'c'], ['b', 'c']], width_ratios=[1.3, 1])
+    ax = fig.subplot_mosaic([['a', 'c'], ['b', 'c']], width_ratios=[1.15, 1])
     ranges(ax['a'], json.loads((res / 'gompertz.json').read_text()), 1, .01)
     ranges(ax['b'], json.loads((res / 'logistic.json').read_text()), 1000, .12)
-    ax['a'].set(ylabel='$\\beta$ (1/day)', ylim=(0, .28), title='Gompertz law')
-    ax['b'].set(ylabel='$10^3\\kappa$ (1/mm$^3$)', ylim=(0, 3.1), xlabel='animal',
-                title='logistic law')
-    for p in 'ab':
-        ax[p].title.set_fontsize(9)
-        ax[p].yaxis.label.set_fontsize(9)
-    ax['a'].legend(frameon=False, fontsize=7, loc='upper left', bbox_to_anchor=(.30, 1.02))
+    ax['a'].set(ylabel='Gompertz $\\beta$ (1/day)', ylim=(0, .40), xlabel='animal')
+    ax['b'].set(ylabel='logistic $10^3\\kappa$ (1/mm$^3$)', ylim=(0, 3.1), xlabel='animal')
+    ax['a'].legend(frameon=False, loc='upper center', borderaxespad=0, labelspacing=.2)
 
     data = gompertz.animals()[SHOW]
     t, y = np.array(data, float).T
@@ -77,9 +74,9 @@ def main():
           yticks=[10, 30, 100, 300, 1000], yticklabels=['10', '30', '100', '300', '1000'],
           ylim=(7, 2500))
     c.minorticks_off()
-    c.legend(frameon=False, fontsize=8, loc='lower right')
+    c.legend(frameon=False, loc='lower right', borderaxespad=0, labelspacing=.3)
     for k, p in ax.items():
-        p.text(-0.13, 1.03, k, transform=p.transAxes, fontweight='bold')
+        p.text(-0.2, 1.02, k, transform=p.transAxes, fontweight='bold')
         p.spines[['top', 'right']].set_visible(False)
     fig.savefig(OUT.with_suffix('.pdf'))
     fig.savefig(OUT.with_suffix('.png'), dpi=200)

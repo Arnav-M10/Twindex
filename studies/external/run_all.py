@@ -7,6 +7,7 @@ Writes studies/results/external_taylormodels.json.
 """
 import copy
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -34,6 +35,8 @@ CASES = [
       for k in (1, 2, 7, 8, 10, 12, 14, 15, 16, 18, 19)),
     *((f'Logistic, animal {k}', f'logistic/animal_{k}/pair')
       for k in (1, 6, 8, 10, 14, 15, 18, 19, 20)),
+    ('SIR influenza, b = 25', 'flu_sir/b25/pair'), ('SIR influenza, b = 40', 'flu_sir/b40/pair'),
+    ('Theophylline, b = 0.4', 'theophylline_b04/pair'),
 ]
 JULIA = shutil.which('julia') or '/opt/homebrew/bin/julia'
 
@@ -68,7 +71,7 @@ def run(problems):
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
         json.dump(problems, f)
     out = subprocess.run([JULIA, str(HERE / 'validate.jl'), f.name], capture_output=True,
-                         text=True, timeout=3600)
+                         text=True, timeout=7200)
     lines = [json.loads(x) for x in out.stdout.splitlines() if x.startswith('{')]
     if len(lines) != len(problems):
         raise RuntimeError(out.stderr[-2000:])
@@ -128,7 +131,7 @@ def main():
         print(json.dumps({k: row[k] for k in ('case', 'twins_confirmed', 'controls_rejected')},
                          ), [t.get('seconds', t.get('error')) for t in twins], flush=True)
         rows.append(row)
-    path = ROOT / 'studies/results/external_taylormodels.json'
+    path = Path(os.environ.get('EXTERNAL_OUT', saved))      # parallel parts, merged later
     old = json.loads(path.read_text()) if path.exists() and only else []
     done = {x['dir'] for x in rows}
     keep = [r for r in old if 'case' in r and r['dir'] not in done]

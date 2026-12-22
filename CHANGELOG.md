@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-22
+
 ### Changed
 
 - **Paving leaves use data on the proved prefix.** Both checkers now test each
@@ -15,6 +17,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Leaf candidates affine in the parameters.** A paving or box candidate may carry
+  `sensitivities` (`twindex.ode_bounds.AffineCandidate`): first-order variation over the
+  leaf is charged at its true size and only a second-order remainder goes through the
+  logarithmic norm. Both checkers support it; certificates without the field are
+  unchanged. Versions up to 0.12.0 reject the field.
+- Two-sided SIR certificates for the 1978 school influenza data
+  (`studies/sir_paving.py`) and a two-sided three-parameter theophylline paving
+  (`studies/theophylline_paving.py`), with float audits.
 - Gompertz and logistic tumour growth on 20 animals with a published
   measurement-error model (`studies/gompertz.py`, `studies/logistic.py`): every
   case is proved infeasible (9 and 11 animals) or bracketed from both sides. The

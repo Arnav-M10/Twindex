@@ -3,7 +3,7 @@
 Reads the twins from the checked-in certificate and draws their trajectories
 (float simulation, for display only; the certificate is what proves the fit).
 
-Run: PYTHONPATH=. python studies/figure_theophylline.py
+Run: PYTHONPATH=.:studies python studies/figure_theophylline.py
 Writes studies/results/figure_theophylline.pdf and .png.
 """
 import csv
@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from figure_style import WIDTH
 from scipy.integrate import solve_ivp
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +44,7 @@ def main():
         rows = list(csv.DictReader(f))
     t = np.array([float(r['t']) for r in rows])
     y = np.array([float(r['y']) for r in rows])
-    fig = Figure(figsize=(7.2, 3.0), layout='constrained')
+    fig = Figure(figsize=(WIDTH, 2.5), layout='constrained')
     FigureCanvasAgg(fig)
     ax, bx = fig.subplots(1, 2, width_ratios=[1.6, 1])
     fine = np.linspace(0, 25, 600)
@@ -51,17 +52,17 @@ def main():
     ax.errorbar(t, y, yerr=1.0, fmt='o', color='black', ms=3.5, capsize=2.5, lw=1,
                 label='data $\\pm1$ mg/L', zorder=3)
     for k, (p, c) in enumerate(zip(twins(), colours, strict=True)):
-        label = f"twin {k + 1}: $k_a={p['ka']:.2f}$, $k_e={p['ke']:.3f}$"
-        ax.plot(fine, concentration(p, fine), color=c, lw=1.6, label=label)
-        bx.plot(t, (y - concentration(p, t)), 'o-', color=c, ms=3.5, lw=0.8)
+        label = f"$k_a={p['ka']:.2f}$, $k_e={p['ke']:.3f}$"
+        ax.plot(fine, concentration(p, fine), ('-', '--')[k], color=c, lw=1.4, label=label)
+        bx.plot(t, y - concentration(p, t), ('o-', 's--')[k], color=c, ms=3.2, lw=0.8)
     ax.set(xlabel='time (h)', ylabel='concentration (mg/L)', xlim=(-0.5, 25))
-    ax.legend(frameon=False, fontsize=8)
+    ax.legend(frameon=False, borderaxespad=0)
     bx.axhspan(-1, 1, color='0.9', zorder=0)
     bx.axhline(0, color='0.6', lw=0.6)
     bx.set(xlabel='time (h)', ylabel='data $-$ twin (mg/L)', ylim=(-1.3, 1.3),
            xscale='symlog', xticks=[0, 1, 5, 24], xticklabels=['0', '1', '5', '24'])
     for a, letter in ((ax, 'a'), (bx, 'b')):
-        a.text(-0.12, 1.02, letter, transform=a.transAxes, fontweight='bold')
+        a.text(-0.15, 1.02, letter, transform=a.transAxes, fontweight='bold')
         a.spines[['top', 'right']].set_visible(False)
     fig.savefig(OUT.with_suffix('.pdf'))
     fig.savefig(OUT.with_suffix('.png'), dpi=200)

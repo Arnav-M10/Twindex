@@ -6,6 +6,16 @@
 # [y - b, y + b]. Prints one JSON line per twin.
 using TaylorModels, TaylorModels.ValidatedInteg, IntervalArithmetic, JSON3
 
+# TaylorModels.jl 0.13.1: `validated_integ` (and `validated_integ2`) do not enclose the terms cut
+# at order Q in the initial-value variables, nor propagate earlier remainders, so on boxes of
+# visible width they miss true solutions. `validated_integ3` keeps every truncation and rounding
+# error in the remainders; as shipped it stops on an ambiguous `evaluate`, which these methods
+# (the package's own routine) resolve.
+for N in 1:60, C in (Float64, Interval{Float64})
+    @eval TaylorModels.evaluate(tm::TaylorModel1{TaylorModelN{$N,$C,Float64},Float64},
+                                a::Interval{Float64}) = TaylorModels.__evaluate!(zero(tm[0]), tm, a)
+end
+
 hexf(s) = parse(Float64, s)
 
 function check(tw; orderQ=1, orderT=12, abstol=1e-20, maxsteps=50_000)
@@ -16,7 +26,7 @@ function check(tw; orderQ=1, orderT=12, abstol=1e-20, maxsteps=50_000)
     smax = Float64(maximum(m.s for m in tw.measurements))
     sp = JetSpace(2orderQ, ["ξ$i" for i in 1:N])
     t0 = time()
-    sol = Base.invokelatest(validated_integ, f!, X0, 0.0, smax, orderQ, orderT, abstol, sp;
+    sol = Base.invokelatest(ValidatedInteg.validated_integ3, f!, X0, 0.0, smax, orderQ, orderT, abstol, sp;
                             maxsteps=maxsteps, parse_eqs=false)
     elapsed = time() - t0
     tv = expansion_point(sol)
