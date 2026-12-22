@@ -24,6 +24,15 @@ def misfit(model, rows, p, q):
                for (t, v), b in zip(rows, gompertz.bounds(rows), strict=True))
 
 
+def least_misfit(model, data):
+    return float(min(minimize(lambda p: misfit(model, data, *np.exp(p)), np.log([a, c]),
+                         method='Nelder-Mead', options={'xatol': 1e-10, 'fatol': 1e-10,
+                                                        'maxiter': 4000}).fun
+                for a in (.4, .6, .8, 1.2)
+                for c in ((.03, .06, .1, .18) if model == 'gompertz'
+                          else (3e-4, 6e-4, 1e-3, 2e-3))))
+
+
 def row(model, k):
     from twindex.checker import check_certificate
     from twindex_ref import check_certificate as ref_check
@@ -48,12 +57,6 @@ def row(model, k):
         pav2_s = time.time() - start
         if pav2 != 'INCONCLUSIVE':
             break
-    least = min(minimize(lambda p: misfit(model, data, *np.exp(p)), np.log([a, c]),
-                         method='Nelder-Mead', options={'xatol': 1e-10, 'fatol': 1e-10,
-                                                        'maxiter': 4000}).fun
-                for a in (.4, .6, .8, 1.2)
-                for c in ((.03, .06, .1, .18) if model == 'gompertz'
-                          else (3e-4, 6e-4, 1e-3, 2e-3)))
     return {'animal': k, 'n': len(data), 'pair_kind': cert['kind'], 'pair_main': first,
             'pair_second': second, 'pair_cells': cells, 'pair_seconds': round(main_s, 3),
             'pair_second_seconds': round(second_s, 2), 'paving_second_seconds': round(pav2_s, 2),
@@ -61,7 +64,7 @@ def row(model, k):
             'paving_main': rep.verdict.value, 'paving_second': pav2, 'paving_cells': pcells,
             'paving_seconds': round(pav_s, 2), 'empty': rep.details['empty'],
             'hull': rep.details['hull'], 'leaves': rep.details['outside_leaves']
-            + rep.details['unresolved_leaves'], 'min_misfit': round(float(least), 3)}
+            + rep.details['unresolved_leaves'], 'min_misfit': round(least_misfit(model, data), 5)}
 
 
 def main():

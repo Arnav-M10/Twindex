@@ -22,7 +22,7 @@ All notable changes to this project are documented here. The format follows
   and a closed-form audit of every excluded leaf (`studies/paving_closed_form.py`).
 - TaylorModels.jl translator: `exp`, `sin`, `cos` and explicit time.
 
-- Independent confirmation of every paper twin pair with TaylorModels.jl, a
+- Independent confirmation of every twin pair of the paper's main results with TaylorModels.jl, a
   validated Taylor-model integrator that shares no code with Twindex, with
   negative controls (`studies/external/`).
 - Checking-cost table for every paper certificate (`studies/cost_table.py`),
