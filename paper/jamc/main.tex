@@ -42,7 +42,7 @@
 how well the data determine the parameters, or that any parameter fits.
 When each measurement error is known only to lie within a bound, both
 questions concern the feasible set: the parameters whose solutions meet
-every bound. We turn claims about this set into certificate files that a small
+every bound. We turn claims about this set into certificates that a small
 checker verifies in exact rational arithmetic, trusting neither the optimiser
 nor the integrator behind them. Two feasible parameter vectors
 bound the set's extent, and so every estimator's worst-case error, from
@@ -52,11 +52,11 @@ logarithmic norm, Bernstein enclosures, and a tube theorem for rational
 right-hand sides that keeps every denominator and adds no auxiliary states. On
 tumour volumes from 20 animals, with bounds derived from a published
 measurement-error model, the certificates settle all 40 cases of two growth
-laws: the Gompertz law is infeasible for nine animals and the logistic law for
-eleven, and in the other 20 cases lower and upper bounds on the extent
+laws: on the stated boxes the Gompertz law is infeasible for nine animals
+and the logistic law for eleven, and in the other 20 cases lower and upper bounds on the extent
 agree within 6\%. On seven of eight further datasets, two feasible values of
-one parameter differ at least 2.7-fold, in four of them up to the
-edge of the admissible box. Two exact checkers accept these
+one parameter differ at least 2.7-fold, in four of them limited by the
+admissible box. Two exact checkers accept these
 certificates; an independent Taylor-model integrator confirms the 66
 parameter vectors of the main results and refutes 60 nearby ones.}
 
@@ -123,7 +123,7 @@ the data within the bounds.
         remove a singularity of the model as written (\cref{sec:tubes}).
   \item \emph{Exact checking, confirmed independently.} Two separately
         written exact checkers and their cost (\cref{sec:checking}), and a
-        re-verification of the main pairs by the validated Taylor-model
+        re-verification of the pairs of \cref{tab:growth,tab:results,tab:ablation} by the validated Taylor-model
         integrator of TaylorModels.jl~\citep{taylormodelsjl}, which shares no
         code or method with them (\cref{sec:external}).
   \item \emph{Results on published data.} A complete two-sided analysis of
@@ -465,7 +465,7 @@ bit-for-bit reproducible, and keep the trusted code small: the main checker
 uses only the Python standard library, and a test enforces that it imports
 no numerical package. The price is coefficient growth, which the upward
 rounding to $2^{-96}$ controls; \cref{tab:cost} shows the resulting cost. A
-pair takes about half a second or less. The logistic pavings are the expensive
+pair in the table takes about half a second or less. The logistic pavings are the expensive
 case, up to 3.5 minutes: the tube of a model nonlinear in the state must be
 narrow, so each leaf needs its own candidate with dozens of segments.
 
@@ -514,18 +514,18 @@ Certificate & $N$ & $P$ & $n$ & segments & degree & size & main (s) & second (s)
 \midrule
 BOD, $b=4.6$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.1 \\
 BOD, $b=3.2$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.1 \\
-BOD, $b=3.2$ (paving, 697 leaves) & 1 & 2 & 6 & -- & -- & 95 & 0.66 & 5.4 \\
-Gompertz (11 pairs) & 1 & 2 & 6--11 & 32, 32 & 22 & 62 & 0.10 & 12.4$^\dagger$ \\
+BOD, $b=3.2$ (paving, 697 leaves) & 1 & 2 & 6 & -- & -- & 96 & 0.66 & 5.4 \\
+Gompertz (11 pairs) & 1 & 2 & 6--11 & 32, 32 & 22 & 63 & 0.10 & 12.4$^\dagger$ \\
 Gompertz (20 pavings, 90--657 leaves) & 1 & 2 & 6--12 & -- & -- & 111 & 1.4 & 3.4$^\ddagger$ \\
 Logistic (9 pairs) & 1 & 2 & 6--10 & 16, 16 & 18 & 17 & 0.04 & 3.7$^\dagger$ \\
 Logistic (20 pavings, 86--3{,}499 leaves) & 1 & 2 & 6--12 & -- & -- & 4{,}857 & 211 & 396$^\ddagger$ \\
-Theophylline (pair) & 2 & 3 & 11 & 128, 128 & 26 & 217 & 0.17 & 5.2 \\
+Theophylline (pair) & 2 & 3 & 11 & 128, 128 & 26 & 218 & 0.17 & 5.2 \\
 Lynx--hare 1900--1910 (pair) & 2 & 6 & 22 & 128, 64 & 26 & 244 & 0.50 & 70.6$^\dagger$ \\
-HIV-1, $c$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 920 & 0.52 & 17.7 \\
-HIV-1, $\delta$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 924 & 0.52 & 17.8 \\
+HIV-1, $c$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 921 & 0.52 & 17.7 \\
+HIV-1, $\delta$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 925 & 0.52 & 17.8 \\
 COVID-19 CA (pair) & 3 & 3 & 11 & 8, 8 & 14 & 21 & 0.03 & 0.6 \\
-COVID-19 NY (pair) & 3 & 3 & 11 & 8, 8 & 14 & 21 & 0.02 & 0.6 \\
-Carotenoids (pair) & 7 & 7 & 7 & 8, 8 & 14 & 13 & 0.01 & 0.2 \\
+COVID-19 NY (pair) & 3 & 3 & 11 & 8, 8 & 14 & 22 & 0.02 & 0.6 \\
+Carotenoids (pair) & 7 & 7 & 7 & 8, 8 & 14 & 14 & 0.01 & 0.2 \\
 Sphingolipids (pair) & 4 & 10 & 29 & 128, 128 & 26 & 432 & 0.41 & 11.2 \\
 \bottomrule
 \end{tabular}
@@ -632,9 +632,10 @@ each (floating point, for display).}\label{fig:growth}
 the Gompertz law and for eleven under the logistic law, seven of them under
 both. Because $\sigma$ is evaluated at the measured volume, a low reading
 shrinks its own bound, and the probability that a true parameter violates some
-bound is not exactly 5\%; simulation at the fitted Gompertz curves gives
-7--9\%. Even at 10\% per animal, nine or more empty sets among 20 independent
-animals would have probability below $10^{-4}$. What is refuted is a
+bound is not exactly 5\%; simulation at the closest curve of each law
+gives 7--9\%. Even at 10\% per animal, nine or more empty sets among 20 independent
+animals would have probability below $10^{-4}$. With $\sigma$ evaluated at
+the model volume, the same cases are infeasible (numerically). What is refuted is a
 conjunction: the growth law with $V(0)=1$ and parameters in the box, and
 independent Gaussian caliper errors of the published size as the only
 discrepancy. The certificates do not say which part fails.
@@ -643,9 +644,12 @@ discrepancy. The certificates do not say which part fails.
 extent of $\Cy$ in the target with a ratio of at most 1.06. By
 \cref{prop:radius} this determines, within 6\%, the smallest worst-case error
 any estimator of the target can guarantee. That error can be large: for animal
-18 every $\beta$ from the certified twins' range $0.0148$ to $0.0593$ per day
-is bracketed, a factor of four. It can also be tiny: for animal 6 the logistic
+18, $\beta=0.0148$ and $\beta=0.0593$ per day both fit, a factor of four. It can also be tiny: for animal 6 the logistic
 model is barely feasible, and $\kappa$ is known to 2\%.
+
+For scalar equations the comparison theorems cited in \cref{sec:related} would
+give tighter leaf enclosures from a few point solutions. Our pavings do not
+exploit this; the uniform tube does not need monotonicity.
 
 \emph{Independent check of the pavings.} Both laws have closed-form solutions,
 which we use as ground truth and not in the certificates. They are monotone in
@@ -667,7 +671,9 @@ collection~\citep{hass2019benchmark,petabcollection}: viral dynamics
 (HIV-1~\citep{perelson1996hiv}), an SIR epidemic model (COVID-19 in
 California and New York~\citep{bertozzi2020challenges}), a reaction network
 (carotenoids~\citep{bruno2016carotenoid}) and a network with ten
-parameters (sphingolipids~\citep{armistead2024sphingolipid}).
+parameters (sphingolipids~\citep{armistead2024sphingolipid}). The lynx--hare
+and the two COVID-19 models are nonlinear in the state; the other five are
+linear in the state, and nonlinear only as maps from parameters to solutions.
 
 \paragraph{How the bounds were chosen.} For the PEtab problems other than
 HIV-1 the bound is twice the problem's own noise standard deviation. For BOD,
@@ -741,8 +747,8 @@ Lynx--hare, $c$ (1/year) & 6{,}610 & one point$^\P$ & 1.017--1.499 & 0.4$^{*}$--
 
 \paragraph{Growth with the bound.} The certified ambiguity grows quickly once
 the bound leaves room (\cref{tab:sweep}): at $1.1\,b_{\min}$ the
-theophylline absorption rate is certified over $[2.190,2.680]$, about
-$\pm10\%$, and at $3\,b_{\min}$ over a factor of 2.75; the BOD rate constant
+theophylline absorption rates 2.190 and 2.680 both fit, about $\pm10\%$, and
+at $3\,b_{\min}$ the twins differ by a factor of 2.75; the BOD rate constant
 reaches the edge of its box at $2\,b_{\min}$.
 
 \paragraph{A worked example.} For theophylline (\cref{fig:theoph}), one
@@ -767,8 +773,8 @@ symmetric-log time axis.}
 
 \paragraph{Both directions.} For BOD at $\pm3.2$\,mg/L, a paving of 697
 leaves proves that every feasible $\theta_2$ lies in $[0.481,0.683]$ (endpoints
-rounded outward), while the twins prove that the feasible set extends at least
-over $[0.484,0.679]$ (\cref{fig:bod}); by \cref{prop:radius} the optimal
+rounded outward), while the twins prove that both 0.484 and 0.679 fit
+(\cref{fig:bod}); by \cref{prop:radius} the optimal
 worst-case error in $\theta_2$ lies between 0.098 and 0.101. Leaves use one
 candidate each, independent of $\theta$, so the defect bound must absorb the
 variation of $F$ over the whole leaf. This is cheap in two dimensions but not
@@ -907,12 +913,12 @@ on six points (93.5--99.6\%) but not on twelve (66--89\%), because it shrinks
 around a biased estimate. A drift term in the model restores 94--95\%, and on
 theophylline the same relative drift does no harm (96--97\% and 100\%).
 $\Cy$ contains the truth whenever every error respects the bound, by
-construction. Its cost is width: with a calibrated bound and independent
-Gaussian errors it is an exact 95\% confidence set for the whole vector
-$\theta$, but 1.8 to 2.3 times as wide as the joint likelihood region. And
+construction. Its cost is width: with a calibrated bound fixed in advance, a
+correct model with its truth in $\Theta$ and independent Gaussian errors, it is
+an exact 95\% confidence set for the whole vector $\theta$, but 1.8 to 2.3 times as wide as the joint likelihood region. And
 when the bound fails, $\Cy$ can exclude the truth without becoming empty:
-with untruncated errors it misses the truth in 6--18\% of trials and is
-empty, which signals the problem, in only a fifth to 70\% of those.
+with untruncated errors it misses the truth in 6--18\% of trials, and is
+empty, which signals the problem, in only 1--8\%.
 
 In short, when a specific error model can be defended, the corresponding
 interval is the sharper answer, and the twins do not contradict it. When only
@@ -937,12 +943,14 @@ remains whatever the errors' pattern within the bound.
         \cref{thm:rational} is not available to them and rational models have
         no useful upper bounds yet.
   \item \emph{Upper bounds for coupled nonlinear systems.} All our two-sided
-        results are for scalar equations. For several coupled states a single
-        weighted norm loses too much: for an SIR epidemic model near the 1978
+        results are for scalar equations. For coupled states a single weighted
+        norm can lose much more. In one example, an SIR epidemic model near the 1978
         school influenza data, the first-order bound over a small box exceeds
         the true variation by a factor of at most 3 up to day 4, 8 on day 5
-        and over 30 from day 6 (floating-point estimate), so pavings are out
-        of reach there. Pairs are not affected.
+        and over 30 from day 6 (floating-point estimate, best constant
+        weights), so pavings would need far smaller boxes; we have not
+        attempted them. Pairs are much less affected, because the defect of a
+        single trajectory can be made very small.
   \item \emph{Model class.} Observables must be affine in the state and
         independent of $\theta$; events, switches, delays,
         pre-equilibration and non-integer powers are not supported, and
@@ -1139,10 +1147,11 @@ AR(1), $\phi=0.8$ & 97.3 & \textbf{82.4} & \textbf{80.3} & 94.9 & 100 & 0.83 & 2
 \bmhead{Code and data availability} The software is open source under the
 MIT licence at \url{https://github.com/Arnav-M10/Twindex} and on PyPI
 (\texttt{pip install twindex}). Every certificate, input file and replay
-record behind this paper, the independent TaylorModels.jl verification
+verdict behind this paper, the independent TaylorModels.jl verification
 (\texttt{studies/external/}) and the scripts that regenerate every table and
 figure are in the repository; any certificate is replayed with
-\texttt{twindex check}. The datasets are public: BOD and theophylline as
+\texttt{twindex check}, using the repository version: releases up to 0.12.0
+lack the prefix rule of \cref{cor:uniform} and cannot verify some of the pavings. The datasets are public: BOD and theophylline as
 distributed with R~\citep{rcore2024}, the lynx--hare series as compiled
 by~\citet{carpenter2018predator}, and the PEtab problems from the benchmark
 collection~\citep{petabcollection}. The tumour volumes are from

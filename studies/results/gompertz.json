@@ -29,7 +29,7 @@
    "362717/3276800"
   ],
   "leaves": 337,
-  "min_misfit": 0.585
+  "min_misfit": 0.58468
  },
  {
   "animal": 2,
@@ -61,7 +61,7 @@
    "4035761/32768000"
   ],
   "leaves": 443,
-  "min_misfit": 0.857
+  "min_misfit": 0.85716
  },
  {
   "animal": 3,
@@ -86,7 +86,7 @@
   "empty": true,
   "hull": null,
   "leaves": 121,
-  "min_misfit": 1.688
+  "min_misfit": 1.68835
  },
  {
   "animal": 4,
@@ -111,7 +111,7 @@
   "empty": true,
   "hull": null,
   "leaves": 107,
-  "min_misfit": 1.261
+  "min_misfit": 1.26052
  },
  {
   "animal": 5,
@@ -136,7 +136,7 @@
   "empty": true,
   "hull": null,
   "leaves": 91,
-  "min_misfit": 1.594
+  "min_misfit": 1.59426
  },
  {
   "animal": 6,
@@ -161,7 +161,7 @@
   "empty": true,
   "hull": null,
   "leaves": 245,
-  "min_misfit": 1.11
+  "min_misfit": 1.10999
  },
  {
   "animal": 7,
@@ -193,7 +193,7 @@
    "1287911/8192000"
   ],
   "leaves": 657,
-  "min_misfit": 0.777
+  "min_misfit": 0.77724
  },
  {
   "animal": 8,
@@ -225,7 +225,7 @@
    "111913/1024000"
   ],
   "leaves": 448,
-  "min_misfit": 0.495
+  "min_misfit": 0.49484
  },
  {
   "animal": 9,
@@ -250,7 +250,7 @@
   "empty": true,
   "hull": null,
   "leaves": 114,
-  "min_misfit": 1.212
+  "min_misfit": 1.21184
  },
  {
   "animal": 10,
@@ -282,7 +282,7 @@
    "23233/256000"
   ],
   "leaves": 418,
-  "min_misfit": 0.429
+  "min_misfit": 0.4288
  },
  {
   "animal": 11,
@@ -307,7 +307,7 @@
   "empty": true,
   "hull": null,
   "leaves": 90,
-  "min_misfit": 1.682
+  "min_misfit": 1.68182
  },
  {
   "animal": 12,
@@ -339,7 +339,7 @@
    "2421377/32768000"
   ],
   "leaves": 578,
-  "min_misfit": 0.917
+  "min_misfit": 0.91682
  },
  {
   "animal": 13,
@@ -364,7 +364,7 @@
   "empty": true,
   "hull": null,
   "leaves": 180,
-  "min_misfit": 1.123
+  "min_misfit": 1.12341
  },
  {
   "animal": 14,
@@ -396,7 +396,7 @@
    "126937/2621440"
   ],
   "leaves": 564,
-  "min_misfit": 0.868
+  "min_misfit": 0.86818
  },
  {
   "animal": 15,
@@ -428,7 +428,7 @@
    "263761/1024000"
   ],
   "leaves": 398,
-  "min_misfit": 0.437
+  "min_misfit": 0.43651
  },
  {
   "animal": 16,
@@ -460,7 +460,7 @@
    "3776821/65536000"
   ],
   "leaves": 566,
-  "min_misfit": 0.958
+  "min_misfit": 0.95839
  },
  {
   "animal": 17,
@@ -485,7 +485,7 @@
   "empty": true,
   "hull": null,
   "leaves": 150,
-  "min_misfit": 1.31
+  "min_misfit": 1.31007
  },
  {
   "animal": 18,
@@ -517,7 +517,7 @@
    "488711/8192000"
   ],
   "leaves": 335,
-  "min_misfit": 0.355
+  "min_misfit": 0.35516
  },
  {
   "animal": 19,
@@ -549,7 +549,7 @@
    "786413/8192000"
   ],
   "leaves": 407,
-  "min_misfit": 0.618
+  "min_misfit": 0.61793
  },
  {
   "animal": 20,
@@ -574,6 +574,6 @@
   "empty": true,
   "hull": null,
   "leaves": 200,
-  "min_misfit": 1.137
+  "min_misfit": 1.13699
  }
 ]

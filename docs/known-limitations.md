@@ -102,9 +102,9 @@ HIV-1 twins in the paper pass both ways.
   (`examples/real_data/`).
 - **Pavings in more than two dimensions.** A leaf uses one candidate that does
   not depend on the parameters, so upper bounds are close to optimal for two
-  parameters and one state (BOD, Gompertz, logistic) but weak for three: on theophylline a few thousand
+  parameters and one state (BOD, Gompertz, logistic) but weak for three: on theophylline 1,500
   leaves bound the absorption rate from below only (`studies/tight_paving.py`).
-  Coupled nonlinear states also lose too much in a single weighted norm: for an
+  Coupled nonlinear states can lose much more in a single weighted norm: for an
   SIR model of the 1978 school influenza data the bound over a small parameter box
   is about 8 times the true variation on day 5 and over 30 from day 6
   (`studies/sir_norm_loss.py`).
