@@ -38,9 +38,9 @@
 
 \affil*[1]{\orgname{University of North Texas}, \orgaddress{\city{Denton}, \state{Texas}, \country{USA}}}
 
-\abstract{Parameters of nonlinear ordinary differential equations are usually
+\abstract{Parameters of nonlinear ODEs are usually
 fitted by optimisation, with no proof of how well data determine them.
-When measurement errors are known only to lie within stated bounds, the
+When measurement errors are known only to lie within bounds, the
 feasible set holds the parameters whose exact ODE solutions fit every
 measurement. We turn claims about this set into certificate files that a small
 checker verifies in exact rational arithmetic, independently of the optimiser
@@ -49,15 +49,15 @@ parameter vectors feasible, bounding the set's extent in a chosen
 coordinate from below, and hence every estimator's worst-case error; a
 paving certificate bounds the extent from above. The checker combines an a posteriori
 defect bound in a weighted logarithmic norm for piecewise-polynomial
-candidates, exact Bernstein enclosures, a tube theorem for rational
+candidates, exact Bernstein enclosures, and a tube theorem for rational
 right-hand sides that keeps every denominator of the model as written and adds
-no auxiliary states, and recasting of $\exp$, $\sin$ and $\cos$.
+no auxiliary states; it also supports recasting of $\exp$, $\sin$ and $\cos$.
 On eight datasets from seven published sources, ten pair certificates are
-accepted by two independent exact checkers, the main one taking at
+accepted by two separately written exact checkers, the main one taking at
 most 2.2\,s each. An independent Taylor-model integrator confirms all 26
 certified parameter vectors and refutes nearby perturbations. On a
 rational model whose recast form is stiff, direct tubes certify all six
-twins tested and recasting none. The certified
+twins and recasting none. The certified
 ambiguity is often large: on seven of the eight datasets, two feasible values of
 one parameter differ by a factor of 2.7 or more, and a simulation study shows
 when standard 95\% intervals fail to cover the truth.}
@@ -757,16 +757,18 @@ twins lie at or near the ends of their boxes. \Cref{tab:ablation} certifies
 the same twin parameters with direct rational tubes on the three user states
 (uniform meshes up to 512 segments), and with the direct path disabled,
 so that the search must certify the recast nine-state polynomial system. The
-original system is not stiff (its weighted logarithmic norm stays below 0.2),
-but the recast system's is about 200 near $t=0$, because the auxiliary states
+original system is not stiff (a numerical estimate of its weighted
+logarithmic norm along the solution stays below 0.2), but the same estimate
+for the recast system is about 200 near $t=0$, because the auxiliary states
 $z=1/D$ expand off the manifold $zD=1$. Direct tubes certify all six twins,
 five of them in 8--14\,s and the sixth in 216\,s; recasting certifies
 none, each attempt (search and checking) stopping after 11--14 minutes
 because $\mu_0\tau_0\ge1$ on the first of 128 segments ($\tau=1/32$).
 Given twice the direct path's segments (uniform meshes up to 1{,}024,
-$\tau=1/256$, then a graded mesh of at most 2{,}000), recasting still
-certifies none, for the same reason: the bound on the recast system's
-logarithmic norm on the first segment is at least 256.
+$\tau=1/256$), recasting still certifies none, for the same reason: the
+certified bound $\mu_0$ over the tube on the first segment, which must
+cover a neighbourhood of the solution and not only the solution itself, is
+at least 256.
 
 \input{tab_ablation}
 
