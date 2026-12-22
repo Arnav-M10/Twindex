@@ -54,13 +54,15 @@ def main():
     for k, (p, c) in enumerate(zip(twins(), colours, strict=True)):
         label = f"$k_a={p['ka']:.2f}$, $k_e={p['ke']:.3f}$"
         ax.plot(fine, concentration(p, fine), ('-', '--')[k], color=c, lw=1.4, label=label)
-        bx.plot(t, y - concentration(p, t), ('o-', 's--')[k], color=c, ms=3.2, lw=0.8)
+        bx.plot(t, y - concentration(p, t), 'os'[k], color=c, ms=3.6, clip_on=False)
     ax.set(xlabel='time (h)', ylabel='concentration (mg/L)', xlim=(-0.5, 25))
     ax.legend(frameon=False, borderaxespad=0)
     bx.axhspan(-1, 1, color='0.9', zorder=0)
     bx.axhline(0, color='0.6', lw=0.6)
     bx.set(xlabel='time (h)', ylabel='data $-$ twin (mg/L)', ylim=(-1.3, 1.3),
-           xscale='symlog', xticks=[0, 1, 5, 24], xticklabels=['0', '1', '5', '24'])
+           xscale='symlog', xlim=(-.25, 32), xticks=[0, 1, 5, 24],
+           xticklabels=['0', '1', '5', '24'])
+    bx.set_xticks([], minor=True)
     for a, letter in ((ax, 'a'), (bx, 'b')):
         a.text(-0.15, 1.02, letter, transform=a.transAxes, fontweight='bold')
         a.spines[['top', 'right']].set_visible(False)

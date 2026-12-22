@@ -16,12 +16,14 @@ would suit the paper best.
 bounds, the parameters of a model compatible with the data form a set whose
 extent is twice the best worst-case error any estimator can guarantee. The paper
 proves bounds on this extent, or proves the set empty, and packages each proof
-as a file that a small checker verifies in exact rational arithmetic,
+as a file that a separate checker verifies in exact rational arithmetic,
 independently of the optimiser and integrator that produced it. The mathematical
 contributions are:
 
 - a soundness theorem for pair and paving certificates, with the link to the
-  radius of information;
+  radius of information, and a converse: for rational models, every strictly refuted
+  parameter is excluded by some certificate, and under mild conditions the certified
+  bounds can be made as tight as desired;
 - a theorem that lets a certificate store its own error bound: a candidate solution of
   any order in the parameters and a polynomial envelope of its error, whose validity
   reduces to finitely many inequalities between rational numbers. It covers single
@@ -29,14 +31,11 @@ contributions are:
   auxiliary states.
 
 **Evidence.** On tumour volumes from 20 animals, with a published
-measurement-error model, the certificates settle all 40 cases of two growth
-laws: the Gompertz law is infeasible for nine animals and the logistic law for
-eleven, and in the other 20 cases lower and upper bounds agree within 6%. For a
-school influenza outbreak they prove that no model of an epidemic family with up to
-four parameters, in the stated boxes, reproduces the data within 20 pupils. At 40 pupils they
-determine the range of feasible transmission rates within 2%, and they do the same for the
-absorption rate in a three-parameter pharmacokinetic model. Two
-separately written exact checkers accept the certificates, and an independent
+measurement-error model and parameters in stated boxes, the certificates settle all 40 cases of
+two growth laws, and where the law is feasible lower and upper bounds agree within 6%. None of
+five epidemic models, with two to four parameters in stated boxes, reproduces a school
+influenza outbreak within 20 pupils. Two
+separately written exact checkers accept every certificate, and an independent
 Taylor-model integrator confirms all 74 feasible parameter vectors and refutes 68
 nearby ones.
 

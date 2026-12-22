@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- THEORY Theorem 15: stored envelopes are complete for strictly refuted parameters.
+- `studies/sweep_twins.py`: the twins for a range of bounds, rebuilt with stored envelopes. Both
+  checkers now accept all 12 pairs, and the lynx–hare ranges are wider than before.
+
 ## [0.14.0] - 2026-12-22
 
 ### Added

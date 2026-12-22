@@ -63,7 +63,7 @@ def main():
     z.set(xlim=(1.55, 1.82), ylim=(.38, .5), xticks=[], yticks=[])
     b.indicate_inset_zoom(z, edgecolor='black', lw=.6)
     for ax, letter in ((a, 'a'), (b, 'b')):
-        ax.text(-0.16, 1.02, letter, transform=ax.transAxes, fontweight='bold')
+        ax.text(-0.2, 1.02, letter, transform=ax.transAxes, fontweight='bold')
     a.spines[['top', 'right']].set_visible(False)
     fig.savefig(OUT.with_suffix('.pdf'))
     fig.savefig(OUT.with_suffix('.png'), dpi=220)

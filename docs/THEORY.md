@@ -729,6 +729,26 @@ where the test fails. At a measurement the exclusion test charges
 A witness is the case `Λ = {θ}` without coefficients `q_a`: it is VALID if every datum is met
 with `Σ_m |h_m| e_m(t_i)` added to the misfit, and INVALID if one is missed with it subtracted.
 
+**Theorem 15 (completeness of stored envelopes).** Let `F` be rational. A datum `i` *refutes*
+`θ ∈ Θ` if `u_θ` exists up to `t_i` with every `D_m ≠ 0` along it and misses datum `i` by more
+than its bound; `Z ⊇ C_y` is the set of parameters no datum refutes. In exact arithmetic without
+size limits:
+
+1. every refuted `θ` has a neighbourhood in which every box with rational vertices is excluded by
+   a certificate that passes the test above, already without parameter coefficients. So some paving
+   leaves only leaves within any given distance of `Z` unresolved, and if `Z` is empty, `C_y = ∅`
+   has a certificate;
+2. every rational `θ` that is regular on `[0, H]` and meets all data strictly has a VALID witness.
+
+*Proof sketch.* Take a rational polynomial `p` within `δ` of `u_θ` in C¹ and one envelope
+`e ≈ η exp(λt)` for all states. On a small tube the computed bounds satisfy `|D_m| ≥ d`,
+`Σ_l |∂_l G_m| ≤ A` and `|G_m(p)| ≤ Cδ`, so `λ = (A+1)/d` and `δ < η/(2C)` make condition 2 strict.
+On short segments the Bernstein coefficients are close to the values, so the test proves it. A
+Lebesgue number of the resulting cover of `Θ` gives the paving. The full proof is in the paper. ∎
+
+The theorem promises existence, not a cost; the implemented checkers also round some
+quantities outward to 2⁻⁹⁶ and cap sizes.
+
 ## 8. What a certificate does not say
 
 * It concerns the declared data `y` and the bounded-noise model `max_i |noise_i| ≤ ε`.

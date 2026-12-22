@@ -2,7 +2,8 @@
 
 Run: python studies/paper_tables.py
 Reads studies/results/{external_taylormodels,rational_ablation,gompertz,logistic}.json;
-writes paper/jamc/tab_{external,ablation,growth}.tex.
+writes paper/jamc/tab_growth.tex and prints the tables on which the supplement's
+TaylorModels.jl and recasting tables are based.
 """
 import json
 import math
@@ -69,7 +70,7 @@ def external():
         lines.append(f"{name} & {ok}/{len(twins)} & {secs} & {sci(width)} & "
                      f"{f'{rej}/{len(ctrls)}' if ctrls else '--'} \\\\")
     lines += [r'\bottomrule', r'\end{tabular}', r'\end{table}']
-    (OUT / 'tab_external.tex').write_text('\n'.join(lines) + '\n')
+    print('\n'.join(lines))
     print(f'external: {n_ok} twins confirmed; {n_rej}/{n_ctrl} controls rejected')
 
 
@@ -105,45 +106,47 @@ def ablation():
         lines.append(f"{names[r['target']]} & {shown} & {d['verdict']} & {d['seconds']:.0f} & "
                      f"{short[li['verdict']]} & {li['seconds']:.0f} & {fcells} \\\\")
     lines += [r'\bottomrule', r'\end{tabular}', r'\end{table}']
-    (OUT / 'tab_ablation.tex').write_text('\n'.join(lines) + '\n')
+    print('\n'.join(lines))
     print('ablation:', [(r['target'], r['direct']['verdict'], r['lifted']['verdict'])
                         for r in rows], 'fine:', [v['verdict'] for v in fine.values()])
 
 
 def growth_cells(r, scale, digits):
-    """(smallest misfit, certified enclosure of the extent, ratio) for one animal."""
+    """(smallest misfit, twins, certified enclosure) for one animal."""
     m = r['min_misfit']
     m = f'{m:.3f}' if .995 <= m < 1 else f'{m:.2f}'
     if r['empty']:
         assert r['pair_main'] == r['pair_second'] == 'INVALID'
-        return f"{m} & \\multicolumn{{3}}{{c}}{{$\\emptyset$}}"
+        return f"{m} & \\multicolumn{{2}}{{c}}{{$\\emptyset$}}"
     assert r['pair_main'] == r['pair_second'] == 'VALID'
     unit = 10 ** digits
     a, b = (Fraction(w[1]) * scale for w in r['twins'])
     a, b = min(a, b), max(a, b)
     lo, hi = (Fraction(v) * scale for v in r['hull'])
-    ratio = math.ceil(100 * (hi - lo) / (b - a)) / 100
+    assert hi - lo <= Fraction(106, 100) * (b - a)              # stated in the caption
     return (f"{m} & {math.ceil(a * unit) / unit:.{digits}f}, "
             f"{math.floor(b * unit) / unit:.{digits}f} & "
-            f"[{math.floor(lo * unit) / unit:.{digits}f}, {math.ceil(hi * unit) / unit:.{digits}f}]"
-            f" & {ratio:.2f}")
+            f"[{math.floor(lo * unit) / unit:.{digits}f}, "
+            f"{math.ceil(hi * unit) / unit:.{digits}f}]")
 
 
 def growth():
     models = {m: json.loads((RES / f'{m}.json').read_text()) for m in ('gompertz', 'logistic')}
-    lines = [r'\begin{table}[t]', r'\centering\footnotesize', r'\setlength{\tabcolsep}{3.5pt}',
-             r'\caption{Certified results for tumour growth ($n$ measurements per animal). $m$: '
+    lines = [r'\begin{table}[t]', r'\centering', r'\setlength{\tabcolsep}{3pt}',
+             r'\caption{Certified results for tumour growth ($n$ measurements per animal). Misfit: '
              r'smallest worst-case misfit over the box, in bounds (floating point). Twins: two '
              r'feasible values, rounded inward. Enclosure: every feasible value, rounded outward. '
-             r'Ratio: extent of the enclosure over the gap of the twins, rounded up. '
+             r'Its extent is at most 1.06 times the gap of the twins (computed before rounding). '
              r'$\emptyset$: proved infeasible; there the numerically best parameter is also '
-             r'proved incompatible. All certificates are VALID under both checkers}'
+             r'proved incompatible. All certificates are VALID under both checkers. '
+             r'Data:~\citep{benzekry2019data}}'
              r'\label{tab:growth}',
-             r'\begin{tabular}{@{}rrcccccccc@{}}', r'\toprule',
-             r' & & \multicolumn{4}{c}{Gompertz, $\beta$ (1/day)} & '
-             r'\multicolumn{4}{c}{logistic, $10^3\kappa$ (1/mm$^3$)} \\',
-             r'\cmidrule(lr){3-6}\cmidrule(l){7-10}',
-             r'Animal & $n$ & $m$ & twins & enclosure & ratio & $m$ & twins & enclosure & ratio \\',
+             r'\begin{tabular}{@{}rrcccccc@{}}', r'\toprule',
+             r' & & \multicolumn{3}{c}{Gompertz, $\beta$ (1/day)} & '
+             r'\multicolumn{3}{c}{logistic, $10^3\kappa$ (1/mm$^3$)} \\',
+             r'\cmidrule(lr){3-5}\cmidrule(l){6-8}',
+             r'Animal & $n$ & misfit & twins & enclosure & '
+             r'misfit & twins & enclosure \\',
              r'\midrule']
     for g, q in zip(models['gompertz'], models['logistic'], strict=True):
         assert g['animal'] == q['animal']
