@@ -1,0 +1,92 @@
+[
+ {
+  "target": "Kc",
+  "twin": 1,
+  "budget": {
+   "max_segments": 1024,
+   "adaptive_segments": 2000
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 723.9,
+   "segments": 1024,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ },
+ {
+  "target": "Kc",
+  "twin": 2,
+  "budget": {
+   "max_segments": 1024,
+   "adaptive_segments": 2000
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 670.4,
+   "segments": 1024,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ },
+ {
+  "target": "VM1",
+  "twin": 1,
+  "budget": {
+   "max_segments": 1024,
+   "adaptive_segments": 2000
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 860.7,
+   "segments": 1024,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ },
+ {
+  "target": "VM1",
+  "twin": 2,
+  "budget": {
+   "max_segments": 1024,
+   "adaptive_segments": 2000
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 722.2,
+   "segments": 1024,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ },
+ {
+  "target": "VM3",
+  "twin": 1,
+  "budget": {
+   "max_segments": 1024,
+   "adaptive_segments": 2000
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 779.6,
+   "segments": 1024,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ },
+ {
+  "target": "VM3",
+  "twin": 2,
+  "budget": {
+   "max_segments": 1024,
+   "adaptive_segments": 2000
+  },
+  "lifted": {
+   "verdict": "INCONCLUSIVE",
+   "seconds": 721.5,
+   "segments": 1024,
+   "states_in_candidate": 9,
+   "reason": "segment 0 too long for its log-norm bound (mu*h >= 1)"
+  }
+ }
+]

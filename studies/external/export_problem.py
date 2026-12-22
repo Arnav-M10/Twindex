@@ -61,6 +61,60 @@ def poly_of(text, names):
     return {m: c for m, c in walk(ast.parse(text.strip(), mode='eval')).items() if c}
 
 
+def rational_code(text, states, env, lit):
+    """Julia code for a rational expression: constant subexpressions are folded
+    exactly; reciprocals of non-constant subexpressions become Julia divisions,
+    which TaylorModels.jl evaluates with validated remainders."""
+    def walk(n):
+        if isinstance(n, ast.Expression):
+            return walk(n.body)
+        if isinstance(n, ast.Constant) and type(n.value) is int:
+            return Fraction(n.value)
+        if isinstance(n, ast.Name):
+            if n.id in env:
+                return env[n.id]
+            if n.id in states:
+                return f'x[{states.index(n.id) + 1}]'
+            raise ValueError(f'unknown name {n.id}')
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
+            a = walk(n.operand)
+            return -a if isinstance(a, Fraction) else f'(-{a})'
+        if isinstance(n, ast.BinOp):
+            a = walk(n.left)
+            if isinstance(n.op, ast.Pow):
+                k = n.right
+                if isinstance(k, ast.UnaryOp) and isinstance(k.op, ast.USub):
+                    k, sign = k.operand, -1
+                else:
+                    sign = 1
+                if not (isinstance(k, ast.Constant) and type(k.value) is int):
+                    raise ValueError('only integer powers')
+                e = sign * k.value
+                if isinstance(a, Fraction):
+                    return a ** e
+                if e == 0:
+                    raise ValueError('zero power of a non-constant')
+                return f'({a})^{e}' if e > 0 else f'(1/({a})^{-e})'
+            b = walk(n.right)
+            if isinstance(a, Fraction) and isinstance(b, Fraction):
+                if isinstance(n.op, ast.Add):
+                    return a + b
+                if isinstance(n.op, ast.Sub):
+                    return a - b
+                if isinstance(n.op, ast.Mult):
+                    return a * b
+                if isinstance(n.op, ast.Div):
+                    return a / b
+            sa = lit(a) if isinstance(a, Fraction) else a
+            sb = lit(b) if isinstance(b, Fraction) else b
+            op = {ast.Add: '+', ast.Sub: '-', ast.Mult: '*', ast.Div: '/'}.get(type(n.op))
+            if op:
+                return f'({sa} {op} {sb})'
+        raise ValueError(f'unsupported syntax {ast.dump(n)[:60]}')
+    out = walk(ast.parse(text.strip(), mode='eval'))
+    return lit(out) if isinstance(out, Fraction) else out
+
+
 def norm(m):
     d = {}
     for v, e in m:
@@ -117,7 +171,10 @@ def export(cert):
         if list(p) != [(((v.strip()), 1),)] or p[((v.strip(), 1),)] != 1:
             raise ValueError(f'observable {k} is not a plain state')
         obs[k] = states.index(v.strip())
-    rhs = [poly_of(r, names) for r in model['rhs']]
+    try:
+        rhs = [poly_of(r, names) for r in model['rhs']]
+    except ValueError:
+        rhs = None          # rational right-hand side: expression path
     init = [poly_of(s, set(params)) for s in model['initial']]
     out = []
     for theta in (w['theta'] for w in cert['witnesses']):
@@ -131,7 +188,12 @@ def export(cert):
             return f'x[{len(states) + len(consts)}]'
         scale = Fraction(1, D)
         code = []
-        for i, p in enumerate(rhs):
+        if rhs is None:
+            for i, r in enumerate(model['rhs']):
+                body = rational_code(r, states, env, lit)
+                code.append(f'dx[{i + 1}] = {lit(scale)} * {body}' if scale != 1
+                            else f'dx[{i + 1}] = {body}')
+        for i, p in enumerate(rhs or []):
             terms = []
             for m, c in p.items():
                 coef = c * scale

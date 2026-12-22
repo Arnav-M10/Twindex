@@ -1,0 +1,182 @@
+[
+ {
+  "case": "BOD, b = 4.6",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.79
+ },
+ {
+  "case": "BOD, b = 4.6",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.35,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.01
+ },
+ {
+  "case": "BOD, b = 3.2",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.01
+ },
+ {
+  "case": "BOD, b = 3.2",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.2,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.01
+ },
+ {
+  "case": "Theophylline",
+  "twin": 1,
+  "coordinate": 0,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 1.76
+ },
+ {
+  "case": "Theophylline",
+  "twin": 2,
+  "coordinate": 0,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 1.21
+ },
+ {
+  "case": "Lynx-hare 1900-1910",
+  "twin": 1,
+  "coordinate": 2,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 2.19
+ },
+ {
+  "case": "Lynx-hare 1900-1910",
+  "twin": 2,
+  "coordinate": 2,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.02
+ },
+ {
+  "case": "HIV-1, c",
+  "twin": 1,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 3.95
+ },
+ {
+  "case": "HIV-1, c",
+  "twin": 2,
+  "coordinate": 0,
+  "factor": 1.5,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 1.89
+ },
+ {
+  "case": "HIV-1, delta",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 2.17
+ },
+ {
+  "case": "HIV-1, delta",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.2,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 2.25
+ },
+ {
+  "case": "COVID-19 CA",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.0
+ },
+ {
+  "case": "COVID-19 CA",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.01
+ },
+ {
+  "case": "COVID-19 NY",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.01
+ },
+ {
+  "case": "COVID-19 NY",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.0
+ },
+ {
+  "case": "Carotenoids",
+  "twin": 1,
+  "coordinate": 0,
+  "factor": 1.1,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 0.03
+ },
+ {
+  "case": "Carotenoids",
+  "twin": 2,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.03
+ },
+ {
+  "case": "Sphingolipids",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.2,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 1.7
+ },
+ {
+  "case": "Sphingolipids",
+  "twin": 2,
+  "coordinate": 0,
+  "factor": 1.1,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 1.95
+ }
+]

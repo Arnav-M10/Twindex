@@ -1312,9 +1312,63 @@
   ],
   "controls": [
    {
+    "twin": 1,
+    "factor": 1.2,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.25,
+    "theta": [
+     "1236944953/1000000000000",
+     "1091590035132353385332736/263882790666239990234375",
+     "154638510483/250000000000",
+     "72570103351/1000000000000",
+     "8787709628909/50000000000",
+     "444367949789293/1000000000000",
+     "228153690402669/1000000000000",
+     "13397231121489/500000000000",
+     "726433083281/1000000000000",
+     "-306206273/125000000000"
+    ],
+    "steps": 2641,
+    "excluded": true,
+    "reached": 2.0,
+    "seconds": 471.35,
+    "all_ok": false,
+    "max_enclosure_width": 9.45868817298079e-15,
+    "failures": [
+     {
+      "s": 2,
+      "ok": false,
+      "enc": [
+       0.00029839933488532013,
+       0.0002983993348853225
+      ],
+      "width": 2.3852447794681098e-18,
+      "bound": [
+       1.5811631869631953e-05,
+       0.000273854159679316
+      ]
+     },
+     {
+      "s": 2,
+      "ok": false,
+      "enc": [
+       0.00029839933488532013,
+       0.0002983993348853225
+      ],
+      "width": 2.3852447794681098e-18,
+      "bound": [
+       8.113637565871952e-06,
+       0.000266156165375556
+      ]
+     }
+    ]
+   },
+   {
     "twin": 2,
     "factor": 1.1,
     "direction": 1,
+    "coordinate": 0,
     "float_misfit_over_bound": 1.204,
     "theta": [
      "658604769905044078404156353619/2251799813685248000000000000",
@@ -1331,7 +1385,7 @@
     "steps": 2276,
     "excluded": true,
     "reached": 2.0,
-    "seconds": 254.85,
+    "seconds": 214.0,
     "all_ok": false,
     "max_enclosure_width": 2.2315482794965646e-13,
     "failures": [
@@ -1377,10 +1431,131 @@
     ]
    }
   ],
+  "twins_without_control": [],
   "twins_confirmed": true,
-  "controls_rejected": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Goldbeter, Kc (rational)",
+  "dir": "biomd3/Kc",
+  "twins": [
+   {
+    "theta": [
+     "3/10",
+     "1/10",
+     "1/20"
+    ],
+    "steps": 1424,
+    "excluded": false,
+    "reached": 4.0,
+    "seconds": 580.92,
+    "all_ok": true,
+    "max_enclosure_width": 1.1102230246251565e-16,
+    "failures": []
+   },
+   {
+    "theta": [
+     "3/10",
+     "1/10",
+     "5"
+    ],
+    "steps": 1486,
+    "excluded": false,
+    "reached": 4.0,
+    "seconds": 722.48,
+    "all_ok": true,
+    "max_enclosure_width": 1.1102230246251565e-16,
+    "failures": []
+   }
+  ],
+  "controls": [],
   "twins_without_control": [
-   1
-  ]
+   1,
+   2
+  ],
+  "twins_confirmed": true,
+  "controls_rejected": false
+ },
+ {
+  "case": "Goldbeter, VM1 (rational)",
+  "dir": "biomd3/VM1",
+  "twins": [
+   {
+    "theta": [
+     "3/10",
+     "1/10",
+     "1/20"
+    ],
+    "steps": 1424,
+    "excluded": false,
+    "reached": 4.0,
+    "seconds": 707.41,
+    "all_ok": true,
+    "max_enclosure_width": 1.1102230246251565e-16,
+    "failures": []
+   },
+   {
+    "theta": [
+     "29972999997163/1000000000000",
+     "1/10",
+     "1937175682793/1000000000000"
+    ],
+    "steps": 970,
+    "excluded": false,
+    "reached": 4.0,
+    "seconds": 432.99,
+    "all_ok": true,
+    "max_enclosure_width": 1.1102230246251565e-16,
+    "failures": []
+   }
+  ],
+  "controls": [],
+  "twins_without_control": [
+   1,
+   2
+  ],
+  "twins_confirmed": true,
+  "controls_rejected": false
+ },
+ {
+  "case": "Goldbeter, VM3 (rational)",
+  "dir": "biomd3/VM3",
+  "twins": [
+   {
+    "theta": [
+     "3/10",
+     "1/10",
+     "1/20"
+    ],
+    "steps": 1424,
+    "excluded": false,
+    "reached": 4.0,
+    "seconds": 629.1,
+    "all_ok": true,
+    "max_enclosure_width": 1.1102230246251565e-16,
+    "failures": []
+   },
+   {
+    "theta": [
+     "3/10",
+     "10",
+     "1/20"
+    ],
+    "steps": 1424,
+    "excluded": false,
+    "reached": 4.0,
+    "seconds": 596.46,
+    "all_ok": true,
+    "max_enclosure_width": 1.1102230246251565e-16,
+    "failures": []
+   }
+  ],
+  "controls": [],
+  "twins_without_control": [
+   1,
+   2
+  ],
+  "twins_confirmed": true,
+  "controls_rejected": false
  }
 ]

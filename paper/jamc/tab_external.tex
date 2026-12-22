@@ -1,7 +1,7 @@
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Independent confirmation with TaylorModels.jl. Each twin is integrated from its initial values and accepted only if every enclosure lies in its data interval. Width: the largest enclosure width at a measurement time. Controls: each twin\textquotesingle s target pushed outward until a float simulation misses some datum by $1.2$ bounds; a control counts as rejected only if TaylorModels.jl proves some enclosure disjoint from its data interval. $^\ddagger$The lower sphingolipid twin lies on the edge of $\Theta$ and smaller values still fit the data, so it has no outward control. Times include Julia compilation for the first twin.}\label{tab:external}
+\caption{Independent confirmation with TaylorModels.jl. Each twin is integrated from its initial values and accepted only if every enclosure lies in its data interval. Width: the largest enclosure width at a measurement time. Controls: each twin\textquotesingle s target pushed outward (or, where the data barely constrain it, another parameter pushed up or down) until a float simulation misses some datum by $1.2$ bounds; a control counts as rejected only if TaylorModels.jl proves some enclosure disjoint from its data interval. Times include Julia compilation for the first twin.}\label{tab:external}
 \begin{tabular}{@{}lcrcc@{}}
 \toprule
 Pair & twins confirmed & time (s) & max width & controls rejected \\
@@ -15,7 +15,10 @@ HIV-1, delta & 2/2 & 15.1, 3.3 & $2.5\times10^{-8}$ & 2/2 \\
 COVID-19 CA & 2/2 & 12.2, 0.9 & $5.9\times10^{-12}$ & 2/2 \\
 COVID-19 NY & 2/2 & 11.7, 0.8 & $3.7\times10^{-11}$ & 2/2 \\
 Carotenoids & 2/2 & 10.3, 0.7 & $5.3\times10^{-15}$ & 2/2 \\
-Sphingolipids & 2/2 & 732.8, 284.9 & $2.2\times10^{-13}$ & 1/1$^\ddagger$ \\
+Sphingolipids & 2/2 & 732.8, 284.9 & $2.2\times10^{-13}$ & 2/2 \\
+Goldbeter, Kc (rational) & 2/2 & 580.9, 722.5 & $1.1\times10^{-16}$ & -- \\
+Goldbeter, VM1 (rational) & 2/2 & 707.4, 433.0 & $1.1\times10^{-16}$ & -- \\
+Goldbeter, VM3 (rational) & 2/2 & 629.1, 596.5 & $1.1\times10^{-16}$ & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
