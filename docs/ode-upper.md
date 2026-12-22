@@ -149,10 +149,38 @@ addition to the tube bound; jumps of the `q_j` between segments and their error 
 unsound. Witnesses may not carry sensitivities. In Python, use
 `twindex.ode_bounds.AffineCandidate`; `studies/sir_paving.py` is a worked example.
 
+## Candidates polynomial in the parameters
+
+The array `expansion` generalizes `sensitivities` to any order: each term
+`{"powers": [a_1, ..., a_P], "pieces": [...]}` adds `(theta - c)^a q_a(t)` to the candidate.
+Powers are distinct, of total order 1 to 8, with at most 200 terms. With all terms up to order
+Q the defect is of order Q + 1 in the size of the leaf. A candidate has `sensitivities` or an
+`expansion`, not both. In Python: `twindex.ode_bounds.PolynomialCandidate`.
+
+## Stored error envelopes
+
+A leaf may carry its own error bound instead of `delta` and `scales`: `envelope`, shaped like
+`pieces`, holds one polynomial `e_m(t)` per segment and state. The checker proves that
+`|u_m - p_m| <= e_m(t)` for every parameter of the leaf by verifying the strict comparison
+inequality of [THEORY Theorem 14](THEORY.md) with exact Bernstein coefficients; it never
+integrates and evaluates no logarithmic norm. Each state has its own bound, which may shrink,
+so leaves can be much larger than with one weighted norm. An envelope that is too small, or
+that does not cover the initial error or a jump, gives INCONCLUSIVE.
+
+For a rational model that lifting would enlarge, `pieces` and `envelope` may list the model's
+own states only. The right-hand sides `N/D` are then used directly, and every `D` must keep one
+strict sign on the tube. In Python: `twindex.ode_bounds.EnvelopeCandidate`;
+`studies/order_search.py` builds such leaves for polynomial and rational models, and
+`studies/flu_models.py` applies it to five epidemic models.
+
+Witnesses may carry an `envelope` too, in place of `delta` and `scales`
+(`ODECandidate(breaks, pieces, envelope=...)`), but no parameter coefficients.
+`studies/envelope_twins.py` rebuilds the tubes of an existing pair this way.
+
 ## Current limits
 
 Polynomial and supported elementary ODE models, axis-aligned trees,
-parameter-independent or parameter-affine candidates, and outside/unresolved leaves are
+candidates of order 0 to 8 in the parameters, and outside/unresolved leaves are
 supported. Oriented boxes and tensor Bernstein refinements
 require further work. Paving
 cost can grow exponentially with parameter dimension. A coarse or failed search

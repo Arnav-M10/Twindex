@@ -351,6 +351,9 @@ object). They are checked by Theorem 11 (THEORY §7.3).
 * **Tube radius and scales.** `delta > 0` is the tube radius in the weighted max
   norm `max_i |e_i|/scales_i`. `scales` is optional, defaults to all ones, and
   every entry must be positive.
+* **Stored envelope.** Instead of `delta` and `scales` a witness may have `envelope`,
+  shaped like `pieces`: `envelope[k][i]` is a polynomial bound of `|u_i − p_i|` on segment
+  `k`, checked by THEORY Theorem 14.
 * **Limits:** at most 50 states, 200 parameters, 2000 segments, piece degree 120,
   10⁵ measurements, and expression length 20000. A polynomial may have at most
   20000 terms, and total degree is capped at 64.
@@ -376,7 +379,8 @@ Verdicts follow §5:
 
 These version-2 certificates reuse the exact `problem` object of §6.3. They
 support polynomial models and the elementary lifts of §6.3 and THEORY §7.4. Candidates are independent of parameters and
-contain the §6.3 witness fields except `theta`. The theorem of §6.3 is applied
+contain the §6.3 witness fields except `theta`, unless they have the optional fields
+`sensitivities`, `expansion` or `envelope` of [ode-upper](ode-upper.md). The theorem of §6.3 is applied
 uniformly over a closed parameter box: initial error, residual and state
 Jacobian bounds cover every parameter in the box. Parameter deviations are
 expanded about the box midpoint, with absolute coefficient bounds and exact

@@ -592,5 +592,23 @@
   "direction": 1,
   "verdict": "INVALID",
   "seconds": 0.82
+ },
+ {
+  "case": "Lynx-hare 1900-1920",
+  "twin": 1,
+  "coordinate": 2,
+  "factor": 1.05,
+  "direction": -1,
+  "verdict": "INVALID",
+  "seconds": 8.01
+ },
+ {
+  "case": "Lynx-hare 1900-1920",
+  "twin": 2,
+  "coordinate": 2,
+  "factor": 1.05,
+  "direction": 1,
+  "verdict": "INVALID",
+  "seconds": 0.01
  }
 ]

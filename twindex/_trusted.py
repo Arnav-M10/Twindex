@@ -25,6 +25,7 @@ TRUSTED_MODULES = (
     "parabolic",     # heat-equation witnesses and pairs (Theorem 10)
     "mpoly",         # multivariate exact polynomials, closed expression grammar
     "elementary",    # certified polynomialization (Theorem 12)
+    "envelope",      # stored error envelopes, comparison test (Theorem 14)
     "ode",           # ODE witnesses and pairs, tube theorem (Theorem 11)
     "ode_bounds",    # ODE box exclusion and pavings (uniform Theorem 11)
     "ir",            # shared observation / enclosure / prior / target objects

@@ -25,11 +25,10 @@ Notes on the choices:
   minimax fit misses by 0.30 mg/L.
 * **Lynx–hare.** The best minimax fit misses by 6.6 thousand pelts; trapping
   records are usually given 20–25% error. The study runs the first decade
-  (`data_1900_1910.csv`) and the full 20 years. Over 20 years the tube bound
-  fails around year 12 even with the maximum 2000 segments: the log-norm bound
-  charges the worst-case growth of every oscillation, although the true error
-  mostly rotates. Long oscillatory horizons are a known limit (see
-  `docs/known-limitations.md`).
+  (`data_1900_1910.csv`) and the full 20 years. Over 20 years the
+  built-in tube bound fails around year 12: its log-norm charges the worst-case growth
+  of every oscillation. `studies/lynx_twins.py` certifies twins on all 20 years with
+  stored error envelopes.
 * **BIOMD3** tests the SBML pipeline on a curated model, not identifiability
   from real measurements.
 

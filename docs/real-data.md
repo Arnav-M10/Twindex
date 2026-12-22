@@ -146,10 +146,10 @@ estimates are sometimes left at placeholder nominal values (1, 1000);
 
 ## Where it does not work yet
 
-* The full 20 years of lynx–hare data are INCONCLUSIVE. The tube bound charges
-  worst-case error growth on every segment; for an oscillator that growth
-  compounds every cycle, although the true error mostly rotates. With the
-  maximum 2,000 segments the proof reaches about year 12.
+* The built-in search does not certify the full 20 years of lynx–hare data: its tube
+  bound charges worst-case error growth on every segment and fails around year 12.
+  Stored error envelopes do certify twins on all 20 years (`studies/lynx_twins.py`:
+  death rates 0.605 and 1.5 per year both fit), but are not yet part of the built-in search.
 * A paving over Perelson's original PEtab bounds (10⁻⁵ – 10⁵) is impractical:
   extreme rates make the model very stiff. We narrowed the box to c ∈ [0.1, 100],
   δ ∈ [0.01, 10]. Even there, a paving that would prove *no* parameters fit at

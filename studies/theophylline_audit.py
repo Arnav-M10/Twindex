@@ -1,4 +1,4 @@
-"""Closed-form audit of the theophylline paving: 50 parameters per excluded leaf, none may fit.
+"""Closed-form audit of the theophylline pavings: 50 parameters per excluded leaf, none may fit.
 
 Run: PYTHONPATH=.:studies python studies/theophylline_audit.py
 """
@@ -13,8 +13,8 @@ from paving_closed_form import leaves
 RUN = Path(__file__).resolve().parent / 'results/real_data_runs/theophylline'
 
 
-def main():
-    cert = json.loads(gzip.decompress((RUN / 'paving_affine_b0.4.json.gz').read_bytes()))
+def audit(name):
+    cert = json.loads(gzip.decompress((RUN / name).read_bytes()))
     prob = cert['problem']
     t = np.array([float(Fraction(m[0])) for m in prob['measurements']])
     y = np.array([float(Fraction(m[2])) for m in prob['measurements']])
@@ -37,11 +37,15 @@ def main():
     # (e^{-ke t} - e^{-ka t}) / (ka - ke), stable when the two rates nearly coincide
     kernel = np.where(np.abs(x) < 1e-9, t, -np.expm1(x) / np.where(gap == 0, 1, gap))
     worst = np.abs(dose * ka * np.exp(-ke * t) * kernel - y).max(1)
-    (RUN.parents[1] / 'theophylline_audit.json').write_text(json.dumps(
-        {'b': b, 'leaves': count, 'samples': len(ka), 'compatible': int((worst <= b).sum()),
-         'smallest_misfit': round(float(worst.min()), 4)}) + '\n')
     print(f'{count} excluded leaves, {len(ka)} samples, {int((worst <= b).sum())} compatible; '
           f'smallest misfit {worst.min():.3f} against the bound {b}')
+    return {'file': name, 'b': b, 'leaves': count, 'samples': len(ka),
+            'compatible': int((worst <= b).sum()), 'smallest_misfit': round(float(worst.min()), 4)}
+
+
+def main():
+    rows = [audit(f'paving_b{b}_order2.json.gz') for b in ('0.4', '1')]
+    (RUN.parents[1] / 'theophylline_audit.json').write_text(json.dumps(rows, indent=1) + '\n')
 
 
 if __name__ == '__main__':

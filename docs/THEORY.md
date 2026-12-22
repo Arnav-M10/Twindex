@@ -680,7 +680,8 @@ Theorem 13 when its candidate has exactly one polynomial per *user* state, and
 by Theorems 11–12 (lifting) when it has one per lifted state. The counts differ
 whenever lifting adds a state, so a candidate cannot be read in the wrong mode.
 Models with `exp`, `sin` or `cos` always use lifting. Box and paving
-certificates (§7.3 uniform over a parameter box) still use lifting.
+certificates with one tube radius (§7.3 uniform over a parameter box) use lifting too;
+those with a stored envelope (§7.6) may use the user's states directly.
 
 *Undefined models.* Direct mode keeps the §7.4 rule: if some denominator is
 exactly zero at the initial state (or identically zero, such as `x − x`), the
@@ -688,6 +689,45 @@ model is undefined at θ and the witness is INVALID. A denominator whose sign is
 merely *not proved* on some segment's tube gives INCONCLUSIVE. The independent
 reference checker (`twindex_ref`) answers INCONCLUSIVE in the first case too;
 both readings are sound, since neither ever reports VALID for an undefined model.
+
+### 7.6 Stored error envelopes over a parameter box
+
+Let `Λ` be a box of parameters with centre `c`, and on segment `k` let the candidate be
+`p^θ(t) = Σ_a (θ − c)^a q_a(t)`. Write each component of the right-hand side as
+`F_m = N_m/D_m` with polynomials in `(t, u, θ)` (`D_m = 1` for polynomial models) and put
+`G_m = N_m − (∂_t p_m^θ) D_m`. The certificate stores polynomials `e_m(t)` per segment.
+
+**Theorem 14 (stored envelopes).** Suppose that for every `θ ∈ Λ`, on every segment up to the
+one containing `t_i`, with the tube `T(t) = {v : |v_m − p_m^θ(t)| ≤ e_m(t) for all m}`:
+
+1. on the first segment `e_m(0)` bounds `|u_{0,m}(θ) − p_m^θ(0)|`, and on every later one
+   `e_m` at its left end is at least the previous `e_m` at its right end plus the jump of
+   `p_m^θ`;
+2. `D_m` has one strict sign `σ_m` on the tube and, for all `t` and all `v, v̂ ∈ T(t)`,
+   `|D_m(v)| e_m′ > σ_m ∂_m G_m(v̂) e_m + Σ_{l≠m} |∂_l G_m(v̂)| e_l + |G_m(p^θ)|`.
+
+Then for every `θ ∈ Λ` the solution exists up to `t_i` and `|u_m − p_m^θ| ≤ e_m` there.
+
+*Proof.* Fix `θ` and let `e* = u − p^θ`. While `u` is in the tube it can be continued, since
+the tube is compact and `F` is smooth on it. Let `t*` be the last time up to which
+`|e*_m| ≤ e_m` for all `m`, and suppose it lies before the end of the segment. For some `m`
+and sign `s`, `s e*_m(t*) = e_m(t*)`. There `e*_m′ = G_m(u)/D_m(u)`, and the mean value
+theorem along the segment from `p^θ` to `u`, which lies in the tube, bounds `s σ_m G_m(u)` by
+the average of the right-hand side of 2 over that segment, hence strictly by
+`|D_m(u)| e_m′(t*)`. So `s e*_m′ < e_m′` for every such pair `(m, s)` and the inequalities
+persist beyond `t*`, a contradiction. ∎
+
+Nothing requires `e_m ≥ 0` separately: the argument never leaves times at which the tube is
+nonempty. *Checking.* Substitute `θ = c + r∘ζ` and `v = p^θ + e∘ξ` with `|ζ_j|, |ξ_m| ≤ 1`
+and expand. A polynomial with Bernstein coefficients `b_i` satisfies
+`|q| ≤ Σ |b_i| B_i` on [0, 1], so at a common degree condition 2 follows from the signs of
+finitely many rationals; the segment is halved, three times at most, where that fails. The reference checker
+instead evaluates `N`, `D` and their derivatives in interval arithmetic on time cells, halved
+where the test fails. At a measurement the exclusion test charges
+`Σ_a r^a |h · q_a(t_i)| + Σ_m |h_m| e_m(t_i)`.
+
+A witness is the case `Λ = {θ}` without coefficients `q_a`: it is VALID if every datum is met
+with `Σ_m |h_m| e_m(t_i)` added to the misfit, and INVALID if one is missed with it subtracted.
 
 ## 8. What a certificate does not say
 

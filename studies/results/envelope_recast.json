@@ -1,0 +1,38 @@
+[
+ {
+  "target": "Kc",
+  "value": "1/20",
+  "result": "OverflowError: the envelope exceeds 1e6 at t = 0.0138",
+  "seconds": 20.5
+ },
+ {
+  "target": "Kc",
+  "value": "5",
+  "result": "OverflowError: the envelope exceeds 1e6 at t = 0.0136",
+  "seconds": 13.4
+ },
+ {
+  "target": "VM1",
+  "value": "3/10",
+  "result": "OverflowError: the envelope exceeds 1e6 at t = 0.0138",
+  "seconds": 17.8
+ },
+ {
+  "target": "VM1",
+  "value": "29972999997163/1000000000000",
+  "result": "OverflowError: the envelope exceeds 1e6 at t = 0.0142",
+  "seconds": 19.1
+ },
+ {
+  "target": "VM3",
+  "value": "1/10",
+  "result": "OverflowError: the envelope exceeds 1e6 at t = 0.0138",
+  "seconds": 21.8
+ },
+ {
+  "target": "VM3",
+  "value": "10",
+  "result": "OverflowError: the envelope exceeds 1e6 at t = 0.0138",
+  "seconds": 21.8
+ }
+]
