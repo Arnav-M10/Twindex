@@ -32,35 +32,33 @@
 \hypersetup{hypertexnames=false}
 \begin{document}
 
-\title[Certificates of parameter ambiguity for nonlinear ODE inverse problems]{Exact, independently checkable certificates of parameter ambiguity in nonlinear ODE inverse problems under bounded measurement error}
+\title[Certificates of parameter ambiguity and infeasibility for ODE inverse problems]{Exact, checkable certificates of parameter ambiguity and infeasibility for nonlinear ODE inverse problems with bounded errors}
 
 \author*[1]{\fnm{Arnav} \sur{Mittal}}\email{ArnavMittal@my.unt.edu}
 
 \affil*[1]{\orgname{University of North Texas}, \orgaddress{\city{Denton}, \state{Texas}, \country{USA}}}
 
-\abstract{Parameters of nonlinear ODEs are usually
-fitted by optimisation, with no proof of how well data determine them.
-When measurement errors are known only to lie within bounds, the
-feasible set holds the parameters whose exact ODE solutions fit every
-measurement. We turn claims about this set into certificate files that a small
-checker verifies in exact rational arithmetic, independently of the optimiser
-and floating-point integrator that found them. A pair certificate proves two
-parameter vectors feasible, bounding the set's extent in a chosen
-coordinate from below, and hence every estimator's worst-case error; a
-paving certificate bounds the extent from above. The checker combines an a posteriori
-defect bound in a weighted logarithmic norm for piecewise-polynomial
-candidates, exact Bernstein enclosures, and a tube theorem for rational
-right-hand sides that keeps every denominator of the model as written and adds
-no auxiliary states; it also supports recasting of $\exp$, $\sin$ and $\cos$.
-On eight datasets from seven published sources, ten pair certificates are
-accepted by two separately written exact checkers, the main one taking at
-most 2.2\,s each. An independent Taylor-model integrator confirms all 26
-certified parameter vectors and refutes nearby perturbations. On a
-rational model whose recast form is stiff, direct tubes certify all six
-twins and recasting none. The certified
-ambiguity is often large: on seven of the eight datasets, two feasible values of
-one parameter differ by a factor of 2.7 or more, and a simulation study shows
-when standard 95\% intervals fail to cover the truth.}
+\abstract{Fitting a nonlinear ODE to data returns an estimate, not a proof of
+how well the data determine the parameters, or that any parameter fits.
+When each measurement error is known only to lie within a bound, both
+questions concern the feasible set: the parameters whose solutions meet
+every bound. We turn claims about this set into certificate files that a small
+checker verifies in exact rational arithmetic, trusting neither the optimiser
+nor the integrator behind them. Two feasible parameter vectors
+bound the set's extent, and so every estimator's worst-case error, from
+below; a paving of the parameter box bounds the extent from above or proves
+the set empty. The checker combines an a posteriori defect bound in a weighted
+logarithmic norm, Bernstein enclosures, and a tube theorem for rational
+right-hand sides that keeps every denominator and adds no auxiliary states. On
+tumour volumes from 20 animals, with bounds derived from a published
+measurement-error model, the certificates settle all 40 cases of two growth
+laws: the Gompertz law is infeasible for nine animals and the logistic law for
+eleven, and in the other 20 cases lower and upper bounds on the extent
+agree within 6\%. On seven of eight further datasets, two feasible values of
+one parameter differ at least 2.7-fold, in four of them up to the
+edge of the admissible box. Two exact checkers accept these
+certificates; an independent Taylor-model integrator confirms the 66
+parameter vectors of the main results and refutes 60 nearby ones.}
 
 \keywords{validated numerics, a posteriori error bounds, logarithmic norm, exact rational arithmetic, certifying algorithms, set-membership estimation}
 
@@ -102,53 +100,46 @@ algorithms~\citep{mcconnell2011certifying}, an untrusted search (optimisers,
 floating-point integration, heuristics) proposes, and only the checker
 decides.
 
-A \emph{pair certificate} exhibits two parameter vectors $\theta,\theta'$ and,
-for each, a piecewise-polynomial candidate trajectory. The checker proves
-that the exact solutions $u_\theta$, $u_{\theta'}$ exist, stay within a
-computed distance of the candidates, and fit every measurement; hence
+A \emph{pair certificate} exhibits two parameter vectors $\theta,\theta'$
+(\emph{twins}) and, for each, a piecewise-polynomial candidate trajectory. The
+checker proves that the exact solutions $u_\theta$, $u_{\theta'}$ exist, stay
+within a computed distance of the candidates, and fit every measurement; hence
 $\diam_j\Cy\ge|\theta_j-\theta'_j|$, and no estimator can guarantee an error
 below $|\theta_j-\theta'_j|/2$ in $\theta_j$. A \emph{paving certificate}
 covers $\Theta$ by boxes, each either proved disjoint from $\Cy$ or left
-unresolved, and bounds $\diam_j\Cy$ from above.
+unresolved. It bounds $\diam_j\Cy$ from above, and if no box is left
+unresolved it proves $\Cy=\emptyset$: the model, on this box, cannot explain
+the data within the bounds.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item \emph{Certificate semantics and soundness.} Witness, pair and paving
-        certificates for bounded-error claims about ODE models with
-        polynomial, rational and elementary ($\exp$, $\sin$, $\cos$)
-        right-hand sides, with a theorem that acceptance implies the claim
-        (\cref{sec:certificates}).
-  \item \emph{Direct rational tubes.} Exact polynomial (Bernstein) bounds
-        for rational right-hand sides on the user's states, without lifting:
-        quotient rules that keep every inner denominator as a factor, so
-        that no simplification can remove a singularity of the model as
-        written. Interval integrators evaluate rational right-hand sides
-        directly; the point here is that every bound remains a polynomial
-        enclosure an exact checker can recompute. The classical uniform and
-        recast versions that pavings and elementary functions need are
-        stated for completeness (\cref{sec:tubes}).
-  \item \emph{Exact checking with measured cost.} Algorithms for the checker,
-        two separately written exact checkers, and their cost on every
-        certificate (\cref{sec:checking}).
-  \item \emph{Independent confirmation.} Every pair certificate is re-verified
-        by the validated Taylor-model integrator of
-        TaylorModels.jl~\citep{taylormodelsjl}, which shares no code or
-        method with our checkers, including the rational model; it and our
-        checker both prove nearby perturbed parameters infeasible
-        (\cref{sec:external}).
-  \item \emph{Results on published data}, including four problems from the
-        PEtab benchmark collection~\citep{hass2019benchmark,petabcollection}:
-        certified ambiguities, their growth with the bound, a two-sided
-        enclosure, and a comparison of direct rational tubes with recasting
-        (\cref{sec:results}); and a comparison with Gaussian 95\% intervals
-        on the same problems, with a coverage study (\cref{sec:likelihood}).
+  \item \emph{Certificates and soundness.} Pair and paving certificates for
+        ODE models with polynomial, rational and elementary ($\exp$, $\sin$,
+        $\cos$) right-hand sides, with a theorem that acceptance implies the
+        claim (\cref{sec:certificates}).
+  \item \emph{Direct rational tubes.} Bernstein bounds for rational
+        right-hand sides on the user's states, with quotient rules that keep
+        every inner denominator as a factor, so that no simplification can
+        remove a singularity of the model as written (\cref{sec:tubes}).
+  \item \emph{Exact checking, confirmed independently.} Two separately
+        written exact checkers and their cost (\cref{sec:checking}), and a
+        re-verification of the main pairs by the validated Taylor-model
+        integrator of TaylorModels.jl~\citep{taylormodelsjl}, which shares no
+        code or method with them (\cref{sec:external}).
+  \item \emph{Results on published data.} A complete two-sided analysis of
+        two growth laws, one of them nonlinear in the state, on tumours in 20
+        animals with a published error model, certified
+        ambiguities for eight further datasets, a comparison of direct
+        rational tubes with recasting (\cref{sec:results}), and a comparison
+        with Gaussian 95\% intervals (\cref{sec:likelihood}).
 \end{enumerate}
 The tube estimate itself is the classical defect bound with a logarithmic
-norm~\citep[\S I.10]{hairer1993solving}; what is new is its use as the
-kernel of an exact, replayable checker for inverse problems, the rational and
-uniform versions it needs, and the evidence that the resulting certificates
-are correct and cheap to check. The software is open
-source (see the Declarations).
+norm~\citep[\S I.10]{hairer1993solving}. What is new is its use as the kernel
+of an exact, replayable checker for inverse problems, the rational version
+that this needs, and the evidence that the certificates are correct, cheap to
+check, and, for two-parameter scalar models, sharp enough to settle
+real problems from both sides. The software is open source
+(see the Declarations).
 
 \section{Related work}\label{sec:related}
 
@@ -159,7 +150,10 @@ uses~\citep{milanese1982estimation,milanese1991optimal,micchelli1977survey}.
 Set inversion via interval analysis~\citep{jaulin1993set,jaulin2001applied}
 and its extensions to ODE models through validated
 integration~\citep{granvilliers2004parameter,jaulin2002nonlinear,raissi2004interval,lin2006deterministic,johnson2008rigorous,kieffer2011guaranteed,paulen2016guaranteed}
-compute inner and outer approximations of $\Cy$; OMNE~\citep{pietlahanier1987omne}
+compute inner and outer approximations of $\Cy$; for cooperative systems,
+comparison theorems reduce the enclosure of all solutions over a box to a few
+point solutions~\citep{kieffer2011guaranteed}, which can be much tighter than
+a norm-based tube; OMNE~\citep{pietlahanier1987omne}
 also tolerates a prescribed number of measurements that violate the bound.
 \citet{braems2001guaranteed} argued that once data are collected a guaranteed,
 data-based notion of identifiability is the pertinent one. Set-membership
@@ -259,8 +253,9 @@ lower bounds $L_m$ rounded down. Then:
         $|\theta_j-\theta'_j|\ge\Delta$, so $\diam_j\Cy\ge\Delta$;
   \item a paving is VALID only if its leaves cover $\Theta$ and every leaf
         claimed outside is proved disjoint from $\Cy$; then $\Cy$ lies in the
-        union $\mathcal{U}$ of unresolved leaves, and $\diam_j\Cy$ is at most
-        the extent in coordinate $j$ of the hull of $\mathcal{U}$.
+        union $\mathcal{U}$ of unresolved leaves, so $\Cy=\emptyset$ if there
+        are none, and otherwise $\diam_j\Cy$ is at most the extent in
+        coordinate $j$ of the hull of $\mathcal{U}$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
@@ -312,7 +307,7 @@ guarantee on these data.
 The statement is the classical radius of
 information~\citep{micchelli1977survey,milanese1991optimal}. A pair and a
 paving bracket it: on the BOD problem of \cref{sec:results},
-$0.098\le\frac12\diam_j\Cy\le0.152$.
+$0.098\le\frac12\diam_j\Cy\le0.101$.
 
 \section{Validated tubes}\label{sec:tubes}
 
@@ -350,11 +345,15 @@ the logarithmic norm over $T_k$ uniformly in $\theta\in\Lambda$, and the
 inequalities of \cref{thm:tube} hold, then its conclusion holds for every
 $\theta\in\Lambda$ and every initial value in $I(\theta)$. If moreover
 $|h_i(p(t_i))-y_i|-\omega_iB(t_i)>b_i$ for some $i$, then $\Lambda\cap\Cy=\emptyset$.
+For this exclusion the inequalities are needed only on the segments up to
+and including the one that contains $t_i$, and on none if $t_i=0$, where
+$B(0)=E_0$; a $\theta$ whose solution ends before $H$ is not in $\Cy$ in any case.
 \end{corollary}
 \begin{proof}
 For each fixed $\theta$ and initial value, the uniform constants are
 admissible in \cref{thm:tube}; the exclusion then follows as in
-\cref{thm:soundness}(1).
+\cref{thm:soundness}(1). \Cref{thm:tube} applies to the candidate truncated
+after the segment that contains $t_i$.
 \end{proof}
 
 \paragraph{Computing the bounds.}
@@ -433,7 +432,8 @@ recasting itself from the model strings; the certificate cannot supply it.
 
 \cref{alg:witness} summarises the check of a witness; a pair applies it twice
 and compares the gap exactly, and a paving applies \cref{cor:uniform} to
-every leaf and recomputes coverage and hull. Everything the checker uses is
+every leaf, testing each measurement as soon as the tube is validated up to
+its time, and recomputes coverage and hull. Everything the checker uses is
 read from the certificate as exact decimal or fraction strings (floating-point
 numbers are rejected), and the model, data, bounds and box are part of the
 certificate, whose SHA-256 digest the checker prints.
@@ -449,7 +449,7 @@ certificate, whose SHA-256 digest the checker prints.
   \State $\rho_k\gets$ Bernstein bound of the defect; $\mu_k\gets$ tube-expansion bound
   \If{direct mode} compute $L,U,R,S$ (\cref{thm:rational}); \textbf{if} no sign of $D_m$ is proved \Return INCONCLUSIVE \EndIf
   \If{$\mu_k^+\tau_k\ge1$ or $(E+\rho_k\tau_k)/(1-\mu_k^+\tau_k)\ge\eta$} \Return INCONCLUSIVE \EndIf
-  \State record $B_k$; $E\gets B_k(\tau_k)+|p_{k+1}(a_{k+1})-p_k(a_{k+1})|_w$
+  \State record $B_k$; \textbf{if} $k<K-1$ \textbf{then} $E\gets B_k(\tau_k)+|p_{k+1}(a_{k+1})-p_k(a_{k+1})|_w$
 \EndFor
 \State $d_i\gets|h_i(p(t_i))-y_i|$, $r_i\gets\omega_iB(t_i)$ for every measurement $i$
 \If{$d_i-r_i>b_i$ for some $i$} \Return INVALID \Comment{proved incompatible}
@@ -464,41 +464,34 @@ the platform's rounding modes and floating-point library, make replay
 bit-for-bit reproducible, and keep the trusted code small: the main checker
 uses only the Python standard library, and a test enforces that it imports
 no numerical package. The price is coefficient growth, which the upward
-rounding to $2^{-96}$ controls; \cref{tab:cost} shows the resulting cost.
+rounding to $2^{-96}$ controls; \cref{tab:cost} shows the resulting cost. A
+pair takes about half a second or less. The logistic pavings are the expensive
+case, up to 3.5 minutes: the tube of a model nonlinear in the state must be
+narrow, so each leaf needs its own candidate with dozens of segments.
 
-\paragraph{Two checkers.} The main checker's ODE path (exact rationals,
-polynomials, expression grammar, recasting, tube and paving checks, and the
-shared certificate and dispatch modules they import) is about 3{,}300 lines of
-Python, which also trusts the standard library's \texttt{fractions} and
-\texttt{ast} modules. A second checker of about 1{,}600 lines, written separately
-from the theory and importing nothing from the first, uses different methods
-where it can: its own tokenizer and recursive-descent parser instead of
-Python's \texttt{ast}, sparse polynomials, exact centred (Taylor-shift) forms
-on a uniform grid instead of Bernstein subdivision, interval evaluation of the
-Jacobian over the tube instead of the tube expansion, and its own series
-enclosures for $\exp$, $\sin$, $\cos$. It is more conservative and sometimes
-needs a finer grid (16 or 64 cells per segment). On every certificate in this
-paper the two never contradict each other (VALID against INVALID); where the
-initial denominator vanishes exactly, the main checker answers INVALID and the
-second INCONCLUSIVE, which are both sound. They are not independent in the
-sense of N-version programming: one author wrote both from the same theory,
-with an AI coding assistant (see the declarations), so they guard against
-implementation slips, not against an error in a shared rule. Internal
-adversarial reviews found three errors of the first kind, shared by both checkers or
-in the main checker's parser: the quotient rules twice dropped
-the condition that an inner denominator is nonzero (\cref{rem:quotient}), and
-the main checker's parser accepted look-alike Unicode identifiers and
-comments, so the model read by a person could differ from the one checked;
-the grammar is now plain ASCII in both. All three are fixed and covered by
-tests, and re-checking every certificate in this paper with the fixed
-checkers changed no verdict. The external confirmation of
-\cref{sec:external} addresses the remaining shared-theory risk.
+\paragraph{Two checkers.} The main checker's ODE path is about 3{,}300 lines
+of Python (plus about 1{,}400 lines of schema and non-ODE modules loaded with
+it) and trusts the standard library's \texttt{fractions} and \texttt{ast}
+modules. A second checker of about 1{,}600 lines, written separately from the
+theory and importing nothing from the first, uses different methods where it
+can: its own parser, exact centred (Taylor-shift) forms on a uniform grid
+instead of Bernstein subdivision, interval evaluation of the Jacobian over the
+tube instead of the tube expansion, and its own series enclosures for $\exp$,
+$\sin$, $\cos$. It is usually more conservative and sometimes needs a finer
+grid (up to 64 cells per segment). On every certificate in this paper the two
+never contradict each other (VALID against INVALID). They are not independent
+in the sense of N-version programming: one author wrote both from the same
+theory, with an AI coding assistant (see the Declarations), and internal
+reviews did find two slips in the quotient rules (\cref{rem:quotient}) shared
+by both, since fixed without changing any verdict. \Cref{sec:external}
+therefore tests the claims by a different theory.
 
 \paragraph{Untrusted search.} Twins are found by a numerical audit of $\Cy$:
 a fit that minimises the worst normalised misfit $\max_i|r_i|/b_i$, then
 constrained optimisation of $\pm\theta_j$ subject to every misfit staying
 within its bound, continued along the boundary so that thin, curved feasible
-sets are crossed. Candidate trajectories come from a high-order
+sets are crossed. Pavings bisect $\Theta$, refining only boxes whose target
+range extends beyond the twins. Candidate trajectories come from a high-order
 floating-point integrator, are fitted segment by segment by Chebyshev
 polynomials, converted exactly to rationals, and refined (segments, degree,
 weights, tube radius) until the checker accepts or a budget is exhausted. The
@@ -507,27 +500,33 @@ search can fail; it cannot make the checker accept a false claim.
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{Cost of checking the certificates of \cref{tab:results} on one
+\caption{Cost of checking the certificates of \cref{tab:growth,tab:results} on one
 core of an Apple M5 Pro laptop (Python 3.11). $N$, $P$, $n$: states,
 parameters, measurements. Segments and degree are per witness; sizes in KiB
-of JSON (the paving gzip-compressed). Time to check, not to search; the
-second checker used 16 cells per segment, or 64 where marked $^\dagger$.
+of JSON (pavings gzip-compressed). Time to check, not to search. For the
+tumour rows each entry is the worst case, timed with several checks running at
+once. The second checker used 16 cells per segment, up to 64 where marked
+$^\dagger$, and 2 to 16 where marked $^\ddagger$.
 HIV-1 rows: certificates on the inward-rounded intervals.}\label{tab:cost}
 \begin{tabular}{@{}lrrrcrrrr@{}}
 \toprule
 Certificate & $N$ & $P$ & $n$ & segments & degree & size & main (s) & second (s) \\
 \midrule
-BOD, $b=4.6$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.2 \\
-BOD, $b=3.2$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.02 & 0.2 \\
-BOD, $b=3.2$ (paving, 4{,}000 leaves) & 1 & 2 & 6 & -- & -- & 3{,}215 & 45.7 & 908 \\
-Theophylline (pair) & 2 & 3 & 11 & 128, 128 & 26 & 218 & 0.38 & 19.9 \\
-Lynx--hare 1900--1910 (pair) & 2 & 6 & 22 & 128, 64 & 26 & 244 & 1.91 & 253$^\dagger$ \\
-HIV-1, $c$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 735 & 2.15 & 64.1 \\
-HIV-1, $\delta$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 738 & 1.88 & 55.4 \\
-COVID-19 CA (pair) & 3 & 3 & 11 & 8, 8 & 14 & 21 & 0.06 & 1.4 \\
-COVID-19 NY (pair) & 3 & 3 & 11 & 8, 8 & 14 & 22 & 0.08 & 2.2 \\
-Carotenoids (pair) & 7 & 7 & 7 & 8, 8 & 14 & 14 & 0.06 & 0.9 \\
-Sphingolipids (pair) & 4 & 10 & 29 & 128, 128 & 26 & 432 & 1.89 & 41.6 \\
+BOD, $b=4.6$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.1 \\
+BOD, $b=3.2$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.1 \\
+BOD, $b=3.2$ (paving, 697 leaves) & 1 & 2 & 6 & -- & -- & 95 & 0.66 & 5.4 \\
+Gompertz (11 pairs) & 1 & 2 & 6--11 & 32, 32 & 22 & 62 & 0.10 & 12.4$^\dagger$ \\
+Gompertz (20 pavings, 90--657 leaves) & 1 & 2 & 6--12 & -- & -- & 111 & 1.4 & 3.4$^\ddagger$ \\
+Logistic (9 pairs) & 1 & 2 & 6--10 & 16, 16 & 18 & 17 & 0.04 & 3.7$^\dagger$ \\
+Logistic (20 pavings, 86--3{,}499 leaves) & 1 & 2 & 6--12 & -- & -- & 4{,}857 & 211 & 396$^\ddagger$ \\
+Theophylline (pair) & 2 & 3 & 11 & 128, 128 & 26 & 217 & 0.17 & 5.2 \\
+Lynx--hare 1900--1910 (pair) & 2 & 6 & 22 & 128, 64 & 26 & 244 & 0.50 & 70.6$^\dagger$ \\
+HIV-1, $c$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 920 & 0.52 & 17.7 \\
+HIV-1, $\delta$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 924 & 0.52 & 17.8 \\
+COVID-19 CA (pair) & 3 & 3 & 11 & 8, 8 & 14 & 21 & 0.03 & 0.6 \\
+COVID-19 NY (pair) & 3 & 3 & 11 & 8, 8 & 14 & 21 & 0.02 & 0.6 \\
+Carotenoids (pair) & 7 & 7 & 7 & 8, 8 & 14 & 13 & 0.01 & 0.2 \\
+Sphingolipids (pair) & 4 & 10 & 29 & 128, 128 & 26 & 432 & 0.41 & 11.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -535,88 +534,155 @@ Sphingolipids (pair) & 4 & 10 & 29 & 128, 128 & 26 & 432 & 1.89 & 41.6 \\
 \section{Independent confirmation with Taylor models}\label{sec:external}
 
 Both checkers rest on the same theorems. To test the claims themselves, we
-re-verified every twin, including the six rational Goldbeter twins of
-\cref{sec:ablation}, with the validated integrator of
+re-verified every twin of \cref{tab:growth,tab:results,tab:ablation} with the validated integrator of
 TaylorModels.jl~\citep{taylormodelsjl} (version 0.13.1), which encloses ODE
 solutions by Taylor models with rigorous remainder bounds and shares no code,
-theory or candidate with our checkers. A separate translator of about 170
-lines, using only the Python standard library (its own walker over Python's
-syntax tree), reads each certificate's model, data and parameters and writes a
-plain problem: every rational that is not a binary64 number (coefficients
-after the parameters are substituted, and initial values) becomes an extra
-state with zero derivative and an interval initial value that encloses it, and time is rescaled by the least common
-denominator of the measurement times so that every measurement time is an
-integer. Rational right-hand sides are passed with their divisions, which
-TaylorModels.jl evaluates with validated remainders. TaylorModels.jl then integrates each twin from its initial value
-(Taylor order 12 in time, order 1 in the initial-value variables, absolute
-tolerance $10^{-20}$),
-encloses the solution at every measurement time, and accepts the twin only if
-every enclosure lies inside the data interval. The candidate trajectories and
-tube bounds of the certificates are not used. As negative controls, each
-twin's target coordinate was pushed outward (the lower twin down, the upper
-up) by the first factor in $1.05,1.1,1.2,\dots,5$ at which a floating-point
-simulation misses some datum by at least $1.2$ bounds, or, where no such
-factor exists (the lower sphingolipid twin lies on the edge of $\Theta$),
-another parameter was pushed up or down. TaylorModels.jl must then prove each
-control infeasible on its own, with an enclosure disjoint from its data
-interval, and our checker, searching afresh, must return INVALID. The
-Goldbeter data, five early values of cyclin, do not constrain any of the
-three parameters even under a 1{,}000-fold change, so no parameter-space
-control exists there; this model serves only to test tube certification.
+theory or candidate with our checkers. A separate translator of about 220
+lines, using only the Python standard library, reads each certificate's model,
+data and parameters and writes a plain problem: every rational that is not a
+binary64 number becomes an extra constant state with an interval initial value
+that encloses it, and time is rescaled so that every measurement time is an
+integer. Divisions and exponentials are passed as written and evaluated by
+TaylorModels.jl with validated remainders. TaylorModels.jl then integrates
+each twin (Taylor order 12 in time, order 1 in the initial-value variables,
+absolute tolerance $10^{-20}$) and accepts it only if every enclosure at a
+measurement time lies inside the data interval. The candidates and tube bounds
+of the certificates are not used.
 
-All 26 twins are confirmed (\cref{tab:external}). All 20 controls are
-proved infeasible by TaylorModels.jl, and our checker returns INVALID on each
-of them, in at most 4\,s, although each control differs from its twin by a
-factor of only 1.05 to 1.5 in one parameter. Running a validated integrator per
-parameter is a practical alternative on small problems: after compilation,
-TaylorModels.jl takes 0.6--3.6\,s per twin on nine of the ten pairs from
-published data, against 0.01--2.2\,s for our main checker. On the four-state
-sphingolipid model it takes 285--733\,s per twin against 1.9\,s, and on the
-rational Goldbeter model 433--722\,s against 2.3--5.1\,s, because it must integrate the
-dynamics while our checker only bounds a given trajectory's defect. The
-comparison omits the untrusted search that produced the candidates; for the
-sphingolipid pair the whole search, including finding the twins, took about
-six minutes. The
+As negative controls, each twin's target coordinate was pushed outward (the
+lower twin down, the upper up) by the first factor in $1.05,1.1,1.2,\dots,5$
+at which a floating-point simulation misses some datum by at least $1.2$
+bounds, or, where no such factor exists (the lower sphingolipid twin lies on
+the edge of $\Theta$), another parameter was pushed up or down.
+TaylorModels.jl must then prove each control infeasible, with an enclosure
+disjoint from its data interval, and our checker, searching afresh, must
+return INVALID. The Goldbeter data (\cref{sec:ablation}) constrain none of the
+three parameters even under a 1{,}000-fold change, so no such control exists
+there; that model serves only to test tube certification.
+
+All 66 twins are confirmed (\cref{tab:external}), including the six of the
+rational Goldbeter model and the 22 of the Gompertz model with its
+exponential. All 60 controls are proved infeasible by TaylorModels.jl, and our
+checker returns INVALID on each of them in under 5\,s, although each control
+differs from its twin by a factor of only 1.05 to 1.5 in one parameter.
+Running a validated integrator per parameter is a practical alternative on
+small problems: after compilation, TaylorModels.jl takes 0.3--3.6\,s per twin
+on most pairs, against 0.01--0.5\,s per pair for our main checker (the Julia times were taken
+under varying load and are indicative). On the four-state
+sphingolipid model it takes 285--733\,s per twin against 0.4\,s per pair, and on
+the Goldbeter model 433--722\,s against 2.2--4.8\,s per pair, because it must integrate the
+dynamics while our checker only bounds a given trajectory's defect. (The
+untrusted search is extra: about six minutes for the sphingolipid pair.) The
 larger difference is what must be trusted: the integrator, its interval
-library and the floating-point environment, against about 3{,}300 lines of
-exact-rational Python that a reader can run on a file, or replace with the
-second checker.
+library and the floating-point environment, against exact-rational Python that
+a reader can run on a file, or replace with the second checker.
 
 \input{tab_external}
 
 \section{Results on published data}\label{sec:results}
 
-\Cref{tab:results} lists the problems and results. The models are
-nonlinear or linear ODE systems with one to seven states: first-order
+All certificates, inputs and replay records are in the repository and are
+regenerated by scripts.
+
+\subsection{Two growth laws on 20 tumours}\label{sec:gompertz}
+
+\citet{benzekry2014classical} fitted growth models to the volumes of
+subcutaneous Lewis lung tumours in 20 mice, 6 to 12 measurements
+each~\citep{benzekry2019data}. We take two of their models with their initial
+volume $V(0)=1$\,mm$^3$, the Gompertz law and the logistic law,
+\begin{align*}
+  V'&=a\,e^{-\beta t}\,V, & (a,\beta)&\in[0.1,3]\times[0.001,1],\\
+  V'&=a\,V(1-\kappa V), & (a,\kappa)&\in[0.1,1]\times[0,\tfrac1{250}],
+\end{align*}
+with time in days and $\kappa$ the reciprocal of the carrying capacity in
+mm$^3$ ($\kappa=0$ is exponential growth). The logistic box was narrowed after
+trial runs to limit the cost of the pavings; numerically, the smallest misfit
+of every animal is the same on $[0.1,10]\times[0,0.1]$. We also take their error model:
+from 133 repeated measurements they estimated the standard deviation of a
+caliper measurement as $\sigma(V)=0.21\max(V,83)^{0.84}$\,mm$^3$. The source
+thus fixes $\sigma$, and we choose only the joint level, 95\%: for an animal
+with $n$ measurements, $b_i=z_n\sigma(y_i)$, rounded up to $0.01$\,mm$^3$,
+where $z_n=\Phi^{-1}((1+0.95^{1/n})/2)$ is the \v{S}id\'ak quantile (2.63 to
+2.86), at which $n$ independent Gaussian errors with fixed standard deviations
+$\sigma(y_i)$ all respect their bounds with probability 95\%.
+
+Pairs are certified on the models as written; the exponential is recast by
+\cref{thm:lift}. The logistic pavings also use the model as written, which is
+nonlinear in the state. The Gompertz pavings use $x=\ln V$, which solves
+$x'=a-\beta x$, $x(0)=0$, with the same parameters; each data interval becomes
+$[\ln(y_i-b_i),\ln(y_i+b_i)]$ rounded outward, with the lower end replaced by
+$-20$ when $y_i\le b_i$ (vacuous, since $x\ge0$), so a box excluded for $x$ is
+excluded for $V$. \Cref{fig:growth,tab:growth} show the result: the two kinds
+of certificate settle all 40 cases.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figure_growth.pdf}
+\caption{Two growth laws on 20 tumours. (a) Gompertz decay rate $\beta$ and (b)
+logistic parameter $\kappa$: certified enclosure of the feasible values, and
+the two certified twins inside it; crosses mark animals for which the feasible
+set is proved empty. (c) Animal 4, which has the most measurements and is
+infeasible for both laws, with the curve of smallest worst-case misfit for
+each (floating point, for display).}\label{fig:growth}
+\end{figure}
+
+\input{tab_growth}
+
+\emph{Infeasible cases.} Pavings prove $\Cy=\emptyset$ for nine animals under
+the Gompertz law and for eleven under the logistic law, seven of them under
+both. Because $\sigma$ is evaluated at the measured volume, a low reading
+shrinks its own bound, and the probability that a true parameter violates some
+bound is not exactly 5\%; simulation at the fitted Gompertz curves gives
+7--9\%. Even at 10\% per animal, nine or more empty sets among 20 independent
+animals would have probability below $10^{-4}$. What is refuted is a
+conjunction: the growth law with $V(0)=1$ and parameters in the box, and
+independent Gaussian caliper errors of the published size as the only
+discrepancy. The certificates do not say which part fails.
+
+\emph{Feasible cases.} In the other 20 cases, twins and paving bracket the
+extent of $\Cy$ in the target with a ratio of at most 1.06. By
+\cref{prop:radius} this determines, within 6\%, the smallest worst-case error
+any estimator of the target can guarantee. That error can be large: for animal
+18 every $\beta$ from the certified twins' range $0.0148$ to $0.0593$ per day
+is bracketed, a factor of four. It can also be tiny: for animal 6 the logistic
+model is barely feasible, and $\kappa$ is known to 2\%.
+
+\emph{Independent check of the pavings.} Both laws have closed-form solutions,
+which we use as ground truth and not in the certificates. They are monotone in
+each parameter, so the range of $V$ over a box is attained at two corners.
+Evaluating these with 60-digit decimals on the original volumes confirms every
+one of the 28{,}181 excluded leaves of the 40 pavings and of the BOD paving below,
+without our tube theorem or either checker.
+
+\subsection{Eight further datasets}\label{sec:further}
+
+\Cref{tab:results} lists the problems and results. The models have one to
+seven states: first-order
 kinetics of biochemical oxygen demand (BOD~\citep{marske1967biochemical,bates1988nonlinear}),
 a one-compartment model with first-order absorption
 (theophylline~\citep{boeckmann1994nonmem,pinheiro2000mixed}), Lotka--Volterra
 predator--prey dynamics (lynx--hare pelts~\citep{maclulich1937fluctuations}),
-and four PEtab problems: a four-state viral dynamics model
+and four problems from the PEtab benchmark
+collection~\citep{hass2019benchmark,petabcollection}: viral dynamics
 (HIV-1~\citep{perelson1996hiv}), an SIR epidemic model (COVID-19 in
-California and New York~\citep{bertozzi2020challenges}), a seven-state reaction network
-(carotenoids~\citep{bruno2016carotenoid}) and a four-state network with ten
-parameters (sphingolipids~\citep{armistead2024sphingolipid}). All
-certificates, inputs and replay records are in the repository and are
-regenerated by one script.
+California and New York~\citep{bertozzi2020challenges}), a reaction network
+(carotenoids~\citep{bruno2016carotenoid}) and a network with ten
+parameters (sphingolipids~\citep{armistead2024sphingolipid}).
 
-\paragraph{How the bounds were chosen.} The bound is the assumption every
-claim rests on. For the PEtab problems other than HIV-1 it is twice the
-problem's own noise standard deviation. For BOD, $\pm4.6$\,mg/L is a loose
-bound and $\pm3.2$\,mg/L sits just above the smallest achievable worst-case
-misfit (2.96\,mg/L). For HIV-1 the error on $\log_{10}$ viral load is
-bounded by $\pm0.35$, with each $\log_{10}$ interval converted to an exact
-linear interval rounded \emph{inward}, so that a twin proved to fit the
-narrower interval fits the stated one; the PEtab box was narrowed to
-$c\in[0.1,100]$, $\delta\in[0.01,10]$ per day, and the fixed constants are the
-problem's nominal values as published. Bounds chosen after seeing the data are
-a modelling choice, not a measured tolerance, and three observations limit
-the dependence of our conclusions on this choice. First, $\Cy$ only grows
-with the bound, so every twin claim also holds for any larger bound. Second,
-the column $b/b_{\min}$ of \cref{tab:results}, where $b_{\min}$ is the
-smallest bound any parameter in the box can meet (computed numerically),
-shows how much room each bound leaves. Third, \cref{tab:sweep} sets the bound
-to fixed multiples of $b_{\min}$, removing our choice altogether.
+\paragraph{How the bounds were chosen.} For the PEtab problems other than
+HIV-1 the bound is twice the problem's own noise standard deviation. For BOD,
+$\pm4.6$\,mg/L is a loose bound and $\pm3.2$\,mg/L sits just above the
+smallest achievable worst-case misfit (2.96\,mg/L). For HIV-1 the error on
+$\log_{10}$ viral load is bounded by $\pm0.35$, with each interval converted
+to an exact linear interval rounded \emph{inward}, so that a twin proved to fit
+the narrower interval fits the stated one; the PEtab box was narrowed to
+$c\in[0.1,100]$, $\delta\in[0.01,10]$ per day. Unlike in \cref{sec:gompertz},
+several of these bounds were chosen after seeing the data. Three observations
+limit the dependence on this choice: $\Cy$ only grows with the bound, so every
+twin claim also holds for any larger bound; the column $b/b_{\min}$ of
+\cref{tab:results}, where $b_{\min}$ is the smallest bound any parameter in the
+box can meet (computed numerically), shows how much room each bound leaves; and
+\cref{tab:sweep} sets the bound to fixed multiples of $b_{\min}$.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -636,10 +702,11 @@ by the box, and the ambiguity may be larger.}\label{tab:results}
 Problem & Target & Bound & $b/b_{\min}$ & Proved \\
 \midrule
 BOD, 6 points & rate $\theta_2$ (1/day) & $\pm4.6$\,mg/L & 1.55 & 0.199 and 1.887 both fit \\
-BOD & rate $\theta_2$ (1/day) & $\pm3.2$\,mg/L & 1.08 & 0.484 and 0.679 fit; every fit in $[0.449,0.752]$ \\
+BOD & rate $\theta_2$ (1/day) & $\pm3.2$\,mg/L & 1.08 & 0.484 and 0.679 fit; every fit in $[0.481,0.683]$ \\
 Theophylline, 11 points & absorption $k_a$ (1/h) & $\pm1$\,mg/L & 3.32 & 1.374 and 4.371 both fit \\
 Lynx--hare 1900--1910 & predator death rate $c$ (1/year) & $\pm10{,}000$ & 1.51 & 0.547 and 1.499$^\dagger$ both fit \\
 Lynx--hare 1900--1920 & $c$ (1/year) & $\pm10{,}000$ & 1.49 & INCONCLUSIVE \\
+HIV-1 & any & $\pm0.2\log_{10}$ & $<1$ & $\Cy=\emptyset$: no parameter fits \\
 HIV-1 & clearance $c$ (1/day) & $\pm0.35\log_{10}$ & $\le$1.37 & 1.230 and 2.479 both fit \\
 HIV-1 & death rate $\delta$ (1/day) & $\pm0.35\log_{10}$ & $\le$1.37 & 0.353 and 1.005 both fit \\
 COVID-19, California & $R_0$ & $2\sigma$ & 1.09 & 1.504 and 4.999 both fit$^\ddagger$ \\
@@ -676,12 +743,7 @@ Lynx--hare, $c$ (1/year) & 6{,}610 & one point$^\P$ & 1.017--1.499 & 0.4$^{*}$--
 the bound leaves room (\cref{tab:sweep}): at $1.1\,b_{\min}$ the
 theophylline absorption rate is certified over $[2.190,2.680]$, about
 $\pm10\%$, and at $3\,b_{\min}$ over a factor of 2.75; the BOD rate constant
-reaches the edge of its box at $2\,b_{\min}$. With a combined absolute and
-relative bound $b_i=s\,(0.1+0.1\,y_i)$\,mg/L on theophylline, at $s$ equal
-to 1.5, 2 and 3 times its smallest feasible value 0.598, the certified ranges
-of $k_a$ are $[1.822,2.956]$, $[1.618,3.458]$ and $[1.268,4.662]$, close to
-the absolute-bound sweep at the same multiples, so the ambiguity is not an
-artefact of a bound that is loose at late times.
+reaches the edge of its box at $2\,b_{\min}$.
 
 \paragraph{A worked example.} For theophylline (\cref{fig:theoph}), one
 subject's 11 concentrations do not separate absorption from elimination:
@@ -703,27 +765,24 @@ symmetric-log time axis.}
 \label{fig:theoph}
 \end{figure}
 
-\paragraph{Both directions.} For BOD at $\pm3.2$\,mg/L, a 4{,}000-leaf paving
-proves that every feasible $\theta_2$ lies in $[0.449,0.752]$ (endpoints
-rounded outward), while the twins
-prove the feasible set extends at least over $[0.484,0.679]$
-(\cref{fig:bod}); by \cref{prop:radius} the optimal worst-case error in
-$\theta_2$ lies between 0.098 and 0.152. The numerical audit's extremes are
-0.4834 and 0.6799 and the twins reach 0.4835 and 0.6798, so the remaining
-slack is in the paving. Pavings use one candidate per leaf, independent of
-$\theta$, so the defect bound must absorb the variation of $F$ over the whole
-leaf; this zeroth-order treatment of the parameters is why pavings succeed
-in two dimensions here but not for the three-parameter theophylline problem,
-where 4{,}000 leaves prove only the trivial bound (\cref{sec:limitations}).
+\paragraph{Both directions.} For BOD at $\pm3.2$\,mg/L, a paving of 697
+leaves proves that every feasible $\theta_2$ lies in $[0.481,0.683]$ (endpoints
+rounded outward), while the twins prove that the feasible set extends at least
+over $[0.484,0.679]$ (\cref{fig:bod}); by \cref{prop:radius} the optimal
+worst-case error in $\theta_2$ lies between 0.098 and 0.101. Leaves use one
+candidate each, independent of $\theta$, so the defect bound must absorb the
+variation of $F$ over the whole leaf. This is cheap in two dimensions but not
+in three: for theophylline a paving of 1{,}500 leaves proves $k_a\ge0.633$ per hour,
+below the lower twin at 1.374, but no upper bound better than the edge of the box.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.72\linewidth]{figure_bod.pdf}
 \caption{BOD at $\pm3.2$\,mg/L. Light boxes: unresolved leaves of the
 certified paving; the rest of the box $[1,60]\times[0.01,10]$ is proved
-infeasible. Dark: $\Cy$ evaluated on a grid in floating point (display only).
-Orange: the two certified twins. Dashed: the joint 95\% likelihood region
-with $\sigma=b/2$ (numerical).}
+infeasible. Leaves are refined only where they widen the enclosure of
+$\theta_2$ (dotted lines). Dark: $\Cy$ on a floating-point grid (display
+only). Dashed: joint 95\% likelihood region with $\sigma=b/2$ (numerical).}
 \label{fig:bod}
 \end{figure}
 
@@ -737,13 +796,11 @@ models; here the conclusion comes with a proof on the actual data.
 
 \paragraph{An inconsistency exposed.} In the HIV-1 problem the initial viral
 load is fixed at $1.86\times10^6$ copies/mL while the measurement at $t=0$ is
-$1.03\times10^6$, $0.257\log_{10}$ away, so at $\pm0.2\log_{10}$ every
-parameter vector is infeasible already at $t=0$. (A paving does not show this
-cheaply, because the checker validates each leaf's tube over the whole horizon
-before it tests any measurement; see \cref{sec:limitations}.) With that
+$1.03\times10^6$, $0.257\log_{10}$ away. A certificate with a single leaf
+proves that no parameter in the box fits at $\pm0.2\log_{10}$. With that
 measurement removed, the twins at $\pm0.35\log_{10}$ remain certified on the
-importer's outward-rounded intervals (re-searched pairs within $10^{-10}$ of
-the originals), so the misfit at $t=0$ does not create the ambiguity.
+importer's outward-rounded intervals, so the misfit at $t=0$ does not create
+the ambiguity.
 
 \subsection{Direct rational tubes against recasting}\label{sec:ablation}
 
@@ -764,11 +821,15 @@ $z=1/D$ expand off the manifold $zD=1$. Direct tubes certify all six twins,
 five of them in 8--14\,s and the sixth in 216\,s; recasting certifies
 none, each attempt (search and checking) stopping after 11--14 minutes
 because $\mu_0\tau_0\ge1$ on the first of 128 segments ($\tau=1/32$).
-Given twice the direct path's segments (uniform meshes up to 1{,}024,
-$\tau=1/256$), recasting still certifies none, for the same reason: the
-certified bound $\mu_0$ over the tube on the first segment, which must
-cover a neighbourhood of the solution and not only the solution itself, is
-at least 256.
+Each attempt tries unit weights, state-magnitude weights and weights that
+minimise the logarithmic norm numerically, each with radii from $10^{-8}$ to
+$10^{-2}$, and then a graded mesh that bisects failing segments. Given twice
+the direct path's segments (uniform meshes up to 1{,}024, graded up to
+2{,}000), recasting still certifies none, for the same reason: on the first
+uniform segment ($\tau=1/256$) the certified bound $\mu_0$ over the tube,
+which must cover a neighbourhood of the solution and not only the solution
+itself, is at least 256. This is a failure within these budgets, not a proof
+that no mesh or weights would work.
 
 \input{tab_ablation}
 
@@ -822,82 +883,41 @@ COVID-19 NY, $R_0$ & 1.5$^*$--5$^*$ & 1.5$^*$--5$^*$ & 1.5$^*$--5$^*$ & 1.500 an
 \end{tabular}
 \end{table}
 
-\paragraph{Like-for-like and calibrated comparisons.} $\Cy$ is a set for the
-whole vector $\theta$, so its like-for-like comparator is the projection of
-the joint 95\% likelihood region (profiled negative log-likelihood within
-$\chi^2_{q,0.95}/2$ of its minimum, $q$ fitted parameters). A twin lies
-outside it for five of the ten. Reading $b$ as $2\sigma$ is a convention:
-with $n$ independent Gaussian errors all stay within $2\sigma$ only with
-probability $0.954^n$. Choosing instead $\sigma=b/\Phi^{-1}((1+0.95^{1/n})/2)$
-(\v{S}id\'ak), so that the bound holds at all $n$ points with probability
-95\%, gives $b/\sigma$ between 2.6 and 3.1; then a twin lies outside the
-marginal interval for eight of the ten and outside the joint region for six.
-Only the most generous reading, $\sigma=b$, under which a Gaussian error
-breaks the bound a third of the time, reduces the counts to four and zero.
-For twins on an edge of the box the $\chi^2$ cut-off is not
-exact~\citep{self1987asymptotic}: with $k$ coordinates exactly on the edge
-the correct cut lies between the $\chi^2_{q-k}$ and $\chi^2_q$ quantiles, and
-every count above holds at both. The bounded-error set is not always the
-wider: for BOD at $\pm3.2$\,mg/L the certified enclosure $[0.449,0.752]$ is
-narrower than the interval $[0.321,0.855]$, because a bound close to
-$b_{\min}$ leaves little room, which signals a barely feasible bound rather
-than informative data.
+\paragraph{Joint and calibrated readings.} $\Cy$ is a set for the whole vector
+$\theta$, so its like-for-like comparator is the projection of the joint 95\%
+likelihood region (cut-off $\chi^2_{q,0.95}/2$ for $q$ fitted parameters). A
+twin lies outside it for five of the ten. Reading $b$ as $2\sigma$ is a
+convention; the calibrated choice $\sigma=b/z_n$ of \cref{sec:gompertz} gives
+$b/\sigma$ between 2.6 and 3.1, and then a twin lies outside the marginal
+interval for eight of the ten and outside the joint region for six. Only the
+most generous reading, $\sigma=b$, under which a Gaussian error breaks the
+bound a third of the time, reduces the counts to four and zero. (For twins on
+an edge of the box the correct cut lies between two $\chi^2$
+quantiles~\citep{self1987asymptotic}; every count holds at both.) The
+bounded-error set is not always the wider: for BOD at $\pm3.2$\,mg/L the
+certified enclosure $[0.481,0.683]$ is narrower than the interval
+$[0.321,0.855]$, because a bound close to $b_{\min}$ leaves little room.
 
 \paragraph{Coverage.} Which summary is better depends on the errors. We
-simulated BOD at its 6 measurement times and at 12 times, and theophylline at
-its 11 times, with ten error models: Gaussian ($\sigma=b/2$ truncated or not,
-and calibrated), uniform, constant bias, gain error, linear drift of three
-amplitudes, and AR(1) errors; 4{,}000 trials each. For every trial we computed
-the usual 95\% intervals ($\sigma$ known; $\sigma$ estimated with the $F$
-correction), two remedies (a linear drift term; AR(1) generalised least
-squares), the joint region, and the extent of $\Cy$, all on fine grids so
-that no optimiser can miss a fit. \Cref{app:coverage} gives the design and
-the full table; \cref{tab:coverage-short} shows the main rows. Under slow
-drift of at least half the bound, the interval with $\sigma$ estimated
-($F$-corrected) contains the true BOD rate constant in only 24--61\% of
-trials. With $\sigma$ known it holds up on six points (93.5--99.6\%) but
-not on twelve (66--89\%): more data make both intervals worse, because they
-shrink around a biased estimate. A drift term restores 94--95\%. The failure
-is model-dependent: on theophylline, drift of the same relative size leaves
-coverage at 95--97\% ($\sigma$ estimated) and 100\% ($\sigma$ known).
+simulated BOD (6 and 12 points) and theophylline (11 points) with ten error
+models, 4{,}000 trials each (\cref{app:coverage}). Under slow drift of at least
+half the bound, the usual interval with $\sigma$ estimated contains the true
+BOD rate constant in only 24--61\% of trials; with $\sigma$ known it holds up
+on six points (93.5--99.6\%) but not on twelve (66--89\%), because it shrinks
+around a biased estimate. A drift term in the model restores 94--95\%, and on
+theophylline the same relative drift does no harm (96--97\% and 100\%).
 $\Cy$ contains the truth whenever every error respects the bound, by
-construction. Its cost is width. When the bound is calibrated as above and
-the errors are independent Gaussian with that $\sigma$, $\Cy$ is an exact
-95\% confidence set for the whole vector $\theta$ (if the model is correct,
-the truth lies in $\Theta$ and the bound is fixed before seeing the data),
-and it is 1.8 to 2.3 times as wide as the joint likelihood region, which is
-the more efficient summary under that model. When the bound fails, $\Cy$ can
-exclude the truth without becoming empty: with untruncated errors it misses
-the truth in 6--18\% of trials and is empty, which signals the problem, in
-only 1--8\%.
+construction. Its cost is width: with a calibrated bound and independent
+Gaussian errors it is an exact 95\% confidence set for the whole vector
+$\theta$, but 1.8 to 2.3 times as wide as the joint likelihood region. And
+when the bound fails, $\Cy$ can exclude the truth without becoming empty:
+with untruncated errors it misses the truth in 6--18\% of trials and is
+empty, which signals the problem, in only a fifth to 70\% of those.
 
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Coverage (\%) of nominal 95\% intervals and of $\Cy$ for the BOD
-rate constant, 6 points, $b=3.2$\,mg/L (4{,}000 trials per row; Monte Carlo
-standard error about 0.35 points). Bold: below 90\%. Full table in
-\cref{app:coverage}.}\label{tab:coverage-short}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-Errors & $\sigma$ known & $\sigma$ est., $F$ & drift term & AR(1) GLS & $\Cy$ \\
-\midrule
-Gaussian, $\sigma=b/2$, truncated at $b$ & 98.1 & 95.0 & 95.9 & 99.7 & 100 \\
-Uniform on $[-b,b]$ & 91.2 & 94.9 & 96.9 & 99.4 & 100 \\
-Constant bias + noise & 100 & 90.1 & 93.8 & 99.3 & 100 \\
-Linear drift $\pm0.5b$ + noise & 99.6 & \textbf{61.3} & 94.5 & 94.0 & 100 \\
-Linear drift $\pm0.7b$ + noise & 93.5 & \textbf{45.5} & 94.4 & \textbf{86.3} & 100 \\
-AR(1), $\phi=0.8$ & 94.8 & \textbf{69.5} & \textbf{89.7} & 94.7 & 100 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The practical reading is simple. When independent Gaussian errors, or a
-specific error model such as a drift or AR(1) term, can be defended, the
-corresponding interval is the sharper answer, and the twins do not
-contradict it. When only a bound can be defended, the certificates state,
-checkably, how much ambiguity remains whatever the errors' pattern within the
-bound.
+In short, when a specific error model can be defended, the corresponding
+interval is the sharper answer, and the twins do not contradict it. When only
+a bound can be defended, the certificates state, checkably, how much ambiguity
+remains whatever the errors' pattern within the bound.
 
 \section{Limitations}\label{sec:limitations}
 
@@ -909,22 +929,20 @@ bound.
         there; embedding their enclosures in checkable certificates is
         future work.
   \item \emph{Upper bounds in more than two dimensions.} Paving leaves use a
-        candidate independent of $\theta$ (\cref{sec:results}). For
-        theophylline (three parameters) 4{,}000 leaves prove only the
-        trivial bound. On HIV-1 at $\pm0.2\log_{10}$, 4{,}000 leaves were not
-        enough to prove that no parameter fits, although the measurement at
-        $t=0$ alone rules out every parameter: a leaf is decided only after its
-        tube is validated over the whole horizon. Testing measurements on the
-        validated prefix of the horizon would be sound by the same theorem
-        and would remove this weakness. Candidates affine or
-        polynomial in $\theta$, as in parametric Taylor
-        models~\citep{lin2007validated,berz1998verified}, would address
-        this.
-  \item \emph{Pavings of rational models.} Leaves are checked on the recast
-        system, so \cref{thm:rational} is not available to pavings, and the
-        stiffness of the recast form (\cref{sec:ablation}) carries over:
-        rational models get certified lower bounds on the extent of $\Cy$
-        but, so far, no useful upper bounds.
+        candidate independent of $\theta$, which suffices for two parameters
+        but gives only one-sided information for the three of theophylline
+        (\cref{sec:further}). Candidates affine or polynomial in $\theta$, as
+        in parametric Taylor models~\citep{lin2007validated,berz1998verified},
+        would address this. Leaves are checked on the recast system, so
+        \cref{thm:rational} is not available to them and rational models have
+        no useful upper bounds yet.
+  \item \emph{Upper bounds for coupled nonlinear systems.} All our two-sided
+        results are for scalar equations. For several coupled states a single
+        weighted norm loses too much: for an SIR epidemic model near the 1978
+        school influenza data, the first-order bound over a small box exceeds
+        the true variation by a factor of at most 3 up to day 4, 8 on day 5
+        and over 30 from day 6 (floating-point estimate), so pavings are out
+        of reach there. Pairs are not affected.
   \item \emph{Model class.} Observables must be affine in the state and
         independent of $\theta$; events, switches, delays,
         pre-equilibration and non-integer powers are not supported, and
@@ -932,8 +950,8 @@ bound.
         rational right-hand sides.
   \item \emph{The bound is an assumption.} Every claim is conditional on the
         model being exact and the bounds holding; model error is covered only
-        if the bound is widened to include it, and several bounds here were
-        chosen after seeing the data. If some error exceeds its bound, $\Cy$
+        if the bound is widened to include it, and several bounds in
+        \cref{sec:further} were chosen after seeing the data. If some error exceeds its bound, $\Cy$
         can exclude the truth without becoming empty; robust variants that
         allow a prescribed number of violated
         bounds~\citep{pietlahanier1987omne} are not implemented.
@@ -948,17 +966,19 @@ bound.
 Claims about the feasible set of a nonlinear ODE inverse problem under
 bounded error can be written as files and verified in exact arithmetic by a
 small checker that trusts no optimiser and no floating-point integrator. The
-kernel is a classical defect estimate in a weighted logarithmic norm,
-together with a rational tube theorem that keeps every denominator of the
-model as written and bounds uniform over parameter boxes. On ten pair
-certificates from eight published datasets, two exact checkers and an
-independent Taylor-model integrator agree, and the main checker takes at most
-a few seconds per pair. The certified ambiguity is often large, grows quickly once
-the bound exceeds the smallest feasible one, and can include values that a
-Gaussian 95\% interval excludes. Natural next steps are certificates that
-carry higher-order (Taylor-model) enclosures for long horizons, candidates
-that depend on the parameters for tighter pavings, and robust variants that
-tolerate a prescribed number of outliers.
+kernel is a classical defect estimate in a weighted logarithmic norm, with a
+rational tube theorem that keeps every denominator of the model as written.
+For two-parameter scalar models the certificates settle real questions from
+both sides: with a published error model, they prove the Gompertz law
+infeasible for nine of 20 tumours and the logistic law for eleven, and in the
+other 20 cases determine the optimal worst-case error within 6\%. For
+coupled nonlinear systems they currently give certified lower bounds. Two exact
+checkers never contradict each other, an independent Taylor-model integrator
+confirms all 66 parameter vectors of the main results, and the main checker
+takes at most a few seconds per pair and 3.5 minutes per paving. Natural next steps are certificates that carry
+higher-order (Taylor-model) enclosures for long horizons, candidates that
+depend on the parameters for pavings in higher dimension, and robust variants
+that tolerate a prescribed number of outliers.
 
 \begin{appendices}
 
@@ -1125,10 +1145,8 @@ figure are in the repository; any certificate is replayed with
 \texttt{twindex check}. The datasets are public: BOD and theophylline as
 distributed with R~\citep{rcore2024}, the lynx--hare series as compiled
 by~\citet{carpenter2018predator}, and the PEtab problems from the benchmark
-collection~\citep{petabcollection}. Two negative results in
-\cref{sec:limitations} come from exploratory runs whose outputs are not
-archived: the HIV-1 paving at $\pm0.2\log_{10}$ and the finer subdivisions
-tried for the 20-year lynx--hare series.
+collection~\citep{petabcollection}. The tumour volumes are from
+Zenodo~\citep{benzekry2019data} (CC BY 4.0).
 
 \bmhead{Funding} This work received no specific funding.
 

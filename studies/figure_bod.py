@@ -42,7 +42,7 @@ def main():
     from matplotlib.figure import Figure
     from matplotlib.patches import Rectangle
 
-    paving = json.loads(gzip.decompress((RUN / 'paving.json.gz').read_bytes()))
+    paving = json.loads(gzip.decompress((RUN / 'paving_tight.json.gz').read_bytes()))
     box = [[float(Fraction(a)), float(Fraction(b))] for a, b in paving['problem']['box']]
     unresolved = [b for s, b in leaves(paving['paving'], box) if s != 'outside']
     cert = json.loads((RUN / 'certificate.json').read_text())
@@ -56,7 +56,7 @@ def main():
     worst = np.abs(resid).max(axis=-1)
     nll = (resid ** 2).sum(axis=-1) / (2 * (B / 2) ** 2)
 
-    fig = Figure(figsize=(5.6, 4.0), layout='constrained')
+    fig = Figure(figsize=(5.4, 3.5), layout='constrained')
     FigureCanvasAgg(fig)
     ax = fig.subplots()
     for (a0, a1), (k0, k1) in unresolved:
@@ -69,12 +69,14 @@ def main():
         ax.plot(a, kk, 'o', color='#d9661f', ms=7, mec='black', mew=0.6, zorder=4,
                 label='certified twins' if k == 0 else None)
     ax.plot([], [], 's', color='#dfe8f3', mec='#9fb6d3', ms=9,
-            label='unresolved paving leaves (certified: $\\mathcal{C}_y$ lies inside)')
-    ax.plot([], [], 's', color='#1f6fb4', ms=9, label='$\\mathcal{C}_y$ (grid, for display)')
+            label='unresolved leaves (certified enclosure)')
+    ax.plot([], [], 's', color='#1f6fb4', ms=9, label='feasible set (grid, display only)')
     ax.plot([], [], '--', color='#c0392b', label='joint 95% likelihood region, $\\sigma=b/2$')
     ax.set(xlim=(th1[0], th1[-1]), ylim=(th2[0], th2[-1]),
            xlabel='asymptote $\\theta_1$ (mg/L)', ylabel='rate $\\theta_2$ (1/day)')
-    ax.legend(loc='upper right', fontsize=7.5, frameon=False)
+    for v in (0.481, 0.683):
+        ax.axhline(v, color='#5b7fa8', lw=0.8, ls=':', zorder=0)
+    ax.legend(loc='upper right', fontsize=8, frameon=False)
     ax.spines[['top', 'right']].set_visible(False)
     fig.savefig(OUT.with_suffix('.pdf'))
     fig.savefig(OUT.with_suffix('.png'), dpi=200)

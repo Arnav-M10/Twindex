@@ -1,6 +1,5 @@
 """Replay every twin pair of the paper with TaylorModels.jl (an independent validated
-integrator), plus negative controls: measurements shifted by 2.1 and 3 times their bound, on
-which every twin is provably incompatible and which the check must reject.
+integrator), plus negative controls: nearby perturbed parameters it must prove infeasible.
 
 Run from the repository root: python studies/external/run_all.py
 Needs `julia` with TaylorModels, IntervalArithmetic and JSON3 installed.
@@ -31,6 +30,10 @@ CASES = [
     ('Sphingolipids', 'sphingolipid_armistead_2sigma'),
     ('Goldbeter, Kc (rational)', 'biomd3/Kc'), ('Goldbeter, VM1 (rational)', 'biomd3/VM1'),
     ('Goldbeter, VM3 (rational)', 'biomd3/VM3'),
+    *((f'Gompertz, animal {k} (exp)', f'gompertz/animal_{k}/pair')
+      for k in (1, 2, 7, 8, 10, 12, 14, 15, 16, 18, 19)),
+    *((f'Logistic, animal {k}', f'logistic/animal_{k}/pair')
+      for k in (1, 6, 8, 10, 14, 15, 18, 19, 20)),
 ]
 JULIA = shutil.which('julia') or '/opt/homebrew/bin/julia'
 

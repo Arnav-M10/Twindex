@@ -104,6 +104,12 @@ in the box. A box is excluded only when that entire enclosure is strictly
 separated from at least one measurement's allowed interval, using that row's
 noise bound. Failure of a sufficient test is INCONCLUSIVE.
 
+A datum is tested as soon as the tube is proved up to its time: the theorem
+applies to every prefix of the time segments, and a datum at `t = 0` needs only
+the bound on the initial error. What the candidate does after the excluding
+datum is irrelevant, because a parameter whose solution stops existing before
+the horizon is not in the compatible set either.
+
 Every split is checked to partition its parent at a strict interior point,
 starting with the exact prior. Thus the union of unresolved leaves contains
 the entire compatible set once every outside leaf verifies. Their target hull

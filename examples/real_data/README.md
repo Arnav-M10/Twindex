@@ -9,6 +9,7 @@ them and records the result in `studies/results/real_data.json`.
 | `bod` | Biochemical oxygen demand, 6 points (Marske 1967, via Bates & Watts 1988; R `datasets::BOD`) | `y' = θ2 (θ1 − y)`, `y(0) = 0` | ±4.6 mg/L |
 | `theophylline` | Subject 3 of the theophylline PK study, 11 points (Boeckmann, Sheiner & Beal 1994; R `datasets::Theoph`) | one-compartment oral dosing, first-order absorption | ±1 mg/L |
 | `lynx_hare` | Hudson Bay Company lynx and hare pelts 1900–1920, 42 points (as used in Carpenter 2018, *Predator-prey population dynamics*, Stan case study) | Lotka–Volterra | ±10 thousand pelts |
+| `gompertz` | Volumes of subcutaneous Lewis lung tumours in 20 mice, 173 points (Benzekry et al. 2014; Zenodo 10.5281/zenodo.3572401) | Gompertz, `V' = a·exp(−βt)·V`, and logistic, `V' = aV(1 − κV)`, with `V(0) = 1` mm³ | the source's caliper error × a 95% simultaneous quantile |
 | `biomd3` | **Simulated**, not measured: C at t = 0..4 from the published parameters | BioModels BIOMD0000000003 (Goldbeter 1991 mitotic oscillator), imported with `twindex import-sbml` | ±0.01 |
 
 Notes on the choices:
