@@ -17,7 +17,7 @@ ArnavMittal@my.unt.edu
 \medskip
 \noindent\textbf{Caption.} Coverage study of bounded-error sets and Gaussian intervals; certified
 twins for a range of error bounds; the paving for oxygen-demand data; details of the confirmation
-with TaylorModels.jl; and details of the comparison of direct rational tubes with recasting.
+with TaylorModels.jl; and details of the comparison of rational right-hand sides with recasting.
 Notation is that of the article. BOD: biochemical oxygen demand.
 
 \section{Coverage study}
@@ -152,7 +152,7 @@ older \texttt{validated\_integ} and \texttt{validated\_integ2} do not enclose th
 initial-value variables: on boxes of visible width we found true solutions outside their enclosures,
 so we use neither. The factor for a negative control is the first in $1.05,1.1,1.2,\dots,5$ at
 which a floating-point simulation misses some datum by at least 1.2 bounds. Our checker returns
-INVALID on each of the 66 controls in under 5\,s. Julia times were taken under varying load and
+INVALID on each of the 68 controls in under 10\,s. Julia times were taken under varying load and
 are indicative.
 \begin{table}[!ht]
 \centering\footnotesize
@@ -166,6 +166,7 @@ BOD, $b=4.6$ & 2/2 & 54.5, 1.5 & $1.0\times10^{-13}$ & 2/2 \\
 BOD, $b=3.2$ & 2/2 & 57.8, 1.0 & $1.2\times10^{-13}$ & 2/2 \\
 Theophylline & 2/2 & 55.2, 17.9 & $2.8\times10^{-13}$ & 2/2 \\
 Lynx--hare 1900--1910 & 2/2 & 38.0, 5.1 & $1.7\times10^{-11}$ & 2/2 \\
+Lynx--hare 1900--1920 & 2/2 & 132.7, 49.7 & $7.3\times10^{-11}$ & 2/2 \\
 HIV-1, $c$ & 2/2 & 68.1, 24.9 & $7.8\times10^{-7}$ & 2/2 \\
 HIV-1, $\delta$ & 2/2 & 64.8, 9.1 & $1.0\times10^{-6}$ & 2/2 \\
 COVID-19 CA & 2/2 & 34.6, 1.2 & $7.0\times10^{-7}$ & 2/2 \\
@@ -185,30 +186,42 @@ Logistic, 9 animals & 18/18 & 0.5--2.1$^*$ & $5.7\times10^{-11}$ & 18/18 \\
 \end{table}
 
 \FloatBarrier
-\section{Direct rational tubes against recasting}
+\section{Rational right-hand sides: quotients against recasting}
 The data are five values of the cyclin concentration at $t=0,1,\dots,4$, simulated at the default
 parameters of BioModels BIOMD0000000003 and rounded to 12 decimals, with bound $\pm0.01$. Early
 cyclin barely depends on the three rate constants, and the twins lie at or near the ends of their
-boxes. Each recasting attempt tries unit weights, state-magnitude weights and weights that minimise
+boxes. Table~\ref{tab:ablation} compares three constructions for the same six parameter vectors.
+
+\emph{Stored envelopes on the quotients} (three states, 251 to 739 segments): all six are VALID under both
+checkers; a pair takes 8 to 14\,s in the main checker and 10 to 16\,s in the second.
+
+\emph{Stored envelopes on the recast system} (nine states): the comparison system exceeds $10^6$ at
+$t=0.014$ for all six.
+
+\emph{Tubes with a logarithmic norm on the recast system.} Each attempt tries unit weights,
+state-magnitude weights and weights that minimise
 the logarithmic norm numerically, each with radii from $10^{-8}$ to $10^{-2}$, and then a graded
-mesh that bisects failing segments (up to 2{,}000). On the first segment of the finest uniform mesh
+mesh that bisects failing segments (up to 2{,}000). Every attempt stops because
+$\mu_0\tau_0\ge1$ on the first segment; on that of the finest uniform mesh
 ($\tau=1/256$) the certified bound $\mu_0$ over the tube is at least 256.
 \begin{table}[!ht]
 \centering\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\caption{Direct rational tubes (Theorem~6 of the article, 3 states) against recasting (Theorem~7, 9 states) on the same twin parameters of the Goldbeter oscillator. Default budget: uniform meshes up to 512 segments for direct tubes, 128 for recasting, then a graded mesh. Fine budget: recasting with uniform meshes up to 1{,}024 segments. Times are search plus checking. Every recast attempt stops because $\mu_0\tau_0\ge1$ on the first segment}\label{tab:ablation}
-\begin{tabular}{@{}llcrcrcr@{}}
+\setlength{\tabcolsep}{4pt}
+\caption{Goldbeter oscillator: stored envelopes on the model as written against the recast
+polynomial system. Default budget: uniform meshes up to 128 segments, then a graded mesh. Fine
+budget: uniform meshes up to 1{,}024 segments. Times (s) are search plus checking}\label{tab:ablation}
+\begin{tabular}{@{}llccrr@{}}
 \toprule
- & & \multicolumn{2}{c}{direct} & \multicolumn{2}{c}{recast} & \multicolumn{2}{c}{recast, fine} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
-Target & value & verdict & s & verdict & s & verdict & s \\
+ & & \multicolumn{2}{c}{stored envelopes} & \multicolumn{2}{c}{recast, logarithmic norm} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Target & value & quotients & recast & default & fine \\
 \midrule
-$K_c$ & 0.05 & VALID & 8 & INCONCL. & 673 & INCONCL. & 724 \\
-$K_c$ & 5 & VALID & 9 & INCONCL. & 637 & INCONCL. & 670 \\
-$V_{\mathrm{M1}}$ & 0.3 & VALID & 10 & INCONCL. & 763 & INCONCL. & 861 \\
-$V_{\mathrm{M1}}$ & 29.97 & VALID & 216 & INCONCL. & 840 & INCONCL. & 722 \\
-$V_{\mathrm{M3}}$ & 0.1 & VALID & 10 & INCONCL. & 677 & INCONCL. & 780 \\
-$V_{\mathrm{M3}}$ & 10 & VALID & 14 & INCONCL. & 685 & INCONCL. & 722 \\
+$K_c$ & 0.05 & VALID & blows up & INCONCL. (673) & INCONCL. (724) \\
+$K_c$ & 5 & VALID & blows up & INCONCL. (637) & INCONCL. (670) \\
+$V_{\mathrm{M1}}$ & 0.3 & VALID & blows up & INCONCL. (763) & INCONCL. (861) \\
+$V_{\mathrm{M1}}$ & 29.97 & VALID & blows up & INCONCL. (840) & INCONCL. (722) \\
+$V_{\mathrm{M3}}$ & 0.1 & VALID & blows up & INCONCL. (677) & INCONCL. (780) \\
+$V_{\mathrm{M3}}$ & 10 & VALID & blows up & INCONCL. (685) & INCONCL. (722) \\
 \bottomrule
 \end{tabular}
 \end{table}

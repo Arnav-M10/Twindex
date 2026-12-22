@@ -34,24 +34,24 @@
 
 \abstract{Fitting a nonlinear ordinary differential equation to data returns an
 estimate, not a proof of how well the data determine the parameters, or that
-any parameter fits. When each measurement error is known only to lie within a
-bound, both questions concern the feasible set: the parameters whose solutions
+any parameter fits. When each measurement error is only known to be
+bounded, both questions concern the feasible set: the parameters whose solutions
 meet every bound. We turn claims about this set into certificates that a small
-checker verifies in exact arithmetic, trusting neither the optimiser
-nor the integrator. Two feasible parameter vectors bound the set's
-extent, and so every estimator's worst-case error, from below; a paving of the
-parameter box bounds it from above or proves the set empty. The checker rests
-on a posteriori error bounds in a weighted logarithmic norm, with two
-extensions: candidates affine in the parameters, leaving only a
-second-order remainder to the norm, and rational right-hand sides without auxiliary states. On tumour volumes from 20 animals, with a published
+checker verifies in exact arithmetic, trusting neither optimiser
+nor integrator. Two feasible parameter vectors bound the set's
+extent, hence every estimator's worst-case error, from below; a paving of the
+box bounds it from above or proves the set empty. The key theorem
+lets a certificate store its own error bound: a candidate of any order in the
+parameters and a polynomial envelope of its error, valid if finitely many rational
+inequalities hold. It covers parameter boxes and rational right-hand sides. On tumour volumes from 20 animals, with a published
 error model, the certificates settle all 40 cases of two growth laws: the
-Gompertz law is infeasible for nine animals, the logistic law for eleven, and in
-the other 20 lower and upper bounds agree within 6\%. For the epidemic
-model of a school influenza outbreak, no parameters in the stated box reproduce every
-daily count within 20 pupils, and at 40 the transmission rate is enclosed from
-both sides, as is the absorption rate of a three-parameter pharmacokinetic
-model. Two exact checkers accept all certificates, and an
-independent Taylor-model integrator confirms all 72 feasible parameter vectors.}
+Gompertz law is infeasible for nine animals, the logistic for eleven, and in
+the other 20 lower and upper bounds agree within 6\%. For a school influenza outbreak, no
+model of an epidemic family with up to four parameters, in stated boxes, reproduces every
+daily count within 20 pupils. At 40, the range of feasible transmission rates is determined
+within 2\%, as is that of absorption rates in a three-parameter pharmacokinetic
+model. Two exact checkers accept all certificates; an
+independent Taylor-model integrator confirms all 74 feasible vectors.}
 
 \keywords{validated numerics, a posteriori error bounds, ordinary differential equations, inverse problems, certifying algorithms, set-membership estimation}
 
@@ -103,32 +103,30 @@ explain the data within the bounds.
   \item \emph{Certificates and soundness} for polynomial, rational and
         elementary right-hand sides, with a theorem that acceptance implies
         the claim (\cref{sec:certificates}).
-  \item \emph{Tubes affine in the parameters.} A leaf of a paving carries a
-        candidate solution and its parameter sensitivities. The first-order
-        variation over the leaf is then charged at its true size, and only a
-        second-order remainder pays the growth of the logarithmic norm
-        (\cref{thm:affine}). Such expansions are known in validated
-        integration; here they become an exactly checkable condition, which
-        makes two-sided certificates affordable for the coupled epidemic model
-        of \cref{sec:sir}.
-  \item \emph{Direct rational tubes} on the user's states, with quotient rules
-        that keep every denominator, so that no simplification can remove a
-        singularity of the model as written (\cref{thm:rational}).
+  \item \emph{Stored envelopes} (\cref{thm:envelope}). A certificate may carry, besides a
+        candidate solution, a polynomial bound of its error for every state. One
+        theorem reduces the validity of this bound to finitely many inequalities between
+        rationals. It covers single parameters and whole boxes, with candidates of any
+        order in the parameters, and polynomial and rational right-hand sides; the
+        latter need no auxiliary states, and no simplification can hide a singularity
+        of the model as written.
   \item \emph{Results on published data} (\cref{sec:results}): a complete
-        two-sided analysis of two growth laws on 20 tumours, two-sided
-        certificates for a coupled nonlinear epidemic model, and certified
-        ambiguities for eight further datasets, with a comparison with
+        two-sided analysis of two growth laws on 20 tumours; proofs that no model of an
+        epidemic family with up to four parameters fits an influenza outbreak closely, and
+        two-sided enclosures within 2\%; and certified
+        ambiguities for eight further datasets, one over a 20-year horizon, with a comparison with
         Gaussian 95\% intervals (\cref{sec:likelihood}).
   \item \emph{Independent confirmation}: two separately written exact checkers
-        (\cref{sec:checking}), and a re-verification of all 72 parameter vectors of the main results by a
+        (\cref{sec:checking}), and a re-verification of all 74 parameter vectors of the main results by a
         Taylor-model integrator~\citep{taylormodelsjl} that shares no code or
         candidate with them (\cref{sec:external}).
 \end{enumerate}
-The underlying estimate is the classical defect bound with a logarithmic
-norm~\citep[\S I.10]{hairer1993solving}. What is new is the exact, replayable
-checker built on it for inverse problems, the parameter-affine and rational
-versions this needs, and the evidence that the certificates are correct,
-affordable, and for models with two or three parameters sharp enough to answer
+The underlying estimates are classical: the defect bound with a logarithmic
+norm~\citep[\S I.10]{hairer1993solving} and the comparison theorem for
+differential inequalities~\citep{walter1970differential}. What is new is to store the
+solution of the comparison problem in the certificate, so that a small exact
+checker can verify statements about nonlinear inverse problems without
+integrating, and the evidence that this is correct, affordable and sharp enough to answer
 real questions from both sides.
 
 \section{Related work}\label{sec:related}
@@ -157,20 +155,24 @@ likelihood~\citep{raue2009structural,simpson2023profile}.
 \paragraph{Validated integration.}
 Interval Taylor methods~\citep{eijgenraam1981solution,lohner1987enclosing,nedialkov1999validated,nedialkov2006vnodelp},
 $C^1$ algorithms~\citep{zgliczynski2002c1,kapela2021capd}, Taylor
-models~\citep{berz1998verified,neher2007taylor,taylormodelsjl},
-ValEncIA-IVP~\citep{rauh2006valencia} and validated Runge--Kutta
-methods~\citep{alexandre2016validated} propagate higher-order enclosures and
-are tighter than our tubes on long horizons and, from second order in the
-parameters, on parameter boxes (\cref{sec:sir}). Enclosures that depend on the
+models~\citep{berz1998verified,neher2007taylor,taylormodelsjl}
+and validated Runge--Kutta
+methods~\citep{alexandre2016validated} propagate higher-order enclosures.
+Enclosures that depend on the
 parameters~\citep{lin2007validated,singer2006bounding,sahlodin2011convex}
 serve global optimisation and set inversion. Their convergence as the parameter
-box shrinks is well understood~\citep{villanueva2015unified}, quadratic convergence
-of the set extensions is the key requirement in sufficient conditions for stable
-integration with affine set-parameterisations~\citep{houska2015stable}, and in guaranteed parameter estimation a higher
-order in the parameters reduces the number of boxes~\citep{paulen2016guaranteed}.
-\Cref{thm:affine} uses the same idea and claims no new convergence order; it turns
-the idea into a condition on a stored candidate that can be checked exactly
-without integrating.
+box shrinks is well understood~\citep{villanueva2015unified,houska2015stable}, and in guaranteed
+parameter estimation a higher order in the parameters reduces the number of
+boxes~\citep{paulen2016guaranteed}. \Cref{thm:envelope} has the same order and
+claims no new one. Componentwise differential inequalities bound reachable sets
+at low cost~\citep{scott2013bounds}. ValEncIA-IVP~\citep{rauh2006valencia} bounds the error of an
+approximate solution, as we do, but computes that bound itself. All these methods
+compute the enclosure while integrating; \cref{thm:envelope} verifies a stored one. In this it
+resembles barrier certificates~\citep{prajna2006barrier} and the funnels of control
+theory~\citep{majumdar2017funnel}, sets around a trajectory that an inequality on their boundary
+proves invariant. It differs in what is stored, a bound for each state relative to a polynomial in the
+parameters, in the check, exact rational arithmetic instead of numerical semidefinite programming, and in the
+purpose, to exclude parameters by data.
 Bounds that combine a defect with a logarithmic norm over a neighbourhood go
 back to \citet{kedem1981posteriori} and \citet{neumaier1994global};
 radii-polynomial and Newton--Kantorovich
@@ -213,14 +215,15 @@ and a tube radius $\eta>0$, all exact rationals. At a break the left segment is
 used. A \emph{witness} is a parameter vector with a candidate; a \emph{pair} is
 two witnesses with a claimed gap $\Delta$; a \emph{paving} is a bisection tree
 over $\Theta$ with, at each leaf, a claimed status and, if the leaf is claimed
-outside $\Cy$, a candidate, optionally with one more polynomial per parameter
-and segment (\cref{thm:affine}). The checker returns VALID if the claim is
+outside $\Cy$, a candidate. Instead of $w$ and $\eta$ a candidate may store an error
+envelope, and at a leaf also further coefficients of a polynomial in $\theta$
+(\cref{thm:envelope}). The checker returns VALID if the claim is
 proved, INVALID if it is proved false or the certificate is malformed (reported
 separately), and INCONCLUSIVE if the sufficient inequalities did not close,
 which proves nothing.
 
 \begin{theorem}[soundness]\label{thm:soundness}
-Assume that every bound used in \cref{thm:tube,thm:affine,thm:rational} is
+Assume that every bound used in \cref{thm:tube,thm:envelope} is
 computed on the correct side. Then:
 \begin{enumerate}
   \item a witness for $\theta$ is VALID only if $\theta\in\Cy$, and it is
@@ -235,19 +238,16 @@ computed on the correct side. Then:
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(1) The checker proves $|u_\theta(t)-p(t)|_w\le B(t)$ on $[0,a_K]$, with
-existence of the solution: by \cref{thm:tube} for polynomial right-hand sides,
-by \cref{thm:rational} for rational ones, and for recast systems by
-\cref{thm:affine} with $\Lambda=\{\theta\}$ and interval initial values, the
-first components of the recast solution being $u_\theta$ (\cref{thm:lift}). At
-$t_i$, with $\omega_i=\sum_m|\kappa_{im}|w_m$, the misfit
-$|h_i(u_\theta(t_i))-y_i|$ differs from $|h_i(p(t_i))-y_i|$ by at most
-$\omega_iB(t_i)$. VALID requires the misfit's upper bound to be at most $b_i$
-for every $i$; INVALID requires its lower bound to exceed $b_i$ for some $i$,
+(1) By \cref{thm:tube}, or by \cref{thm:envelope} with $\Lambda=\{\theta\}$, the solution
+exists on $[0,a_K]$ and the checker has a bound $\beta_i$ on
+$|h_i(u_\theta(t_i))-h_i(p(t_i))|$: $B(t_i)\sum_m|\kappa_{i,m}|w_m$ or
+$\sum_m|\kappa_{i,m}|\varepsilon_m(t_i)$. For recast systems this holds for the first
+components of the recast solution, which are $u_\theta$ (\cref{thm:lift}), with intervals as
+initial values. VALID requires $|h_i(p(t_i))-y_i|+\beta_i\le b_i$
+for every $i$; INVALID requires $|h_i(p(t_i))-y_i|-\beta_i>b_i$ for some $i$,
 which excludes $\theta$ because $u_\theta$ is unique. (2) follows from (1) and
-an exact comparison. (3) By \cref{thm:affine} the exclusion test holds for
-every parameter of a leaf (leaves are checked on the recast system, which
-requires every denominator to be nonzero at $t=0$ over the leaf), and the
+an exact comparison. (3) The exclusion test holds for every parameter of a leaf, by \cref{thm:envelope} or by
+\cref{thm:tube} with constants uniform over the leaf, and the
 checker recomputes coverage and hull from the tree; it never reads them from
 the certificate.
 \end{proof}
@@ -302,67 +302,100 @@ The proof (\cref{app:proofs}) is the standard
 estimate~\citep[\S I.10]{hairer1993solving}, bounded with $e^x\le1/(1-x)$ so
 that no exponential is evaluated.
 
-\paragraph{Boxes of parameters.}
-A paving needs one tube for all parameters of a leaf. With a candidate that
-does not depend on $\theta$, the defect contains the full variation of $F$ over
-the leaf, and the bound amplifies it by the growth of the logarithmic norm. We
-therefore let the candidate follow the parameters to first order. For
-$\theta$ in a box $\Lambda$ with centre $c$ and half-widths $r_j$, let
+\paragraph{Boxes of parameters: stored envelopes.}
+A leaf of a paving needs one tube for all its parameters. \Cref{thm:tube} applies
+to a leaf if its constants hold for every $\theta$ in it, which suffices for one
+or two parameters and well-damped models. For coupled systems it is too coarse in
+two ways: a candidate that does not depend on $\theta$ leaves the full variation
+of $F$ over the leaf in the defect, and one number $B$ for all states grows at
+the rate of the worst one. We therefore store more. For $\theta$ in a box
+$\Lambda$ with centre $c$ and half-widths $r_j$, and an order $Q\ge0$, the
+candidate is a polynomial in the parameters,
 \[
-  p_k^\theta(t)=p_k(t)+\sum_{j=1}^P(\theta_j-c_j)\,q_{k,j}(t),
+  p_k^\theta(t)=\sum_{|\alpha|\le Q}(\theta-c)^\alpha q_{k,\alpha}(t),
+  \qquad \alpha\in\mathbb N_0^P,\quad |\alpha|=\alpha_1+\dots+\alpha_P,
 \]
-with polynomials $q_{k,j}$ stored in the certificate; ideally $q_{k,j}$
-approximates the sensitivity $\partial_{\theta_j}u_\theta$ at $\theta=c$.
+and the certificate also contains its error bound: one polynomial
+$\varepsilon_{k,m}(t)$ for every state $m$ and segment $k$, in place of $w$ and
+$\eta$. Ideally $q_{k,\alpha}$ approximates the Taylor coefficient
+$\partial_\theta^\alpha u_\theta/\alpha!$ at $\theta=c$. Write $F_m=N_m/D_m$ with
+$N_m$, $D_m$ polynomials in $(t,u,\theta)$ ($D_m=1$ if $F_m$ is a polynomial), let
+\[
+  G_m=N_m-(\partial_tp_{k,m}^\theta)\,D_m ,\qquad
+  T_k^\theta(t)=\{v:\ |v_m-p_{k,m}^\theta(t)|\le\varepsilon_{k,m}(t)\ \text{for all }m\},
+\]
+so that $G_m(t,p_k^\theta;\theta)$ is the defect multiplied by the denominator.
 
-\begin{theorem}[tubes affine in the parameters]\label{thm:affine}
-Let $\Lambda\subseteq\Theta$ be a box and, for each $\theta\in\Lambda$, let
-$I(\theta)$ be a set containing the initial value $u_0(\theta)$ (an interval when
-$u_0$ involves irrational constants, \cref{thm:lift}). Suppose that, for every
-$\theta\in\Lambda$ and on every segment up to the one that contains $t_i$, $F$
-and $\partial_uF$ are continuous on a neighbourhood of the tube of radius $\eta$
-around $p_k^\theta$; $\mu_k$ bounds $\mu_w(\partial_uF)$ on that tube;
-$\rho_k\ge\sup_t|\partial_tp_k^\theta-F(t,p_k^\theta;\theta)|_w$;
-$E_0\ge\sup_{v\in I(\theta)}|p_0^\theta(0)-v|_w$ and
-$E_k\ge B_{k-1}(\tau_{k-1})+|p_k^\theta(a_k)-p_{k-1}^\theta(a_k)|_w$ for
-$k\ge1$; and the inequalities of \cref{thm:tube} hold. (If $t_i=0$ only the
-condition on $E_0$ is needed, and $B(0)=E_0$.) Then
-$|u_\theta-p^\theta|_w\le B$ up to $t_i$ for every $\theta\in\Lambda$. If moreover
+\begin{theorem}[stored envelopes]\label{thm:envelope}
+Let $\Lambda\subseteq\Theta$ be a box and, for $\theta\in\Lambda$, let $I(\theta)$ be a set
+containing $u_0(\theta)$. Suppose that for every $\theta\in\Lambda$, on every segment up to
+the one that contains $t_i$ and for all $m$,
+\begin{enumerate}
+  \item $\varepsilon_{0,m}(0)\ge\sup_{v\in I(\theta)}|v_m-p_{0,m}^\theta(0)|$ and, for $k\ge1$,
+        $\varepsilon_{k,m}(a_k)\ge\varepsilon_{k-1,m}(a_k)
+        +|p_{k,m}^\theta(a_k)-p_{k-1,m}^\theta(a_k)|$;
+  \item $D_m$ has one strict sign $\sigma_m$ on $T_k^\theta$, and for all $t$ and all
+        $v,\hat v\in T_k^\theta(t)$
+        \begin{equation}\label{eq:envelope}
+          \begin{aligned}
+          |D_m(t,v)|\,\varepsilon_{k,m}'(t)>{}&
+          \sigma_m\partial_{u_m}G_m(t,\hat v)\,\varepsilon_{k,m}(t)
+          +\sum_{l\ne m}|\partial_{u_l}G_m(t,\hat v)|\,\varepsilon_{k,l}(t)\\
+          &+|G_m(t,p_k^\theta(t))| .
+          \end{aligned}
+        \end{equation}
+\end{enumerate}
+(If $t_i=0$, only (i) with $k=0$ is needed.) Then for every $\theta\in\Lambda$ the solution $u_\theta$ exists up to $t_i$, and
+$|u_{\theta,m}-p_m^\theta|\le\varepsilon_m$ holds there for all $m$. If moreover
 \begin{equation}\label{eq:exclude}
-  |h_i(p(t_i))-y_i|-\sum_{j=1}^Pr_j\,|\kappa_i\cdot q_j(t_i)|-\omega_iB(t_i)>b_i,
+  |h_i(p(t_i))-y_i|-\sum_{1\le|\alpha|\le Q}r^\alpha\,|\kappa_i\cdot q_\alpha(t_i)|
+  -\sum_m|\kappa_{i,m}|\,\varepsilon_m(t_i)>b_i,\qquad p=q_0,
 \end{equation}
-then $\Lambda\cap\Cy=\emptyset$. If $F$ is twice continuously differentiable
-in $(u,\theta)$, $u_0$ is affine in $\theta$, and $p=u_c$,
-$q_j=\partial_{\theta_j}u_\theta|_{\theta=c}$ exactly, then the smallest
-admissible $E_k$, $\rho_k$ are $O(|r|^2)$ as $|r|\to0$ with breaks, weights and
-$\eta$ fixed and $\mu_k^+\tau_k$ bounded away from 1; with
-$q_j=0$ they are $O(|r|)$, and no better in general.
+then $\Lambda\cap\Cy=\emptyset$.
 \end{theorem}
 \begin{proof}
-For fixed $\theta$ and initial value the constants are admissible in
-\cref{thm:tube} for the candidate $p^\theta$, truncated after the segment that
-contains $t_i$; this is the first claim. Since $h_i$ is affine,
-$h_i(p^\theta(t_i))=h_i(p(t_i))+\sum_j(\theta_j-c_j)\,\kappa_i\cdot q_j(t_i)$,
-and the triangle inequality with \cref{eq:exclude} gives
-$|h_i(u_\theta(t_i))-y_i|>b_i$; a $\theta$ whose solution ends before $H$ is not
-in $\Cy$ in any case. For the last claim let
-$d(\theta,t)=\partial_tp^\theta-F(t,p^\theta;\theta)$. Then $d(c,t)=0$, and
-$\partial_{\theta_j}d(c,t)=q_j'-\partial_uF\,q_j-\partial_{\theta_j}F=0$ by the
-variational equation, so $|d|=O(|r|^2)$ uniformly in $t$ by Taylor's theorem.
-The initial error vanishes because $q_j(0)=\partial_{\theta_j}u_0$, there are no
-jumps, and so $E_k=O(|r|^2)$ by induction. With $q_j=0$,
-$d(\theta,t)=-\sum_j(\theta_j-c_j)\partial_{\theta_j}F+O(|r|^2)$.
+By (i) $\varepsilon_{0,m}(0)\ge0$, and at a first zero of some $\varepsilon_{k,m}$ (ii) gives
+$\varepsilon_{k,m}'>0$, so the envelopes stay nonnegative.
+Fix $\theta$, let $e=u_\theta-p_k^\theta$ on segment $k$, and suppose
+$|e_m(a_k)|\le\varepsilon_{k,m}(a_k)$ for all $m$, as (i) gives by induction. Let $t^*$ be the
+last time up to which $|e_m|\le\varepsilon_{k,m}$ for all $m$; it exists because the tube is
+compact and $F$ is smooth on it, so $u_\theta$ continues while it stays inside. If
+$t^*<a_{k+1}$, some $m$ and $s\in\{-1,1\}$ satisfy $s\,e_m(t^*)=\varepsilon_{k,m}(t^*)$. At
+$t^*$ we have $e_m'=G_m(t^*,u_\theta)/D_m(t^*,u_\theta)$, and by the mean value theorem
+\[
+  s\sigma_mG_m(t^*,u_\theta)=s\sigma_mG_m(t^*,p^\theta_k)
+  +\int_0^1\!\Bigl(\sigma_m\partial_{u_m}G_m\,\varepsilon_{k,m}
+  +\sum_{l\ne m}s\sigma_m\partial_{u_l}G_m\,e_l\Bigr)\!(t^*,p_k^\theta+\lambda e)\,d\lambda ,
+\]
+which \cref{eq:envelope} makes smaller than
+$|D_m(t^*,u_\theta)|\,\varepsilon_{k,m}'(t^*)$. Hence $s\,e_m'(t^*)<\varepsilon_{k,m}'(t^*)$ for
+every such $m$ and $s$, and $|e_m|\le\varepsilon_{k,m}$ continues beyond $t^*$, a
+contradiction. For the last claim, $h_i$ is affine, so
+$h_i(p^\theta(t_i))-h_i(p(t_i))=\sum_{|\alpha|\ge1}(\theta-c)^\alpha\,\kappa_i\cdot q_\alpha(t_i)$,
+and the triangle inequality gives $|h_i(u_\theta(t_i))-y_i|>b_i$.
 \end{proof}
 
-The gain is in which factor pays for what. In \cref{eq:exclude} the first-order
-variation enters through $q_j$, at its true size and with its cancellations;
-only the remainder is multiplied by the growth of the logarithmic norm, which
-for coupled systems can exceed the true growth by orders of magnitude. The
-$q_j$ need not be accurate for soundness: a poor one only enlarges $\rho_k$. With
-polynomial $p$ and $q_j$ the fitting error of $p$ remains, and that of $q_j$ enters
-multiplied by $r_j$; both are made small by the degree and the mesh.
-Quadratic convergence of parameter-affine enclosures is itself
-known~\citep{villanueva2015unified}; the point here is a condition
-on a \emph{stored} candidate that is checked exactly, without integrating.
+The proof is the comparison argument for differential
+inequalities~\citep{walter1970differential}, on which interval methods for reachable
+sets are also built~\citep{scott2013bounds}. Those methods integrate the
+comparison system; here its solution is part of the certificate, and
+\cref{eq:envelope} is a finite list of polynomial inequalities. Three things
+follow. First, each state has its own error, which may shrink as well as grow.
+Second, no logarithmic norm, weight or radius has to be chosen. Third, a
+rational right-hand side needs neither a quotient rule nor a division:
+multiplying by $D_m$ makes \cref{eq:envelope} polynomial again, and because
+\cref{rem:quotient} keeps every denominator, its sign test covers all
+singularities of the model as written.
+
+The variation up to order $Q$ enters \cref{eq:exclude} through the
+$q_\alpha$, at its true size and with its cancellations; only the remainder is
+amplified. If $F$ is smooth, $u_0$ has degree at most $Q$ in $\theta$ and the
+$q_\alpha$ are the exact Taylor coefficients, then $G_m(t,p^\theta)=O(|r|^{Q+1})$,
+and since \cref{eq:envelope} is linear in $\varepsilon$ up to the size of the tube, it has
+solutions $\varepsilon=O(|r|^{Q+1})$: the order known for Taylor models of
+order $Q$ in the parameters~\citep{villanueva2015unified}. Inaccurate $q_\alpha$ or
+$\varepsilon$ cannot make a false claim pass; they only make \cref{eq:envelope} or
+\cref{eq:exclude} fail.
 
 \paragraph{Computing the bounds.}
 For polynomial $F$ the defect is a polynomial in the local time
@@ -373,20 +406,18 @@ $|\xi_m|\le1$ and expand each Jacobian entry as $\sum_\alpha
 g_\alpha(s)\xi^\alpha$; on the tube a diagonal entry is at most $\sup
 g_0+\sum_{\alpha\ne0}\sup|g_\alpha|$, with a signed bound for $g_0$ so that
 dissipative systems keep $\mu_k<0$, and an off-diagonal entry at most
-$\sup|g_0|+\sum_{\alpha\ne0}\sup|g_\alpha|$ in absolute value. In pavings both
-expansions are also taken in the normalised deviations
-$(\theta_j-c_j)/r_j\in[-1,1]$, after substituting $p_k^\theta$, so that the
-first-order terms cancel symbolically before any bound is taken; constants
-that depend only on $\theta$ are enclosed by intervals. All bounds are exact
+$\sup|g_0|+\sum_{\alpha\ne0}\sup|g_\alpha|$ in absolute value. For \cref{thm:envelope} we substitute
+$\theta=c+r\circ\zeta$ and $v=p_k^\theta+\varepsilon_k\circ\xi$ with
+$|\zeta_j|,|\xi_m|\le1$ and expand $G_m$, its derivatives and $D_m$ in $(\zeta,\xi)$, so that
+the terms up to order $Q$ cancel symbolically before any bound is taken. If
+$b_0,\dots,b_d$ are the Bernstein coefficients of a polynomial, those
+of its absolute value are bounded by $|b_0|,\dots,|b_d|$; summing them over
+all terms at a common degree turns \cref{eq:envelope} into the sign of finitely many
+rationals, with subdivision in $t$ where needed. All bounds are exact
 rationals rounded in the safe direction to multiples of $2^{-96}$.
 
-\paragraph{Rational right-hand sides.}
-Recasting $1/D$ as a new state $z$ with $z'=-z^2\dot D$ (\cref{thm:lift})
-makes the lifted system expand strongly off the manifold $zD=1$ when $D$ is
-small (\cref{sec:ablation}). Interval integrators avoid lifting by interval
-division. We instead keep every bound a polynomial enclosure on the user's
-states: each component is written as a quotient $F_m=N_m/D_m$ of polynomials in
-$(t,u,\theta)$ by the following rules.
+\paragraph{Rational and elementary right-hand sides.}
+The quotients $N_m/D_m$ are built by the checker from the model strings.
 
 \begin{remark}[denominator-preserving quotients]\label{rem:quotient}
 The quotient is built bottom-up: $a/b\pm c/d=(ad\pm cb)/(bd)$, or
@@ -400,37 +431,23 @@ $y^2/y$, not $y$, and $(1/y)^0$ becomes $y/y$, not $1$; simplifying either
 would hide the singularity of the model at $y=0$.
 \end{remark}
 
-\begin{theorem}[direct rational tubes]\label{thm:rational}
-Fix $\theta$, and let $F_m=N_m/D_m$ be built by \cref{rem:quotient}. Suppose
-that for every segment $k$ and every $(t,v)\in T_k$: (i) $0<L_m\le
-D_m(t,v)\le U_m$, after replacing $(N_m,D_m)$ by $(-N_m,-D_m)$ if needed; (ii)
-$\rho_k\ge\max_m\sup_t|p_{k,m}'D_m(t,p_k)-N_m(t,p_k)|/(L_mw_m)$; and (iii)
-with $P_{ml}=\partial_lN_m\,D_m-N_m\,\partial_lD_m$, $|P_{ml}|\le R_{ml}$ and
-$P_{mm}\le S_m$ on $T_k$,
-$\mu_k\ge\max_m\bigl(d_m+\sum_{l\ne m}(R_{ml}/L_m^2)\,w_l/w_m\bigr)$,
-where $d_m=S_m/L_m^2$ if $S_m>0$ and $d_m=S_m/U_m^2$ otherwise. If the
-inequalities of \cref{thm:tube} hold with these $\rho_k$ and $\mu_k$, its
-conclusions hold for the system as written, and no denominator of the model
-vanishes along the solution.
-\end{theorem}
-
-If neither sign of $D_m$ is proved on a tube, the witness is INCONCLUSIVE; if a
-denominator vanishes at the initial state, the model is undefined there and the
-witness is INVALID. Atoms $\exp(g)$, $\sin(g)$, $\cos(g)$, and reciprocals in
-pavings, are recast as polynomial
-systems~\citep{hemery2021polynomialization} by the checker itself, from the
-model strings (\cref{thm:lift} in \cref{app:proofs}); irrational initial values
-such as $\exp(g(0))$ enter as rational intervals through $E_0$.
+If the sign of $D_m$ is not proved, the verdict is INCONCLUSIVE (for a witness, the main checker returns
+INVALID if $D_m$ is exactly zero at $t=0$). The alternative to
+quotients, recasting $1/D$ as a new state $z$ with $z'=-z^2\dot D$
+(\cref{thm:lift} in \cref{app:proofs}), makes the system expand strongly off the manifold
+$zD=1$ when $D$ is small (\cref{sec:ablation}); the checker supports it, but we use it
+only for the atoms $\exp(g)$, $\sin(g)$ and
+$\cos(g)$~\citep{hemery2021polynomialization}. Irrational initial values
+such as $\exp(g(0))$ enter as rational intervals.
 
 \section{Checkers and search}\label{sec:checking}
 
-\Cref{alg:leaf} is the check of a leaf claimed outside. The check of a witness is
-the same loop with $r=0$, run to the last segment (with the bounds of
-\cref{thm:rational} for rational models): it returns VALID if
-$\theta\in\Theta$ and $|h_i(p(t_i))-y_i|+\omega_iB(t_i)\le b_i$ for every $i$,
-INVALID if $\theta\notin\Theta$, \cref{eq:exclude} holds for some $i$ or a
-denominator vanishes at $t=0$, and INCONCLUSIVE otherwise, for instance when a
-denominator is not proved to keep its sign. A pair
+\Cref{alg:leaf} is the check of a leaf with a stored envelope. The check of a witness is
+the same loop with $r=0$, run to the last segment, and ends with VALID if
+$\theta\in\Theta$ and every datum is met with the error bound added (\cref{thm:soundness}),
+INVALID if $\theta\notin\Theta$ or some datum is missed with the error bound subtracted, and
+INCONCLUSIVE otherwise. With \cref{thm:tube} the bounds $\rho_k$, $\mu_k$ and $B_k$ take the
+place of lines 6--8. A pair
 compares the gap exactly; a paving also recomputes coverage and hull from its
 tree. Everything is read from the certificate as exact decimal or fraction
 strings; model, data, bounds and box are part of the file.
@@ -438,16 +455,16 @@ strings; model, data, bounds and box are part of the file.
 \begin{algorithm}[tb]
 \caption{Check that a leaf contains no feasible parameter}\label{alg:leaf}
 \begin{algorithmic}[1]
-\Require model, data $(t_i,y_i,b_i)$, leaf $\Lambda$ with centre $c$ and half-widths $r$, candidate $(a,p,q,w,\eta)$
-\State build the polynomial system from the model strings (\cref{thm:lift})
-\State substitute $\theta=c+r\circ\zeta$, $\zeta\in[-1,1]^P$, and $p^\theta=p+\sum_jr_j\zeta_jq_j$; expand in $\zeta$
-\State $E\gets$ bound on $|p_0^\theta(0)-u_0(\theta)|_w$ over $\zeta$ (enclosing irrational initial values)
-\State \textbf{if} \cref{eq:exclude} holds for a datum at $t_i=0$ with $B=E$ \Return excluded
+\Require model, data $(t_i,y_i,b_i)$, leaf $\Lambda$ with centre $c$ and half-widths $r$, candidate $(a,q,\varepsilon)$
+\State write the model as $F_m=N_m/D_m$, recasting $\exp$, $\sin$, $\cos$ (\cref{rem:quotient,thm:lift})
+\State substitute $\theta=c+r\circ\zeta$ and $p^\theta=\sum_\alpha r^\alpha\zeta^\alpha q_\alpha$, $\zeta\in[-1,1]^P$; expand in $\zeta$
+\State \textbf{if} \cref{eq:exclude}, with the initial error over $\zeta$ for $\varepsilon(0)$, holds for a datum at $t_i=0$ \Return excluded
+\State \textbf{if} $\varepsilon_{0,m}(0)$ does not bound the initial error over $\zeta$ for some $m$ \Return INCONCLUSIVE
 \For{$k=0,\dots,K-1$}
-  \State $\rho_k\gets$ Bernstein bound of the expanded defect; $\mu_k\gets$ tube-expansion bound
-  \State \textbf{if} $\mu_k^+\tau_k\ge1$ or $(E+\rho_k\tau_k)/(1-\mu_k^+\tau_k)\ge\eta$ \Return INCONCLUSIVE
+  \State \textbf{if} $k\ge1$ and $\varepsilon_{k,m}(a_k)<\varepsilon_{k-1,m}(a_k)+\text{jump of }p^\theta_m$ for some $m$ \Return INCONCLUSIVE
+  \State substitute $v=p_k^\theta+\varepsilon_k\circ\xi$, $\xi\in[-1,1]^N$, in $D_m$ and $\partial_uG_m$; expand in $(\zeta,\xi)$
+  \State \textbf{if} the Bernstein coefficients do not prove $\sigma_mD_m>0$ and \cref{eq:envelope} for all $m$ \Return INCONCLUSIVE
   \State \textbf{if} \cref{eq:exclude} holds for a datum $t_i\in(a_k,a_{k+1}]$ \Return excluded
-  \State \textbf{if} $k<K-1$ \textbf{then} $E\gets B_k(\tau_k)+\sup_\zeta|p_{k+1}^\theta(a_{k+1})-p_k^\theta(a_{k+1})|_w$
 \EndFor
 \State \Return INCONCLUSIVE
 \end{algorithmic}
@@ -458,12 +475,12 @@ faster. Exact rationals make the verdict independent of rounding modes and
 floating-point libraries, make replay bit-for-bit reproducible, and keep the
 trusted code small: the main checker uses only the Python standard library.
 
-\paragraph{Two checkers.} The main checker's ODE path is about 3{,}400 lines of
+\paragraph{Two checkers.} The main checker's ODE path is about 3{,}700 lines of
 Python (plus about 1{,}400 lines of schema and other modules loaded with it).
-A second checker of about 1{,}670 lines, written separately from the theory and
+A second checker of about 1{,}850 lines, written separately from the theory and
 importing nothing from the first, uses different methods where it can: its own
-parser, centred Taylor-shift forms on a uniform grid instead of Bernstein
-subdivision, interval evaluation of the Jacobian over the tube, and its own
+parser, centred Taylor-shift forms or interval evaluation on time cells instead of Bernstein
+coefficients, interval evaluation of the Jacobian over the tube, and its own
 series enclosures for $\exp$, $\sin$, $\cos$. It is usually more conservative
 and sometimes needs a finer grid. On every certificate in this paper the two
 never contradict each other. They are not independent in the sense of
@@ -475,11 +492,11 @@ different theory.
 \paragraph{Untrusted search.} Twins are found by minimising the worst
 normalised misfit $\max_i|r_i|/b_i$ and then optimising $\pm\theta_j$ subject
 to every misfit staying within its bound. Pavings bisect $\Theta$ and keep, unrefined,
-the range just around the twins; a floating-point preview of the tube picks the
-measurement, mesh, weights and radius for each leaf. Candidates come from a
-high-order integrator applied to the ODE and, for \cref{thm:affine}, its
-variational equations, fitted by polynomials on each segment and converted to
-rationals. The search can fail; it cannot make the checker accept a false
+the range just around the twins; a floating-point preview picks the mesh and the measurement for each leaf. Candidates
+come from a high-order integrator applied to the ODE and to the equations for its Taylor
+coefficients in $\theta$, fitted by polynomials on each segment and converted to
+rationals; envelopes come from integrating the comparison system and inflating the result
+by a few per cent. The search can fail; it cannot make the checker accept a false
 claim.
 
 \section{Results on published data}\label{sec:results}
@@ -579,43 +596,60 @@ set (dark, floating-point grid, for display) spans it; circle and square are
 the twins, enlarged in the inset}\label{fig:sir}
 \end{figure}
 
-\emph{No parameter fits within $\pm20$ pupils.} A paving of 448 leaves
-proves $\Cy=\emptyset$, while at $\pm25$ a certified witness exists: the
-smallest bound under which this model explains the outbreak lies between 20
-and 25 pupils (numerically, 24.85). For comparison, the largest count is
+\emph{No parameter fits within $\pm20$ pupils.} A paving of 73 boxes with candidates of
+second order in $(\beta,\gamma)$ proves $\Cy=\emptyset$, while at $\pm25$ a certified witness
+exists: the smallest bound under which this model explains the outbreak lies between 20
+and 25 pupils (numerically, 24.85); the largest count is
 298. The original is a chart, and another digitisation~\citep{epimdr2} differs by at
 most 5 pupils on any day, so for it the same paving proves infeasibility
-within $\pm15$. \emph{Two-sided at $\pm40$:} the twins $\beta=1.601$ and $\beta=1.774$ per day both
-fit, and a paving of 710 leaves (709 excluded) proves that every feasible $\beta$ lies in
-$[1.583,1.792]$, so the ambiguity is determined
-within a factor of 1.21.
+within $\pm15$.
 
-\emph{What the sensitivities buy.} We dropped the $q_j$ from the leaves of the
-$\pm20$ paving and searched again over meshes, weights, radii and
-measurements: only 6 of the 448 could still be excluded.
-Without them the first-order variation is amplified by the logarithmic norm,
-and the leaves would have to be smaller. 
+\emph{Two-sided at $\pm40$.} The twins $\beta=1.6009$ and $\beta=1.7744$ per day both
+fit, and a paving of 94 boxes (93 excluded) proves that every feasible $\beta$ lies in
+$[1.5999,1.7753]$, an interval only 1.1\% longer than the gap between the twins.
+
+\emph{Do richer models fit?} We asked the same question of four extensions
+(\cref{tab:flu}): a free number of pupils in bed on day~0; saturated incidence
+$\beta SI/(1+\alpha I)$, a rational right-hand side; and a stage $B'=\gamma I-\delta B$ for the
+pupils in bed, who are then no longer the infectious ones. There $(I,B)(0)=(i_0,3)/763$ and
+$S(0)=1-I(0)-B(0)$, with $i_0=1$ or $i_0$ free; in the other models $S(0)=1-I(0)$. None fits within $\pm20$ pupils, for any parameters in its box. The last
+proof covers a box of four parameters, which we chose narrower than that of the three-parameter stage model to limit cost: mean
+infectious periods of 0.5 to 5 days, 1 to 5 days in bed. In floating point the
+extensions lower the smallest possible misfit by at most one pupil in these boxes (to 22.66 if $\gamma\le3$,
+$\delta\in[0.1,2]$ and $i_0\in[0.1,10]$ were allowed), so $\pm20$ is not
+far from the sharp threshold.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{No model of this family explains the influenza data within $\pm20$ pupils: every row is a
+certified empty set. $b_{\min}$: smallest feasible bound in the box, in pupils (floating
+point). Rates per day; candidates of second order in the parameters}\label{tab:flu}
+\begin{tabular}{@{}lclcr@{}}
+\toprule
+Model & $P$ & Box & $b_{\min}$ & boxes \\
+\midrule
+SIR & 2 & $\beta\in[1,4]$, $\gamma\in[0.1,1]$ & 24.85 & 73 \\
+\quad free $I(0)$ & 3 & and $763\,I(0)\in[1,10]$ & 24.17 & 1{,}080 \\
+\quad saturated incidence & 3 & and $\alpha\in[0,2]$ & 24.85 & 360 \\
+With a stage in bed & 3 & $\beta\in[1,6]$, $\gamma\in[0.2,3]$, $\delta\in[0.1,2]$ & 23.86 & 1{,}598 \\
+\quad free $i_0$ & 4 & $\beta\in[1,6]$, $\gamma\in[0.2,2]$, $\delta\in[0.2,1]$, $i_0\in[1,5]$ & 23.86 & 10{,}399 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \emph{Against parametric Taylor models.} The natural competitor integrates a whole
 box with the parameters as extra variables. We gave TaylorModels.jl
-(\cref{sec:external}) the same task at $\pm20$, bisecting the side that is widest
-relative to the parameter box. It also proves $\Cy=\emptyset$, with 570
-boxes at order 1 in the parameters, 194 at order 2 and 169 at order 3, against
-our 448. Of our own leaves, which our search chose, it excludes 324, 438 and 438.
-Taylor models of order 2 or more therefore give the sharper enclosure here and need fewer than half
-as many boxes. Order 1 has the same
-order of convergence as \cref{thm:affine} and needs about a quarter more, but the
-splitting rules differ, so we read no advantage into that. The runs took 5 to 11 minutes on
-one process; our search took 21\,s on eight, and the exact check about a
-minute on one (busy laptop, indicative only). What the certificate adds is not
-sharpness but a proof that is a file, checked in exact arithmetic without
-integrating. Candidates of second order in the parameters would be the natural
-way to combine the two.
+(\cref{sec:external}) the SIR task at $\pm20$, with the same rule for both methods: bisect the side
+that is widest relative to the parameter box. It also proves $\Cy=\emptyset$, with 570, 194 and 169
+boxes at orders 1, 2 and 3 in the parameters; stored envelopes need 175, 82 and 56. A
+likely reason is that a candidate
+fitted to a numerical solution carries no accumulated enclosure error. The runs took 5 to 11 minutes on one process, against about
+half a minute on four for our search, exact checks included (busy laptop, indicative only). This
+compares one implementation and one setting on one problem, not the methods in general.
 
 \emph{Independent check.} At 50
-parameters in each excluded leaf (its corners, its centre and 45 random
-points), a floating-point simulation finds none within the bounds
-(57{,}850 samples).
+parameters in each excluded box of the pavings of this section (its corners, its centre and random
+points), a floating-point simulation finds none within the bounds (680{,}150 samples).
 
 \subsection{Eight further datasets}\label{sec:further}
 
@@ -647,9 +681,8 @@ bound.
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-\caption{Certified results for further datasets. All eleven twin certificates are VALID under
-both checkers and confirmed by TaylorModels.jl; the 20-year
-lynx--hare certificate is INCONCLUSIVE under both checkers. Twin values are
+\caption{Certified results for further datasets. All certificates are VALID under
+both checkers, and TaylorModels.jl confirms every twin. Twin values are
 rounded inward, enclosures outward. $R_0$: basic reproduction number}\label{tab:results}
 \begin{tabular}{@{}P{0.25\linewidth}P{0.16\linewidth}lcP{0.28\linewidth}@{}}
 \toprule
@@ -657,10 +690,10 @@ Problem & Target & Bound & $b/b_{\min}$ & Proved \\
 \midrule
 BOD, 6 points & rate $\theta_2$ (1/day) & $\pm4.6$\,mg/L & 1.55 & 0.199 and 1.887 both fit \\
 BOD & rate $\theta_2$ (1/day) & $\pm3.2$\,mg/L & 1.08 & 0.484 and 0.679 fit; every fit in $[0.481,0.683]$ \\
-Theophylline, 11 points & absorption $k_a$ (1/h) & $\pm1$\,mg/L & 3.32 & 1.374 and 4.371 both fit \\
-Theophylline & $k_a$ (1/h) & $\pm0.4$\,mg/L & 1.33 & 2.083 and 2.808 fit; every fit in $[1.9,3.1]$ \\
+Theophylline, 11 points & absorption $k_a$ (1/h) & $\pm1$\,mg/L & 3.32 & 1.374 and 4.371 fit; every fit in $[1.36,4.40]$ \\
+Theophylline & $k_a$ (1/h) & $\pm0.4$\,mg/L & 1.33 & 2.083 and 2.808 fit; every fit in $[2.076,2.815]$ \\
 Lynx--hare 1900--1910 & predator death rate $c$ (1/year) & $\pm10{,}000$ & 1.51 & 0.547 and 1.499$^{\mathrm a}$ both fit \\
-Lynx--hare 1900--1920 & $c$ (1/year) & $\pm10{,}000$ & 1.49 & INCONCLUSIVE \\
+Lynx--hare 1900--1920 & $c$ (1/year) & $\pm10{,}000$ & 1.49 & 0.605 and 1.500$^{\mathrm b}$ both fit \\
 HIV-1 & any & $\pm0.2\log_{10}$ & $<1$ & $\Cy=\emptyset$: no parameter fits \\
 HIV-1 & clearance $c$ (1/day) & $\pm0.35\log_{10}$ & $\le$1.37$^{\mathrm c}$ & 1.230 and 2.479 both fit \\
 HIV-1 & death rate $\delta$ (1/day) & $\pm0.35\log_{10}$ & $\le$1.37$^{\mathrm c}$ & 0.353 and 1.005 both fit \\
@@ -685,7 +718,10 @@ reproduce every measurement within $\pm1$\,mg/L (\cref{fig:theoph}). The initial
 amount is fitted within $[5.3,16]$, which excludes the mirror solution with
 absorption slower than elimination. The twins' misfits alternate in sign and
 several reach the bound: the set admits any error pattern within it.
-At the tighter bound $\pm0.4$\,mg/L ($1.33\,b_{\min}$) the certificates are two-sided although there are three parameters: 2.083 and 2.808 both fit, and a paving of 1{,}701 leaves (1{,}700 excluded) with \cref{thm:affine} proves $k_a\in[1.9,3.1]$, an extent 1.66 times the gap of the twins. The closed-form solution, evaluated at 50 points of each excluded leaf, agrees. At $\pm1$\,mg/L even $k_a=5$, the edge of the box, misses the data by only 0.16\,mg/L (numerically), and separating it would take far more leaves.
+With three parameters the certificates are two-sided at both bounds: pavings of 158 boxes at
+$\pm1$\,mg/L and of 206 boxes at $\pm0.4$\,mg/L ($1.33\,b_{\min}$), each with one box kept, prove
+$k_a\in[1.36,4.40]$ and $k_a\in[2.076,2.815]$. Both exceed the gap of the twins by less than 2\%. The closed-form
+solution, evaluated at 50 points of each excluded box, agrees.
 
 \begin{figure}[t]
 \centering
@@ -701,6 +737,16 @@ symmetric-log time axis}\label{fig:theoph}
 proves $\theta_2\in[0.481,0.683]$ while 0.484 and 0.679 both fit, so the optimal
 worst-case error lies between 0.098 and 0.101 per day.
 
+\emph{Lynx--hare: a long horizon.} Over 20 years and two population cycles a
+perturbation of either twin grows at most 21-fold, but the logarithmic norm, with the best
+constant weights, allows a factor of $4\times10^8$ to $7\times10^9$, and no tube of
+\cref{thm:tube} closed beyond year 12 with 2{,}000 segments. The comparison system behind
+\cref{thm:envelope} grows by $2\times10^5$ to $5\times10^5$ (all factors numerical): still
+pessimistic, but small enough. With
+320 segments the stored error of each population stays below 0.03 thousand pelts, against a
+bound of 10 thousand, and the pair takes one second to check. The second decade of data
+moves the lower twin only from 0.547 to 0.605.
+
 \emph{COVID-19.} Reproduction numbers near both ends of the box $[1.5,5]$ fit
 every early count; the twins' recovery rates $\gamma$ differ by a factor of 6
 to 8. Early counts fix the growth rate $\gamma(R_0-1)$, not $R_0$, as
@@ -713,23 +759,17 @@ $0.257\log_{10}$ away. A certificate with a single leaf proves that no parameter
 in the box $c\in[0.1,100]$, $\delta\in[0.01,10]$ per day fits at $\pm0.2\log_{10}$. With that measurement removed the twins at
 $\pm0.35\log_{10}$ remain certified, so it does not create the ambiguity.
 
-\subsection{Direct rational tubes against recasting}\label{sec:ablation}
+\subsection{Rational right-hand sides: quotients against recasting}\label{sec:ablation}
 
 Goldbeter's mitotic oscillator~\citep{goldbeter1991minimal} has three states and
 a rational right-hand side with six denominators. We certified twins for three
 of its rate constants from five simulated values of the cyclin concentration
-with bound $\pm0.01$, once with direct rational tubes and once with the direct
-path disabled, so that the search must certify the recast nine-state polynomial
-system for the same parameters. Direct tubes certify all six witnesses, five of them in 8--14\,s
-and the sixth in 216\,s (search and checking). Recasting certifies none in
-11--14 minutes each, for three choices of weights, radii from $10^{-8}$ to
-$10^{-2}$, and meshes of up to 1{,}024 uniform or 2{,}000 graded segments:
-$\mu_0\tau_0\ge1$ already on the first segment. The original system is not
-stiff (its weighted logarithmic norm along the solution stays below 0.2,
-numerically), but that of the recast system is about 200 near $t=0$, because the
-auxiliary states $z=1/D$ expand off the manifold $zD=1$. This is a failure
-within these budgets, not a proof that no mesh or weights would work. Details
-are in Online Resource 1.
+with bound $\pm0.01$. With \cref{thm:envelope} on the quotients $N_m/D_m$ all six
+parameter vectors are VALID, with stored errors below $10^{-6}$ up to the last datum. The same
+construction on the recast nine-state polynomial system fails: its
+comparison system exceeds $10^6$ at $t=0.014$, because the auxiliary states $z=1/D$ expand off
+the manifold $zD=1$. \Cref{thm:tube} fails there too, for every mesh, weight and radius
+we tried (Online Resource 1).
 
 \section{Independent confirmation and cost}\label{sec:external}
 
@@ -742,22 +782,23 @@ faults that can make it throw and rejected two older routines whose enclosures m
 wide boxes (Online Resource 1). A separate translator reads only the model, data
 and parameters, turns every rational that is not a binary64 number into an
 interval, and accepts a twin only if every enclosure at a measurement time lies
-inside the data interval. All 72 twins are confirmed: those of
+inside the data interval. All 74 twins are confirmed: those of
 \cref{tab:growth,tab:results}, the SIR model and the six of the Goldbeter model.
 As negative controls, each twin's target (or, where that is on the edge of the
 box, another parameter) was pushed outward until a floating-point simulation
-missed some datum by 1.2 bounds. TaylorModels.jl proves all 66 controls
+missed some datum by 1.2 bounds. TaylorModels.jl proves all 68 controls
 infeasible and our checker returns INVALID on each, although a control differs
 from its twin by a factor of only 1.05 to 1.5 in one parameter. (The Goldbeter
 data constrain none of its three parameters, so no control exists there.) Details are in Online
 Resource 1.
 
-\paragraph{Cost.} A pair takes at most about half a second to check
-(\cref{tab:cost}), and the Goldbeter pairs 2.2--4.8\,s, against 0.5--25\,s per
+\paragraph{Cost.} The main checker needs at most about one second for a pair
+(\cref{tab:cost}), and 8--14\,s for the Goldbeter pairs, against 0.5--50\,s per
 twin in TaylorModels.jl after compilation on most problems, and 5 to 24 minutes on
 sphingolipids and Goldbeter (under load, at a tolerance of $10^{-20}$, far tighter than the data need): integrating the dynamics costs more
 than bounding a given trajectory's defect. Pavings with many leaves are the
-expensive case, up to 3.5 minutes in the main checker. The larger difference is what must be trusted: an
+expensive case: up to 6 minutes in the main checker for all but the three largest, about 10
+minutes for two of those and 2.5 hours for the one with four parameters, whose boxes can be checked in parallel. The larger difference is what must be trusted: an
 integrator, its interval library and the floating-point environment, against
 exact-rational Python that a reader can run on a file, or replace.
 
@@ -767,40 +808,46 @@ exact-rational Python that a reader can run on a file, or replace.
 \caption{Cost of checking the certificates on one core of an Apple M5 Pro laptop
 (Python 3.11). $N$, $P$, $n$: states, parameters, measurements. Segments and
 degree are per witness; sizes in KiB of JSON (pavings gzip-compressed). Time to
-check, not to search; tumour rows give the worst case. HIV-1: human
-immunodeficiency virus}\label{tab:cost}
+check, not to search, three checks at a time; tumour rows give the worst case. Sizes of the pavings with
+a stage in bed add up 2 and 16 files. HIV-1: human immunodeficiency virus}\label{tab:cost}
 \begin{tabular}{@{}lrrrcrrrr@{}}
 \toprule
 Certificate & $N$ & $P$ & $n$ & segments & degree & size & main (s) & second (s)$^{\mathrm a}$ \\
 \midrule
-BOD, $b=4.6$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.1 \\
-BOD, $b=3.2$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.1 \\
-BOD, $b=3.2$ (paving, 697 leaves) & 1 & 2 & 6 & -- & -- & 96 & 0.66 & 5.4 \\
-Gompertz (11 pairs) & 1 & 2 & 6--11 & 32, 32 & 22 & 63 & 0.10 & 12.4$^{\mathrm b}$ \\
-Gompertz (20 pavings, 90--657 leaves) & 1 & 2 & 6--12 & -- & -- & 111 & 1.4 & 3.4$^{\mathrm c}$ \\
-Logistic (9 pairs) & 1 & 2 & 6--10 & 16, 16 & 18 & 17 & 0.04 & 3.7$^{\mathrm b}$ \\
-Logistic (20 pavings, 86--3{,}499 leaves) & 1 & 2 & 6--12 & -- & -- & 4{,}857 & 211 & 396$^{\mathrm c}$ \\
-SIR, $b=25$ (pair) & 2 & 2 & 13 & 64, 32 & 26 & 86 & 0.35 & 8.8 \\
-SIR, $b=40$ (pair) & 2 & 2 & 13 & 32, 32 & 22 & 62 & 0.24 & 5.9 \\
-SIR, $b=20$ (paving, 448 leaves) & 2 & 2 & 13 & -- & -- & 1{,}568 & 54 & 215$^{\mathrm d}$ \\
-SIR, $b=40$ (paving, 710 leaves) & 2 & 2 & 13 & -- & -- & 3{,}213 & 134 & 438$^{\mathrm d}$ \\
-Theophylline, $b=1$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 218 & 0.17 & 5.2 \\
-Theophylline, $b=0.4$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 214 & 0.31 & 39.1$^{\mathrm b}$ \\
-Theophylline, $b=0.4$ (paving, 1{,}701 leaves) & 2 & 3 & 11 & -- & -- & 1{,}399 & 21 & 301$^{\mathrm d}$ \\
-Lynx--hare 1900--1910 (pair) & 2 & 6 & 22 & 128, 64 & 26 & 244 & 0.50 & 70.6$^{\mathrm b}$ \\
-HIV-1, $c$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 921 & 0.52 & 17.7 \\
-HIV-1, $\delta$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 925 & 0.52 & 17.8 \\
-COVID-19 CA (pair) & 3 & 3 & 11 & 8, 8 & 14 & 21 & 0.03 & 0.6 \\
-COVID-19 NY (pair) & 3 & 3 & 11 & 8, 8 & 14 & 22 & 0.02 & 0.6 \\
-Carotenoids (pair) & 7 & 7 & 7 & 8, 8 & 14 & 14 & 0.01 & 0.2 \\
-Sphingolipids (pair) & 4 & 10 & 29 & 128, 128 & 26 & 432 & 0.41 & 11.2 \\
+BOD, $b=4.6$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.01 \\
+BOD, $b=3.2$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.01 \\
+BOD, $b=3.2$ (paving, 697 leaves) & 1 & 2 & 6 & -- & -- & 96 & 0.71 & 0.48$^{\mathrm c}$ \\
+Gompertz (11 pairs) & 1 & 2 & 6--11 & 32, 32 & 22 & 63 & 0.08 & 0.69$^{\mathrm b}$ \\
+Gompertz (20 pavings, 90--657 leaves) & 1 & 2 & 6--12 & -- & -- & 111 & 0.95 & 0.67$^{\mathrm c}$ \\
+Logistic (9 pairs) & 1 & 2 & 6--10 & 16, 16 & 18 & 17 & 0.03 & 0.21$^{\mathrm b}$ \\
+Logistic (20 pavings, 86--3{,}499 leaves) & 1 & 2 & 6--12 & -- & -- & 4{,}857 & 159 & 105$^{\mathrm c}$ \\
+SIR, $b=25$ (pair) & 2 & 2 & 13 & 64, 32 & 26 & 87 & 0.18 & 0.46 \\
+SIR, $b=40$ (pair) & 2 & 2 & 13 & 32, 32 & 22 & 62 & 0.13 & 0.32 \\
+SIR, $b=20$ (paving, 73 boxes) & 2 & 2 & 13 & -- & -- & 477 & 12 & 20$^{\mathrm c}$ \\
+SIR, saturated, $b=20$ (paving, 360 boxes) & 2 & 3 & 13 & -- & -- & 4{,}699 & 333 & 618$^{\mathrm c}$ \\
+SIR, free $I(0)$, $b=20$ (paving, 1{,}080 boxes) & 2 & 3 & 13 & -- & -- & 14{,}942 & 9\,min$^{\mathrm d}$ & 17\,min$^{\mathrm{c,d}}$ \\
+Stage in bed, $b=20$ (paving, 1{,}598 boxes) & 3 & 3 & 13 & -- & -- & 34{,}484 & 10\,min$^{\mathrm d}$ & 25\,min$^{\mathrm{c,d}}$ \\
+\quad free $i_0$ (paving, 10{,}399 boxes) & 3 & 4 & 13 & -- & -- & 387{,}530 & 2.5\,h$^{\mathrm d}$ & 6.2\,h$^{\mathrm{c,d}}$ \\
+SIR, $b=40$ (paving, 94 boxes) & 2 & 2 & 13 & -- & -- & 645 & 18 & 29$^{\mathrm c}$ \\
+Theophylline, $b=1$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 218 & 0.18 & 0.50 \\
+Theophylline, $b=0.4$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 214 & 0.18 & 1.8$^{\mathrm b}$ \\
+Theophylline, $b=1$ (paving, 158 boxes) & 2 & 3 & 11 & -- & -- & 257 & 4.3 & 4.6$^{\mathrm c}$ \\
+Theophylline, $b=0.4$ (paving, 206 boxes) & 2 & 3 & 11 & -- & -- & 323 & 6.3 & 6.6$^{\mathrm c}$ \\
+Lynx--hare 1900--1910 (pair) & 2 & 6 & 22 & 128, 64 & 26 & 244 & 0.52 & 4.3$^{\mathrm b}$ \\
+Lynx--hare 1900--1920 (pair) & 2 & 6 & 42 & 320, 320 & 9 & 512 & 0.94 & 1.8 \\
+HIV-1, $c$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 921 & 0.53 & 1.5 \\
+HIV-1, $\delta$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 925 & 0.53 & 1.5 \\
+COVID-19 CA (pair) & 3 & 3 & 11 & 8, 8 & 14 & 21 & 0.03 & 0.07 \\
+COVID-19 NY (pair) & 3 & 3 & 11 & 8, 8 & 14 & 22 & 0.03 & 0.07 \\
+Carotenoids (pair) & 7 & 7 & 7 & 8, 8 & 14 & 14 & 0.02 & 0.05 \\
+Sphingolipids (pair) & 4 & 10 & 29 & 128, 128 & 26 & 432 & 0.41 & 1.2 \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\parbox{\linewidth}{\footnotesize $^{\mathrm a}$ 16 cells per segment unless
-marked. $^{\mathrm b}$ Up to 64 cells. $^{\mathrm c}$ 2 to 16 cells.
-$^{\mathrm d}$ 4 to 32 cells}
+\parbox{\linewidth}{\footnotesize $^{\mathrm a}$ Time of the accepting run; coarser grids tried
+first are not counted. 16 cells per segment unless marked. $^{\mathrm b}$ 64 cells for some or all. $^{\mathrm c}$ 2 or 8 cells.
+$^{\mathrm d}$ Total estimated from 200 random boxes}
 \end{table}
 
 \section{Comparison with Gaussian 95\% intervals}\label{sec:likelihood}
@@ -812,7 +859,7 @@ bounded. It is the support of the likelihood under independent errors uniform
 on $[-b_i,b_i]$, and it admits errors that line up, such as calibration bias,
 drift, or model error absorbed into the bound.
 
-For each pair of \cref{tab:results} except theophylline at $\pm0.4$\,mg/L we computed a profile likelihood with the
+For each pair of \cref{tab:results} except theophylline at $\pm0.4$\,mg/L and the 20-year lynx--hare series we computed a profile likelihood with the
 same model, data and box, Gaussian errors of standard deviation $\sigma_i=b_i/2$,
 every other parameter re-fitted by multistart optimisation started also from
 the twins, and the 95\% threshold $\chi^2_{1,0.95}/2=1.92$ (numerical, not
@@ -835,7 +882,7 @@ Problem & $\sigma=b/2$ & $\sigma$ calibrated & $\sigma=b$ & Certified twins \\
 Theophylline, $k_a$ & 1.85--3.32 & 2.01--3.03 & 1.41--4.69 & \textbf{1.374}$^{\mathrm a}$ and \textbf{4.371}$^{\mathrm a}$ \\
 HIV-1, $c$ & 1.56--2.22 & 1.65--2.10 & 1.30--2.65 & \textbf{1.230}$^{\mathrm a}$ and \textbf{2.479}$^{\mathrm a}$ \\
 HIV-1, $\delta$ & 0.416--0.694 & 0.457--0.644 & 0.289--0.883 & \textbf{0.353}$^{\mathrm a}$ and \textbf{1.005}$^{\mathrm a}$ \\
-Lynx--hare, $c$ & 0.768--1.36 & 0.846--1.23 & 0.575--1.50$^{\mathrm b}$ & \textbf{0.547}$^{\mathrm a}$ and \textbf{1.499} \\
+Lynx--hare 1900--1910, $c$ & 0.768--1.36 & 0.846--1.23 & 0.575--1.50$^{\mathrm b}$ & \textbf{0.547}$^{\mathrm a}$ and \textbf{1.499} \\
 BOD $\pm4.6$, $\theta_2$ & 0.249--1.07 & 0.305--0.895 & 0.066--10$^{\mathrm b}$ & \textbf{0.199} and \textbf{1.887}$^{\mathrm a}$ \\
 BOD $\pm3.2$, $\theta_2$ & 0.321--0.855 & 0.365--0.761 & 0.166--1.50 & 0.484 and 0.679 \\
 Sphingolipids, $k_{00}$ & 0.001$^{\mathrm b}$--223 & 0.001$^{\mathrm b}$--201 & 0.001$^{\mathrm b}$--287 & 0.00124 and \textbf{265.8} \\
@@ -874,18 +921,16 @@ defended, the certificates state, checkably, how much ambiguity remains.
 \section{Limitations}\label{sec:limitations}
 
 \begin{itemize}
-  \item \emph{Long horizons.} The defect bound charges worst-case growth on
-        every segment. The 20-year lynx--hare certificate (128 segments) loses
-        the tube at segment 75; higher-order enclosures such as Taylor models
-        do better there, and carrying them in checkable certificates is future
-        work.
-  \item \emph{Dimension.} The number of leaves grows quickly with the number of
-        parameters and as the bound approaches the edge of feasibility. Our two-sided
-        results have two or three parameters; for the other models we give lower
-        bounds only. Our leaves are of first order in the parameters: on the SIR
-        problem Taylor models of order 2 needed fewer than half as many boxes
-        (\cref{sec:sir}), and the gap may widen with more parameters. Leaves are checked on the recast system, so
-        \cref{thm:rational} is not yet available to them.
+  \item \emph{Long horizons.} The comparison system of \cref{thm:envelope} ignores
+        cancellation between states, so for oscillators its bound still grows from cycle to
+        cycle, by $10^5$ over the 20 lynx--hare years (\cref{sec:further}). Much longer
+        horizons would need a bound that follows rotations, as Taylor models with
+        preconditioning do.
+  \item \emph{Dimension.} The number of boxes grows quickly with the number of
+        parameters and as the bound approaches the edge of feasibility: from 73 with two
+        parameters to 10{,}399 with four in \cref{tab:flu}. Our two-sided
+        enclosures have two or three parameters and our proofs of infeasibility up to four; for the
+        models with more we give lower bounds only.
   \item \emph{Model class.} Observables must be affine in the state and
         independent of $\theta$; events, delays and non-integer powers are not
         supported.
@@ -901,15 +946,16 @@ defended, the certificates state, checkably, how much ambiguity remains.
 
 Claims about the feasible set of a nonlinear ODE inverse problem can be written
 as files and verified in exact arithmetic by a small checker that trusts no
-optimiser and no floating-point integrator. Letting the certificate carry the
-parameter sensitivities reduces what the logarithmic norm must absorb to a
-second-order remainder, and this extends two-sided certificates from scalar
-equations to a coupled nonlinear system. They settle real questions: with a
+optimiser and no floating-point integrator. Letting the certificate carry a
+candidate of any order in the parameters together with a polynomial envelope of its error replaces
+the logarithmic norm by a comparison system, and this extends two-sided certificates from scalar
+equations to coupled nonlinear systems, proofs of infeasibility to rational models and to four parameters, and
+pairs to a 20-year horizon. They settle real questions: with a
 published error model, the Gompertz law is infeasible for nine of 20 tumours and
 the logistic law for eleven, with the optimal worst-case error determined within
-6\% in the other 20 cases; and no SIR epidemic with parameters in the stated
-box reproduces the 1978 influenza outbreak within 20 pupils. Natural next steps are
-candidates of second order in the parameters, higher-order enclosures for long horizons, rational tubes over parameter boxes,
+6\% in the other 20 cases; and no model of a family with up to four parameters
+reproduces the 1978 influenza outbreak within 20 pupils in the stated parameter boxes. Natural next steps are
+envelopes that follow rotations, sharper splitting in higher dimension,
 and robust variants that tolerate a prescribed number of outliers.
 
 \bmhead{Supplementary information} Online Resource 1 contains the coverage
@@ -932,7 +978,9 @@ investigation, data curation, visualization and writing (ORCID
 previously published, de-identified data.
 
 \bmhead{Data availability} Every certificate, input file and replay verdict
-behind this paper is at \url{https://github.com/Arnav-M10/Twindex}. The datasets
+behind this paper is at \url{https://github.com/Arnav-M10/Twindex}. The largest pavings
+of \cref{tab:flu} are attached to its release 0.14.0, those with a stage in bed as 2 and 16 certificates whose
+boxes tile the parameter box. The datasets
 are public: BOD and theophylline as distributed with R~\citep{rcore2024}, the
 lynx--hare series as compiled by~\citet{carpenter2018predator}, the influenza
 counts as distributed in~\citet{outbreaks}, the PEtab problems from the benchmark
@@ -940,7 +988,7 @@ collection~\citep{petabcollection}, and the tumour volumes from
 Zenodo~\citep{benzekry2019data} (CC BY 4.0).
 
 \bmhead{Code availability} The software is open source under the MIT licence in
-the same repository and on PyPI (\texttt{pip install twindex}). Version 0.13.0
+the same repository and on PyPI (\texttt{pip install twindex}). Version 0.14.0
 or later replays every certificate with \texttt{twindex check}. The scripts that
 regenerate every table and figure are in the repository.
 
@@ -971,22 +1019,6 @@ the first time at which $|e|_w$ reached $\eta$ would contradict the bound.
 Hence the solution stays in the tube on the whole segment, which excludes
 blow-up, and the estimate holds there. Induction over the segments, with the
 triangle inequality at each break, completes the proof.
-\end{proof}
-
-\begin{proof}[Proof of \cref{thm:rational}]
-On $T_k$, $D_m\ge L_m>0$; since every denominator of every subexpression
-divides $D_m$ (\cref{rem:quotient}), none vanishes, so the expression as
-written is defined, equals $N_m/D_m$, and is smooth there. By continuity and
-compactness $D_m\ge L_m/2$ on a neighbourhood of $T_k$, where $F$ is
-continuously differentiable, as \cref{thm:tube} requires; its proof uses $F$
-only on the tube. At the candidate,
-$p_{k,m}'-F_m=(p_{k,m}'D_m-N_m)/D_m$ and $|D_m|\ge L_m$, so (ii) bounds the
-defect. On the tube $\partial_lF_m=P_{ml}/D_m^2$ with
-$D_m^2\in[L_m^2,U_m^2]$: if $S_m>0$ then $P_{mm}/D_m^2\le S_m/L_m^2$, and if
-$S_m\le0$ then $P_{mm}/D_m^2\le S_m/U_m^2$; off the diagonal
-$|P_{ml}/D_m^2|\le R_{ml}/L_m^2$. Hence $\mu_w(\partial_uF)\le\mu_k$ on the
-tube. Since the solution stays in the tubes, no denominator vanishes along
-it.
 \end{proof}
 
 \begin{theorem}[polynomial recasting]\label{thm:lift}

@@ -1,0 +1,1509 @@
+{
+ "machine": "arm64",
+ "python": "3.11.17",
+ "rows": [
+  {
+   "file": "bod/certificate.json",
+   "kib": 7.2,
+   "main": "VALID",
+   "main_seconds": 0.009,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.014,
+   "measurements": 6,
+   "leaves": 0,
+   "segments": [
+    8,
+    8
+   ],
+   "degree": 14
+  },
+  {
+   "file": "bod_eps32/certificate.json",
+   "kib": 7.3,
+   "main": "VALID",
+   "main_seconds": 0.009,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.014,
+   "measurements": 6,
+   "leaves": 0,
+   "segments": [
+    8,
+    8
+   ],
+   "degree": 14
+  },
+  {
+   "file": "bod_eps32/paving_tight.json.gz",
+   "kib": 95.5,
+   "main": "VALID",
+   "main_seconds": 0.711,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.483,
+   "measurements": 6,
+   "leaves": 618,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_1/pair/certificate.json",
+   "kib": 62.9,
+   "main": "VALID",
+   "main_seconds": 0.08,
+   "second": "VALID",
+   "cells": 64,
+   "second_seconds": 0.685,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    32,
+    32
+   ],
+   "degree": 22
+  },
+  {
+   "file": "gompertz/animal_1/paving.json.gz",
+   "kib": 66.3,
+   "main": "VALID",
+   "main_seconds": 0.546,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.377,
+   "measurements": 8,
+   "leaves": 287,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_2/pair/certificate.json",
+   "kib": 61.2,
+   "main": "VALID",
+   "main_seconds": 0.077,
+   "second": "VALID",
+   "cells": 64,
+   "second_seconds": 0.663,
+   "measurements": 11,
+   "leaves": 0,
+   "segments": [
+    32,
+    32
+   ],
+   "degree": 22
+  },
+  {
+   "file": "gompertz/animal_2/paving.json.gz",
+   "kib": 83.2,
+   "main": "VALID",
+   "main_seconds": 0.692,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.455,
+   "measurements": 11,
+   "leaves": 357,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_3/pair/certificate.json",
+   "kib": 30.4,
+   "main": "INVALID",
+   "main_seconds": 0.04,
+   "second": "INVALID",
+   "cells": 64,
+   "second_seconds": 0.328,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    32
+   ],
+   "degree": 22
+  },
+  {
+   "file": "gompertz/animal_3/paving.json.gz",
+   "kib": 27.2,
+   "main": "VALID",
+   "main_seconds": 0.192,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.124,
+   "measurements": 8,
+   "leaves": 121,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_4/pair/certificate.json",
+   "kib": 14.7,
+   "main": "INVALID",
+   "main_seconds": 0.02,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.044,
+   "measurements": 12,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "gompertz/animal_4/paving.json.gz",
+   "kib": 27.0,
+   "main": "VALID",
+   "main_seconds": 0.18,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.12,
+   "measurements": 12,
+   "leaves": 107,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_5/pair/certificate.json",
+   "kib": 30.6,
+   "main": "INVALID",
+   "main_seconds": 0.038,
+   "second": "INVALID",
+   "cells": 64,
+   "second_seconds": 0.323,
+   "measurements": 11,
+   "leaves": 0,
+   "segments": [
+    32
+   ],
+   "degree": 22
+  },
+  {
+   "file": "gompertz/animal_5/paving.json.gz",
+   "kib": 20.8,
+   "main": "VALID",
+   "main_seconds": 0.128,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.084,
+   "measurements": 11,
+   "leaves": 91,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_6/pair/certificate.json",
+   "kib": 14.9,
+   "main": "INVALID",
+   "main_seconds": 0.02,
+   "second": "INVALID",
+   "cells": 64,
+   "second_seconds": 0.146,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "gompertz/animal_6/paving.json.gz",
+   "kib": 53.3,
+   "main": "VALID",
+   "main_seconds": 0.416,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.287,
+   "measurements": 8,
+   "leaves": 245,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_7/pair/certificate.json",
+   "kib": 44.6,
+   "main": "VALID",
+   "main_seconds": 0.056,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.143,
+   "measurements": 7,
+   "leaves": 0,
+   "segments": [
+    16,
+    32
+   ],
+   "degree": 22
+  },
+  {
+   "file": "gompertz/animal_7/paving.json.gz",
+   "kib": 110.8,
+   "main": "VALID",
+   "main_seconds": 0.906,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.612,
+   "measurements": 7,
+   "leaves": 572,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_8/pair/certificate.json",
+   "kib": 45.6,
+   "main": "VALID",
+   "main_seconds": 0.058,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.147,
+   "measurements": 7,
+   "leaves": 0,
+   "segments": [
+    16,
+    32
+   ],
+   "degree": 22
+  },
+  {
+   "file": "gompertz/animal_8/paving.json.gz",
+   "kib": 94.2,
+   "main": "VALID",
+   "main_seconds": 0.812,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.54,
+   "measurements": 7,
+   "leaves": 397,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_9/pair/certificate.json",
+   "kib": 14.9,
+   "main": "INVALID",
+   "main_seconds": 0.02,
+   "second": "INVALID",
+   "cells": 64,
+   "second_seconds": 0.147,
+   "measurements": 10,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "gompertz/animal_9/paving.json.gz",
+   "kib": 26.1,
+   "main": "VALID",
+   "main_seconds": 0.178,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.12,
+   "measurements": 10,
+   "leaves": 114,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_10/pair/certificate.json",
+   "kib": 45.7,
+   "main": "VALID",
+   "main_seconds": 0.058,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.148,
+   "measurements": 10,
+   "leaves": 0,
+   "segments": [
+    16,
+    32
+   ],
+   "degree": 22
+  },
+  {
+   "file": "gompertz/animal_10/paving.json.gz",
+   "kib": 90.7,
+   "main": "VALID",
+   "main_seconds": 0.778,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.523,
+   "measurements": 10,
+   "leaves": 356,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_11/pair/certificate.json",
+   "kib": 15.9,
+   "main": "INVALID",
+   "main_seconds": 0.022,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.051,
+   "measurements": 9,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "gompertz/animal_11/paving.json.gz",
+   "kib": 22.5,
+   "main": "VALID",
+   "main_seconds": 0.156,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.106,
+   "measurements": 9,
+   "leaves": 90,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_12/pair/certificate.json",
+   "kib": 48.7,
+   "main": "VALID",
+   "main_seconds": 0.063,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.169,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    32,
+    16
+   ],
+   "degree": 22
+  },
+  {
+   "file": "gompertz/animal_12/paving.json.gz",
+   "kib": 110.0,
+   "main": "VALID",
+   "main_seconds": 0.899,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.614,
+   "measurements": 8,
+   "leaves": 459,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_13/pair/certificate.json",
+   "kib": 15.8,
+   "main": "INVALID",
+   "main_seconds": 0.022,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.05,
+   "measurements": 9,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "gompertz/animal_13/paving.json.gz",
+   "kib": 36.1,
+   "main": "VALID",
+   "main_seconds": 0.27,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.183,
+   "measurements": 9,
+   "leaves": 180,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_14/pair/certificate.json",
+   "kib": 31.0,
+   "main": "VALID",
+   "main_seconds": 0.041,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.098,
+   "measurements": 7,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "gompertz/animal_14/paving.json.gz",
+   "kib": 111.3,
+   "main": "VALID",
+   "main_seconds": 0.951,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.665,
+   "measurements": 7,
+   "leaves": 465,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_15/pair/certificate.json",
+   "kib": 44.8,
+   "main": "VALID",
+   "main_seconds": 0.059,
+   "second": "VALID",
+   "cells": 64,
+   "second_seconds": 0.475,
+   "measurements": 6,
+   "leaves": 0,
+   "segments": [
+    16,
+    32
+   ],
+   "degree": 22
+  },
+  {
+   "file": "gompertz/animal_15/paving.json.gz",
+   "kib": 50.5,
+   "main": "VALID",
+   "main_seconds": 0.413,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 0.59,
+   "measurements": 6,
+   "leaves": 348,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_16/pair/certificate.json",
+   "kib": 31.1,
+   "main": "VALID",
+   "main_seconds": 0.041,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.097,
+   "measurements": 9,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "gompertz/animal_16/paving.json.gz",
+   "kib": 82.0,
+   "main": "VALID",
+   "main_seconds": 0.703,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.467,
+   "measurements": 9,
+   "leaves": 450,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_17/pair/certificate.json",
+   "kib": 15.5,
+   "main": "INVALID",
+   "main_seconds": 0.021,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.049,
+   "measurements": 7,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "gompertz/animal_17/paving.json.gz",
+   "kib": 31.9,
+   "main": "VALID",
+   "main_seconds": 0.233,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.157,
+   "measurements": 7,
+   "leaves": 150,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_18/pair/certificate.json",
+   "kib": 30.6,
+   "main": "VALID",
+   "main_seconds": 0.04,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.1,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "gompertz/animal_18/paving.json.gz",
+   "kib": 59.9,
+   "main": "VALID",
+   "main_seconds": 0.512,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.355,
+   "measurements": 8,
+   "leaves": 280,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_19/pair/certificate.json",
+   "kib": 30.0,
+   "main": "VALID",
+   "main_seconds": 0.04,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.098,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "gompertz/animal_19/paving.json.gz",
+   "kib": 70.0,
+   "main": "VALID",
+   "main_seconds": 0.572,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.383,
+   "measurements": 8,
+   "leaves": 340,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "gompertz/animal_20/pair/certificate.json",
+   "kib": 31.2,
+   "main": "INVALID",
+   "main_seconds": 0.041,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.102,
+   "measurements": 10,
+   "leaves": 0,
+   "segments": [
+    32
+   ],
+   "degree": 22
+  },
+  {
+   "file": "gompertz/animal_20/paving.json.gz",
+   "kib": 42.9,
+   "main": "VALID",
+   "main_seconds": 0.316,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.214,
+   "measurements": 10,
+   "leaves": 200,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_1/pair/certificate.json",
+   "kib": 17.4,
+   "main": "VALID",
+   "main_seconds": 0.03,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.069,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_1/paving.json.gz",
+   "kib": 973.0,
+   "main": "VALID",
+   "main_seconds": 32.435,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 43.667,
+   "measurements": 8,
+   "leaves": 914,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_2/pair/certificate.json",
+   "kib": 9.2,
+   "main": "INVALID",
+   "main_seconds": 0.016,
+   "second": "INVALID",
+   "cells": 64,
+   "second_seconds": 0.108,
+   "measurements": 11,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_2/paving.json.gz",
+   "kib": 191.4,
+   "main": "VALID",
+   "main_seconds": 6.486,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 4.316,
+   "measurements": 11,
+   "leaves": 235,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_3/pair/certificate.json",
+   "kib": 9.0,
+   "main": "INVALID",
+   "main_seconds": 0.015,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.035,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_3/paving.json.gz",
+   "kib": 790.4,
+   "main": "VALID",
+   "main_seconds": 27.221,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 17.839,
+   "measurements": 8,
+   "leaves": 682,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_4/pair/certificate.json",
+   "kib": 9.1,
+   "main": "INVALID",
+   "main_seconds": 0.017,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.037,
+   "measurements": 12,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_4/paving.json.gz",
+   "kib": 276.9,
+   "main": "VALID",
+   "main_seconds": 9.999,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 6.429,
+   "measurements": 12,
+   "leaves": 358,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_5/pair/certificate.json",
+   "kib": 9.1,
+   "main": "INVALID",
+   "main_seconds": 0.017,
+   "second": "INVALID",
+   "cells": 64,
+   "second_seconds": 0.111,
+   "measurements": 11,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_5/paving.json.gz",
+   "kib": 57.7,
+   "main": "VALID",
+   "main_seconds": 2.046,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 1.334,
+   "measurements": 11,
+   "leaves": 86,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_6/pair/certificate.json",
+   "kib": 17.4,
+   "main": "VALID",
+   "main_seconds": 0.031,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.072,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_6/paving.json.gz",
+   "kib": 835.1,
+   "main": "VALID",
+   "main_seconds": 26.867,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 36.038,
+   "measurements": 8,
+   "leaves": 848,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_7/pair/certificate.json",
+   "kib": 9.0,
+   "main": "INVALID",
+   "main_seconds": 0.016,
+   "second": "INVALID",
+   "cells": 64,
+   "second_seconds": 0.112,
+   "measurements": 7,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_7/paving.json.gz",
+   "kib": 477.2,
+   "main": "VALID",
+   "main_seconds": 16.616,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 10.878,
+   "measurements": 7,
+   "leaves": 445,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_8/pair/certificate.json",
+   "kib": 17.3,
+   "main": "VALID",
+   "main_seconds": 0.031,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.074,
+   "measurements": 7,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_8/paving.json.gz",
+   "kib": 4834.8,
+   "main": "VALID",
+   "main_seconds": 158.059,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 102.635,
+   "measurements": 7,
+   "leaves": 3407,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_9/pair/certificate.json",
+   "kib": 9.0,
+   "main": "INVALID",
+   "main_seconds": 0.016,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.035,
+   "measurements": 10,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_9/paving.json.gz",
+   "kib": 228.4,
+   "main": "VALID",
+   "main_seconds": 7.851,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 5.085,
+   "measurements": 10,
+   "leaves": 313,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_10/pair/certificate.json",
+   "kib": 17.4,
+   "main": "VALID",
+   "main_seconds": 0.029,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.07,
+   "measurements": 10,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_10/paving.json.gz",
+   "kib": 929.3,
+   "main": "VALID",
+   "main_seconds": 30.912,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 41.888,
+   "measurements": 10,
+   "leaves": 964,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_11/pair/certificate.json",
+   "kib": 8.9,
+   "main": "INVALID",
+   "main_seconds": 0.016,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.035,
+   "measurements": 9,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_11/paving.json.gz",
+   "kib": 1411.1,
+   "main": "VALID",
+   "main_seconds": 48.129,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 31.523,
+   "measurements": 9,
+   "leaves": 1234,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_12/pair/certificate.json",
+   "kib": 8.9,
+   "main": "INVALID",
+   "main_seconds": 0.016,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.036,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_12/paving.json.gz",
+   "kib": 4857.0,
+   "main": "VALID",
+   "main_seconds": 159.255,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 104.716,
+   "measurements": 8,
+   "leaves": 3423,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_13/pair/certificate.json",
+   "kib": 8.9,
+   "main": "INVALID",
+   "main_seconds": 0.016,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.035,
+   "measurements": 9,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_13/paving.json.gz",
+   "kib": 318.2,
+   "main": "VALID",
+   "main_seconds": 11.244,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 7.296,
+   "measurements": 9,
+   "leaves": 369,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_14/pair/certificate.json",
+   "kib": 17.2,
+   "main": "VALID",
+   "main_seconds": 0.03,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.07,
+   "measurements": 7,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_14/paving.json.gz",
+   "kib": 4209.6,
+   "main": "VALID",
+   "main_seconds": 136.741,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 89.671,
+   "measurements": 7,
+   "leaves": 2986,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_15/pair/certificate.json",
+   "kib": 12.4,
+   "main": "VALID",
+   "main_seconds": 0.022,
+   "second": "VALID",
+   "cells": 64,
+   "second_seconds": 0.15,
+   "measurements": 6,
+   "leaves": 0,
+   "segments": [
+    8,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_15/paving.json.gz",
+   "kib": 471.0,
+   "main": "VALID",
+   "main_seconds": 15.768,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 10.257,
+   "measurements": 6,
+   "leaves": 484,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_16/pair/certificate.json",
+   "kib": 9.0,
+   "main": "INVALID",
+   "main_seconds": 0.016,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.035,
+   "measurements": 9,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_16/paving.json.gz",
+   "kib": 281.2,
+   "main": "VALID",
+   "main_seconds": 9.964,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 6.463,
+   "measurements": 9,
+   "leaves": 333,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_17/pair/certificate.json",
+   "kib": 8.9,
+   "main": "INVALID",
+   "main_seconds": 0.016,
+   "second": "INVALID",
+   "cells": 16,
+   "second_seconds": 0.035,
+   "measurements": 7,
+   "leaves": 0,
+   "segments": [
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_17/paving.json.gz",
+   "kib": 1451.3,
+   "main": "VALID",
+   "main_seconds": 48.906,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 32.146,
+   "measurements": 7,
+   "leaves": 1265,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_18/pair/certificate.json",
+   "kib": 17.2,
+   "main": "VALID",
+   "main_seconds": 0.03,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.071,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_18/paving.json.gz",
+   "kib": 1484.7,
+   "main": "VALID",
+   "main_seconds": 49.682,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 32.653,
+   "measurements": 8,
+   "leaves": 1305,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_19/pair/certificate.json",
+   "kib": 17.3,
+   "main": "VALID",
+   "main_seconds": 0.03,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.072,
+   "measurements": 8,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_19/paving.json.gz",
+   "kib": 1873.0,
+   "main": "VALID",
+   "main_seconds": 62.682,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 85.439,
+   "measurements": 8,
+   "leaves": 1630,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "logistic/animal_20/pair/certificate.json",
+   "kib": 17.5,
+   "main": "VALID",
+   "main_seconds": 0.03,
+   "second": "VALID",
+   "cells": 64,
+   "second_seconds": 0.212,
+   "measurements": 10,
+   "leaves": 0,
+   "segments": [
+    16,
+    16
+   ],
+   "degree": 18
+  },
+  {
+   "file": "logistic/animal_20/paving.json.gz",
+   "kib": 659.3,
+   "main": "VALID",
+   "main_seconds": 22.056,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 29.964,
+   "measurements": 10,
+   "leaves": 673,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "flu_sir/b25/pair/certificate.json",
+   "kib": 86.5,
+   "main": "VALID",
+   "main_seconds": 0.181,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.459,
+   "measurements": 13,
+   "leaves": 0,
+   "segments": [
+    64,
+    32
+   ],
+   "degree": 26
+  },
+  {
+   "file": "flu_sir/b40/pair/certificate.json",
+   "kib": 62.4,
+   "main": "VALID",
+   "main_seconds": 0.128,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.324,
+   "measurements": 13,
+   "leaves": 0,
+   "segments": [
+    32,
+    32
+   ],
+   "degree": 22
+  },
+  {
+   "file": "flu_models/sir_b20_order2.json.gz",
+   "kib": 477.3,
+   "main": "VALID",
+   "main_seconds": 12.143,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 20.441,
+   "measurements": 13,
+   "leaves": 73,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "flu_models/sir_b40_order2.json.gz",
+   "kib": 644.8,
+   "main": "VALID",
+   "main_seconds": 18.047,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 29.163,
+   "measurements": 13,
+   "leaves": 93,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "flu_models/sat_b20_order2.json.gz",
+   "kib": 4698.9,
+   "main": "VALID",
+   "main_seconds": 333.374,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 618.373,
+   "measurements": 13,
+   "leaves": 360,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "theophylline/certificate.json",
+   "kib": 217.7,
+   "main": "VALID",
+   "main_seconds": 0.179,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.497,
+   "measurements": 11,
+   "leaves": 0,
+   "segments": [
+    128,
+    128
+   ],
+   "degree": 26
+  },
+  {
+   "file": "theophylline_b04/pair/certificate.json",
+   "kib": 214.2,
+   "main": "VALID",
+   "main_seconds": 0.176,
+   "second": "VALID",
+   "cells": 64,
+   "second_seconds": 1.82,
+   "measurements": 11,
+   "leaves": 0,
+   "segments": [
+    128,
+    128
+   ],
+   "degree": 26
+  },
+  {
+   "file": "theophylline/paving_b1_order2.json.gz",
+   "kib": 257.4,
+   "main": "VALID",
+   "main_seconds": 4.254,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 4.606,
+   "measurements": 11,
+   "leaves": 157,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "theophylline/paving_b0.4_order2.json.gz",
+   "kib": 322.5,
+   "main": "VALID",
+   "main_seconds": 6.27,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 6.553,
+   "measurements": 11,
+   "leaves": 205,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "lynx_hare_1900_1910/certificate.json",
+   "kib": 244.1,
+   "main": "VALID",
+   "main_seconds": 0.521,
+   "second": "VALID",
+   "cells": 64,
+   "second_seconds": 4.291,
+   "measurements": 22,
+   "leaves": 0,
+   "segments": [
+    128,
+    64
+   ],
+   "degree": 26
+  },
+  {
+   "file": "lynx_hare_1900_1920/pair_envelope.json",
+   "kib": 511.8,
+   "main": "VALID",
+   "main_seconds": 0.941,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 1.801,
+   "measurements": 42,
+   "leaves": 0,
+   "segments": [
+    320,
+    320
+   ],
+   "degree": 9
+  },
+  {
+   "file": "hiv_perelson/c/certificate_inward.json",
+   "kib": 920.8,
+   "main": "VALID",
+   "main_seconds": 0.533,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 1.518,
+   "measurements": 16,
+   "leaves": 0,
+   "segments": [
+    128,
+    128
+   ],
+   "degree": 26
+  },
+  {
+   "file": "hiv_perelson/delta/certificate_inward.json",
+   "kib": 924.9,
+   "main": "VALID",
+   "main_seconds": 0.534,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 1.517,
+   "measurements": 16,
+   "leaves": 0,
+   "segments": [
+    128,
+    128
+   ],
+   "degree": 26
+  },
+  {
+   "file": "hiv_perelson/paving_tight.json.gz",
+   "kib": 1.1,
+   "main": "VALID",
+   "main_seconds": 0.003,
+   "second": "VALID",
+   "cells": 2,
+   "second_seconds": 0.001,
+   "measurements": 16,
+   "leaves": 1,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "covid_california/certificate.json",
+   "kib": 21.4,
+   "main": "VALID",
+   "main_seconds": 0.027,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.07,
+   "measurements": 11,
+   "leaves": 0,
+   "segments": [
+    8,
+    8
+   ],
+   "degree": 14
+  },
+  {
+   "file": "covid_new_york/certificate.json",
+   "kib": 21.6,
+   "main": "VALID",
+   "main_seconds": 0.026,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.067,
+   "measurements": 11,
+   "leaves": 0,
+   "segments": [
+    8,
+    8
+   ],
+   "degree": 14
+  },
+  {
+   "file": "carotenoid_bruno/certificate.json",
+   "kib": 13.9,
+   "main": "VALID",
+   "main_seconds": 0.017,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.053,
+   "measurements": 7,
+   "leaves": 0,
+   "segments": [
+    8,
+    8
+   ],
+   "degree": 14
+  },
+  {
+   "file": "sphingolipid_armistead_2sigma/certificate.json",
+   "kib": 432.0,
+   "main": "VALID",
+   "main_seconds": 0.413,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 1.173,
+   "measurements": 29,
+   "leaves": 0,
+   "segments": [
+    128,
+    128
+   ],
+   "degree": 26
+  },
+  {
+   "file": "biomd3/Kc/pair_envelope.json",
+   "kib": 1377.1,
+   "main": "VALID",
+   "main_seconds": 13.659,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 16.231,
+   "measurements": 5,
+   "leaves": 0,
+   "segments": [
+    469,
+    739
+   ],
+   "degree": 10
+  },
+  {
+   "file": "biomd3/VM1/pair_envelope.json",
+   "kib": 854.0,
+   "main": "VALID",
+   "main_seconds": 8.336,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 9.776,
+   "measurements": 5,
+   "leaves": 0,
+   "segments": [
+    469,
+    251
+   ],
+   "degree": 10
+  },
+  {
+   "file": "biomd3/VM3/pair_envelope.json",
+   "kib": 1211.9,
+   "main": "VALID",
+   "main_seconds": 11.829,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 13.796,
+   "measurements": 5,
+   "leaves": 0,
+   "segments": [
+    469,
+    555
+   ],
+   "degree": 10
+  }
+ ]
+}

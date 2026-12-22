@@ -1,0 +1,32 @@
+{
+ "sir_i0": {
+  "boxes": 1080,
+  "mib": 14.6,
+  "sampled": 200,
+  "main_seconds_per_box": 0.49,
+  "second_seconds_per_box": 0.94,
+  "main_hours": 0.15,
+  "second_hours": 0.28,
+  "max_cells": 8
+ },
+ "sibr": {
+  "boxes": 1598,
+  "mib": 33.7,
+  "sampled": 200,
+  "main_seconds_per_box": 0.38,
+  "second_seconds_per_box": 0.92,
+  "main_hours": 0.17,
+  "second_hours": 0.41,
+  "max_cells": 8
+ },
+ "sibr4s": {
+  "boxes": 10399,
+  "mib": 378.4,
+  "sampled": 200,
+  "main_seconds_per_box": 0.86,
+  "second_seconds_per_box": 2.15,
+  "main_hours": 2.47,
+  "second_hours": 6.21,
+  "max_cells": 8
+ }
+}

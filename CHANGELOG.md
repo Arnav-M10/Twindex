@@ -23,6 +23,16 @@ All notable changes to this project are documented here. The format follows
   the 1978 influenza data (`studies/flu_models.py`), a sampling audit that integrates the model
   from the certificate alone (`studies/paving_audit.py`) and a replay script
   (`studies/replay.py`).
+- **Large infeasibility proofs**: no SIR model with a free initial number in bed (1,080
+  leaves), and no model with a separate stage in bed (three parameters: 1,598 leaves; four:
+  10,399 leaves), fits those data within ±20 pupils in its parameter box. Both checkers accept
+  every leaf. The files are attached to this release; `studies/results/large_pavings.json`
+  lists their SHA-256 sums, and `studies/paving_tiles.py` checks that split parts tile the box.
+
+### Changed
+
+- **The second checker is several times faster**: it bounds polynomials in integer arithmetic,
+  with results equal to the earlier rational ones.
 
 Certificates without the new fields are checked exactly as before. Versions up to 0.13.0
 reject the new fields.
