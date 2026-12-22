@@ -27,7 +27,7 @@ All notable changes to this project are documented here. The format follows
   leaves), and no model with a separate stage in bed (three parameters: 1,598 leaves; four:
   10,399 leaves), fits those data within ±20 pupils in its parameter box. Both checkers accept
   every leaf. The files are attached to this release; `studies/results/large_pavings.json`
-  lists their SHA-256 sums, and `studies/paving_tiles.py` checks that split parts tile the box.
+  lists their SHA-256 sums, `large_replay.json` the verdicts on the whole files, and `studies/paving_tiles.py` checks that split parts tile the box.
 
 ### Changed
 

@@ -1,0 +1,363 @@
+[
+ {
+  "file": "flu_models/sibr4s_b20_order2_part00.json.gz",
+  "checker": "main",
+  "leaves": 1116,
+  "kib": 23834,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 804.0
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part00.json.gz",
+  "checker": "second",
+  "leaves": 1116,
+  "kib": 23834,
+  "verdict": "VALID",
+  "cells": 32,
+  "seconds": 8882.6
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part01.json.gz",
+  "checker": "main",
+  "leaves": 370,
+  "kib": 10786,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 356.2
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part01.json.gz",
+  "checker": "second",
+  "leaves": 370,
+  "kib": 10786,
+  "verdict": "VALID",
+  "cells": 32,
+  "seconds": 4018.8
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part02.json.gz",
+  "checker": "main",
+  "leaves": 870,
+  "kib": 29431,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 1013.1
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part02.json.gz",
+  "checker": "second",
+  "leaves": 870,
+  "kib": 29431,
+  "verdict": "VALID",
+  "cells": 32,
+  "seconds": 10370.8
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part03.json.gz",
+  "checker": "main",
+  "leaves": 1242,
+  "kib": 44394,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 1590.5
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part03.json.gz",
+  "checker": "second",
+  "leaves": 1242,
+  "kib": 44394,
+  "verdict": "VALID",
+  "cells": 16,
+  "seconds": 8360.1
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part04.json.gz",
+  "checker": "main",
+  "leaves": 704,
+  "kib": 25997,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 891.2
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part04.json.gz",
+  "checker": "second",
+  "leaves": 704,
+  "kib": 25997,
+  "verdict": "VALID",
+  "cells": 32,
+  "seconds": 9269.1
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part05.json.gz",
+  "checker": "main",
+  "leaves": 876,
+  "kib": 37577,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 1292.1
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part05.json.gz",
+  "checker": "second",
+  "leaves": 876,
+  "kib": 37577,
+  "verdict": "VALID",
+  "cells": 32,
+  "seconds": 12378.4
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part06.json.gz",
+  "checker": "main",
+  "leaves": 1332,
+  "kib": 48316,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 1719.7
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part06.json.gz",
+  "checker": "second",
+  "leaves": 1332,
+  "kib": 48316,
+  "verdict": "VALID",
+  "cells": 32,
+  "seconds": 14626.9
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part07.json.gz",
+  "checker": "main",
+  "leaves": 527,
+  "kib": 23605,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 806.8
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part07.json.gz",
+  "checker": "second",
+  "leaves": 527,
+  "kib": 23605,
+  "verdict": "VALID",
+  "cells": 16,
+  "seconds": 5005.0
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part08.json.gz",
+  "checker": "main",
+  "leaves": 82,
+  "kib": 3317,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 99.9
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part08.json.gz",
+  "checker": "second",
+  "leaves": 82,
+  "kib": 3317,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 254.4
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part09.json.gz",
+  "checker": "main",
+  "leaves": 296,
+  "kib": 11092,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 379.1
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part09.json.gz",
+  "checker": "second",
+  "leaves": 296,
+  "kib": 11092,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 914.9
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part10.json.gz",
+  "checker": "main",
+  "leaves": 160,
+  "kib": 4792,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 153.3
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part10.json.gz",
+  "checker": "second",
+  "leaves": 160,
+  "kib": 4792,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 375.3
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part11.json.gz",
+  "checker": "main",
+  "leaves": 45,
+  "kib": 671,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 23.7
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part11.json.gz",
+  "checker": "second",
+  "leaves": 45,
+  "kib": 671,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 56.0
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part12.json.gz",
+  "checker": "main",
+  "leaves": 263,
+  "kib": 13398,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 460.1
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part12.json.gz",
+  "checker": "second",
+  "leaves": 263,
+  "kib": 13398,
+  "verdict": "VALID",
+  "cells": 16,
+  "seconds": 2688.4
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part13.json.gz",
+  "checker": "main",
+  "leaves": 1140,
+  "kib": 53193,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 1904.4
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part13.json.gz",
+  "checker": "second",
+  "leaves": 1140,
+  "kib": 53193,
+  "verdict": "VALID",
+  "cells": 32,
+  "seconds": 19303.8
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part14.json.gz",
+  "checker": "main",
+  "leaves": 1178,
+  "kib": 50633,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 1793.4
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part14.json.gz",
+  "checker": "second",
+  "leaves": 1178,
+  "kib": 50633,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 4011.6
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part15.json.gz",
+  "checker": "main",
+  "leaves": 198,
+  "kib": 6486,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 232.2
+ },
+ {
+  "file": "flu_models/sibr4s_b20_order2_part15.json.gz",
+  "checker": "second",
+  "leaves": 198,
+  "kib": 6486,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 517.2
+ },
+ {
+  "file": "flu_models/sibr_b20_order2_part00.json.gz",
+  "checker": "main",
+  "leaves": 871,
+  "kib": 20920,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 536.1
+ },
+ {
+  "file": "flu_models/sibr_b20_order2_part00.json.gz",
+  "checker": "second",
+  "leaves": 871,
+  "kib": 20920,
+  "verdict": "VALID",
+  "cells": 32,
+  "seconds": 5729.2
+ },
+ {
+  "file": "flu_models/sibr_b20_order2_part01.json.gz",
+  "checker": "main",
+  "leaves": 727,
+  "kib": 13563,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 353.3
+ },
+ {
+  "file": "flu_models/sibr_b20_order2_part01.json.gz",
+  "checker": "second",
+  "leaves": 727,
+  "kib": 13563,
+  "verdict": "VALID",
+  "cells": 16,
+  "seconds": 1853.9
+ },
+ {
+  "file": "flu_models/sir_i0_b20_order2.json.gz",
+  "checker": "main",
+  "leaves": 1080,
+  "kib": 14942,
+  "verdict": "VALID",
+  "empty": true,
+  "hull": null,
+  "seconds": 767.1
+ },
+ {
+  "file": "flu_models/sir_i0_b20_order2.json.gz",
+  "checker": "second",
+  "leaves": 1080,
+  "kib": 14942,
+  "verdict": "VALID",
+  "cells": 32,
+  "seconds": 6377.7
+ }
+]
