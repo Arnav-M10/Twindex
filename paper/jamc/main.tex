@@ -38,26 +38,27 @@
 
 \affil*[1]{\orgname{University of North Texas}, \orgaddress{\city{Denton}, \state{Texas}, \country{USA}}}
 
-\abstract{Parameters of nonlinear ordinary differential equations are
-estimated by optimisation, without proof of how well data determine them.
+\abstract{Parameters of nonlinear ordinary differential equations are usually
+fitted by optimisation, with no proof of how well data determine them.
 When measurement errors are known only to lie within stated bounds, the
 feasible set holds the parameters whose exact ODE solutions fit every
 measurement. We turn claims about this set into certificate files that a small
 checker verifies in exact rational arithmetic, independently of the optimiser
 and floating-point integrator that found them. A pair certificate proves two
-parameter vectors feasible, which bounds the set's extent in a chosen
-coordinate from below, and hence the worst-case error of every estimator; a
-paving certificate bounds it from above. The checker combines an a posteriori
+parameter vectors feasible, bounding the set's extent in a chosen
+coordinate from below, and hence every estimator's worst-case error; a
+paving certificate bounds the extent from above. The checker combines an a posteriori
 defect bound in a weighted logarithmic norm for piecewise-polynomial
 candidates, exact Bernstein enclosures, a tube theorem for rational
 right-hand sides that keeps every denominator of the model as written and adds
 no auxiliary states, and recasting of $\exp$, $\sin$ and $\cos$.
-On seven published datasets, ten pair certificates are accepted by two
-separately written exact checkers, in at most 2.2\,s each. An independent validated Taylor-model integrator confirms all 20
+On eight datasets from seven published sources, ten pair certificates are
+accepted by two independent exact checkers, the main one taking at
+most 2.2\,s each. An independent Taylor-model integrator confirms all 26
 certified parameter vectors and refutes nearby perturbations. On a
 rational model whose recast form is stiff, direct tubes certify all six
 twins tested and recasting none. The certified
-ambiguity is often large: on six of the seven datasets, two feasible values of
+ambiguity is often large: on seven of the eight datasets, two feasible values of
 one parameter differ by a factor of 2.7 or more, and a simulation study shows
 when standard 95\% intervals fail to cover the truth.}
 
@@ -117,20 +118,24 @@ unresolved, and bounds $\diam_j\Cy$ from above.
         polynomial, rational and elementary ($\exp$, $\sin$, $\cos$)
         right-hand sides, with a theorem that acceptance implies the claim
         (\cref{sec:certificates}).
-  \item \emph{Direct rational tubes.} A tube theorem for rational
-        right-hand sides whose quotient rules keep every denominator of the
-        model as written, so that no singularity is simplified away and no
-        auxiliary states are added; together with the classical uniform and
-        recast versions that pavings and elementary functions need
-        (\cref{sec:tubes}).
+  \item \emph{Direct rational tubes.} Exact polynomial (Bernstein) bounds
+        for rational right-hand sides on the user's states, without lifting:
+        quotient rules that keep every inner denominator as a factor, so
+        that no simplification can remove a singularity of the model as
+        written. Interval integrators evaluate rational right-hand sides
+        directly; the point here is that every bound remains a polynomial
+        enclosure an exact checker can recompute. The classical uniform and
+        recast versions that pavings and elementary functions need are
+        stated for completeness (\cref{sec:tubes}).
   \item \emph{Exact checking with measured cost.} Algorithms for the checker,
         two separately written exact checkers, and their cost on every
         certificate (\cref{sec:checking}).
   \item \emph{Independent confirmation.} Every pair certificate is re-verified
         by the validated Taylor-model integrator of
         TaylorModels.jl~\citep{taylormodelsjl}, which shares no code or
-        method with our checkers; it also proves perturbed parameters
-        infeasible (\cref{sec:external}).
+        method with our checkers, including the rational model; it and our
+        checker both prove nearby perturbed parameters infeasible
+        (\cref{sec:external}).
   \item \emph{Results on published data}, including four problems from the
         PEtab benchmark collection~\citep{hass2019benchmark,petabcollection}:
         certified ambiguities, their growth with the bound, a two-sided
@@ -170,23 +175,32 @@ identifiability under Gaussian errors is usually assessed with the profile
 likelihood~\citep{raue2009structural,simpson2023profile}.
 
 \paragraph{Validated ODE integration.}
-Interval Taylor methods with Lohner's QR
+Interval Taylor methods~\citep{eijgenraam1981solution} with Lohner's QR
 preconditioning~\citep{lohner1987enclosing,nedialkov1999validated,nedialkov2006vnodelp},
 $C^1$ algorithms~\citep{zgliczynski2002c1,kapela2021capd}, Taylor
-models~\citep{berz1998verified,neher2007taylor,taylormodelsjl}, validated
-Runge--Kutta methods~\citep{alexandre2016validated} and methods that enclose
-solutions uniformly in parameters~\citep{lin2007validated} propagate
-higher-order enclosures and are tighter than our first-order tubes on long
-horizons. Radii-polynomial and Newton--Kantorovich
-arguments~\citep{vandenberg2015rigorous,tucker2011validated} validate an
-approximate solution a posteriori, as we do; the closest technical precedent
-is the a posteriori validation of Chebyshev approximations to linear ODEs by
-\citet{brehard2018validated}, which \citet{brehard2019certificate} turned into
-certificates checked by a formally verified kernel. We do not propose a
-better integrator. We use a deliberately simple defect bound whose every
-quantity is a polynomial enclosure, so that an exact checker can recompute it
-from a file, and \cref{sec:external} compares it with a Taylor-model
-integrator on the same problems.
+models~\citep{berz1998verified,neher2007taylor,taylormodelsjl},
+ValEncIA-IVP~\citep{rauh2006valencia} and validated Runge--Kutta
+methods~\citep{alexandre2016validated} propagate higher-order enclosures and
+are tighter than our first-order tubes on long horizons; enclosures uniform
+in parameters~\citep{lin2007validated,singer2006bounding,sahlodin2011convex}
+serve global optimisation and set inversion. All of these evaluate rational
+right-hand sides as written, by interval or Taylor-model division. Our tube
+theorem is not new in kind: bounds that combine the defect of an approximate
+solution with a logarithmic norm over a neighbourhood go back
+to \citet{kedem1981posteriori} and \citet{neumaier1994global}, and
+radii-polynomial and Newton--Kantorovich
+arguments~\citep{vandenberg2015rigorous,tucker2011validated} validate
+approximate solutions a posteriori in the same spirit. The closest precedent
+for checkable output is the a posteriori validation of Chebyshev
+approximations to linear ODEs by \citet{brehard2018validated}, which
+\citet{brehard2019certificate} turned into certificates checked by a formally
+verified kernel. What we add is a formulation in which every quantity is an
+exact polynomial or Bernstein~\citep{garloff1986convergent} enclosure of a
+candidate stored in a file, including for rational right-hand sides without
+lifting (\cref{thm:rational}), and the use of such certificates for
+statements about the feasible set of an inverse problem. We do not propose a
+better integrator; \cref{sec:external} compares with one on the same
+problems.
 
 \paragraph{Checkable results.}
 Certifying algorithms~\citep{mcconnell2011certifying} return, with each
@@ -328,7 +342,9 @@ immediate, but the soundness of a paving rests on it, so we state it.
 \begin{corollary}[uniform tubes]\label{cor:uniform}
 Let $\Lambda\subseteq\Theta$ be a box and $I(\theta)$ a set of initial values
 for each $\theta\in\Lambda$ (an exact interval when $u_0$ involves
-irrational atoms, \cref{thm:lift}). If $E_0\ge\sup_{\theta\in\Lambda,\,
+irrational atoms, \cref{thm:lift}; constants derived from $\theta$ are
+enclosed as independent pseudo-parameters, which can only enlarge the set of
+systems covered). If $E_0\ge\sup_{\theta\in\Lambda,\,
 u_0\in I(\theta)}|p_0(0)-u_0|_w$ and $\rho_k$, $\mu_k$ bound the defect and
 the logarithmic norm over $T_k$ uniformly in $\theta\in\Lambda$, and the
 inequalities of \cref{thm:tube} hold, then its conclusion holds for every
@@ -347,23 +363,27 @@ time $s/\tau_k\in[0,1]$, and each component is bounded by its exact Bernstein
 coefficients with de Casteljau subdivision~\citep{farouki2012bernstein}: a
 polynomial lies between its smallest and largest Bernstein coefficients on
 each subinterval, and the endpoints give attained values. For the logarithmic
-norm we substitute $v=p_k(\tau)+\eta\,w\circ\xi$ with $|\xi_m|\le1$ and
-expand each Jacobian entry as $\sum_\alpha g_\alpha(\tau)\xi^\alpha$; then on
+norm we substitute $v=p_k(a_k+s)+\eta\,w\circ\xi$ with $|\xi_m|\le1$ and
+expand each Jacobian entry as $\sum_\alpha g_\alpha(s)\xi^\alpha$; then on
 the tube a diagonal entry is at most $\sup g_0+\sum_{\alpha\ne0}\sup|g_\alpha|$,
 with a signed Bernstein bound for $g_0$ so that dissipative systems keep
 $\mu_k<0$, and an off-diagonal entry is at most
 $\sup|g_0|+\sum_{\alpha\ne0}\sup|g_\alpha|$ in absolute value. In pavings the
 same expansion is also taken in the normalised deviation of $\theta$ from the
 leaf's centre, so that every bound holds uniformly over the leaf, and atoms
-that depend only on $\theta$ are enclosed by intervals over the leaf. All bounds are exact rationals rounded upward to
+that depend only on $\theta$ are enclosed by intervals over the leaf. All bounds are exact rationals rounded in the safe direction to
 multiples of $2^{-96}$, which keeps their size bounded across segments.
 
 \paragraph{Rational right-hand sides.}
 Recasting $1/D$ as a new state $z$ with $z'=-z^2\dot D$ (\cref{thm:lift})
 makes the lifted system expand strongly off the invariant manifold $zD=1$
 when $D$ is small; \cref{sec:ablation} shows a model where the recast system
-is not certified within the budget that suffices for direct tubes. Rational right-hand sides can instead be checked on the
-user's states. Each component $F_m$ is written as a quotient $N_m/D_m$ of
+is not certified within the budget that suffices for direct tubes. Interval
+integrators avoid lifting by evaluating $F$ with interval division, and our
+second checker (\cref{sec:checking}) does the same with centred interval
+forms. The main checker instead keeps every bound a polynomial (Bernstein)
+enclosure, so rational right-hand sides are checked on the user's states as
+follows. Each component $F_m$ is written as a quotient $N_m/D_m$ of
 polynomials in $(t,u,\theta)$ by the rules of \cref{rem:quotient}, which keep
 the denominator of every subexpression as a factor of $D_m$.
 
@@ -515,7 +535,8 @@ Sphingolipids (pair) & 4 & 10 & 29 & 128, 128 & 26 & 432 & 1.89 & 41.6 \\
 \section{Independent confirmation with Taylor models}\label{sec:external}
 
 Both checkers rest on the same theorems. To test the claims themselves, we
-re-verified every twin with the validated integrator of
+re-verified every twin, including the six rational Goldbeter twins of
+\cref{sec:ablation}, with the validated integrator of
 TaylorModels.jl~\citep{taylormodelsjl} (version 0.13.1), which encloses ODE
 solutions by Taylor models with rigorous remainder bounds and shares no code,
 theory or candidate with our checkers. A separate translator of about 170
@@ -525,25 +546,37 @@ plain problem: every rational that is not a binary64 number (coefficients
 after the parameters are substituted, and initial values) becomes an extra
 state with zero derivative and an interval initial value that encloses it, and time is rescaled by the least common
 denominator of the measurement times so that every measurement time is an
-integer. TaylorModels.jl then integrates each twin from its initial value,
+integer. Rational right-hand sides are passed with their divisions, which
+TaylorModels.jl evaluates with validated remainders. TaylorModels.jl then integrates each twin from its initial value
+(Taylor order 12 in time, order 1 in the initial-value variables, absolute
+tolerance $10^{-20}$),
 encloses the solution at every measurement time, and accepts the twin only if
 every enclosure lies inside the data interval. The candidate trajectories and
 tube bounds of the certificates are not used. As negative controls, each
 twin's target coordinate was pushed outward (the lower twin down, the upper
-up) by the first factor in $1.05,1.1,1.2,\dots$ at which a floating-point
-simulation misses some datum by at least $1.2$ bounds; TaylorModels.jl must
-then prove the control infeasible on its own, with an enclosure disjoint from
-its data interval. (The lower sphingolipid twin lies on the edge of $\Theta$,
-and values below it still fit the data, so it has no outward control.)
+up) by the first factor in $1.05,1.1,1.2,\dots,5$ at which a floating-point
+simulation misses some datum by at least $1.2$ bounds, or, where no such
+factor exists (the lower sphingolipid twin lies on the edge of $\Theta$),
+another parameter was pushed up or down. TaylorModels.jl must then prove each
+control infeasible on its own, with an enclosure disjoint from its data
+interval, and our checker, searching afresh, must return INVALID. The
+Goldbeter data, five early values of cyclin, do not constrain any of the
+three parameters even under a 1{,}000-fold change, so no parameter-space
+control exists there; this model serves only to test tube certification.
 
-All 20 twins are confirmed, and all 19 controls are proved infeasible
-(\cref{tab:external}), although each control differs from its twin by a
-factor of only 1.05 to 1.5 in the target. Running a validated integrator per
+All 26 twins are confirmed (\cref{tab:external}). All 20 controls are
+proved infeasible by TaylorModels.jl, and our checker returns INVALID on each
+of them, in at most 4\,s, although each control differs from its twin by a
+factor of only 1.05 to 1.5 in one parameter. Running a validated integrator per
 parameter is a practical alternative on small problems: after compilation,
-TaylorModels.jl takes 0.6--3.6\,s per twin on nine of the ten pairs, against
-0.01--2.2\,s for our main checker. On the seven-state sphingolipid model it
-takes 285--733\,s per twin against 1.9\,s, because it must integrate the
+TaylorModels.jl takes 0.6--3.6\,s per twin on nine of the ten pairs from
+published data, against 0.01--2.2\,s for our main checker. On the four-state
+sphingolipid model it takes 285--733\,s per twin against 1.9\,s, and on the
+rational Goldbeter model 433--722\,s against 2.3--5.1\,s, because it must integrate the
 dynamics while our checker only bounds a given trajectory's defect. The
+comparison omits the untrusted search that produced the candidates; for the
+sphingolipid pair the whole search, including finding the twins, took about
+six minutes. The
 larger difference is what must be trusted: the integrator, its interval
 library and the floating-point environment, against about 3{,}300 lines of
 exact-rational Python that a reader can run on a file, or replace with the
@@ -671,7 +704,8 @@ symmetric-log time axis.}
 \end{figure}
 
 \paragraph{Both directions.} For BOD at $\pm3.2$\,mg/L, a 4{,}000-leaf paving
-proves that every feasible $\theta_2$ lies in $[0.449,0.752]$, while the twins
+proves that every feasible $\theta_2$ lies in $[0.449,0.752]$ (endpoints
+rounded outward), while the twins
 prove the feasible set extends at least over $[0.484,0.679]$
 (\cref{fig:bod}); by \cref{prop:radius} the optimal worst-case error in
 $\theta_2$ lies between 0.098 and 0.152. The numerical audit's extremes are
@@ -720,16 +754,19 @@ rate constants from five values of the cyclin concentration at
 $t=0,1,\dots,4$, simulated at the default parameters, rounded to 12 decimals,
 with bound $\pm0.01$. Early cyclin barely depends on these constants, and the
 twins lie at or near the ends of their boxes. \Cref{tab:ablation} certifies
-the same twin parameters twice with the same search budget: with direct
-rational tubes on the three user states, and with the direct path disabled,
+the same twin parameters with direct rational tubes on the three user states
+(uniform meshes up to 512 segments), and with the direct path disabled,
 so that the search must certify the recast nine-state polynomial system. The
 original system is not stiff (its weighted logarithmic norm stays below 0.2),
 but the recast system's is about 200 near $t=0$, because the auxiliary states
 $z=1/D$ expand off the manifold $zD=1$. Direct tubes certify all six twins,
-five of them in 8--14\,s; recasting certifies none, each attempt stopping
-after 11--14 minutes because $\mu_0\tau_0\ge1$ on the first of 128 segments
-($\tau=1/32$). Segments shorter than $1/200$, over 800 of them, might
-certify the recast system, at a much higher cost.
+five of them in 8--14\,s and the sixth in 216\,s; recasting certifies
+none, each attempt (search and checking) stopping after 11--14 minutes
+because $\mu_0\tau_0\ge1$ on the first of 128 segments ($\tau=1/32$).
+Given twice the direct path's segments (uniform meshes up to 1{,}024,
+$\tau=1/256$, then a graded mesh of at most 2{,}000), recasting still
+certifies none, for the same reason: the bound on the recast system's
+logarithmic norm on the first segment is at least 256.
 
 \input{tab_ablation}
 
@@ -881,6 +918,11 @@ bound.
         polynomial in $\theta$, as in parametric Taylor
         models~\citep{lin2007validated,berz1998verified}, would address
         this.
+  \item \emph{Pavings of rational models.} Leaves are checked on the recast
+        system, so \cref{thm:rational} is not available to pavings, and the
+        stiffness of the recast form (\cref{sec:ablation}) carries over:
+        rational models get certified lower bounds on the extent of $\Cy$
+        but, so far, no useful upper bounds.
   \item \emph{Model class.} Observables must be affine in the state and
         independent of $\theta$; events, switches, delays,
         pre-equilibration and non-integer powers are not supported, and
@@ -907,9 +949,9 @@ small checker that trusts no optimiser and no floating-point integrator. The
 kernel is a classical defect estimate in a weighted logarithmic norm,
 together with a rational tube theorem that keeps every denominator of the
 model as written and bounds uniform over parameter boxes. On ten pair
-certificates from seven published datasets, two exact checkers and an
-independent Taylor-model integrator agree, and checking takes at most a few
-seconds per pair. The certified ambiguity is often large, grows quickly once
+certificates from eight published datasets, two exact checkers and an
+independent Taylor-model integrator agree, and the main checker takes at most
+a few seconds per pair. The certified ambiguity is often large, grows quickly once
 the bound exceeds the smallest feasible one, and can include values that a
 Gaussian 95\% interval excludes. Natural next steps are certificates that
 carry higher-order (Taylor-model) enclosures for long horizons, candidates
@@ -1019,8 +1061,7 @@ feasible grid parameter has the true target value.
 within the bound except in the rows marked $^*$. Bold: below 90\%. Widths in
 the target's units; ``joint'' is the projection of the joint 95\% region
 with $\sigma$ known. Coverages below 100\% are shown as at most 99.9. In
-rows without $^*$, $\Cy$ covers the truth in every trial, as
-\cref{thm:soundness} requires (errors clipped exactly to the bound are
+rows without $^*$, $\Cy$ covers the truth in every trial, by the definition of $\Cy$ (errors clipped exactly to the bound are
 tested with a relative tolerance of $10^{-12}$). On six BOD points the drift-term
 interval spans almost the whole box (median width 9.93 of 9.99) when errors
 do not drift: one parameter too many for six points.}\label{tab:coverage}

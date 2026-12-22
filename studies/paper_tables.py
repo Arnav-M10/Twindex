@@ -23,12 +23,11 @@ def external():
              r'\caption{Independent confirmation with TaylorModels.jl. Each twin is '
              r'integrated from its initial values and accepted only if every enclosure lies in '
              r'its data interval. Width: the largest enclosure width at a measurement time. '
-             r'Controls: each twin\textquotesingle s target pushed outward until a float '
+             r'Controls: each twin\textquotesingle s target pushed outward (or, where the data '
+             r'barely constrain it, another parameter pushed up or down) until a float '
              r'simulation misses some datum by $1.2$ bounds; a control counts as rejected only '
-             r'if TaylorModels.jl proves some enclosure disjoint from its data interval. '
-             r'$^\ddagger$The lower sphingolipid twin lies on the edge of $\Theta$ and smaller '
-             r'values still fit the data, so it has no outward control. Times include Julia '
-             r'compilation for the first twin.}\label{tab:external}',
+             r'if TaylorModels.jl proves some enclosure disjoint from its data interval. Times '
+             r'include Julia compilation for the first twin.}\label{tab:external}',
              r'\begin{tabular}{@{}lcrcc@{}}', r'\toprule',
              r'Pair & twins confirmed & time (s) & max width & controls rejected \\', r'\midrule']
     n_ok = n_ctrl = n_rej = 0
@@ -42,9 +41,8 @@ def external():
         width = max(t['max_enclosure_width'] for t in twins if 'max_enclosure_width' in t)
         rej = sum(bool(c.get('excluded')) and not c.get('all_ok') for c in ctrls)
         n_rej += rej
-        mark = '$^\\ddagger$' if r.get('twins_without_control') else ''
         lines.append(f"{r['case']} & {ok}/{len(twins)} & {secs} & {sci(width)} & "
-                     f"{rej}/{len(ctrls)}{mark} \\\\")
+                     f"{f'{rej}/{len(ctrls)}' if ctrls else '--'} \\\\")
     lines += [r'\bottomrule', r'\end{tabular}', r'\end{table}']
     (OUT / 'tab_external.tex').write_text('\n'.join(lines) + '\n')
     print(f'external: {n_ok} twins confirmed; {n_rej}/{n_ctrl} controls rejected')
@@ -52,29 +50,38 @@ def external():
 
 def ablation():
     rows = json.loads((RES / 'rational_ablation.json').read_text())
+    fine_path = RES / 'rational_ablation_fine.json'
+    fine = {(r['target'], r['twin']): r['lifted'] for r in
+            (json.loads(fine_path.read_text()) if fine_path.exists() else [])}
     names = {'Kc': r'$K_c$', 'VM1': r'$V_{\mathrm{M1}}$', 'VM3': r'$V_{\mathrm{M3}}$'}
-    lines = [r'\begin{table}[t]', r'\centering\footnotesize', r'\setlength{\tabcolsep}{4pt}',
+    lines = [r'\begin{table}[t]', r'\centering\footnotesize', r'\setlength{\tabcolsep}{3.5pt}',
              r'\caption{Direct rational tubes (\cref{thm:rational}, 3 states) against recasting '
              r'(\cref{thm:lift}, 9 states) on the same twin parameters of '
-             r'Goldbeter\textquotesingle s '
-             r'oscillator, with the same search budget (search and checking time).}'
-             r'\label{tab:ablation}',
-             r'\begin{tabular}{@{}llcrcr@{}}', r'\toprule',
-             r' & & \multicolumn{2}{c}{direct} & \multicolumn{2}{c}{recast} \\',
-             r'\cmidrule(lr){3-4}\cmidrule(l){5-6}',
-             r'Target & twin value & verdict & time (s) & verdict & time (s) \\', r'\midrule']
+             r'Goldbeter\textquotesingle s oscillator. Default budget: uniform meshes up to 512 '
+             r'segments for direct tubes, 128 for recasting, then a graded mesh. Fine budget: '
+             r'recasting with uniform meshes up to 1{,}024 segments, then a graded mesh of at '
+             r'most 2{,}000. Times are search plus checking. Every recast attempt stops '
+             r'because $\mu_0\tau_0\ge1$ on the first segment.}\label{tab:ablation}',
+             r'\begin{tabular}{@{}llcrcrcr@{}}', r'\toprule',
+             r' & & \multicolumn{2}{c}{direct} & \multicolumn{2}{c}{recast} & '
+             r'\multicolumn{2}{c}{recast, fine} \\',
+             r'\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}',
+             r'Target & value & verdict & s & verdict & s & verdict & s \\', r'\midrule']
     order = {'Kc': 2, 'VM1': 0, 'VM3': 1}
+    short = {'VALID': 'VALID', 'INCONCLUSIVE': 'INCONCL.', 'INVALID': 'INVALID'}
     for r in rows:
         value = r['theta'][order[r['target']]]
         num, _, den = value.partition('/')
         shown = f'{int(num) / int(den):.4g}' if den else value
         d, li = r['direct'], r['lifted']
+        f = fine.get((r['target'], r['twin']))
+        fcells = f"{short[f['verdict']]} & {f['seconds']:.0f}" if f else '-- & --'
         lines.append(f"{names[r['target']]} & {shown} & {d['verdict']} & {d['seconds']:.0f} & "
-                     f"{li['verdict']} & {li['seconds']:.0f} \\\\")
+                     f"{short[li['verdict']]} & {li['seconds']:.0f} & {fcells} \\\\")
     lines += [r'\bottomrule', r'\end{tabular}', r'\end{table}']
     (OUT / 'tab_ablation.tex').write_text('\n'.join(lines) + '\n')
     print('ablation:', [(r['target'], r['direct']['verdict'], r['lifted']['verdict'])
-                        for r in rows])
+                        for r in rows], 'fine:', [v['verdict'] for v in fine.values()])
 
 
 if __name__ == '__main__':

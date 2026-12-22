@@ -29,12 +29,18 @@ CASES = [
     ('COVID-19 CA', 'covid_california'),
     ('COVID-19 NY', 'covid_new_york'), ('Carotenoids', 'carotenoid_bruno'),
     ('Sphingolipids', 'sphingolipid_armistead_2sigma'),
+    ('Goldbeter, Kc (rational)', 'biomd3/Kc'), ('Goldbeter, VM1 (rational)', 'biomd3/VM1'),
+    ('Goldbeter, VM3 (rational)', 'biomd3/VM3'),
 ]
 JULIA = shutil.which('julia') or '/opt/homebrew/bin/julia'
 
 
 def control_theta(cert, k, target, outward):
-    """First outward factor whose float simulation misses some datum by >= 1.2 bounds."""
+    """First outward factor whose float simulation misses some datum by >= 1.2 bounds.
+
+    The target is tried first. If no factor up to 5 moves it far enough (a twin at
+    the edge of a direction the data barely constrain), the other coordinates are
+    tried, up and down. Returns (factor, theta, misfit, coordinate, direction)."""
     import numpy as np
 
     from twindex.ode import parse_certificate_ode
@@ -44,12 +50,14 @@ def control_theta(cert, k, target, outward):
     y = np.array([float(m[2]) for m in problem.measurements])
     b = np.array([float(problem.bound(i)) for i in range(len(y))])
     base = list(witnesses[k][0])
-    for factor in (1.05, 1.1, 1.2, 1.35, 1.5, 2, 3, 5):
-        theta = list(base)
-        theta[target] = base[target] * Fraction(factor) ** outward
-        misfit = float(np.max(np.abs(forward([float(x) for x in theta]) - y) / b))
-        if misfit >= 1.2:
-            return factor, theta, misfit
+    others = [(j, d) for j in range(len(base)) if j != target for d in (1, -1)]
+    for coord, direction in [(target, outward)] + others:
+        for factor in (1.05, 1.1, 1.2, 1.35, 1.5, 2, 3, 5):
+            theta = list(base)
+            theta[coord] = base[coord] * Fraction(factor) ** direction
+            misfit = float(np.max(np.abs(forward([float(x) for x in theta]) - y) / b))
+            if misfit >= 1.2:
+                return factor, theta, misfit, coord, direction
     return None
 
 
@@ -64,8 +72,13 @@ def run(problems):
     return lines
 
 
+CONTROLS_ONLY = '--controls-only' in sys.argv
+
+
 def main():
-    only = set(sys.argv[1:])
+    only = set(sys.argv[1:]) - {'--controls-only'}
+    saved = ROOT / 'studies/results/external_taylormodels.json'
+    prior = {r['dir']: r for r in json.loads(saved.read_text())} if saved.exists() else {}
     rows = []
     for label, rel in CASES:
         if only and rel not in only:
@@ -88,15 +101,20 @@ def main():
                 # exclude more extreme values: no outward control exists.
                 skipped.append(k + 1)
                 continue
-            factor, theta, misfit = choice
+            factor, theta, misfit, coord, direction = choice
             bad = copy.deepcopy(cert)
             bad['witnesses'][k]['theta'] = [str(x) for x in theta]
             prob = export(bad)[k]
-            labels.append({'twin': k + 1, 'factor': factor, 'direction': outward,
+            labels.append({'twin': k + 1, 'factor': factor, 'direction': direction,
+                           'coordinate': coord,
                            'float_misfit_over_bound': round(misfit, 3)})
             controls.append(prob)
-        results = run(problems + controls)
-        twins = results[:len(problems)]
+        if CONTROLS_ONLY and prior.get(rel):
+            twins = prior[rel]['twins']        # reuse the confirmed twins
+            results = twins + run(controls)
+        else:
+            results = run(problems + controls)
+            twins = results[:len(problems)]
         controls = [{**lab, **res} for lab, res in zip(labels, results[len(problems):],
                                                         strict=True)]
         row = {'case': label, 'dir': rel, 'twins': twins, 'controls': controls,
