@@ -59,8 +59,8 @@ def ablation():
              r'(\cref{thm:lift}, 9 states) on the same twin parameters of '
              r'Goldbeter\textquotesingle s oscillator. Default budget: uniform meshes up to 512 '
              r'segments for direct tubes, 128 for recasting, then a graded mesh. Fine budget: '
-             r'recasting with uniform meshes up to 1{,}024 segments, then a graded mesh of at '
-             r'most 2{,}000. Times are search plus checking. Every recast attempt stops '
+             r'recasting with uniform meshes up to 1{,}024 segments. Times are search plus '
+             r'checking. Every recast attempt stops '
              r'because $\mu_0\tau_0\ge1$ on the first segment.}\label{tab:ablation}',
              r'\begin{tabular}{@{}llcrcrcr@{}}', r'\toprule',
              r' & & \multicolumn{2}{c}{direct} & \multicolumn{2}{c}{recast} & '
