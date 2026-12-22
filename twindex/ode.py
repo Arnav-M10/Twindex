@@ -26,7 +26,7 @@ segment, the solution never leaves the tube, so it exists on [0, T] and the boun
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from math import comb
@@ -41,6 +41,7 @@ from .elementary import (
     lift_system,
     rational_form,
 )
+from .envelope import ExpansionLimit, point_envelope
 from .model import ProblemError
 from .mpoly import (
     ExpressionError,
@@ -285,8 +286,10 @@ class ODECandidate:
 
     breaks: tuple[Fraction, ...]
     pieces: tuple[tuple[Poly, ...], ...]
-    delta: Fraction
+    delta: Fraction = Fraction(1)
     scales: tuple[Fraction, ...] | None = None
+    # Optional error bound, shaped like pieces; delta and scales are then unused (Theorem 14).
+    envelope: tuple[tuple[Poly, ...], ...] | None = None
 
     def __post_init__(self) -> None:
         try:
@@ -309,6 +312,12 @@ class ODECandidate:
             w = (Fraction(1),) * n
         if len(w) != n or any(not v > 0 for v in w):
             raise ProblemError("scales need one positive entry per state")
+        if self.envelope is not None:
+            bars = tuple(tuple(e) for e in self.envelope)
+            if ([len(e) for e in bars] != [n] * len(pieces)
+                    or any(not isinstance(q, Poly) for e in bars for q in e)):
+                raise ProblemError("the envelope needs one Poly per segment and state")
+            object.__setattr__(self, "envelope", bars)
         object.__setattr__(self, "scales", w)
         object.__setattr__(self, "breaks", b)
         object.__setattr__(self, "pieces", pieces)
@@ -537,6 +546,18 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
     except ProblemError as err:
         return Report(Verdict.INVALID, (f"initial state: {err}",))
     enc = enc[:n]
+    if cand.envelope is not None:
+        rates = fr if rational else tuple((g, None) for g in f)
+        try:
+            failed = point_envelope(rates, m.states[:n], cand.breaks, cand.pieces,
+                                    cand.envelope, enc, min(depth, 3))
+        except ExpansionLimit as err:
+            return Report(Verdict.INCONCLUSIVE, (str(err),), code="INCONCLUSIVE_RESOURCE_LIMIT")
+        if failed is not None:
+            return Report(Verdict.INCONCLUSIVE, (failed,), {"segments": seg_rows})
+        return _judge(problem, cand, lambda k, tau, obs: sum(
+            (abs(c) * cand.envelope[k][ex.index(1)](tau)  # type: ignore[index]
+             for ex, c in obs.terms.items() if any(ex)), Fraction(0)), {"segments": seg_rows})
     e = _up(max(max(abs(cand.pieces[0][i](0) - lo), abs(cand.pieces[0][i](0) - hi)) / w[i]
                 for i, (lo, hi) in enumerate(enc)))
     for k, ps in enumerate(cand.pieces):
@@ -569,16 +590,25 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
         starts.append(e)
         params.append((rho, mu))
         e = _up(_propagate(e, rho, mu, h))
+
+    def error(k: int, tau: Fraction, obs: MPoly) -> Fraction:
+        weight = sum((abs(c) * w[ex.index(1)] for ex, c in obs.terms.items() if any(ex)),
+                     Fraction(0))
+        return weight * _propagate(starts[k], *params[k],
+                                   tau * (cand.breaks[k+1] - cand.breaks[k]))
+    return _judge(problem, cand, error, {"delta": _fmt(delta), "segments": seg_rows})
+
+
+def _judge(problem: ODEProblem, cand: ODECandidate,
+           error: Callable[[int, Fraction, MPoly], Fraction], details: dict[str, Any]) -> Report:
+    """Compare every datum with the candidate, given a proved bound on each observable."""
     all_inside, outside, rows = True, [], []
     for idx, (t, name, y) in enumerate(problem.measurements):
         k = _segment(cand.breaks, t)
-        s = t - cand.breaks[k]
-        bound = _propagate(starts[k], *params[k], s)
-        obs = m.observable(name)
+        obs = problem.model.observable(name)
         val = obs.compose([Poly.const(v) for v in cand(t)[:len(obs.names)]])(0)
-        weight = sum((abs(c) * w[ex.index(1)] for ex, c in obs.terms.items() if any(ex)),
-                     Fraction(0))
-        dev, ebound = abs(val - y), weight * bound
+        dev = abs(val - y)
+        ebound = error(k, (t - cand.breaks[k]) / (cand.breaks[k+1] - cand.breaks[k]), obs)
         eps_i = problem.bound(idx)
         if dev + ebound > eps_i:
             all_inside = False
@@ -586,7 +616,7 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
             outside.append(idx)
         rows.append({"t": _fmt(t), "observable": name, "deviation": _fmt(dev),
                      "error_bound": _fmt(ebound)})
-    details: dict[str, Any] = {"delta": _fmt(delta), "segments": seg_rows, "measurements": rows}
+    details["measurements"] = rows
     if outside:
         return Report(Verdict.INVALID, ("proved incompatible with some measurement",), details,
                       code="INVALID_FALSE_CLAIM")
@@ -755,28 +785,41 @@ def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
     # Direct rational mode (Theorem 13) lists only the user's states.
     allowed = {n_all} | ({len(model.user_states)} if model.rational is not None else set())
     for i, w in enumerate(ws):
-        wm = _okeys(w, _WITNESS_ODE_KEYS, _WITNESS_ODE_KEYS - {"scales"}, f"witnesses[{i}]")
+        keys = _WITNESS_ODE_KEYS - {"scales"}
+        if isinstance(w, dict) and "envelope" in w:       # instead of delta and scales
+            keys = keys - {"delta"} | {"envelope"}
+            wm = _okeys(w, keys, keys, f"witnesses[{i}]")
+        else:
+            wm = _okeys(w, _WITNESS_ODE_KEYS, keys, f"witnesses[{i}]")
         theta = _olist(wm["theta"], "theta", lim["params"], nonempty=False)
         if len(theta) != model.num_params:
             raise CertificateODEError("theta must have one entry per parameter")
         breaks = _olist(wm["breaks"], "breaks", lim["segments"] + 1)
         pieces = _olist(wm["pieces"], "pieces", lim["segments"])
-        rows = []
         first = pieces[0] if pieces and isinstance(pieces[0], list) else None
         n = len(first) if first is not None and len(first) in allowed else n_all
-        for k, seg in enumerate(pieces):
-            if not isinstance(seg, list) or len(seg) != n:
-                raise CertificateODEError(f"pieces[{k}] must list one polynomial per state")
-            rows.append(tuple(
-                Poly([_orat(c, f"pieces[{k}][{j}]")
-                      for c in _olist(q, f"pieces[{k}][{j}]", lim["degree"] + 1)])
-                for j, q in enumerate(seg)))
+
+        def polynomials(segments: list[Any], where: str, n: int = n
+                        ) -> tuple[tuple[Poly, ...], ...]:
+            rows = []
+            for k, seg in enumerate(segments):
+                if not isinstance(seg, list) or len(seg) != n:
+                    raise CertificateODEError(f"{where}[{k}] must list one polynomial per state")
+                rows.append(tuple(
+                    Poly([_orat(c, f"{where}[{k}][{j}]")
+                          for c in _olist(q, f"{where}[{k}][{j}]", lim["degree"] + 1)])
+                    for j, q in enumerate(seg)))
+            return tuple(rows)
+        rows = polynomials(pieces, "pieces")
+        bars = None
+        if "envelope" in wm:
+            bars = polynomials(_olist(wm["envelope"], "envelope", lim["segments"]), "envelope")
         scales = None
         if "scales" in wm:
             scales = tuple(_orat(v, "scales") for v in _olist(wm["scales"], "scales", n))
         try:
-            cand = ODECandidate(tuple(_orat(b, "breaks") for b in breaks), tuple(rows),
-                                _orat(wm["delta"], "delta"), scales)
+            cand = ODECandidate(tuple(_orat(b, "breaks") for b in breaks), rows,
+                                _orat(wm.get("delta", "1"), "delta"), scales, bars)
         except ProblemError as e:
             raise CertificateODEError(f"witnesses[{i}]: {e}") from None
         witnesses.append((tuple(_orat(v, "theta") for v in theta), cand))
@@ -826,8 +869,10 @@ def make_certificate_ode(problem: ODEProblem,
             "theta": [_fmt(parse_rational(v)) for v in th],
             "breaks": [_fmt(b) for b in c.breaks],
             "pieces": [[[_fmt(v) for v in q.coeffs] or ["0"] for q in seg] for seg in c.pieces],
-            "delta": _fmt(c.delta),
-            "scales": [_fmt(v) for v in (c.scales or ())],
+            **({"delta": _fmt(c.delta), "scales": [_fmt(v) for v in (c.scales or ())]}
+               if c.envelope is None else
+               {"envelope": [[[_fmt(v) for v in q.coeffs] or ["0"] for q in seg]
+                             for seg in c.envelope]}),
         } for th, c in witnesses],
     }
     if problem.noise is not None:

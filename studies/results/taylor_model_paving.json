@@ -1,26 +1,6 @@
 {
  "b": 20,
  "note": "TaylorModels.jl 0.13.1, validated_integ3 with studies/external/taylormodels_fixes.jl; time order 10, tolerance 1e-12; one process per run, six runs at once; no run raised an error",
- "twindex_leaves": [
-  {
-   "order": 1,
-   "excluded": 324,
-   "leaves": 448,
-   "seconds": 217.3
-  },
-  {
-   "order": 2,
-   "excluded": 438,
-   "leaves": 448,
-   "seconds": 89.0
-  },
-  {
-   "order": 3,
-   "excluded": 438,
-   "leaves": 448,
-   "seconds": 171.9
-  }
- ],
  "own_paving": [
   {
    "order": 1,
@@ -44,10 +24,24 @@
    "seconds": 520.0
   }
  ],
- "twindex_search": {
-  "leaves": 448,
-  "seconds": 21,
-  "processes": 8,
-  "note": "studies/sir_paving.py 20 8, machine under load"
+ "stored_envelopes": {
+  "note": "studies/flu_models.py sir 20 <order> 4 widest: same bisection rule; exact check of every leaf included; four processes on a busy laptop",
+  "runs": [
+   {
+    "order": 1,
+    "excluded": 175,
+    "seconds": 34
+   },
+   {
+    "order": 2,
+    "excluded": 82,
+    "seconds": 22
+   },
+   {
+    "order": 3,
+    "excluded": 56,
+    "seconds": 20
+   }
+  ]
  }
 }

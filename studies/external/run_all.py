@@ -24,6 +24,7 @@ RUNS = ROOT / 'studies/results/real_data_runs'
 CASES = [
     ('BOD, b = 4.6', 'bod'), ('BOD, b = 3.2', 'bod_eps32'), ('Theophylline', 'theophylline'),
     ('Lynx-hare 1900-1910', 'lynx_hare_1900_1910'),
+    ('Lynx-hare 1900-1920', 'lynx_hare_1900_1920/pair_envelope.json'),
     ('HIV-1, c', 'hiv_perelson/c/certificate_inward.json'),
     ('HIV-1, delta', 'hiv_perelson/delta/certificate_inward.json'),
     ('COVID-19 CA', 'covid_california'),

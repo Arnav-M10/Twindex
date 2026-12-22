@@ -13,7 +13,7 @@ module's own series bounds. Anything the parser does not accept is UNSUPPORTED.
 import keyword
 import re
 from fractions import Fraction as Q
-from math import comb
+from math import comb, lcm
 
 from twindex_ref import Malformed, keys, rational, require
 
@@ -286,29 +286,32 @@ def u_eval(p, x):
     return acc
 
 
-def taylor_at(p, m):
-    """Coefficients of p(m + x) by repeated synthetic division (Taylor shift)."""
-    c = list(p)
-    out = []
-    while c:
-        acc, quotient = Q(0), []
-        for coef in reversed(c):
-            acc = acc * m + coef
-            quotient.append(acc)
-        out.append(quotient[-1])
-        c = list(reversed(quotient[:-1]))
-    return out
-
-
 def enclose(p, a, b):
-    """Rigorous [lo, hi] for p on [a, b] by the centred form p(m) +/- sum |c_k| r^k."""
+    """Rigorous [lo, hi] for p on [a, b] by the centred form p(m) +/- sum |c_k| r^k.
+
+    In integers: with p = sum n_i x^i / den, m = u / v and r = s / v, the numbers c_k v^k are
+    those of sum n_i v^(d-i) (u + y)^i in powers of y, over den v^d; and r^k = s^k / v^k.
+    """
+    if not p:
+        return Q(0), Q(0)
     m, r = (a + b) / 2, (b - a) / 2
-    t = taylor_at(p, m) if p else [Q(0)]
-    spread, rk = Q(0), Q(1)
-    for c in t[1:]:
-        rk *= r
-        spread += abs(c) * rk
-    return t[0] - spread, t[0] + spread
+    v = lcm(m.denominator, r.denominator)
+    u, s = int(m * v), int(r * v)
+    den = lcm(*(c.denominator for c in p))
+    ints, scale = [], 1
+    for c in reversed(p):
+        ints.append(c.numerator * (den // c.denominator) * scale)
+        scale *= v
+    den *= scale // v
+    top = len(ints)                                    # highest power first
+    for stop in range(top, 1, -1):
+        for k in range(1, stop):
+            ints[k] += ints[k - 1] * u
+    spread, power = 0, 1
+    for c in reversed(ints[:-1]):
+        power *= s
+        spread += abs(c) * power
+    return Q(ints[-1] - spread, den), Q(ints[-1] + spread, den)
 
 
 def sup_abs(p, cells):
@@ -698,6 +701,13 @@ def specialise(pr, theta):
 
 
 def load_witness(obj, n, nparams):
+    require(type(obj) is dict)
+    if "envelope" in obj:            # a stored error bound replaces delta and scales
+        keys(obj, {"theta", "breaks", "pieces", "envelope"})
+        plain = {k: v for k, v in obj.items() if k != "envelope"}
+        out = load_witness({**plain, "delta": "1"}, n, nparams)
+        bars = load_witness({**plain, "delta": "1", "pieces": obj["envelope"]}, n, nparams)
+        return {**out, "envelope": bars["pieces"]}
     keys(obj, {"theta", "breaks", "pieces", "delta"}, {"scales"})
     theta = [rational(v) for v in array(obj["theta"], LIMITS["params"], nonempty=False)]
     require(len(theta) == nparams)
@@ -857,11 +867,18 @@ def check_witness(pr, wit, cells, direct=False):
 
         def bounds(b0, h, ps, c):
             return segment_bounds(f, jac, b0, h, ps, delta, w, c)
+    bars = wit.get("envelope")
+    if bars:
+        proved = point_envelope([nd_i[0].poly for nd_i in nd] if direct else f,
+                                [nd_i[1].poly for nd_i in nd] if direct else None,
+                                breaks, pieces, bars, u0, cells)
+        if not proved:
+            return dict(verdict="INCONCLUSIVE", segments=[], theta=theta)
     # An interval initial value charges its farther endpoint (THEORY 7.4).
     e = up(max(max(abs(pieces[0][i][0] - lo), abs(pieces[0][i][0] - hi)) / w[i]
                for i, (lo, hi) in enumerate(u0)))
     starts, segrows = [], []
-    for k, ps in enumerate(pieces):
+    for k, ps in enumerate(pieces if not bars else []):
         if k:
             e = up(e + max(abs(ps[i][0] - sum(pieces[k - 1][i], Q(0))) / w[i]
                            for i in range(n)))
@@ -888,14 +905,18 @@ def check_witness(pr, wit, cells, direct=False):
     for idx, (t, name, y) in enumerate(pr["meas"]):
         k = next(i for i in range(len(breaks) - 1) if breaks[i] <= t <= breaks[i + 1])
         s = t - breaks[k]
-        e0, rho, mu = starts[k]
-        bound = e0 / (1 - mu * s) + rho * s / (1 - max(mu, Q(0)) * s)
         tau = s / (breaks[k + 1] - breaks[k])
         obs = pr["observables"][name]
         val = sum((c * (u_eval(pieces[k][e.index(1)], tau) if any(e) else 1)
                    for e, c in obs.items()), Q(0))
-        weight = sum((abs(c) * w[e.index(1)] for e, c in obs.items() if any(e)), Q(0))
-        dev, err = abs(val - y), weight * bound
+        if bars:
+            err = sum((abs(c) * u_eval(bars[k][e.index(1)], tau)
+                       for e, c in obs.items() if any(e)), Q(0))
+        else:
+            e0, rho, mu = starts[k]
+            bound = e0 / (1 - mu * s) + rho * s / (1 - max(mu, Q(0)) * s)
+            err = bound * sum((abs(c) * w[e.index(1)] for e, c in obs.items() if any(e)), Q(0))
+        dev = abs(val - y)
         eps = pr["eps"] if pr["noise"] is None else pr["noise"][idx]
         inside = inside and dev + err <= eps
         outside = outside or dev - err > eps
@@ -1005,8 +1026,8 @@ def expand_box(poly, names, tpoly, ps, centre, radius):
     return out
 
 
-def family_box(poly, tpoly, ps, qs, centre, radius):
-    """As expand_box, for states affine in the parameters: ps[i] + sum_j qs[j][i] r_j s_j.
+def family_box(poly, tpoly, ps, moves, centre, radius):
+    """As expand_box, for states polynomial in the parameters: ps[i] + sum_a moves[a][i] s^a.
 
     Horner-free and deliberately plain: multiply out one factor at a time.
     """
@@ -1015,8 +1036,7 @@ def family_box(poly, tpoly, ps, qs, centre, radius):
     axis = [tuple(int(a == j) for a in range(npar)) for j in range(npar)]
     factors = [{zero: tpoly}]
     for i, p in enumerate(ps):
-        factors.append({zero: p, **{axis[j]: [radius[j] * x for x in q[i]]
-                                    for j, q in enumerate(qs)}})
+        factors.append({zero: p, **{a: q[i] for a, q in moves}})
     factors += [{zero: [centre[j]], axis[j]: [radius[j]]} for j in range(npar)]
     out = {}
     for e, c in poly.items():
@@ -1065,14 +1085,24 @@ def box_parameters(pr, box):
 
 def check_box(pr, box, cand, cells):
     """VALID iff every theta in box is excluded; never claims compatibility."""
+    if cand.get("direct"):           # the model's own states, with rates N/D
+        pr = {**pr, "all_states": pr["states"], "lifted": None, "full": pr["user_names"],
+              "f": [num for num, _ in pr["rational"]], "dens": [d for _, d in pr["rational"]]}
+    dens = pr.get("dens")
     n = len(pr["all_states"])
     breaks, pieces, delta, w = cand["breaks"], cand["pieces"], cand["delta"], cand["scales"]
+    bars = cand.get("envelope")      # bars[k][i]: polynomial bound of |u_i - p_i| on segment k
     require(len(box) == len(pr["box"]) and all(
         a <= lo <= hi <= b for (lo, hi), (a, b) in zip(box, pr["box"], strict=True)))
     require(breaks[-1] >= max(t for t, _, _ in pr["meas"]))
-    slopes = cand.get("sensitivities", [])
-    require(len(slopes) in (0, len(box)))
-    halves = [(hi - lo) / 2 for lo, hi in box]
+    # The family is pieces + sum_a s^a family[a], |s_j| <= 1, s = (theta - centre) / radius.
+    family = []
+    for a, q in cand.get("expansion", []):
+        require(len(a) == len(box))
+        r = Q(1)
+        for (lo, hi), x in zip(box, a, strict=True):
+            r *= ((hi - lo) / 2) ** x
+        family.append((a, [[[r * c for c in p] for p in ps] for ps in q]))
     try:
         intervals = box_parameters(pr, box)
         centre = [(lo + hi) / 2 for lo, hi in intervals]
@@ -1090,36 +1120,40 @@ def check_box(pr, box, cand, cells):
                 env[name] = box_atom(kind, i_poly(arg, [env.get(v, (Q(0), Q(0)))
                                                              for v in names]))
                 u0.append(env[name])
+            start = [max(abs(pieces[0][i][0] - lo), abs(pieces[0][i][0] - hi))
+                     + sum((abs(q[0][i][0]) for _, q in family), Q(0))
+                     for i, (lo, hi) in enumerate(u0)]
             e = max(max(abs(pieces[0][i][0] - lo), abs(pieces[0][i][0] - hi)) / w[i]
                     for i, (lo, hi) in enumerate(u0))
-            e += max(sum((r * abs(q[0][i][0]) for r, q in zip(halves, slopes, strict=False)),
-                         Q(0)) / w[i] for i in range(n))
+            e += max(sum((abs(q[0][i][0]) for _, q in family), Q(0)) / w[i] for i in range(n))
         else:
-            e = Q(0)
+            e, start = Q(0), []
             for i, v in enumerate(pr["u0"]):
                 poly = {(0, *ex): c for ex, c in v.items()}
                 ex = expand_box(poly, ["t", *pr["params"]], [Q(0)], [], centre, radius)
                 zero = (0,) * len(centre)
                 ex[zero] = u_add(ex.get(zero, []), [pieces[0][i][0]], -1)
-                for j, q in enumerate(slopes):
-                    one = tuple(int(a == j) for a in range(len(centre)))
-                    ex[one] = u_add(ex.get(one, []), [halves[j] * q[0][i][0]], -1)
+                for a, q in family:
+                    ex[a] = u_add(ex.get(a, []), [q[0][i][0]], -1)
                 err = sum((abs(sum(p, Q(0))) if a == zero else sum(abs(x) for x in p)
                            for a, p in ex.items()), Q(0))
                 e = max(e, err / w[i])
+                start.append(err)
     except Undecided:
         return dict(verdict="INCONCLUSIVE", segments=[])
     e = up(e)
     rows = []
 
-    def misses(idx, value, bound, moves=()):
+    def misses(idx, value, bound, moves=(), errors=None):
         # Whole-box exclusion by one datum, given the state error bound at its time.
-        # moves[j][i]: change of state i of the candidate over half the box in parameter j.
+        # moves[a][i]: largest change of state i of the candidate due to its term a.
         _, name, y = pr["meas"][idx]
         obs = pr["observables"][name]
         val = sum((c * (value[ex.index(1)] if any(ex) else 1) for ex, c in obs.items()), Q(0))
         weight = sum((abs(c) * w[ex.index(1)] for ex, c in obs.items() if any(ex)), Q(0))
         dev, err = abs(val - y), weight * bound
+        if errors is not None:        # one bound per state instead of the weighted norm
+            err = sum((abs(c) * errors[ex.index(1)] for ex, c in obs.items() if any(ex)), Q(0))
         for move in moves:
             err += abs(sum((c * move[ex.index(1)] for ex, c in obs.items() if any(ex)), Q(0)))
         rows.append({"deviation": dev, "error_bound": err})
@@ -1128,48 +1162,83 @@ def check_box(pr, box, cand, cells):
     # Data at t = 0 depend on the initial state only, so no tube is needed for them.
     for idx, (t, _, _) in enumerate(pr["meas"]):
         if t == 0 and misses(idx, [p[0] for p in pieces[0]], e,
-                             [[r * p[0] for p in q[0]]
-                              for r, q in zip(halves, slopes, strict=False)]):
+                             [[p[0] for p in q[0]] for _, q in family], start if bars else None):
             return dict(verdict="VALID", excluded_by=idx, segments=[], measurements=rows)
     names = pr["full"]
     jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in pr["f"]]
+    djac = dens and [[differentiate(d, 1 + k) for k in range(n)] for d in dens]
     segrows = []
     for k, ps in enumerate(pieces):
-        if k:
+        if bars:
+            if any(bars[k][i][0] < (start[i] if not k else sum(bars[k - 1][i], Q(0))
+                                   + abs(ps[i][0] - sum(pieces[k - 1][i], Q(0)))
+                                   + sum((abs(q[k][i][0] - sum(q[k - 1][i], Q(0)))
+                                          for _, q in family), Q(0))) for i in range(n)):
+                return dict(verdict="INCONCLUSIVE", segments=segrows, measurements=rows)
+        elif k:
             e = up(e + max((abs(ps[i][0] - sum(pieces[k - 1][i], Q(0)))
-                            + sum((r * abs(q[k][i][0] - sum(q[k - 1][i], Q(0)))
-                                   for r, q in zip(halves, slopes, strict=False)), Q(0)))
+                            + sum((abs(q[k][i][0] - sum(q[k - 1][i], Q(0)))
+                                   for _, q in family), Q(0)))
                            / w[i] for i in range(n)))
         b0, h = breaks[k], breaks[k + 1] - breaks[k]
         tpoly = [b0, h]
         rho = Q(0)
+        defects = []
         try:
             for i in range(n):
-                if slopes:
-                    padded = [q[k] for q in slopes]
-                    padded += [[[] for _ in ps]] * (len(centre) - len(slopes))
-                    ex = family_box(pr["f"][i], tpoly, ps, padded, centre, radius)
-                    for j, q in enumerate(slopes):
-                        one = tuple(int(a == j) for a in range(len(centre)))
-                        ex[one] = u_add(ex.get(one, []),
-                                        [m * c * halves[j] / h for m, c in enumerate(q[k][i])][1:],
-                                        -1)
+                if dens:
+                    # Defect N - p' D of the family, multiplied out.
+                    moves = [(a, q[k]) for a, q in family]
+                    ex = family_box(pr["f"][i], tpoly, ps, moves, centre, radius)
+                    low = family_box(dens[i], tpoly, ps, moves, centre, radius)
+                    for a, q in [((0,) * len(centre), ps), *moves]:
+                        rate = [m * c / h for m, c in enumerate(q[i])][1:]
+                        for b, p in low.items():
+                            ab = tuple(x + y for x, y in zip(a, b, strict=True))
+                            ex[ab] = u_add(ex.get(ab, []), u_mul(rate, p), -1)
+                    defects.append(ex)
+                    continue
+                if family:
+                    # Derived constants (lifted models) are extra axes with power 0.
+                    pad = (0,) * (len(centre) - len(box))
+                    ex = family_box(pr["f"][i], tpoly, ps, [(a + pad, q[k]) for a, q in family],
+                                    centre, radius)
+                    for a, q in family:
+                        ex[a + pad] = u_add(ex.get(a + pad, []),
+                                            [m * c / h for m, c in enumerate(q[k][i])][1:], -1)
                 else:
                     ex = expand_box(pr["f"][i], names, tpoly, ps, centre, radius)
                 zero = (0,) * len(centre)
                 deriv = [j * c / h for j, c in enumerate(ps[i])][1:]
                 ex[zero] = u_add(deriv, ex.get(zero, []), -1)
+                if bars:
+                    defects.append(ex)
+                    continue
                 rho = max(rho, total_sup(ex, cells) / w[i])
         except Undecided:
             return dict(verdict="INCONCLUSIVE", segments=segrows)
+        if bars:
+            if not upper_solution(jac, defects, ps, [q[k] for _, q in family], bars[k],
+                                  intervals, b0, h, cells, dens and (dens, djac)):
+                return dict(verdict="INCONCLUSIVE", segments=segrows, measurements=rows)
+            segrows.append({"envelope_exit": max(sum(p, Q(0)) for p in bars[k])})
+            for idx, (t, _, _) in enumerate(pr["meas"]):
+                if breaks[k] < t <= breaks[k + 1]:
+                    x = (t - breaks[k]) / h
+                    if misses(idx, [u_eval(p, x) for p in ps], Q(0),
+                              [[u_eval(p, x) for p in q[k]] for _, q in family],
+                              [u_eval(p, x) for p in bars[k]]):
+                        return dict(verdict="VALID", excluded_by=idx, segments=segrows,
+                                    measurements=rows)
+            continue
         mu = None
         for j in range(cells):
             a, b = Q(j, cells), Q(j + 1, cells)
             ibox = [(b0 + h * a, b0 + h * b)]
             for i in range(n):
                 lo, hi = enclose(ps[i], a, b)
-                for r, q in zip(halves, slopes, strict=False):
-                    far = max(abs(v) for v in enclose(q[k][i], a, b)) * r
+                for _, q in family:
+                    far = max(abs(v) for v in enclose(q[k][i], a, b))
                     lo, hi = lo - far, hi + far
                 ibox.append((lo - delta * w[i], hi + delta * w[i]))
             ibox += intervals
@@ -1190,26 +1259,136 @@ def check_box(pr, box, cand, cells):
                 s = t - breaks[k]
                 if misses(idx, [u_eval(p, s / h) for p in ps],
                           e / (1 - mu * s) + rho * s / (1 - mup * s),
-                          [[r * u_eval(p, s / h) for p in q[k]]
-                           for r, q in zip(halves, slopes, strict=False)]):
+                          [[u_eval(p, s / h) for p in q[k]] for _, q in family]):
                     return dict(verdict="VALID", excluded_by=idx, segments=segrows,
                                 measurements=rows)
         e = up(e / (1 - mu * h) + rho * h / (1 - mup * h))
     return dict(verdict="INCONCLUSIVE", segments=segrows, measurements=rows)
 
 
+def point_envelope(f, dens, breaks, pieces, bars, u0, cells):
+    """True if bars bound |u - p| on every segment, for one parameter; rates f, or f/dens."""
+    n = len(f)
+    jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in f]
+    djac = dens and [[differentiate(d, 1 + k) for k in range(n)] for d in dens]
+    for k, ps in enumerate(pieces):
+        b0, h = breaks[k], breaks[k + 1] - breaks[k]
+        defects = []
+        for i in range(n):
+            if k:
+                need = sum(bars[k - 1][i], Q(0)) + abs(ps[i][0] - sum(pieces[k - 1][i], Q(0)))
+            else:
+                need = max(abs(ps[i][0] - v) for v in u0[i])
+            if bars[k][i][0] < need:
+                return False
+            rate = [m * c / h for m, c in enumerate(ps[i])][1:]
+            if dens:
+                rate = u_mul(rate, compose(dens[i], [b0, h], ps))
+            defects.append({0: u_add(rate, compose(f[i], [b0, h], ps), -1)})
+        if not upper_solution(jac, defects, ps, [], bars[k], [], b0, h, cells,
+                              dens and (dens, djac)):
+            return False
+    return True
+
+
+def upper_solution(jac, defects, ps, moves, env, intervals, b0, h, cells, below=None):
+    """True if env' > a_ii env_i + sum_l |a_il| env_l + |defect_i| on the whole segment.
+
+    Interval evaluation of the Jacobian over the tube |v_i - p_i| <= env_i around the family,
+    on time cells that are halved, up to six times, where the test fails.
+    With ``below`` = (denominators, their Jacobian) the rates are N/D and the test is
+    D env' > (N - p' D)_i env_i + ..., after a change of sign where D < 0; D may not vanish.
+    """
+    n = len(ps)
+    slopes = [[m * c / h for m, c in enumerate(p)][1:] for p in env]
+    rates = [[[m * c / h for m, c in enumerate(q[i])][1:] for q in [ps, *moves]]
+             for i in range(n)]
+
+    def holds(a, b):
+        size = [enclose(p, a, b) for p in env]
+        box = [(b0 + h * a, b0 + h * b)]
+        for i in range(n):
+            lo, hi = enclose(ps[i], a, b)
+            far = max(size[i][1], Q(0)) + sum((max(abs(v) for v in enclose(q[i], a, b))
+                                               for q in moves), Q(0))
+            box.append((lo - far, hi + far))
+        box += intervals
+        for i in range(n):
+            need, sign = Q(0), 1
+            least = enclose(slopes[i], a, b)
+            if below:
+                size_d = i_poly(below[0][i], box)
+                if size_d[0] <= 0 <= size_d[1]:
+                    return False
+                if size_d[1] < 0:
+                    sign, size_d = -1, (-size_d[1], -size_d[0])
+                least = i_mul(size_d, least)
+                rlo, rhi = enclose(rates[i][0], a, b)
+                far = sum((max(abs(v) for v in enclose(q, a, b)) for q in rates[i][1:]), Q(0))
+                rate = (rlo - far, rhi + far)
+            for m in range(n):
+                lo, hi = i_poly(jac[i][m], box)
+                if below:
+                    dlo, dhi = i_mul(rate, i_poly(below[1][i][m], box))
+                    lo, hi = lo - dhi, hi - dlo
+                    if sign < 0:
+                        lo, hi = -hi, -lo
+                if i == m:
+                    need += i_mul((lo, hi), size[i])[1]
+                else:
+                    need += max(-lo, hi) * max(abs(v) for v in size[m])
+            least = least[0]
+            if need < least:
+                need += sum((max(abs(v) for v in enclose(p, a, b))
+                             for p in defects[i].values()), Q(0))
+            if not need < least:
+                return False
+        return True
+
+    todo = [(Q(j, cells), Q(j + 1, cells), 6) for j in range(cells)]
+    while todo:
+        a, b, left = todo.pop()
+        if not holds(a, b):
+            if not left:
+                return False
+            todo += [(a, (a + b) / 2, left - 1), ((a + b) / 2, b, left - 1)]
+    return True
+
+
 def load_candidate(obj, pr):
-    keys(obj, {"breaks", "pieces", "delta"}, {"scales", "sensitivities"})
-    plain = {k: v for k, v in obj.items() if k != "sensitivities"}
+    require(type(obj) is dict)
+    if "envelope" in obj:
+        keys(obj, {"breaks", "pieces", "envelope"}, {"expansion"})
+        obj = {"delta": "1", **obj}
+    else:
+        keys(obj, {"breaks", "pieces", "delta"}, {"scales", "sensitivities", "expansion"})
+    require(not ("sensitivities" in obj and "expansion" in obj))
+    plain = {k: v for k, v in obj.items() if k not in ("sensitivities", "expansion", "envelope")}
     plain["theta"] = [str(lo) for lo, _ in pr["box"]]
     n, npar = len(pr["all_states"]), len(pr["params"])
-    out = load_witness(plain, n, npar)
+    direct = "envelope" in obj and direct_mode(pr, plain)
+    if direct:
+        n = len(pr["states"])
+    out = {**load_witness(plain, n, npar), "direct": direct}
+    if "envelope" in obj:
+        out["envelope"] = load_witness({**plain, "pieces": obj["envelope"]}, n, npar)["pieces"]
+        require(len(out["envelope"]) == len(out["pieces"]))
     if "sensitivities" in obj:
         # One array shaped like "pieces" per parameter, read by the same loader.
         raw = array(obj["sensitivities"], npar)
         require(len(raw) == npar)
-        out["sensitivities"] = [load_witness({**plain, "pieces": q}, n, npar)["pieces"]
-                                for q in raw]
+        out["expansion"] = [(tuple(int(i == j) for i in range(npar)),
+                             load_witness({**plain, "pieces": q}, n, npar)["pieces"])
+                            for j, q in enumerate(raw)]
+    if "expansion" in obj:
+        out["expansion"] = []
+        for term in array(obj["expansion"], 200):
+            keys(term, {"powers", "pieces"})
+            a = tuple(array(term["powers"], npar))
+            require(len(a) == npar and all(type(x) is int and x >= 0 for x in a)
+                    and 1 <= sum(a) <= 8 and a not in [b for b, _ in out["expansion"]])
+            out["expansion"].append(
+                (a, load_witness({**plain, "pieces": term["pieces"]}, n, npar)["pieces"]))
     return out
 
 

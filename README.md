@@ -453,15 +453,16 @@ and Twindex proves that it rules out both. Try it, and replay every certificate 
 | HIV-1 viral load (Perelson et al. 1996, via PEtab), ±0.35 log10 | infected-cell death rate 0.353/day **and** 1.005/day both fit |
 | Same data, ±0.2 log10 | the published estimates **do not fit** |
 | Oxygen demand (6 points), ±3.2 mg/L | rate 0.484 **and** 0.679 both fit, and **every fit lies in [0.449, 0.752]** |
-| Theophylline, subject 3, ±1 mg/L | absorption 1.37/h **and** 4.37/h both fit |
-| Lynx–hare pelts 1900–1910, ±10k | lynx death rate 0.55 **and** 1.50/yr both fit |
+| Theophylline, subject 3, ±1 mg/L | absorption 1.37/h **and** 4.37/h both fit, and **every fit lies in [1.36, 4.40]** |
+| Lynx–hare pelts 1900–1920, ±10k | lynx death rate 0.61 **and** 1.50/yr both fit |
 | Sphingolipid metabolism in zebrafish (Armistead et al. 2024, via PEtab), 2 σ | rate k00 = 0.00124 **and** 265.8 both fit |
 | BIOMD0000000003 imported from SBML | VM1, VM3, Kc each across their whole box |
 
 Every certificate was replayed by both independent checkers. For BOD at ±3.2
 mg/L the proved twins reach the numerically estimated extremes to within 0.00013. PEtab
-problems import with one command (`twindex import-petab`). The full 20-year
-lynx–hare series is still INCONCLUSIVE (long oscillations are a known limit).
+problems import with one command (`twindex import-petab`). The 20-year
+lynx–hare twins use stored error envelopes, which follow the error where a log-norm bound
+grows too fast.
 Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
 
 ### Next to the standard 95% interval

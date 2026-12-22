@@ -27,6 +27,10 @@ def observable_error(model, candidate, name, t, report):
               if a <= t <= b), None)
     if k is None:
         raise ValueError('time lies outside the candidate horizon')
+    if candidate.envelope is not None:
+        tau = (t - candidate.breaks[k]) / (candidate.breaks[k + 1] - candidate.breaks[k])
+        return sum((abs(c) * candidate.envelope[k][e.index(1)](tau)
+                    for e, c in model.observable(name).terms.items() if any(e)), Fraction(0))
     row = report['details']['segments'][k]
     entry, rho, mu = (parse_rational(row[key]) for key in ('entry_error', 'rho', 'mu'))
     s = t - candidate.breaks[k]

@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-22
+
+### Added
+
+- **Leaves that store their own error envelope** (`twindex.ode_bounds.EnvelopeCandidate`,
+  field `envelope`): one polynomial bound per state, verified by an exact comparison
+  inequality instead of a logarithmic norm (THEORY Theorem 14). Both checkers support it.
+- **Witnesses with envelopes** (`ODECandidate(..., envelope=...)`): twins on all 20 years of
+  the lynx–hare data are now certified, where one tube radius failed around year 12.
+- **Candidates of order up to 8 in the parameters** (`PolynomialCandidate`, field
+  `expansion`), generalizing `sensitivities`.
+- **Rational models in pavings without lifting**: with an envelope, a leaf may use the
+  model's own states and its right-hand sides N/D directly.
+- `studies/order_search.py`, a search for such leaves, with certificates for epidemic models of
+  the 1978 influenza data (`studies/flu_models.py`), a sampling audit that integrates the model
+  from the certificate alone (`studies/paving_audit.py`) and a replay script
+  (`studies/replay.py`).
+
+Certificates without the new fields are checked exactly as before. Versions up to 0.13.0
+reject the new fields.
+
 ## [0.13.0] - 2026-12-22
 
 ### Changed

@@ -1,0 +1,37 @@
+[
+ {
+  "file": "flu_models/sat_b20_order2.json.gz",
+  "leaves": 360,
+  "samples": 18000,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.253
+ },
+ {
+  "file": "flu_models/sir_b20_order1.json.gz",
+  "leaves": 155,
+  "samples": 7750,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.2437
+ },
+ {
+  "file": "flu_models/sir_b20_order2.json.gz",
+  "leaves": 73,
+  "samples": 3650,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.2444
+ },
+ {
+  "file": "flu_models/sir_b20_order3.json.gz",
+  "leaves": 51,
+  "samples": 2550,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.2574
+ },
+ {
+  "file": "flu_models/sir_b40_order2.json.gz",
+  "leaves": 93,
+  "samples": 4650,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0042
+ }
+]

@@ -27,7 +27,8 @@ def main():
     from matplotlib.figure import Figure
     pair = json.loads((sir.OUT / f'b{B}/pair/certificate.json').read_text())
     twins = [[float(Fraction(v)) for v in w['theta']] for w in pair['witnesses']]
-    cert = json.loads(gzip.decompress((sir.OUT / f'b{B}.json.gz').read_bytes()))
+    paving = sir.OUT.parent / f'flu_models/sir_b{B}_order2.json.gz'
+    cert = json.loads(gzip.decompress(paving.read_bytes()))
     box = [[Fraction(v) for v in ab] for ab in cert['problem']['box']]
     fig = Figure(figsize=(WIDTH, 2.6), layout='constrained')
     FigureCanvasAgg(fig)
