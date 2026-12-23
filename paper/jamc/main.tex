@@ -469,9 +469,13 @@ active data the gradients leave a subspace $W$ of dimension at least $P-a+1$; co
 three-parameter model with a stage in bed (\cref{sec:sir}) has three active data whose gradients have rank two. Numerically it
 satisfies the conditions with $d=1$, so the number of boxes grows at least like $s^{-1/2}$; for the two-parameter SIR model $d=0$, and the
 theorem says nothing. The constant $c$ is not explicit, so the counts of \cref{sec:sir}, at $s\approx0.2$, are not
-explained by it. Neither a higher order $Q$ nor a better integrator avoids the growth. Refuting a box by several data at once
-may; a related idea, constraint aggregation, reduces clustering in optimisation~\citep{domes2016aggregation}. Upper estimates of related counts
-in constrained optimisation are known~\citep{kannan2017cluster}; we know of no earlier lower bound of this kind.
+explained by it. Refuting a box by several data at once can do better, as in constraint
+aggregation~\citep{domes2016aggregation}, by a signed combination of the residuals. For this model at a common bound of
+$23.8646579$ pupils ($s\approx8\cdot10^{-8}$), 9{,}033 such leaves certify $\Cy=\emptyset$, whereas every cover by
+axis-parallel boxes refuted by one datum each has at least 13{,}600 members: 13{,}600 points, monotone in each coordinate, have
+every datum met on the hull of any two consecutive ones. Two programs outside the checkers verify both facts exactly
+(\texttt{studies/school\_separation}); the gain is proved only this close to feasibility. For boxes of one given diameter and enclosures of a given accuracy, counts with this exponent are classical (the
+cluster problem~\citep{neumaier2004complete}), and upper estimates in constrained optimisation are known~\citep{kannan2017cluster}; we know of no earlier lower bound for every cover and exact ranges.
 
 \section{Checkers and search}\label{sec:checking}
 
@@ -553,7 +557,7 @@ $\sigma(y_i)$ all respect their bounds with probability 95\%.
 
 The Gompertz pavings use $x=\ln V$, which solves $x'=a-\beta x$, $x(0)=0$; each
 data interval becomes $[\ln(y_i-b_i),\ln(y_i+b_i)]$ rounded outward, with lower
-end $-20$ when $y_i\le b_i$ (vacuous, since $x\ge0$). All other certificates use the models as written. \Cref{fig:growth,tab:growth} show the result: the two kinds of certificate settle all 40 cases. (For scalar equations comparison theorems~\citep{kieffer2011guaranteed} would give tighter leaf enclosures.) 
+end $-20$ when $y_i\le b_i$ (vacuous, since $x\ge0$). All other certificates use the models as written. \Cref{fig:growth,tab:growth} show the result: the two kinds of certificate settle all 40 cases. 
 
 \begin{figure}[t]
 \centering
@@ -943,7 +947,7 @@ collection~\citep{petabcollection}, and the tumour volumes from
 Zenodo~\citep{benzekry2019data} (CC BY 4.0).
 
 \bmhead{Code availability} The software is open source under the MIT licence in
-the same repository and on PyPI (\texttt{pip install twindex}). Version 0.14.0
+the same repository and on PyPI (\texttt{pip install twindex}). Version 0.15.0
 or later replays every certificate with \texttt{twindex check}. The scripts that
 regenerate every table and figure (Matplotlib) are in the repository.
 
