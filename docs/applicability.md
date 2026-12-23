@@ -4,8 +4,9 @@ Twindex certifies compatibility for the equations and discrepancy bounds you
 supply. A VALID pair proves a lower bound on a parameter coordinate's compatible
 range. It does not validate the mechanism, imply confidence coverage or prove
 uniqueness. A certified upper bound on that range needs a separate ODE paving
-([ODE certified upper bounds](ode-upper.md)); so far these close in practice
-only for one or two parameters.
+([ODE certified upper bounds](ode-upper.md)); so far two-sided ranges have
+been certified for up to three parameters, and proofs that no parameter fits for
+up to four.
 
 | Field | Starting model | Certified scope and limits |
 | --- | --- | --- |
