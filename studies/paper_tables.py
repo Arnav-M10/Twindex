@@ -134,7 +134,8 @@ def growth():
     models = {m: json.loads((RES / f'{m}.json').read_text()) for m in ('gompertz', 'logistic')}
     lines = [r'\begin{table}[t]', r'\centering', r'\setlength{\tabcolsep}{3pt}',
              r'\caption{Certified results for tumour growth ($n$ measurements per animal). Misfit: '
-             r'smallest worst-case misfit over the box, in bounds (floating point). Twins: two '
+             r'smallest worst-case misfit over the box, as a multiple of the bound (floating '
+             r'point). Twins: two '
              r'feasible values, rounded inward. Enclosure: every feasible value, rounded outward. '
              r'Its extent is at most 1.06 times the gap of the twins (computed before rounding). '
              r'$\emptyset$: proved infeasible; there the numerically best parameter is also '

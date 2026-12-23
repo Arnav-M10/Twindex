@@ -96,7 +96,7 @@ HIV-1 twins in the paper pass both ways.
   untested.
 - **Long oscillatory horizons.** The built-in search uses one tube radius, whose
   bound grows with the log-norm on every segment. On the Hudson Bay lynx–hare data
-  with Lotka–Volterra it certifies 10 years but fails around year 12 of 20.
+  with Lotka–Volterra it certifies 10 years but not all 20 (`studies/lynx_tube_limit.py`: 14 and 18 years for the two twins).
   A stored error envelope (THEORY Theorem 14) certifies all 20 years in a second
   (`studies/lynx_twins.py`), but it ignores cancellation between states too, so its
   bound still grows on much longer horizons. The built-in search does not

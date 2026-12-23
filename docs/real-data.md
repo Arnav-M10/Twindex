@@ -147,7 +147,8 @@ estimates are sometimes left at placeholder nominal values (1, 1000);
 ## Where it does not work yet
 
 * The built-in search does not certify the full 20 years of lynx–hare data: its tube
-  bound charges worst-case error growth on every segment and fails around year 12.
+  bound charges worst-case error growth on every segment and fails before year 20 (at 14 and 18 years in
+  `studies/lynx_tube_limit.py`, with up to 2,000 segments).
   Stored error envelopes do certify twins on all 20 years (`studies/lynx_twins.py`:
   death rates 0.605 and 1.5 per year both fit), but are not yet part of the built-in search.
 * A paving over Perelson's original PEtab bounds (10⁻⁵ – 10⁵) is impractical:

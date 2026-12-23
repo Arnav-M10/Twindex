@@ -1,0 +1,130 @@
+[
+ {
+  "twin": 1,
+  "years": 12,
+  "verdict": "VALID",
+  "segments": 256,
+  "reason": "theta is data-compatible",
+  "seconds": 5.4
+ },
+ {
+  "twin": 2,
+  "years": 12,
+  "verdict": "VALID",
+  "segments": 128,
+  "reason": "theta is data-compatible",
+  "seconds": 2.4
+ },
+ {
+  "twin": 1,
+  "years": 13,
+  "verdict": "VALID",
+  "segments": 1024,
+  "reason": "theta is data-compatible",
+  "seconds": 37.6
+ },
+ {
+  "twin": 2,
+  "years": 13,
+  "verdict": "VALID",
+  "segments": 1024,
+  "reason": "theta is data-compatible",
+  "seconds": 45.9
+ },
+ {
+  "twin": 1,
+  "years": 14,
+  "verdict": "VALID",
+  "segments": 1024,
+  "reason": "theta is data-compatible",
+  "seconds": 48.9
+ },
+ {
+  "twin": 2,
+  "years": 14,
+  "verdict": "VALID",
+  "segments": 1024,
+  "reason": "theta is data-compatible",
+  "seconds": 47.7
+ },
+ {
+  "twin": 1,
+  "years": 15,
+  "verdict": "VALID",
+  "segments": 1024,
+  "reason": "theta is data-compatible",
+  "seconds": 45.9
+ },
+ {
+  "twin": 2,
+  "years": 15,
+  "verdict": "INCONCLUSIVE",
+  "segments": 1024,
+  "reason": "segment 872: error bound does not stay inside the tube",
+  "seconds": 78.7
+ },
+ {
+  "twin": 1,
+  "years": 16,
+  "verdict": "VALID",
+  "segments": 1024,
+  "reason": "theta is data-compatible",
+  "seconds": 47.6
+ },
+ {
+  "twin": 2,
+  "years": 16,
+  "verdict": "INCONCLUSIVE",
+  "segments": 1024,
+  "reason": "segment 823: error bound does not stay inside the tube",
+  "seconds": 75.6
+ },
+ {
+  "twin": 1,
+  "years": 17,
+  "verdict": "VALID",
+  "segments": 1024,
+  "reason": "theta is data-compatible",
+  "seconds": 46.0
+ },
+ {
+  "twin": 2,
+  "years": 17,
+  "verdict": "INCONCLUSIVE",
+  "segments": 1024,
+  "reason": "segment 775: error bound does not stay inside the tube",
+  "seconds": 68.3
+ },
+ {
+  "twin": 1,
+  "years": 18,
+  "verdict": "VALID",
+  "segments": 1024,
+  "reason": "theta is data-compatible",
+  "seconds": 43.5
+ },
+ {
+  "twin": 2,
+  "years": 18,
+  "verdict": "INCONCLUSIVE",
+  "segments": 1024,
+  "reason": "segment 732: error bound does not stay inside the tube",
+  "seconds": 63.8
+ },
+ {
+  "twin": 1,
+  "years": 20,
+  "verdict": "INCONCLUSIVE",
+  "segments": 1024,
+  "reason": "segment 635: error bound does not stay inside the tube",
+  "seconds": 66.7
+ },
+ {
+  "twin": 2,
+  "years": 20,
+  "verdict": "INCONCLUSIVE",
+  "segments": 1024,
+  "reason": "segment 659: error bound does not stay inside the tube",
+  "seconds": 58.7
+ }
+]

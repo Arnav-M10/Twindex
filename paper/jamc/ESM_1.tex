@@ -248,7 +248,7 @@ boxes. Table~\ref{tab:ablation} compares three constructions for the same three 
 checkers; a pair takes 8 to 14\,s in the main checker and 10 to 16\,s in the second.
 
 \emph{Stored envelopes on the recast system} (nine states): the comparison system exceeds $10^6$ at
-$t=0.014$ for all six.
+$t=0.014$ in all six runs.
 
 \emph{Tubes with a logarithmic norm on the recast system.} Each attempt tries unit weights,
 state-magnitude weights and weights that minimise
@@ -318,11 +318,11 @@ HIV-1, $\delta$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 925 & 0.53 & 1.5 \\
 COVID-19 CA (pair) & 3 & 3 & 11 & 8, 8 & 14 & 21 & 0.03 & 0.07 \\
 COVID-19 NY (pair) & 3 & 3 & 11 & 8, 8 & 14 & 22 & 0.03 & 0.07 \\
 Carotenoids (pair) & 7 & 7 & 7 & 8, 8 & 14 & 14 & 0.02 & 0.05 \\
-Sphingolipids (pair) & 4 & 10 & 29 & 128, 128 & 26 & 341 & 0.47 & 7.4 \\
+Sphingolipids (pair) & 4 & 10 & 29 & 128, 128 & 26 & 341 & 0.38 & 1.1 \\
 HIV-1, $\pm0.2\log_{10}$ (paving, 1 leaf) & 4 & 2 & 16 & -- & -- & 1 & $<0.01$ & $<0.01^{\mathrm c}$ \\
-Goldbeter, $K_c$ (pair) & 3 & 1 & 5 & 469, 739 & 10 & 1{,}377 & 14 & 16 \\
-Goldbeter, $V_{\mathrm{M1}}$ (pair) & 3 & 1 & 5 & 469, 251 & 10 & 854 & 8 & 10 \\
-Goldbeter, $V_{\mathrm{M3}}$ (pair) & 3 & 1 & 5 & 469, 555 & 10 & 1{,}212 & 12 & 14 \\
+Goldbeter, $K_c$ (pair) & 3 & 3 & 5 & 469, 739 & 10 & 1{,}377 & 14 & 16 \\
+Goldbeter, $V_{\mathrm{M1}}$ (pair) & 3 & 3 & 5 & 469, 251 & 10 & 854 & 8 & 10 \\
+Goldbeter, $V_{\mathrm{M3}}$ (pair) & 3 & 3 & 5 & 469, 555 & 10 & 1{,}212 & 12 & 14 \\
 \bottomrule
 \end{tabular}
 
@@ -341,7 +341,9 @@ there. Every claim about ``every'' or ``no'' parameter holds within the box list
 \centering\footnotesize
 \newcolumntype{Q}[1]{>{\raggedright\arraybackslash}p{#1}}
 \caption{Models, observables, parameter boxes and data. $n$: measurements used. Initial values and constants of
-the PEtab problems are those of the benchmark, rounded here to four digits}\label{tab:models}
+the PEtab problems are those of the benchmark, rounded here to four digits. The stored models also
+carry the sum $V=V_{\mathrm i}+V_{\mathrm n}$ (HIV-1), the recovered compartment (COVID-19) and all seven carotenoid species
+as states, hence the larger $N$ in Table~\ref{tab:cost}}\label{tab:models}
 \begin{tabular}{@{}Q{0.12\linewidth}Q{0.41\linewidth}Q{0.27\linewidth}Q{0.12\linewidth}@{}}
 \toprule
 Problem & Model and initial values & Box & Observable, $n$ \\
@@ -351,7 +353,7 @@ Theophylline & $g'=-k_ag$, $C'=k_ag-k_eC$, $g(0)=G_0$, $C(0)=0$ & $k_a,k_e\in[0.
 Lynx--hare & $H'=aH-bHL$, $L'=dHL-cL$, $H(0)=H_0$, $L(0)=L_0$ (thousand pelts) & $a\in[0.2,1]$, $b,d\in[0.01,0.05]$, $c\in[0.4,1.5]$, $H_0\in[20,50]$, $L_0\in[1,15]$ & $H,L$; 22 (1900--1910), 42 (1900--1920) \\[2pt]
 HIV-1 & $T'=0.00429\,V_{\mathrm i}-\delta T$, $V_{\mathrm i}'=-cV_{\mathrm i}$, $V_{\mathrm n}'=480\,\delta T-cV_{\mathrm n}$, $T(0)=15061$, $V_{\mathrm i}(0)=1.86\times10^6$, $V_{\mathrm n}(0)=0$ & $c\in[0.1,100]$, $\delta\in[0.01,10]$ 1/day & $V_{\mathrm i}+V_{\mathrm n}$ ($\log_{10}$), 16 \\[2pt]
 COVID-19 & $S'=-R_0\gamma SI/N$, $I'=R_0\gamma SI/N-\gamma I$, $I(0)=I_0$, $S(0)=N-I_0$; $N=39.56$ (California) and $19.54$ million (New York) & $R_0\in[1.5,5]$, $\gamma\in[0.01,0.2]$ 1/day; $I_0\in[100,1000]$ (California), $[1000,10000]$ (New York) & $I$, 11 each \\[2pt]
-Carotenoids (one of six conditions) & $b_{10}'=-k_{\mathrm{b2}}b_{10}$, $b_{10}(0)=\texttt{init\_b10\_1}$; the other species of the benchmark model do not enter the data & all seven parameters of the benchmark in $[10^{-5},10^3]$; two enter the data & $b_{10}$, 7 \\[2pt]
+Carotenoids (one of six conditions) & $b_{10}'=-k_{\mathrm{b2}}b_{10}$, $b_{10}(0)=\texttt{init\_b10\_1}$; the other species of the benchmark model do not enter the data & the seven parameters (of 13) that this condition retains, in $[10^{-5},10^3]$; two enter the data & $b_{10}$, 7 \\[2pt]
 Sphingo\-lipids (wild type) & $x_1'=k_0x_4+k_2x_2-(k_1+k_{\mathrm d})x_1$, $x_2'=k_1x_1+k_4x_3-(k_2+k_3(1-\alpha_{\mathrm h}))x_2$, $x_3'=k_3(1-\alpha_{\mathrm h})x_2-(k_4+k_5)x_3$, $x_4'=k_{00}(1+\alpha_{\mathrm c})-k_0x_4$, $x(0)=(0.988,\,3.95\times10^{-4},\,1.551,\,7.32\times10^{-4})$ & rates in $[10^{-3},10^3]$, $\alpha_{\mathrm h}\in[0.5,0.999]$, $\alpha_{\mathrm c}\in[-0.999,-0.001]$ & $x_1,\dots,x_4$; 29 \\
 \bottomrule
 \end{tabular}

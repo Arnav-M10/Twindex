@@ -67,7 +67,7 @@ def main():
     names = [f for f in FILES if (RUNS / f).exists()
              and (not only or any(text in f for text in only))]
     old = json.loads(out.read_text())['rows'] if only and out.exists() else []
-    rows = [r for r in old if r['file'] not in names]
+    rows = [r for r in old if r['file'] in FILES and r['file'] not in names]
     with ProcessPoolExecutor(int(sys.argv[1]), max_tasks_per_child=1) as pool:
         for row in pool.map(measure, names):
             print(row, flush=True)
