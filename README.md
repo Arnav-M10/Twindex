@@ -260,7 +260,7 @@ cancel instead of adding up cycle after cycle (Theorem 16).
 
 There is no convergence assumption and no floating point. Residuals are bounded
 from Bernstein coefficients with exact rational subdivision, and every sensor
-inequality is decided in exact arithmetic. The checker, about 6,600 lines of
+inequality is decided in exact arithmetic. The checker, about 6,700 lines of
 standard-library Python and type-checked with `mypy --strict`, gives one of
 three verdicts:
 
@@ -483,8 +483,8 @@ and Twindex proves that it rules out both. Try it, and replay every certificate 
 |---|---|
 | Early COVID-19, California and New York (Bertozzi et al. 2020, via PEtab) | R0 near 1.5 **and** near 5 both fit the first days of cases, in both states |
 | HIV-1 viral load (Perelson et al. 1996, via PEtab), ±0.35 log10 | infected-cell death rate 0.353/day **and** 1.005/day both fit |
-| Same data, ±0.2 log10 | the published estimates **do not fit** |
-| Oxygen demand (6 points), ±3.2 mg/L | rate 0.484 **and** 0.679 both fit, and **every fit lies in [0.449, 0.752]** |
+| Same data, ±0.2 log10 | **no parameter in the box fits** |
+| Oxygen demand (6 points), ±3.2 mg/L | rate 0.484 **and** 0.679 both fit, and **every fit lies in [0.481, 0.683]** |
 | Theophylline, subject 3, ±1 mg/L | absorption 1.37/h **and** 4.37/h both fit, and **every fit lies in [1.36, 4.40]** |
 | Lynx–hare pelts 1900–1920, ±10k | lynx death rate 0.61 **and** 1.50/yr both fit |
 | Sphingolipid metabolism in zebrafish (Armistead et al. 2024, via PEtab), 2 σ | rate k00 = 0.0010 **and** 166.4 both fit |
@@ -514,7 +514,7 @@ For the 1978 outbreak with a common bound of ±20 pupils on all 13 daily counts:
 | With a stage in bed | 3 | 23.86 | 1,598 |
 | With a stage in bed and free first cases | 4 | 23.86 | 10,399 |
 
-**None of the five fits.** The largest proof has 387,530 polynomial pieces and
+**None of the five fits.** The largest proof is about 0.4 GB compressed and
 replays in 3.8 core-hours in the main checker and 28 in the second. At ±40 pupils
 the SIR model does fit, and the same method pins its transmission rate from both
 sides: twins at 1.6009 and 1.7744, and every fit inside [1.5999, 1.7753].

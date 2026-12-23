@@ -52,7 +52,7 @@ Each line is a certificate replayed by two independent checkers.
 | The same outbreak, all 13 days, ±20 pupils | **none of five epidemic models fits**, with two to four free parameters |
 | Tumour volumes of 20 animals | the Gompertz law **cannot fit 9** of them, the logistic law **11** |
 | Theophylline in one patient, ±1 mg/L | absorption rates 1.37 and 4.37 per hour both fit, and **every fit lies in [1.36, 4.40]** |
-| HIV-1 viral load, ±0.2 log10 | the published estimates **do not fit** |
+| HIV-1 viral load, ±0.2 log10 | **no parameter in the box fits** |
 | Early COVID-19, California and New York | R0 near 1.5 **and** near 5 both fit the first days of cases |
 | Lynx and hare pelts, 1900–1920 | lynx death rates 0.61 **and** 1.50 per year both fit; both solutions certified for **200 years** |
 

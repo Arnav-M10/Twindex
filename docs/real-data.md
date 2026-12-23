@@ -18,10 +18,10 @@ certificates and reports in `studies/results/real_data_runs/`.
 | Case | Target | Noise bound | Proved | Time |
 |---|---|---|---|---|
 | BOD, 6 points | rate θ₂ | ±4.6 mg/L | 0.199 **and** 1.887 both fit | 5 s |
-| BOD, 6 points | rate θ₂ | ±3.2 mg/L | 0.484 **and** 0.679 both fit; **every fit lies in [0.449, 0.752]** | 5 s + 6 min |
+| BOD, 6 points | rate θ₂ | ±3.2 mg/L | 0.484 **and** 0.679 both fit; **every fit lies in [0.481, 0.683]** | 5 s + 2 s |
 | Theophylline, subject 3 | absorption ka (1/h) | ±1 mg/L | 1.374 **and** 4.371 both fit | 45 s |
 | Lynx–hare 1900–1910 | lynx death rate c (1/yr) | ±10 thousand pelts | 0.547 **and** 1.499 (just below the prior edge) both fit | 1.4 min |
-| Lynx–hare 1900–1920 | lynx death rate c | ±10 thousand pelts | INCONCLUSIVE | 6 min |
+| Lynx–hare 1900–1920 | lynx death rate c | ±10 thousand pelts | 0.605 **and** 1.500 both fit (stored envelopes or frames; the built-in search alone is INCONCLUSIVE after 6 min) | 1 s to check |
 | COVID-19, California, March 2020 ([PEtab](https://github.com/Arnav-M10/Twindex/tree/main/examples/petab)) | R0 | 2 σ (σ ≈ 172 cases) | R0 = 1.504 **and** 4.999 both fit | 12 s |
 | COVID-19, New York, March 2020 (PEtab) | R0 | 2 σ (σ ≈ 639 cases) | R0 = 1.500 **and** 4.996 both fit | 12 s |
 | HIV-1, Perelson et al. 1996 (PEtab) | virion clearance c (1/day) | ±0.35 log10 | 1.23 **and** 2.48 both fit | 1.7 min, both |
@@ -53,7 +53,7 @@ For the 1978 school influenza outbreak with a common bound of ±20 pupils on all
 | With a stage in bed | 3 | 23.86 | 1,598 |
 | With a stage in bed and free first cases | 4 | 23.86 | 10,399 |
 
-None of the five fits. The largest proof has 387,530 polynomial pieces and
+None of the five fits. The largest proof is about 0.4 GB compressed and
 replays in 3.8 core-hours in the main checker and 28 in the second. At ±40
 pupils the SIR model does fit, and the same method pins its transmission rate
 from both sides: twins at 1.6009 and 1.7744, and every fit inside
@@ -101,7 +101,7 @@ was 3.44) and lynx–hare (c down to 0.55/yr, was 0.92).
 
 **Both directions, on real data.** For BOD at ±3.2 mg/L the rate constant is
 bracketed from both sides: 0.484 and 0.679 provably fit, and nothing outside
-[0.449, 0.752] does (a 4,000-box paving over the prior 0.01 – 10, replayed by
+[0.481, 0.683] does (a 697-leaf paving over the prior 0.01 – 10, replayed by
 both checkers; the certificate is stored gzipped). θ₂ = 1, for example, is
 proved impossible.
 
@@ -208,7 +208,7 @@ estimates are sometimes left at placeholder nominal values (1, 1000);
   (`studies/lynx_long_horizon.py`).
 * A paving over Perelson's original PEtab bounds (10⁻⁵ – 10⁵) is impractical:
   extreme rates make the model very stiff. We narrowed the box to c ∈ [0.1, 100],
-  δ ∈ [0.01, 10]. Even there, a paving that would prove *no* parameters fit at
-  ±0.2 log10 did not resolve in 4,000 boxes.
+  δ ∈ [0.01, 10]. On that box a single-leaf certificate proves that no parameter
+  fits at ±0.2 log10: the fixed initial load is 0.257 log10 from the first measurement.
 
 Both are listed in [known limitations](known-limitations.md).
