@@ -151,6 +151,8 @@ estimates are sometimes left at placeholder nominal values (1, 1000);
   `studies/lynx_tube_limit.py`, with up to 2,000 segments).
   Stored error envelopes do certify twins on all 20 years (`studies/lynx_twins.py`:
   death rates 0.605 and 1.5 per year both fit), but are not yet part of the built-in search.
+  Stored frames certify the same twins, and both solutions for 200 years
+  (`studies/lynx_long_horizon.py`).
 * A paving over Perelson's original PEtab bounds (10⁻⁵ – 10⁵) is impractical:
   extreme rates make the model very stiff. We narrowed the box to c ∈ [0.1, 100],
   δ ∈ [0.01, 10]. Even there, a paving that would prove *no* parameters fit at

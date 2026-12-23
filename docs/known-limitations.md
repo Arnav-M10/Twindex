@@ -99,8 +99,12 @@ HIV-1 twins in the paper pass both ways.
   with Lotka–Volterra it certifies 10 years but not all 20 (`studies/lynx_tube_limit.py`: 14 and 18 years for the two twins).
   A stored error envelope (THEORY Theorem 14) certifies all 20 years in a second
   (`studies/lynx_twins.py`), but it ignores cancellation between states too, so its
-  bound still grows on much longer horizons. The built-in search does not
-  produce envelopes yet.
+  bound still grows on much longer horizons. A stored frame (THEORY Theorem 16) follows the
+  error in moving coordinates and certifies both solutions for 200 years
+  (`studies/lynx_long_horizon.py`). Frames exist for single parameter vectors (witnesses and
+  pairs) and polynomial models only, not for boxes, so they do not help upper bounds yet. The
+  built-in search produces neither envelopes nor frames; `twindex.solver_frame` builds a frame
+  for a given parameter vector.
 - **Cost of upper bounds.** The number of leaves grows quickly with the number of
   parameters and as the bound nears the edge of feasibility. With candidates of
   second order in the parameters and stored envelopes we enclose the feasible range of a

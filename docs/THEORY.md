@@ -749,6 +749,81 @@ Lebesgue number of the resulting cover of `Θ` gives the paving. The full proof 
 The theorem promises existence, not a cost; the implemented checkers also round some
 quantities outward to 2⁻⁹⁶ and cap sizes.
 
+### 7.7 Stored frames for long horizons
+
+A stored envelope bounds each state error by itself. Cancellation between the states is lost, so
+on an oscillator the bound grows with every cycle although the true error does not. A *frame*
+stores the change of coordinates in which the linearised error equation is nearly at rest.
+
+Fix the parameter and let `F(t, u)` be polynomial. On breaks `0 = a_0 < … < a_K = T` let the
+candidate `p` and an `n × n` matrix `W` be polynomials on each segment; both may jump at the
+breaks. The certificate also stores radii `r_m > 0` and rates `λ_j ≥ 0`, `Λ = diag(λ)`. Write
+
+`e = u − p`, `ρ = p' − F(t, p)`, `A = ∂_u F(t, p)`, `R = W' + W A + Λ W`,
+
+and let `e⁰_m` bound the initial error `|u_m(0) − p_m(0)|`. For each row `j` define the
+nondecreasing function
+
+```
+M_j(t) = Σ_m |W_jm(0)| e⁰_m
+       + ∫_0^t ( |(Wρ)_j| + Σ_i |R_ji| r_i + ½ Σ_{a,b} c_{j,ab} r_a r_b ) dτ
+       + Σ_{a_k ≤ t} ( Σ_m |W_jm(a_k⁺) − W_jm(a_k⁻)| r_m + |Σ_m W_jm(a_k⁺) (p_m(a_k⁺) − p_m(a_k⁻))| ),
+```
+
+where `c_{j,ab}(τ) ≥ |Σ_m W_jm(τ) ∂_a ∂_b F_m(τ, x)|` for every `x` with `|x − p(τ)| ≤ r`.
+
+**Theorem 16 (stored frames).** Suppose that for every `t ∈ [0, T]`, with either one-sided value
+of `W` at a break, every vector `v` with `|v_j| ≤ M_j(t)` for all `j` satisfies
+`W(t) x = v ⟹ |x_m| < r_m` for all `m`. Then the solution exists on `[0, T]` and
+`|u_m(t) − p_m(t)| < r_m` for all `t` and `m`, with both one-sided values of `p` at a break.
+
+*Proof.* Taking `v = 0` shows that `W(t)` is invertible. Put `v = W e`. Between breaks
+`e' = A e + N − ρ` with `N = F(t, p + e) − F(t, p) − A e`, hence
+
+`v' = −Λ v + R e + W N − W ρ`.
+
+Taylor's formula with integral remainder gives
+`N_m = ∫_0^1 (1 − s) Σ_{a,b} ∂_a∂_b F_m(t, p + s e) e_a e_b ds`, so
+`|(W N)_j| ≤ ½ Σ c_{j,ab} r_a r_b` as long as `|e| ≤ r`. Since `λ_j ≥ 0`, the scalar equation
+`v_j' = −λ_j v_j + g_j` gives `|v_j(t)| ≤ |v_j(s)| + ∫_s^t |g_j|`. At a break `e` jumps by
+`−(p⁺ − p⁻)` and so `v⁺ − v⁻ = (W⁺ − W⁻) e⁻ − W⁺ (p⁺ − p⁻)`. Altogether `|v_j(t)| ≤ M_j(t)` for
+as long as `|e| ≤ r` has held up to `t`.
+
+At `t = 0` the hypothesis gives `|e(0)| < r`. Let `t*` be the first time at which some
+`|e_m| = r_m`, for either one-sided value. Up to `t*` (and for the left value there) `|e| ≤ r`,
+so `|v(t*)| ≤ M(t*)` for the value concerned, and the hypothesis gives `|e(t*)| < r`: a
+contradiction. So the error stays strictly inside the radii. A solution of a polynomial system
+that stays bounded can be continued, so `u` exists on `[0, T]`. ∎
+
+**Why this helps.** If `W` solves `W' = −W A − Λ W` exactly, then `R = 0` and the error enters
+only through the defect, weighted by `W`, and through the quadratic term. For a periodic orbit
+with all Floquet multipliers of modulus one (Lotka–Volterra), `W` with `Λ = 0` and its inverse
+grow only linearly in time, not exponentially. For an attracting cycle the rates `λ_j` remove the
+exponential growth that `W` would otherwise have in the contracting directions.
+
+**What the checkers test.** Both bound the integrals segment by segment in exact arithmetic and
+use `V = W(τ = 1/2)^{-1}`, an exact rational matrix, on each segment, and the identity
+`e = V v + (I − V W) e`. They bound its terms differently.
+
+* `twindex.frame`: with `κ ≥ max_m Σ_i sup|(I − V W)_mi| r_i / r_m < 1`
+  it is enough that `Σ_j |V_mj| M_j < (1 − κ) r_m` for every `m`, with `M_j` at the end of the
+  segment. Integrals of absolute values are bounded through Bernstein coefficients, whose mean is
+  the integral; the quadratic term keeps the sum over `m` inside the absolute value.
+* `twindex_ref`: the same identity, but entry by entry. If `B ≥ sup|I − V W|` entrywise,
+  `c = |V| M`, and `g = c + B g` has a positive solution `g`, then `B g < g`, the powers of `B`
+  tend to zero and `|e| ≤ c + B c + B² c + … ≤ g`. It is enough that `g_m < r_m`. Integrals are
+  bounded by sums of enclosures on subintervals, the quadratic term by interval arithmetic
+  without the frame inside the absolute value.
+
+A witness with a frame is VALID if in addition every datum is met with `Σ_m |h_m| r_m` added to
+the misfit, exactly as for an envelope. Frames are implemented for single parameters (witnesses
+and pairs), not for boxes of parameters, and for polynomial right-hand sides; a rational model is
+used in its polynomial (lifted) form.
+
+Following the error in moving coordinates is classical in validated integration (Lohner's QR
+method, preconditioned Taylor models). The point here is only that the frame is *stored* and that
+the test above is a finite, exact computation that needs no integrator.
+
 ## 8. What a certificate does not say
 
 * It concerns the declared data `y` and the bounded-noise model `max_i |noise_i| ≤ ε`.

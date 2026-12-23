@@ -26,6 +26,7 @@ TRUSTED_MODULES = (
     "mpoly",         # multivariate exact polynomials, closed expression grammar
     "elementary",    # certified polynomialization (Theorem 12)
     "envelope",      # stored error envelopes, comparison test (Theorem 14)
+    "frame",         # stored frames, long-horizon error test (Theorem 16)
     "ode",           # ODE witnesses and pairs, tube theorem (Theorem 11)
     "ode_bounds",    # ODE box exclusion and pavings (uniform Theorem 11)
     "ir",            # shared observation / enclosure / prior / target objects

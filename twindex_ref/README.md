@@ -15,7 +15,10 @@ exact `Fraction` quantities. Supported envelopes are versions 1 and 2, ordinary
 1-D `witness`, `pair`, `box` and axis-aligned `paving`, plus `witness_ode`,
 `pair_ode`, `box_ode` and `paving_ode` (see "ODE reference" below), including
 rational `witness_ode`/`pair_ode` witnesses checked by direct rational tubes
-(THEORY 7.5, Theorem 13; see "Direct rational tubes" below). Other kinds and transformed
+(THEORY 7.5, Theorem 13; see "Direct rational tubes" below). Witnesses with a stored
+`frame` (THEORY 7.7, Theorem 16) are checked by `ode.frame_tube`, which bounds integrals by
+enclosures on subintervals and ends with the positive solution of `g = |V| M + B g`; the
+production checker uses Bernstein means and a scaled norm instead. Other kinds and transformed
 pavings return `UNSUPPORTED`; these are counted explicitly, never as successes.
 JSON decoding itself uses Python's standard library in the harness; the reference
 performs its own schema walk and lexical rational parsing. It is intended for
