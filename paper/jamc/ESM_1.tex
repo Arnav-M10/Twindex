@@ -18,7 +18,7 @@ ArnavMittal@my.unt.edu
 \medskip
 \noindent\textbf{Caption.} Quotient rules and the recasting theorem; coverage study of bounded-error sets and Gaussian intervals; certified
 twins for a range of error bounds; the paving for oxygen-demand data; details of the confirmation
-with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; and the models with their parameter boxes.
+with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; the models with their parameter boxes; and the proofs of Theorems~3 and~6.
 Notation is that of the article. BOD: biochemical oxygen demand.
 
 \section{Rational and elementary right-hand sides}
@@ -358,5 +358,57 @@ Sphingo\-lipids (wild type) & $x_1'=k_0x_4+k_2x_2-(k_1+k_{\mathrm d})x_1$, $x_2'
 \bottomrule
 \end{tabular}
 \end{table}
+
+\FloatBarrier
+\section{Proof of the tube theorem}
+We prove Theorem~3 of the article, in its notation.
+Fix segment $k$, suppose $|u(a_k)-p_k(a_k)|_w\le E_k$, and let $e=u-p_k$ and
+$g=p_k'-F(t,p_k)$. As long as $|e|_w\le\eta$, the segment from $p_k(t)$ to
+$u(t)$ lies in the tube, which is convex in $v$ for each $t$, so
+$e'=A(t)e-g$ with $A(t)=\int_0^1\partial_uF(t,p_k+\lambda e)\,\mathrm{d}\lambda$.
+Since $\mu_w$ is convex and continuous, Jensen's inequality gives
+$\mu_w(A)\le\int_0^1\mu_w(\partial_uF(t,p_k+\lambda e))\,\mathrm{d}\lambda\le\mu_k$.
+The upper right Dini derivative satisfies
+$D^+|e|_w\le\mu_w(A)|e|_w+|g|_w\le\mu_k|e|_w+\rho_k$,
+and comparison with the scalar equation gives
+$|e(a_k+s)|_w\le E_k\exp(\mu_ks)+\rho_k(\exp(\mu_ks)-1)/\mu_k$ (read as
+$E_k+\rho_ks$ when $\mu_k=0$). Two inequalities bound the right-hand side:
+$\exp(x)\le1/(1-x)$ for every $x<1$, including negative $x$; and
+$(\exp(\mu s)-1)/\mu=\int_0^s\exp(\mu\lambda)\,\mathrm{d}\lambda\le
+s\exp(\mu^+s)\le s/(1-\mu^+s)$. Together they give $B_k(s)$. Its supremum
+over $[0,\tau_k]$ is at most $(E_k+\rho_k\tau_k)/(1-\mu_k^+\tau_k)<\eta$, so
+the first time at which $|e|_w$ reached $\eta$ would contradict the bound.
+Hence the solution stays in the tube on the whole segment, which excludes
+blow-up, and the estimate holds there. Induction over the segments, with the
+triangle inequality at each break, completes the proof. \hfill$\square$
+
+\section{Proof of the lower bound on the number of boxes}
+We prove Theorem~6 of the article, in its notation. Constants $C_1,C_2,\dots$ do not depend on $s$.
+
+\emph{One function per box.} If datum $i$ refutes a box, then $|h_i(u_\theta(t_i))-y_i|>b_i$ on all of it. The box is
+connected, so the sign is constant and one $f_j$ is positive on the whole box. If the box meets $\mathcal B$, assumption (ii) gives $j\in J$.
+
+\emph{The box is short along $W$.} Let $\delta\le1$ with $2\sqrt P\,\delta\le\varrho$, to be fixed below. Let $x$ and $x+Tw$ be points of the box in
+$\theta^*+W$ with $|w|=1$, $\rho=|x-\theta^*|\le\delta$ and $0<T\le\delta$. The box contains
+$v=x+T\sum_{l\in L}w_le_l$ for every index set $L$, where $e_l$ are the unit vectors; let $L$ hold those $l$ with
+$\partial_lf_j(\theta^*)w_l<0$. As $\nabla f_j(\theta^*)\cdot w=0$, the negative terms sum to minus half of
+$\sum_l|\partial_lf_j(\theta^*)||w_l|$, so $\nabla f_j(\theta^*)\cdot(v-x)\le-\gamma T/2$ by (iii). Since $\nabla f_j(\theta^*)\perp W$,
+Taylor's formula gives $f_j(x)\le s+C_1\rho^2$ and
+\[
+  0<f_j(v)\le s+C_1\rho^2-\tfrac12\gamma T+C_2(\rho+T)T .
+\]
+Fix $\delta$ with $2C_2\delta\le\gamma/4$; then $T\le C_3(s+\rho^2)$ with $C_3=4\max(1,C_1)/\gamma$. Decrease $\delta$ until
+$C_3\delta^2<\delta/2$, and suppose first that $s\le s_1$ with $C_3s_1\le\delta/2$. A longer segment from $x$ would contain one of length exactly
+$\delta$, against $\delta\le C_3(s+\rho^2)<\delta$. So every point of the box in $\theta^*+W$ lies within $C_3(s+\rho^2)$ of $x$.
+
+\emph{Counting.} Let $\mathcal B_W$ be the ball of radius $\delta$ about $\theta^*$ in $\theta^*+W$, let $S\neq\emptyset$ be the part of the box in
+$\mathcal B_W$, and take for $x$ the point of the closure of $S$ closest to $\theta^*$. The $d$-dimensional volume of $S$ is at most $C_4(s+\rho^2)^d$, and
+$s+|z-\theta^*|^2\ge s+\rho^2$ for $z\in S$, so $\int_S(s+|z-\theta^*|^2)^{-d}\,\mathrm dz\le C_4$. The boxes cover $\mathcal B_W$, so
+their number is at least
+\[
+  \frac1{C_4}\int_{\mathcal B_W}\frac{\mathrm dz}{(s+|z-\theta^*|^2)^d}
+  =\frac{s^{-d/2}}{C_4}\int_{|z|\le\delta/\sqrt s}\frac{\mathrm dz}{(1+|z|^2)^d}\ \ge\ c\,s^{-d/2} .
+\]
+For $s_1<s\le s_0$ at least one box is needed, which gives the claim with a smaller $c$. \hfill$\square$
 
 \end{document}
