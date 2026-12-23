@@ -196,7 +196,7 @@ solution of the model \emph{as written} does not exist on $[0,H]$ (it blows up,
 or a denominator of $F$ vanishes along it) explains no data and is not in
 $\Cy$; otherwise $u_\theta$ is the unique solution. We write
 $\diam_j\Cy=\sup\{|\theta_j-\theta'_j|:\theta,\theta'\in\Cy\}$ for
-$\Cy\neq\emptyset$. Some letters ($s$, $\delta$, $c$, $w$, $j$ among them) have a second meaning in a model or a proof, fixed by the context; Online Resource~1 lists every such case.
+$\Cy\neq\emptyset$. Some letters ($s$, $\delta$, $c$, $w$, $j$ among them) have a second meaning in a model or a proof, fixed by the context; Online Resource~1 lists the main ones.
 
 \paragraph{Certificates.}
 A \emph{candidate} consists of breaks $0=a_0<\dots<a_K$, $a_K\ge H$, a
@@ -331,7 +331,7 @@ $|u_{\theta,m}-p_m^\theta|\le\varepsilon_m$ holds there for all $m$. If moreover
 then $\Lambda\cap\Cy=\emptyset$.
 \end{theorem}
 \begin{proof}
-By (i) $\varepsilon_{k,m}(a_k)\ge0$, and at a first zero of some $\varepsilon_{k,m}$ the right side of \cref{eq:envelope} is nonnegative, so
+By (i) $\varepsilon_{k,m}(a_k)\ge0$, and at the earliest zero of any $\varepsilon_{k,m}$ the right side of \cref{eq:envelope} is nonnegative, so
 $\varepsilon_{k,m}'>0$ there: the envelopes stay nonnegative.
 Fix $\theta$, let $e=u_\theta-p_k^\theta$ on segment $k$, and suppose
 $|e_m(a_k)|\le\varepsilon_{k,m}(a_k)$ for all $m$, as (i) gives by induction. Let $t^*$ be the
@@ -365,7 +365,7 @@ exists on $[0,a_K]$ and the checker has a bound $d_i$ on
 $|h_i(u_\theta(t_i))-h_i(p(t_i))|$: $B(t_i)\sum_m|\nu_{i,m}|w_m$ or
 $\sum_m|\nu_{i,m}|\varepsilon_m(t_i)$. For recast systems this holds for the first
 components of the recast solution, which are $u_\theta$ (Theorem~S1 in Online Resource~1), with
-intervals as initial values. VALID requires $|h_i(p(t_i))-y_i|+d_i\le b_i$
+intervals as initial values. VALID requires $\theta\in\Theta$ and $|h_i(p(t_i))-y_i|+d_i\le b_i$
 for every $i$; INVALID requires $|h_i(p(t_i))-y_i|-d_i>b_i$ for some $i$,
 which excludes $\theta$ because $u_\theta$ is unique. (2) follows from (1) and
 an exact comparison. (3) The exclusion test, \cref{eq:exclude} or $|h_i(p(t_i))-y_i|-B(t_i)\sum_m|\nu_{i,m}|w_m>b_i$ with the constants of \cref{thm:tube} valid for all $\theta$ of the leaf, holds for every parameter of the leaf, and the
@@ -939,9 +939,9 @@ collection~\citep{petabcollection}, and the tumour volumes from
 Zenodo~\citep{benzekry2019data} (CC BY 4.0).
 
 \bmhead{Code availability} The software is open source under the MIT licence in
-the same repository and on PyPI (\texttt{pip install twindex}). Version 0.15.0
-or later (commit \texttt{a238447}) replays every certificate with \texttt{twindex check}. The scripts that
-produce the figures (Matplotlib) and the numbers of the tables are in the repository.
+the same repository and on PyPI (\texttt{pip install twindex}). Release 0.15.0
+replays every certificate with \texttt{twindex check}; the scripts of this article are in the repository at commit \texttt{9e490d7}. They
+produce the figures (Matplotlib) and the numbers of the tables.
 
 \bmhead{Use of generative AI} \textcolor{red}{\textbf{[PLACEHOLDER: to be
 completed by the author before submission.]}}
