@@ -324,9 +324,9 @@
   },
   {
    "case": "Sphingolipids",
-   "file": "sphingolipid_armistead_2sigma/certificate.json",
-   "bytes": 442400,
-   "json_bytes": 442400,
+   "file": "sphingolipid_armistead_state/certificate.json",
+   "bytes": 348904,
+   "json_bytes": 348904,
    "kind": "pair_ode",
    "states": 4,
    "params": 10,
@@ -338,10 +338,10 @@
    "candidate_states": 4,
    "max_degree": 26,
    "main_verdict": "VALID",
-   "main_seconds": 0.41,
+   "main_seconds": 0.36,
    "reference_verdict": "VALID",
    "reference_cells": 16,
-   "reference_seconds": 11.17
+   "reference_seconds": 1.04
   }
  ]
 }

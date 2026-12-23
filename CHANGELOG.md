@@ -16,6 +16,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The 0.14.0 notes and the documentation said that one tube radius fails around year 12 on the
+  lynx–hare data. With finer meshes it reaches 14 and 18 years for the two twins, not 20
+  (`studies/lynx_tube_limit.py`).
 - Sphingolipid twins: the noise of this problem is proportional to the state, but the bounds had
   used σ at the published fit. `studies/sphingolipid_twins.py` rebuilds the pair with the correct
   bounds (k00 = 0.0010 and 166.4). The old certificates are valid for the bounds they state.

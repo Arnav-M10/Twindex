@@ -116,14 +116,14 @@ explain the data within the bounds.
         ambiguities for eight further datasets, one over a 20-year horizon, with a comparison with
         Gaussian 95\% intervals (\cref{sec:likelihood}).
   \item \emph{Independent confirmation}: two separately written exact checkers
-        (\cref{sec:checking}), and a re-verification of all 74 twins of the main results by a
+        (\cref{sec:checking}), and a re-verification of all 74 twins (72 distinct) of the main results by a
         Taylor-model integrator~\citep{taylormodelsjl} that shares no code or
         candidate with them (\cref{sec:external}).
 \end{enumerate}
 The estimates themselves are classical: the defect bound with a logarithmic
 norm~\citep[\S I.10]{hairer1993solving} and the comparison theorem for
 differential inequalities~\citep{walter1970differential}. Independently checked enclosures of ODE
-solutions are not new either (\cref{sec:related}). To our knowledge, two-sided statements about the feasible set of a nonlinear ODE \emph{inverse} problem have not before been issued as exact files that a separate checker verifies. Two features make this possible: the stored envelope solves the comparison problem, so the checker need not integrate and the candidate may come from any solver, and the format is complete for rational models. On published data most checks take seconds to minutes; the largest takes hours.
+solutions are not new either (\cref{sec:related}). To our knowledge, two-sided statements about the feasible set of a nonlinear ODE \emph{inverse} problem have not before been issued as exact files that a separate checker verifies. The stored envelope makes this possible: it solves the comparison problem, so the checker need not integrate and the candidate may come from any solver. Completeness adds that, for rational models and without limits on size, no strictly refuted parameter is out of reach. On published data most checks take seconds to minutes; the largest takes hours.
 
 \section{Related work}\label{sec:related}
 
@@ -173,7 +173,7 @@ simple checker verifies; VIPR~\citep{cheung2017verifying} does this for
 mixed-integer programs with exact rational files. For ODEs, Chebyshev approximations to linear
 equations have been validated~\citep{brehard2018validated} and turned
 into certificates for a formally verified kernel~\citep{brehard2019certificate}, and there is a
-formally verified solver~\citep{immler2018verified}. For polynomial initial value problems on compact sets, \citet{platzer2025axiomatization} prove that every open property that holds has a proof in differential dynamic logic, which can be built from numerical approximations. Closest to our work, and concurrent with it, is
+formally verified solver~\citep{immler2018verified}. For polynomial initial value problems on compact sets, \citet{platzer2025axiomatization} prove that bounded open safety, open liveness and existence properties that hold have proofs in differential dynamic logic, which can be built from numerical approximations. Closest to our work, and concurrent with it, is
 that of \citet{qian2026proof}. They extract Taylor-model enclosures of polynomial ODEs from existing reachability
 tools and check them independently, in KeYmaera~X or in a Lean~4 checker proved correct; they prove that
 every enclosure that meets their Picard condition can be so checked, and treat preconditioned models, which suit
@@ -189,7 +189,7 @@ right-hand sides as written.
 \paragraph{Setting.}
 A problem consists of an ODE $u'=F(t,u;\theta)$, $u(0)=u_0(\theta)$, with
 $u(t)\in\mathbb{R}^N$; measurements $(t_i,y_i)$, $i=1,\dots,n$, on
-$[0,H]$, $H=\max_it_i$; observables $h_i(u)=\kappa_i\cdot u+\kappa_{i,0}$,
+$[0,H]$, $H=\max_it_i$; observables $h_i(u)=\nu_i\cdot u+\nu_{i,0}$,
 independent of $\theta$; error bounds $b_i>0$; a box
 $\Theta\subset\mathbb{R}^P$; and a target coordinate $j$. All data are exact
 rationals; an asymmetric data interval is written with its midpoint and
@@ -232,10 +232,11 @@ at least (at most) the exact value. Then:
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(1) By \cref{thm:tube}, or by \cref{thm:envelope} with $\Lambda=\{\theta\}$, the solution
+(1) The bound $B$ and the envelope $\varepsilon$ below are those of \cref{thm:tube,thm:envelope}, whose proofs do not use
+this theorem. By \cref{thm:tube}, or by \cref{thm:envelope} for the box $\Lambda=\{\theta\}$, the solution
 exists on $[0,a_K]$ and the checker has a bound $d_i$ on
-$|h_i(u_\theta(t_i))-h_i(p(t_i))|$: $B(t_i)\sum_m|\kappa_{i,m}|w_m$ or
-$\sum_m|\kappa_{i,m}|\varepsilon_m(t_i)$. For recast systems this holds for the first
+$|h_i(u_\theta(t_i))-h_i(p(t_i))|$: $B(t_i)\sum_m|\nu_{i,m}|w_m$ or
+$\sum_m|\nu_{i,m}|\varepsilon_m(t_i)$. For recast systems this holds for the first
 components of the recast solution, which are $u_\theta$ (Theorem~S1 in Online Resource~1), with
 intervals as initial values. VALID requires $|h_i(p(t_i))-y_i|+d_i\le b_i$
 for every $i$; INVALID requires $|h_i(p(t_i))-y_i|-d_i>b_i$ for some $i$,
@@ -344,8 +345,8 @@ the one that contains $t_i$ and for all $m$,
 (If $t_i=0$, only (i) with $k=0$ is needed.) Then for every $\theta\in\Lambda$ the solution $u_\theta$ exists up to $t_i$, and
 $|u_{\theta,m}-p_m^\theta|\le\varepsilon_m$ holds there for all $m$. If moreover
 \begin{equation}\label{eq:exclude}
-  |h_i(p(t_i))-y_i|-\sum_{1\le|\alpha|\le Q}r^\alpha\,|\kappa_i\cdot q_\alpha(t_i)|
-  -\sum_m|\kappa_{i,m}|\,\varepsilon_m(t_i)>b_i,\qquad p=q_0,
+  |h_i(p(t_i))-y_i|-\sum_{1\le|\alpha|\le Q}r^\alpha\,|\nu_i\cdot q_\alpha(t_i)|
+  -\sum_m|\nu_{i,m}|\,\varepsilon_m(t_i)>b_i,\qquad p=q_0,
 \end{equation}
 then $\Lambda\cap\Cy=\emptyset$.
 \end{theorem}
@@ -368,7 +369,7 @@ which \cref{eq:envelope} makes smaller than
 $|D_m(t^*,u_\theta)|\,\varepsilon_{k,m}'(t^*)$. Hence $s\,e_m'(t^*)<\varepsilon_{k,m}'(t^*)$ for
 every such $m$ and $s$, and $|e_m|\le\varepsilon_{k,m}$ continues beyond $t^*$, a
 contradiction. For the last claim, $h_i$ is affine, so
-$h_i(p^\theta(t_i))-h_i(p(t_i))=\sum_{|\alpha|\ge1}(\theta-c)^\alpha\,\kappa_i\cdot q_\alpha(t_i)$,
+$h_i(p^\theta(t_i))-h_i(p(t_i))=\sum_{|\alpha|\ge1}(\theta-c)^\alpha\,\nu_i\cdot q_\alpha(t_i)$,
 and the triangle inequality gives $|h_i(u_\theta(t_i))-y_i|>b_i$.
 \end{proof}
 
@@ -434,7 +435,7 @@ claims certifiable? Say that a datum $i$ \emph{refutes} $\theta\in\Theta$ if $u_
 $D_m\ne0$ along it, and $|h_i(u_\theta(t_i))-y_i|>b_i$, and let $Z\supseteq\Cy$ be the set of
 parameters in $\Theta$ that no datum refutes. It differs from $\Cy$ only by parameters whose
 solution blows up, or meets a zero denominator, before any datum refutes them;
-for the epidemic models of \cref{sec:sir}, $Z=\Cy$: their solutions stay nonnegative and bounded, and $1+\alpha I\ge1$.
+for the epidemic models of \cref{sec:sir}, $Z=\Cy$: their solutions stay nonnegative and bounded, and $1+\omega I\ge1$.
 
 \begin{theorem}[completeness]\label{thm:complete}
 Let $F$ be a rational function, and let the check of \cref{thm:envelope} be carried out in exact arithmetic without limits on size.
@@ -501,9 +502,7 @@ coefficients, interval evaluation of the Jacobian over the tube, and its own
 series enclosures for $\exp$, $\sin$, $\cos$. It is usually more conservative
 and sometimes needs a finer grid. On every certificate in this paper the two
 never contradict each other. They are not independent in the sense of
-N-version programming: one author is responsible for both, and internal reviews
-found two slips in the quotient rules shared by both, since fixed without
-changing any verdict. \Cref{sec:external} therefore re-verifies the twins by a
+N-version programming: one author is responsible for both, and both once shared two errors in the quotient rules, since fixed without changing any verdict. \Cref{sec:external} therefore re-verifies the twins by a
 different theory; the pavings are checked in other ways in \cref{sec:results}.
 
 \paragraph{Untrusted search.} Twins are found by minimising the worst
@@ -622,13 +621,13 @@ within $\pm15$.
 
 \emph{Two-sided at $\pm40$.} The twins $\beta=1.6009$ and $\beta=1.7744$ per day both
 fit, and a paving of 94 boxes (93 excluded) proves that every feasible $\beta$ lies in
-$[1.5999,1.7753]$, an interval only 1.0\% longer than the gap between the twins.
+$[1.5999,1.7753]$, an interval only about 1\% longer than the gap between the twins.
 
 \emph{Do richer models fit?} We asked the same question of four extensions
 (\cref{tab:flu}): a free number of pupils in bed on day~0; saturated incidence
-$\beta SI/(1+\alpha I)$, a rational right-hand side; and a stage $C'=\gamma I-\delta C$ for the
+$\beta SI/(1+\omega I)$, a rational right-hand side; and a stage $C'=\gamma I-\delta C$ for the
 pupils confined to bed, who are then no longer the infectious ones. There $(I,C)(0)=(i_0,3)/763$ and
-$S(0)=1-I(0)-C(0)$, with $i_0=1$ or $i_0$ free; in the other models $S(0)=1-I(0)$. None fits within $\pm20$ pupils, for any parameters in its box. (Saturation does not help: the closest fit has $\alpha$ near 0.) The last
+$S(0)=1-I(0)-C(0)$, with $i_0=1$ or $i_0$ free; in the other models $S(0)=1-I(0)$. None fits within $\pm20$ pupils, for any parameters in its box. (Saturation does not help: the closest fit has $\omega$ near 0.) The last
 proof covers a box of four parameters, which we chose narrower than that of the three-parameter stage model to limit cost: mean
 infectious periods of 0.5 to 5 days, 1 to 5 days in bed. In floating point the
 extensions lower the smallest possible misfit by at most one pupil in these boxes (to 22.66 if $\gamma\le3$,
@@ -647,7 +646,7 @@ Model & $P$ & Box & $b_{\min}$ & boxes \\
 \midrule
 SIR & 2 & $\beta\in[1,4]$, $\gamma\in[0.1,1]$ & 24.85 & 73 \\
 \quad free $I(0)$ & 3 & the same, and $763\,I(0)\in[1,10]$ & 24.17 & 1{,}080 \\
-\quad saturated incidence & 3 & as SIR, and $\alpha\in[0,2]$ & 24.85 & 360 \\
+\quad saturated incidence & 3 & as SIR, and $\omega\in[0,2]$ & 24.85 & 360 \\
 With a stage in bed & 3 & $\beta\in[1,6]$, $\gamma\in[0.2,3]$, $\delta\in[0.1,2]$ & 23.86 & 1{,}598 \\
 \quad free $i_0$ & 4 & $\beta\in[1,6]$, $\gamma\in[0.2,2]$, $\delta\in[0.2,1]$, $i_0\in[1,5]$ & 23.86 & 10{,}399 \\
 \bottomrule
@@ -680,7 +679,7 @@ data sets from four problems of the PEtab benchmark collection~\citep{hass2019be
 (human immunodeficiency virus, HIV-1~\citep{perelson1996hiv}), SIR models of COVID-19 in California and
 New York~\citep{bertozzi2020challenges},
 carotenoids~\citep{bruno2016carotenoid} and
-sphingolipids~\citep{armistead2024sphingolipid}. Online Resource 1 lists the equations, the observables and every parameter box. From the carotenoid problem we use one of six experimental conditions, 7 of 77 measurements, which involve two of its seven parameters; from the sphingolipid problem the wild type only. Ambiguity on such a part does not imply ambiguity on the whole. The models have one to seven states and two to ten parameters; the lynx--hare and COVID-19 models are
+sphingolipids~\citep{armistead2024sphingolipid}. Online Resource 1 lists the equations, the observables and every parameter box. From the carotenoid problem we use one of six experimental conditions, 7 of 77 measurements, which involve two of the seven parameters that this condition retains (the problem has 13); from the sphingolipid problem the wild type only. Ambiguity on such a part does not imply ambiguity on the whole. The models have one to seven states and two to ten parameters; the lynx--hare and COVID-19 models are
 nonlinear in the state.
 
 For the PEtab problems other than HIV-1 the bound is twice the problem's own
@@ -755,8 +754,8 @@ worst-case error lies between 0.098 and 0.101 per day.
 
 \emph{Lynx--hare: a long horizon.} Over 20 years and two population cycles a
 perturbation of either twin grows at most 21-fold, but the logarithmic norm, with the best
-constant weights, allows a factor of $4\times10^8$ to $7.5\times10^9$, and no tube of
-\cref{thm:tube} closed beyond year 12 with 2{,}000 segments. The comparison system behind
+constant weights, allows a factor of $4\times10^8$ to $7.5\times10^9$, and with up to 2{,}000 segments the tubes of
+\cref{thm:tube} closed for the first 18 years for one twin and 14 for the other, but not for all 20. The comparison system behind
 \cref{thm:envelope} grows by $2\times10^5$ to $5\times10^5$ (all factors numerical): still
 pessimistic, but small enough. With
 320 segments the stored error of each population stays below 0.03 thousand pelts, against a
@@ -882,7 +881,7 @@ narrower than the interval $[0.321,0.855]$, because a bound close to $b_{\min}$
 leaves little room.
 
 \paragraph{Coverage.} We simulated BOD and theophylline with thirteen error models,
-4{,}000 trials each (Online Resource 1). Under a linear drift that reaches at least half the bound, the coverage of the usual interval with $\sigma$ estimated depends on the shape of the drift. For the BOD rate constant it is 24--61\% if the drift changes sign at the mean sampling time, because the interval shrinks around a biased estimate, but 79--92\% if the drift starts at zero. A drift term in the model restores 93--95\%, and on theophylline drift does no harm. $\Cy$ contains the truth whenever every error respects
+4{,}000 trials each (Online Resource 1). Under a linear drift with amplitude drawn uniformly up to 0.5 or 0.7 of the bound, the coverage of the usual interval with $\sigma$ estimated depends on the shape of the drift. For the BOD rate constant it is 24--61\% if the drift changes sign at the mean sampling time, because the interval shrinks around a biased estimate, but 79--92\% if the drift starts at zero. A drift term in the model restores 93--95\%, and on theophylline drift does no harm. $\Cy$ contains the truth whenever every error respects
 its bound. Its cost is width: with a calibrated bound, a correct model and
 independent Gaussian errors it is an exact 95\% confidence set for $\theta$ (with known $\sigma$), but
 1.8 to 2.3 times as wide as the joint likelihood region. And when errors exceed
@@ -920,12 +919,8 @@ defended, the certificates state, checkably, how much ambiguity remains.
 
 Claims about the feasible set of a nonlinear ODE inverse problem can be written
 as files and verified in exact arithmetic by a separate checker that trusts no
-optimiser and no floating-point integrator, and, for rational models, every parameter that a datum strictly refutes can be excluded by such a file. Letting the certificate carry a
-candidate of any order in the parameters together with a polynomial envelope of its error replaces
-the logarithmic norm by a comparison system, and this extends two-sided certificates from scalar
-equations to coupled nonlinear systems, proofs of infeasibility to rational models and to four parameters, and pairs to a 20-year horizon. With a published initial volume and error model and parameters in stated boxes, the Gompertz law is infeasible for nine of 20 tumours and
-the logistic law for eleven, with the optimal worst-case error determined within
-6\% in the other 20 cases; and none of five epidemic models
+optimiser and no floating-point integrator, and, for rational models, every parameter that a datum strictly refutes can be excluded by such a file. The certificate carries a candidate of any order in the parameters and a polynomial envelope of its error, so a comparison system replaces the logarithmic norm. This extends two-sided certificates from scalar equations to coupled nonlinear systems, infeasibility proofs to rational models and four parameters, and pairs to a 20-year horizon. With a published initial volume and error model and parameters in stated boxes, the Gompertz law is infeasible for nine of 20 tumours and
+the logistic law for eleven, with the optimal worst-case error determined within 6\% in the other 20 cases. Numerically, only five and four animals stay infeasible if the initial volume may vary tenfold either way. None of five epidemic models
 reproduces the 1978 influenza outbreak within 20 pupils in its box, an illustrative bound. Natural next steps are
 envelopes that follow rotations, a formally verified checker, sharper splitting in higher dimension,
 and robust variants that tolerate a prescribed number of outliers.
@@ -1000,7 +995,7 @@ such that $|p_m-u_m|\le\varrho$ and $|p_m'-u_m'|\le\varrho$ on $[0,T]$ for all $
 on every segment (beyond $T$ it may continue arbitrarily, because the check stops at $t_i$), for all parameters ($Q=0$, no jumps), and one envelope $\varepsilon\le2e^{\lambda T}\eta$ for all states, with
 $\lambda$ fixed below. Let $\Lambda$ lie within $\varrho$ of $\theta_0$. The check
 substitutes $\theta=c+r\circ\zeta$ and $v=p+\varepsilon\xi$, and replaces every supremum over $(\zeta,\xi)$ in
-\cref{eq:envelope} by a sum of absolute values of the coefficients of $\zeta^\alpha\xi^\nu$, which are functions of $t$. At
+\cref{eq:envelope} by a sum of absolute values of the coefficients of $\zeta^\alpha\xi^{\alpha'}$, which are functions of $t$. At
 $\varrho=\eta=0$ these expansions reduce to the values of $D_m$, $\partial_uG_m$ and $G_m$ along $u$, and there $G_m=N_m-u_m'D_m=0$. All
 other coefficients are $O(\varrho+\eta)$ uniformly in $t$, and those of $G_m(t,p;\theta)$, which do not contain $\varepsilon$,
 are $O(\varrho)$. Hence there are constants $d,A,M>0$ that do not depend

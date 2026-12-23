@@ -1442,13 +1442,13 @@
    "degree": 14
   },
   {
-   "file": "sphingolipid_armistead_2sigma/certificate.json",
-   "kib": 432.0,
+   "file": "sphingolipid_armistead_state/certificate.json",
+   "kib": 340.7,
    "main": "VALID",
-   "main_seconds": 0.413,
+   "main_seconds": 0.441,
    "second": "VALID",
    "cells": 16,
-   "second_seconds": 1.173,
+   "second_seconds": 1.155,
    "measurements": 29,
    "leaves": 0,
    "segments": [
