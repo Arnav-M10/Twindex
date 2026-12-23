@@ -43,8 +43,8 @@ two growth laws, and where the law is feasible lower and upper bounds agree with
 five epidemic models, with two to four parameters in stated boxes, reproduces a school
 influenza outbreak within 20 pupils. Two
 separately written exact checkers accept every certificate, and an independent
-Taylor-model integrator confirms all 72 distinct
-feasible vectors of the main results and refutes 68
+Taylor-model integrator confirms all 72
+feasible vectors and refutes 68
 nearby ones.
 
 The manuscript is original, has not been published, and is not under
