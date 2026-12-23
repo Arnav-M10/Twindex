@@ -241,3 +241,20 @@ signed center residuals and subtracts the absolute-weighted noise and observable
 error budgets. For each shared normalized parameter monomial it subtracts the
 absolute value of the signed sum of its coefficients. Only a strictly positive
 remaining margin excludes the box. No fallback to an unrelated datum is allowed.
+
+### Does combining measurements pay?
+
+Near the edge of feasibility it provably does. For the 1978 school influenza data with a
+stage in bed, at a common tolerance of 23.8646579 pupils (the smallest feasible one is
+about 23.8646599), a paving with 9,033 weighted leaves proves that no parameter in the
+whole prior fits. Every cover of that prior by axis-parallel boxes that are each excluded
+by a single day needs at least 13,600 boxes, whatever method bounds the solutions. The
+second fact is proved by a chain of 13,600 points, monotone in each coordinate, such that
+every day is fitted somewhere on the hull of any two consecutive points: a box containing
+two chain points contains such a hull, so no single day excludes it.
+
+Both facts are checked in exact arithmetic by two separately written programs each, in
+`studies/school_separation/` (run `replay.py`; the proofs are in its `PROOF.md`). These
+programs are written for this one model and are not part of the Twindex checkers. Further
+from the edge no gain is proved: at 23.861657 the same kind of paving has 8,905 leaves
+against a lower bound of 432.

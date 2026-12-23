@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **A proved gain from combining measurements** (`studies/school_separation/`). On the 1978
+  school data with a stage in bed, at a common tolerance of 23.8646579 pupils, a paving with
+  9,033 leaves that are each excluded by a weighted sum of days proves that no parameter
+  fits, while every cover by axis-parallel boxes that are each excluded by a single day
+  needs at least 13,600 boxes. Two separately written, model-specific programs check each
+  fact in exact arithmetic; they are not part of the checkers. The gain is proved only this
+  close to the smallest feasible tolerance.
+
 ## [0.15.0] - 2026-12-23
 
 ### Added
