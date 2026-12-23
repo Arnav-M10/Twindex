@@ -15,9 +15,12 @@ LABELS = [
     ('uniform on [-b, b]', r'Uniform on $[-b,b]$'),
     ('constant bias + small noise', r'Constant bias + noise'),
     ('gain error + small noise', r'Gain error + noise'),
-    ('linear drift ±0.3b', r'Linear drift $\pm0.3b$ + noise'),
-    ('linear drift ±0.5b', r'Linear drift $\pm0.5b$ + noise'),
-    ('linear drift ±0.7b', r'Linear drift $\pm0.7b$ + noise'),
+    ('linear drift ±0.3b', r'Centred drift $\pm0.3b$ + noise'),
+    ('linear drift ±0.5b', r'Centred drift $\pm0.5b$ + noise'),
+    ('linear drift ±0.7b', r'Centred drift $\pm0.7b$ + noise'),
+    ('drift from zero ±0.3b', r'Drift from zero $\pm0.3b$ + noise'),
+    ('drift from zero ±0.5b', r'Drift from zero $\pm0.5b$ + noise'),
+    ('drift from zero ±0.7b', r'Drift from zero $\pm0.7b$ + noise'),
     ('AR(1), rho 0.8, clipped at b', r'AR(1), $\phi=0.8$'),
 ]
 HEADS = {
@@ -43,9 +46,12 @@ MD_LABELS = {
     'uniform on [-b, b]': 'Uniform on [−b, b]',
     'constant bias + small noise': 'Constant bias + noise',
     'gain error + small noise': 'Gain error + noise',
-    'linear drift ±0.3b': 'Linear drift ±0.3b + noise',
-    'linear drift ±0.5b': 'Linear drift ±0.5b + noise',
-    'linear drift ±0.7b': 'Linear drift ±0.7b + noise',
+    'linear drift ±0.3b': 'Centred drift ±0.3b + noise',
+    'linear drift ±0.5b': 'Centred drift ±0.5b + noise',
+    'linear drift ±0.7b': 'Centred drift ±0.7b + noise',
+    'drift from zero ±0.3b': 'Drift from zero ±0.3b + noise',
+    'drift from zero ±0.5b': 'Drift from zero ±0.5b + noise',
+    'drift from zero ±0.7b': 'Drift from zero ±0.7b + noise',
     'AR(1), rho 0.8, clipped at b': 'AR(1), φ = 0.8',
 }
 MD_HEADS = {

@@ -25,7 +25,7 @@ certificate itself. The figure shows both answers.
 | Lynx–hare 1900–1910, lynx death rate c (1/year) | 0.768–1.36 | 0.846–1.23 | 0.575–1.50* | **0.547**† and **1.499** |
 | BOD, rate θ₂ (±4.6 mg/L) | 0.249–1.07 | 0.305–0.895 | 0.066–10* | **0.199** and **1.887**† |
 | BOD, rate θ₂ (±3.2 mg/L) | 0.321–0.855 | 0.365–0.761 | 0.166–1.50 | 0.484 and 0.679 |
-| Sphingolipids (Armistead 2024), k00, 2σ | 0.001*–223 | 0.001*–201 | 0.001*–287 | 0.00124 and **265.8** |
+| Sphingolipids (Armistead 2024), k00, 2σ | 0.001*–174 | 0.001*–169 | 0.001*–188 | 0.0010 and 166.4 |
 | Carotenoids (Bruno 2016), init_b10_1 | 3.75–4.72 | 3.87–4.59 | 3.29–5.22 | 3.814 and 4.660 |
 | COVID-19 California, R0 | 1.5*–5* | 1.54–5* | 1.5*–5* | 1.504 and 4.999 |
 | COVID-19 New York, R0 | 1.5*–5* | 1.5*–5* | 1.5*–5* | 1.500 and 4.996 |
@@ -39,16 +39,15 @@ marks an interval that reaches the prior box.
 These answers are expected to differ: the interval assumes independent
 Gaussian errors, while the certified set is exactly where a likelihood with
 independent errors *uniform* on the bound is positive, so it admits errors
-that line up. In six of the ten problems a value that fits every measurement
+that line up. In five of the ten problems a value that fits every measurement
 within its bound is outside the σ = bound/2 interval; where both twins are
 outside, they are 1.6 to 2.3 times as far apart as the interval is wide. The
 profile did not miss these fits: the profile grid includes every twin's
 value, and re-optimising the profile there from the twin plus 20 random
-starts (`studies/profile_recheck.py`) reproduces all twenty values to within
-10⁻⁷, except the upper sphingolipid twin (lower by 0.004, far above the
-1.92 cut-off). Against the
-joint region, which is the like-for-like comparison, a twin is outside in
-five problems.
+starts (`studies/profile_recheck.py`) reproduced the values to within 10⁻⁷ (the
+sphingolipid pair was replaced since and has not been re-optimised this way). Against the
+joint region, which is the like-for-like comparison, a twin is outside in the
+same five problems.
 
 **How the bound becomes a σ.** Reading the bound as 2σ is a convention: with
 n independent Gaussian errors, all of them stay within 2σ only with
@@ -58,9 +57,9 @@ between 2.6 and 3.1). Then both the certified set and the joint likelihood
 region are exact 95% sets under the same Gaussian model; a point in one and
 not the other means the bounded-error test has less power under Gaussian
 errors, not that either is wrong. A twin is outside the calibrated interval
-in eight problems and outside the calibrated joint region in six. With σ
+in seven problems and outside the calibrated joint region in five. With σ
 estimated from the data, or σ = bound/√3 (a uniform error's standard
-deviation), six problems have a twin outside the interval. With σ = bound,
+deviation), five problems have a twin outside the interval. With σ = bound,
 under which a Gaussian error breaks the bound a third of the time, four do
 (theophylline, both HIV-1 parameters, lynx–hare), and none against the joint
 region.
@@ -111,9 +110,12 @@ and in the paper.
 | Uniform on [−b, b] | 91.2% | 94.9% | 96.9% | 99.4% | 100% | 0.95 | 0.68 | 9.93 | 0.64 |
 | Constant bias + noise | 100% | 90.1% | 93.8% | 99.3% | 100% | 0.23 | 0.69 | 1.10 | 1.06 |
 | Gain error + noise | 100% | 95.6% | 94.2% | 99.8% | 100% | 0.22 | 0.69 | 1.08 | 1.06 |
-| Linear drift ±0.3b + noise | 99.9% | 81.2% | 94.4% | 98.0% | 100% | 0.22 | 0.69 | 1.08 | 1.06 |
-| Linear drift ±0.5b + noise | 99.6% | 61.3% | 94.5% | 94.0% | 100% | 0.22 | 0.69 | 1.06 | 1.06 |
-| Linear drift ±0.7b + noise | 93.5% | 45.5% | 94.4% | 86.3% | 100% | 0.22 | 0.69 | 1.07 | 1.07 |
+| Centred drift ±0.3b + noise | 99.9% | 81.2% | 94.4% | 98.0% | 100% | 0.22 | 0.69 | 1.08 | 1.06 |
+| Centred drift ±0.5b + noise | 99.6% | 61.3% | 94.5% | 94.0% | 100% | 0.22 | 0.69 | 1.06 | 1.06 |
+| Centred drift ±0.7b + noise | 93.5% | 45.5% | 94.4% | 86.3% | 100% | 0.22 | 0.69 | 1.07 | 1.07 |
+| Drift from zero ±0.3b + noise | 100% | 94.1% | 94.8% | 99.6% | 100% | 0.22 | 0.69 | 1.07 | 1.06 |
+| Drift from zero ±0.5b + noise | 100% | 91.5% | 95.0% | 99.3% | 100% | 0.22 | 0.69 | 1.08 | 1.06 |
+| Drift from zero ±0.7b + noise | 100% | 88.4% | 93.9% | 99.1% | 100% | 0.22 | 0.69 | 1.08 | 1.05 |
 | AR(1), φ = 0.8 | 94.8% | 69.5% | 89.7% | 94.7% | 100% | 0.30 | 0.68 | 1.37 | 1.02 |
 
 **BOD model, 12 points, b = 3.2 mg/L**
@@ -126,10 +128,13 @@ and in the paper.
 | Uniform on [−b, b] | 91.9% | 95.2% | 97.0% | 100% | 100% | 0.50 | 0.47 | 3.00 | 0.36 |
 | Constant bias + noise | 100% | 83.8% | 93.3% | 99.9% | 100% | 0.14 | 0.48 | 0.71 | 0.97 |
 | Gain error + noise | 100% | 95.2% | 94.8% | 100% | 100% | 0.13 | 0.48 | 0.69 | 0.97 |
-| Linear drift ±0.3b + noise | 99.9% | 56.7% | 95.2% | 99.5% | 100% | 0.14 | 0.48 | 0.71 | 0.98 |
-| Linear drift ±0.5b + noise | 88.9% | 34.0% | 95.2% | 95.0% | 100% | 0.14 | 0.49 | 0.71 | 0.98 |
-| Linear drift ±0.7b + noise | 66.2% | 23.9% | 94.7% | 82.5% | 100% | 0.13 | 0.47 | 0.70 | 0.96 |
-| AR(1), φ = 0.8 | 78.3% | 54.0% | 77.8% | 94.8% | 99.8% | 0.23 | 0.48 | 0.90 | 0.86 |
+| Centred drift ±0.3b + noise | 99.9% | 56.7% | 95.2% | 99.5% | 100% | 0.14 | 0.48 | 0.71 | 0.98 |
+| Centred drift ±0.5b + noise | 88.9% | 34.0% | 95.2% | 95.0% | 100% | 0.14 | 0.49 | 0.71 | 0.98 |
+| Centred drift ±0.7b + noise | 66.2% | 23.9% | 94.7% | 82.5% | 100% | 0.13 | 0.47 | 0.70 | 0.96 |
+| Drift from zero ±0.3b + noise | 100% | 92.2% | 94.3% | 99.9% | 100% | 0.13 | 0.48 | 0.71 | 0.97 |
+| Drift from zero ±0.5b + noise | 100% | 87.0% | 93.8% | 99.9% | 100% | 0.13 | 0.48 | 0.71 | 0.97 |
+| Drift from zero ±0.7b + noise | 100% | 79.3% | 93.3% | 99.9% | 100% | 0.14 | 0.48 | 0.71 | 0.97 |
+| AR(1), φ = 0.8 | 78.3% | 54.0% | 77.8% | 94.8% | 100% | 0.23 | 0.48 | 0.90 | 0.86 |
 
 **Theophylline, 11 points (the real design), b = 1 mg/L, true ka = 2.47**
 
@@ -141,9 +146,12 @@ and in the paper.
 | Uniform on [−b, b] | 91.1% | 95.0% | 94.7% | 98.1% | 100% | 2.01 | 2.15 | 2.10 | 2.04 |
 | Constant bias + noise | 100% | 92.2% | 92.2% | 98.5% | 100% | 0.59 | 2.16 | 0.63 | 3.13 |
 | Gain error + noise | 100% | 95.5% | 94.9% | 97.9% | 100% | 0.50 | 2.15 | 0.51 | 3.14 |
-| Linear drift ±0.3b + noise | 100% | 95.2% | 95.1% | 98.5% | 100% | 0.50 | 2.15 | 0.51 | 3.15 |
-| Linear drift ±0.5b + noise | 100% | 96.0% | 94.9% | 98.3% | 100% | 0.55 | 2.15 | 0.51 | 3.12 |
-| Linear drift ±0.7b + noise | 100% | 97.0% | 94.9% | 98.5% | 100% | 0.58 | 2.15 | 0.52 | 3.11 |
+| Centred drift ±0.3b + noise | 100% | 95.2% | 95.1% | 98.5% | 100% | 0.50 | 2.15 | 0.51 | 3.15 |
+| Centred drift ±0.5b + noise | 100% | 96.0% | 94.9% | 98.3% | 100% | 0.55 | 2.15 | 0.51 | 3.12 |
+| Centred drift ±0.7b + noise | 100% | 97.0% | 94.9% | 98.5% | 100% | 0.58 | 2.15 | 0.52 | 3.11 |
+| Drift from zero ±0.3b + noise | 100% | 95.8% | 95.5% | 98.6% | 100% | 0.51 | 2.15 | 0.52 | 3.15 |
+| Drift from zero ±0.5b + noise | 100% | 94.2% | 94.2% | 98.3% | 100% | 0.53 | 2.15 | 0.52 | 3.13 |
+| Drift from zero ±0.7b + noise | 100% | 94.5% | 94.5% | 98.5% | 100% | 0.56 | 2.15 | 0.53 | 3.11 |
 | AR(1), φ = 0.8 | 97.3% | 82.4% | 80.3% | 94.9% | 100% | 0.83 | 2.15 | 0.81 | 3.05 |
 
 What this shows:
@@ -160,7 +168,10 @@ What this shows:
   region; both cover the target about 99% of the time. Against the marginal F
   interval the ratios are 1.8, 2.6 and 2.5. Under Gaussian errors, report the
   interval.
-- **Slow drift on the BOD model**: with drift of 0.3b to 0.7b the usual
+- **Drift on the BOD model**: its shape matters. If the drift starts at zero,
+  the usual interval still covers in 88–94% of trials with six points and
+  79–92% with twelve. If it changes sign at the mean sampling time ("centred"),
+  with 0.3b to 0.7b the usual
   interval contains the truth in 46–81% of trials with six points and 24–57%
   with twelve. More data make it worse, because it shrinks around a biased
   estimate; with twelve points even σ known covers only 66% at the largest
@@ -168,8 +179,8 @@ What this shows:
 - **It depends on the model**: on theophylline, drift of the same relative
   size barely matters (no absorption/elimination pair mimics a linear trend);
   correlated errors still cut coverage to 82%.
-- **The right error model fixes it**: a drift term restores 94–95% under
-  drift, and AR(1) least squares restores 95% under AR(1) errors. Each can fail
+- **The right error model fixes it**: a drift term restores 93–95% under
+  drift on the BOD model, and AR(1) least squares restores 95% under AR(1) errors. Each can fail
   under the other structure (78–90%, 82–86%).
 - **The compatible set needs no error model**: it contained the truth in
   every trial where the errors respected the bound, at the price of being 4.7

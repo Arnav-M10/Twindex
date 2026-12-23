@@ -1,0 +1,302 @@
+[
+ {
+  "animal": 1,
+  "1-1": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 2,
+  "1-1": {
+   "gompertz": true,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": false
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 3,
+  "1-1": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.1-10": {
+   "gompertz": false,
+   "logistic": false
+  }
+ },
+ {
+  "animal": 4,
+  "1-1": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 5,
+  "1-1": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": false
+  }
+ },
+ {
+  "animal": 6,
+  "1-1": {
+   "gompertz": false,
+   "logistic": true
+  },
+  "0.5-2": {
+   "gompertz": false,
+   "logistic": true
+  },
+  "0.1-10": {
+   "gompertz": false,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 7,
+  "1-1": {
+   "gompertz": true,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": false
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 8,
+  "1-1": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 9,
+  "1-1": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 10,
+  "1-1": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 11,
+  "1-1": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.1-10": {
+   "gompertz": false,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 12,
+  "1-1": {
+   "gompertz": true,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": false
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 13,
+  "1-1": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.1-10": {
+   "gompertz": false,
+   "logistic": false
+  }
+ },
+ {
+  "animal": 14,
+  "1-1": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 15,
+  "1-1": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 16,
+  "1-1": {
+   "gompertz": true,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 17,
+  "1-1": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.5-2": {
+   "gompertz": false,
+   "logistic": false
+  },
+  "0.1-10": {
+   "gompertz": false,
+   "logistic": false
+  }
+ },
+ {
+  "animal": 18,
+  "1-1": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 19,
+  "1-1": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.5-2": {
+   "gompertz": true,
+   "logistic": true
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ },
+ {
+  "animal": 20,
+  "1-1": {
+   "gompertz": false,
+   "logistic": true
+  },
+  "0.5-2": {
+   "gompertz": false,
+   "logistic": true
+  },
+  "0.1-10": {
+   "gompertz": true,
+   "logistic": true
+  }
+ }
+]

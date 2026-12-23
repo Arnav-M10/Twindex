@@ -29,7 +29,7 @@ CASES = [
     ('HIV-1, delta', 'hiv_perelson/delta/certificate_inward.json'),
     ('COVID-19 CA', 'covid_california'),
     ('COVID-19 NY', 'covid_new_york'), ('Carotenoids', 'carotenoid_bruno'),
-    ('Sphingolipids', 'sphingolipid_armistead_2sigma'),
+    ('Sphingolipids', 'sphingolipid_armistead_state'),
     ('Goldbeter, Kc (rational)', 'biomd3/Kc'), ('Goldbeter, VM1 (rational)', 'biomd3/VM1'),
     ('Goldbeter, VM3 (rational)', 'biomd3/VM3'),
     *((f'Gompertz, animal {k} (exp)', f'gompertz/animal_{k}/pair')

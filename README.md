@@ -455,7 +455,7 @@ and Twindex proves that it rules out both. Try it, and replay every certificate 
 | Oxygen demand (6 points), ±3.2 mg/L | rate 0.484 **and** 0.679 both fit, and **every fit lies in [0.449, 0.752]** |
 | Theophylline, subject 3, ±1 mg/L | absorption 1.37/h **and** 4.37/h both fit, and **every fit lies in [1.36, 4.40]** |
 | Lynx–hare pelts 1900–1920, ±10k | lynx death rate 0.61 **and** 1.50/yr both fit |
-| Sphingolipid metabolism in zebrafish (Armistead et al. 2024, via PEtab), 2 σ | rate k00 = 0.00124 **and** 265.8 both fit |
+| Sphingolipid metabolism in zebrafish (Armistead et al. 2024, via PEtab), 2 σ | rate k00 = 0.0010 **and** 166.4 both fit |
 | BIOMD0000000003 imported from SBML | VM1, VM3, Kc each across their whole box |
 
 Every certificate was replayed by both independent checkers. For BOD at ±3.2
@@ -471,13 +471,14 @@ Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
 
 The two answers differ by design. The interval assumes independent Gaussian
 errors; the certificate assumes only the bound, so it also covers calibration
-bias, drift and correlated errors. In six of these ten problems a parameter
+bias, drift and correlated errors. In five of these ten problems a parameter
 value that provably fits **every** measurement within its stated bound lies
-outside the 95% profile-likelihood interval (σ = bound/2), and in five
+outside the 95% profile-likelihood interval (σ = bound/2), and also
 outside the joint 95% likelihood region; how many depends on how the bound is
 turned into σ. In simulations where errors stay within the bound but drift with
 amplitudes up to half the bound or more, the usual 95% interval contained the
-true BOD rate in 24–61% of trials (a drift term restores coverage; on
+true BOD rate in 24–61% of trials when the drift changes sign midway and 79–92%
+when it starts at zero (a drift term restores coverage; on
 theophylline drift does no harm). Under independent Gaussian errors, or with
 the right error model, the interval is the sharper answer: the bounded-error
 set is about twice as wide as the joint 95% likelihood region, and when the
