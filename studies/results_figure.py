@@ -49,7 +49,7 @@ def main(out=ROOT / "docs" / "assets" / "results.png"):
     fig.text(0.01, -0.02, "Each cell: two exact-certified twins this far apart in θ₀ (a lower "
              "bound). Red: the data cannot narrow θ₀ at all.\nBlue: the search found only "
              "closer twins. These cells are lower bounds only; see the two-sided result "
-             "(85.6 <= D <= 718.75 at 17 sensors, 1e-5).", color=MUTED, fontsize=10)
+             "(101.69 <= D <= 125.02 at 17 sensors, 1e-5).", color=MUTED, fontsize=10)
     fig.tight_layout()
     fig.savefig(out, bbox_inches="tight", facecolor="white")
     print(f"wrote {out}")

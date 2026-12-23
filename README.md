@@ -519,6 +519,11 @@ replays in 3.8 core-hours in the main checker and 28 in the second. At ±40 pupi
 the SIR model does fit, and the same method pins its transmission rate from both
 sides: twins at 1.6009 and 1.7744, and every fit inside [1.5999, 1.7753].
 
+<p align="center">
+  <img src="docs/assets/sir_paving.png" alt="Left: the 1978 influenza counts with bounds of 40 pupils and the two certified SIR twins. Right: the certified paving of the parameter box; every white box is proved infeasible and the shaded band is kept" width="85%"><br>
+  <sub><b>Both sides, proved.</b> Left: the two certified twins on the data. Right: every white box is proved to miss some count; only the shaded band of transmission rates survives.</sub>
+</p>
+
 On tumour volumes from 20 animals, with a published initial volume and error
 model and nominal 95% bounds, the certificates settle all 40 cases of two growth
 laws. The Gompertz law is infeasible for 9 animals and the logistic law for 11.
@@ -526,6 +531,11 @@ In the other 20 cases the best possible worst-case error is determined within
 6%. The initial volume matters: if it may vary tenfold either way, only five and
 four animals stay infeasible, and that part is numerical, not certified.
 ([flu study](studies/flu_models.py), [tumour study](studies/tumour_table.py))
+
+<p align="center">
+  <img src="docs/assets/tumour_growth.png" alt="For each of 20 animals: the certified range of the Gompertz and logistic growth parameters with the two certified twins inside it, or a cross where the law is proved infeasible; and the closest curves for one animal that neither law fits" width="80%"><br>
+  <sub><b>Forty verdicts, forty certificates.</b> A bar is the certified range of fits with its two twins; a cross means the law is proved unable to fit that animal.</sub>
+</p>
 
 ### Long horizons: 200 years of lynx and hares
 
@@ -539,6 +549,11 @@ of the states are bounded one by one. A stored frame bounds them together
 | 40 years | 12 | 3·10⁻⁶ | 91 kB |
 | 100 years | 14 | 2·10⁻⁶ | 296 kB |
 | 200 years | 16 | 5·10⁻⁶ | 739 kB |
+
+<p align="center">
+  <img src="docs/assets/lynx_long_horizon.png" alt="Left: lynx pelt counts 1900 to 1920 with the two certified twins, which separate after the data end. Right: the proved error stays near one millionth of a thousand pelts out to 200 years" width="90%"><br>
+  <sub><b>Same data, different futures.</b> Left: both twins fit all 21 years of counts, then drift apart. Right: the proved error of each solution stays more than a million times smaller than the measurement bound for 200 years.</sub>
+</p>
 
 Both checkers accept every row for both twins, and the 20-year twin certificate
 rebuilt this way is 117 kB. There are no data after 1920, so the longer rows
@@ -581,7 +596,19 @@ $`3/128`$ is incompatible with the samples. That is certified identifiability, c
 $`S_0`$ and noise ([study](studies/mm_localization.py), [proof](docs/ode-upper.md)).
 Both certificates replay in the [live demo](https://arnav-m10.github.io/Twindex/demo/).
 
-### Early-epidemic data cannot determine R₀ (synthetic)
+### Controlled studies on synthetic data
+
+Five studies with known ground truth: twins in an SIR model, how sensors and
+noise change the ambiguity of a PDE coefficient, two-sided bounds from oriented
+pavings (101.69 ≤ diam ≤ 125.02 on a four-parameter prior), certified sensor
+design and an identifiability phase diagram.
+
+<details>
+<summary><b>Show the five studies</b></summary>
+
+<br>
+
+#### Early-epidemic data cannot determine R₀ (synthetic)
 
 <p align="center">
   <img src="docs/assets/sir_twins.png" alt="Two SIR parameter sets with R0 = 2.5 and about 1.72 both fit every infection measurement within the noise bound" width="90%">
@@ -598,7 +625,7 @@ FitzHugh–Nagumo neuron pair and a badly scaled reaction cascade, and it proves
 an incompatible pharmacokinetic witness INVALID. See the
 [ODE gallery](docs/ode-gallery.md).
 
-### 1-D coefficient inverse problem
+#### 1-D coefficient inverse problem
 
 <p align="center">
   <img src="docs/assets/results.png" alt="Certified ambiguity of theta_0 against sensor count and noise level" width="80%">
@@ -619,7 +646,7 @@ Even 17 sensors at noise $`10^{-3}`$ cannot narrow $`\theta_0`$ below its entire
 prior range. These are certified lower bounds from a local search; they are
 not optimal.
 
-### Certified two-sided bounds
+#### Certified two-sided bounds
 
 With **oriented pavings** (THEORY Theorem 8), whose leaves are parallelotopes
 aligned with the sensitivity directions of the data, Twindex pins the ambiguity
@@ -634,7 +661,7 @@ The lower bound comes from a certified twin pair; the upper bound from a 1,024-l
 oriented paving that proves everything else incompatible. Axis-aligned boxes
 reached only 718.75 here. Both certificates replay VALID on the identical problem.
 
-### Certified sensor design
+#### Certified sensor design
 
 Two-sided bounds can rank experiments with a proof. With nine sensors at
 $`\varepsilon = 10^{-5}`$, three layouts give pairwise disjoint certified intervals:
@@ -650,7 +677,7 @@ instances, not just observed. For a linear coefficient the diameter is pinned to
 within 0.6% ($`54.2907 \le D \le 54.5960`$); for a quadratic one to within 12%
 ($`26.30 \le D \le 29.46`$).
 
-### An identifiability phase diagram
+#### An identifiability phase diagram
 
 <p align="center">
   <img src="docs/assets/phase_diagram.png" alt="Certified bounds on the theta_0 diameter against noise for coefficient degrees 0 to 3" width="85%">
@@ -661,6 +688,8 @@ and upper bounds nearly coincide (for example $`0.0553 \le D \le 0.0763`$ at
 $`\varepsilon = 10^{-6}`$) and shrink linearly with the noise. Each additional
 degree of freedom in the coefficient raises the certified ambiguity by orders of
 magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
+
+</details>
 
 ## How it works
 
