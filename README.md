@@ -228,9 +228,9 @@ Let $`e = u_\theta - p`$ and $`r = -p'' + q f(p) - g`$. Because $`f`$ is a sum o
 powers with nonnegative coefficients, $`f(u) - f(p) = (u - p)\,H(u, p)`$ with
 $`H \ge 0`$. Hence
 
-$$
+```math
 -e'' + c\,e = -r, \qquad c = q\,H(u_\theta, p) \ge 0, \qquad e(0) = e(1) = 0.
-$$
+```
 
 The barrier $`b(x) = \rho\,x(1-x)/2`$ satisfies $`-b'' + c\,b \ge \rho \ge \lvert r \rvert`$, so
 $`w_\pm = b \mp e`$ satisfy $`-w_\pm'' + c\,w_\pm \ge 0`$ with zero boundary values.
@@ -653,9 +653,9 @@ aligned with the sensitivity directions of the data, Twindex pins the ambiguity
 of $`\theta_0`$ for the cubic model on the full prior $`[0, 1000]^4`$ (17 sensors,
 $`\varepsilon = 10^{-5}`$):
 
-$$
+```math
 101.69308 \;\le\; \mathrm{diam}_0\, \mathcal{C}_y \;\le\; 125.01258
-$$
+```
 
 The lower bound comes from a certified twin pair; the upper bound from a 1,024-leaf
 oriented paving that proves everything else incompatible. Axis-aligned boxes
