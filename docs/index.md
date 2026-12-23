@@ -85,7 +85,7 @@ million times smaller than the measurement bound for 200 years
 
 * **No floating point in the checker.** Every number is an exact `Fraction`;
   floats are rejected at every entry point, including JSON decoding.
-* **A small trusted core.** About 6,600 lines of standard-library Python. The
+* **A small trusted core.** About 6,700 lines of standard-library Python. The
   solver and search may use floats freely, because they only *propose*
   certificates.
 * **Every step is proved.** Barrier theorems (PDEs) and a tube theorem (ODEs)
