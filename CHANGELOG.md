@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-23
+
 ### Added
 - **Weighted exclusion for envelope leaves.** A box or paving envelope candidate
   may carry `weights`, signed rational multipliers on chosen measurements. The
