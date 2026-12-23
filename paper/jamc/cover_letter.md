@@ -28,7 +28,9 @@ contributions are:
   any order in the parameters and a polynomial envelope of its error, whose validity
   reduces to finitely many inequalities between rational numbers. It covers single
   parameters and whole boxes, and keeps rational right-hand sides as written, without
-  auxiliary states.
+  auxiliary states;
+- a lower bound on the number of boxes that such a proof of infeasibility needs near the edge of
+  feasibility, when each box is refuted by a single measurement.
 
 Checked enclosures of ODE solutions exist (Qian and Platzer, cited in the paper), and
 completeness is known for proofs about polynomial initial value problems. What is new, to

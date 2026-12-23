@@ -64,8 +64,7 @@ feasible vectors of the main results.}
 Fitting a nonlinear ordinary differential equation (ODE) to data is an inverse
 problem: find parameters $\theta$ whose solution $u_\theta$ reproduces the
 measurements. Optimisation returns an estimate, and often an interval from a
-statistical model of the errors. Neither says, with proof, how much freedom
-the data leave. When the error of each measurement is only known to lie within
+statistical model of the errors. Neither proves how much freedom the data leave. When the error of each measurement is only known to lie within
 a bound $b_i$, from instrument resolution, calibration tolerance or the spread
 of replicates, the natural object is the \emph{feasible set}
 \[
@@ -108,7 +107,7 @@ explain the data within the bounds.
         state. The bound may vary in time, holds for a whole parameter box, and is proved by finitely
         many inequalities between rationals. Rational right-hand sides need no auxiliary
         states, and no simplification can hide a singularity of the model as written.
-  \item \emph{Completeness} (\cref{thm:complete}). Completeness is known for proofs about compact polynomial initial value problems~\citep{platzer2025axiomatization}; we prove it for this elementary format, for rational right-hand sides as written, and for pavings. The theorem does not bound the cost, and borderline cases remain.
+  \item \emph{Completeness} (\cref{thm:complete}). Completeness is known for proofs about compact polynomial initial value problems~\citep{platzer2025axiomatization}; we prove it for this elementary format, for rational right-hand sides as written, and for pavings. Borderline cases and cost remain: under stated conditions, refuting boxes by one datum at a time needs a number of boxes that grows at least like a power of the inverse distance to feasibility (\cref{thm:boxes}).
   \item \emph{Results on published data} (\cref{sec:results}): a complete
         two-sided analysis of two growth laws on 20 tumours; proofs that none of five
         epidemic models, with two to four parameters, fits an influenza outbreak closely;
@@ -162,10 +161,7 @@ approximate solution, as we do, but computes that bound itself. Bounds that comb
 logarithmic norm over a neighbourhood go
 back to \citet{kedem1981posteriori} and \citet{neumaier1994global};
 radii-polynomial arguments~\citep{vandenberg2015rigorous} are similar in
-spirit. Barrier certificates~\citep{prajna2006barrier} and the funnels of control
-theory~\citep{majumdar2017funnel} are sets that an inequality on their boundary
-proves invariant, usually checked by numerical semidefinite programming. We do not propose a better
-integrator.
+spirit. Barrier certificates~\citep{prajna2006barrier} and the funnels of control theory~\citep{majumdar2017funnel} are sets proved invariant by an inequality on their boundary, usually by numerical semidefinite programming.
 
 \paragraph{Checkable results.}
 Certifying algorithms~\citep{mcconnell2011certifying} return a witness that a
@@ -292,7 +288,7 @@ $(E_k+\rho_k\tau_k)/(1-\mu_k^+\tau_k)<\eta$, then the solution exists on
 $[0,a_K]$ and $|u(a_k+s)-p_k(a_k+s)|_w\le B_k(s)$ for $0\le s\le\tau_k$.
 \end{theorem}
 
-The proof (Appendix~\ref{app:proofs}) is the standard
+The proof (Online Resource~1) is the standard
 estimate~\citep[\S I.10]{hairer1993solving}, bounded with $e^x\le1/(1-x)$ so
 that no exponential is evaluated.
 
@@ -318,9 +314,7 @@ $N_m$, $D_m$ polynomials in $(t,u,\theta)$ ($D_m=1$ if $F_m$ is a polynomial), l
   G_m=N_m-(\partial_tp_{k,m}^\theta)\,D_m ,\qquad
   T_k^\theta(t)=\{v:\ |v_m-p_{k,m}^\theta(t)|\le\varepsilon_{k,m}(t)\ \text{for all }m\},
 \]
-so that $G_m(t,p_k^\theta;\theta)$ is the defect multiplied by the denominator. In words, the next theorem
-says: if the stored bound starts large enough and always grows faster than the true error can, the
-solution never leaves it.
+so that $G_m(t,p_k^\theta;\theta)$ is the defect multiplied by the denominator. In words: if the stored bound starts large enough and always grows faster than the true error can, the solution never leaves it.
 
 \begin{theorem}[stored envelopes]\label{thm:envelope}
 Let $\Lambda\subseteq\Theta$ be a box and, for $\theta\in\Lambda$, let $I(\theta)$ be a set
@@ -373,14 +367,7 @@ $h_i(p^\theta(t_i))-h_i(p(t_i))=\sum_{|\alpha|\ge1}(\theta-c)^\alpha\,\nu_i\cdot
 and the triangle inequality gives $|h_i(u_\theta(t_i))-y_i|>b_i$.
 \end{proof}
 
-The proof is the comparison argument for differential
-inequalities~\citep{walter1970differential}, on which interval methods for reachable
-sets are also built~\citep{scott2013bounds}. Those methods integrate the
-comparison system; here its solution is part of the certificate, and
-\cref{eq:envelope} is a finite list of polynomial inequalities. Three things
-follow. First, each state has its own error, which may shrink as well as grow.
-Second, no logarithmic norm, weight or radius has to be chosen. Third, a
-rational right-hand side needs neither a quotient rule nor a division:
+The proof is the comparison argument for differential inequalities~\citep{walter1970differential}, on which interval methods for reachable sets are also built~\citep{scott2013bounds}. Those methods integrate the comparison system; here its solution is part of the certificate. Each state has its own error, which may shrink as well as grow, and no logarithmic norm, weight or radius has to be chosen. A rational right-hand side needs neither a quotient rule nor a division:
 multiplying by $D_m$ makes \cref{eq:envelope} polynomial again, and because
 no denominator is ever cancelled, its sign test covers all
 singularities of the model as written.
@@ -459,6 +446,33 @@ $\exp$, $\sin$ and $\cos$: while $u_\theta$ exists and no denominator vanishes, 
 system, which is rational, and their initial values over a small box can be enclosed as tightly as needed. The implemented checkers
 limit sizes and round some quantities outward to multiples of $2^{-96}$, so for them the theorem applies only when the numbers needed fit these limits.
 
+\paragraph{Cost.} An exclusion by \cref{thm:envelope} lets one datum refute a whole box. This has a price near the
+edge of feasibility, whatever the method that bounds the solutions. For $j=1,\dots,2n$ let $f_j(\theta)$ run through
+$\pm(h_i(u_\theta(t_i))-y_i)/b_i-1$, so that $\theta$ is feasible if and only if every $f_j(\theta)\le0$.
+
+\begin{theorem}[a lower bound on the number of boxes]\label{thm:boxes}
+Let the data and bounds depend on $s\in(0,s_0]$. Let $\theta^*$ be a point, $J$ a set of indices, $W\subseteq\mathbb R^P$ a subspace of
+dimension $d\ge1$, and $\varrho,C,\gamma>0$, all independent of $s$, such that the ball $\mathcal B$ of radius $\varrho$ about
+$\theta^*$ lies in $\Theta$ and
+\begin{enumerate}
+  \renewcommand{\labelenumi}{(\roman{enumi})}
+  \item for $j\in J$: $f_j(\theta^*)=s$, $\nabla f_j(\theta^*)\perp W$, and the second derivatives of $f_j$ are at most $C$ on $\mathcal B$;
+  \item for $j\notin J$: $f_j\le0$ on $\mathcal B$;
+  \item $\sum_l|\partial_lf_j(\theta^*)|\,|w_l|\ge\gamma|w|$ for all $j\in J$ and $w\in W$.
+\end{enumerate}
+Then any cover of $\Theta$ by closed axis-parallel boxes, each refuted throughout by one datum, has at least $c\,s^{-d/2}$ members, with $c>0$ independent of $s$.
+\end{theorem}
+
+The proof is in Online Resource~1. The theorem applies to every certificate of $\Cy=\emptyset$ in this paper, but not to pavings
+that keep leaves. If all bounds are $b=b_{\min}/(1+s)$, then $s$ is the relative gap to feasibility. At an interior minimiser with $a$
+active data the gradients leave a subspace $W$ of dimension at least $P-a+1$; condition (iii) must hold too, and it fails for $a=1$. The
+three-parameter model with a stage in bed (\cref{sec:sir}) has three active data whose gradients have rank two. Numerically it
+satisfies the conditions with $d=1$, so the number of boxes grows at least like $s^{-1/2}$; for the two-parameter SIR model $d=0$, and the
+theorem says nothing. The constant $c$ is not explicit, so the counts of \cref{sec:sir}, at $s\approx0.2$, are not
+explained by it. Neither a higher order $Q$ nor a better integrator avoids the growth. Refuting a box by several data at once
+may; a related idea, constraint aggregation, reduces clustering in optimisation~\citep{domes2016aggregation}. Upper estimates of related counts
+in constrained optimisation are known~\citep{kannan2017cluster}; we know of no earlier lower bound of this kind.
+
 \section{Checkers and search}\label{sec:checking}
 
 \Cref{alg:leaf} is the check of a leaf with a stored envelope. The check of a witness is
@@ -489,9 +503,7 @@ strings; model, data, bounds and box are part of the file.
 \end{algorithmic}
 \end{algorithm}
 
-\paragraph{Exact rationals.} Directed-rounding interval arithmetic would be
-faster. Exact rationals make the verdict independent of rounding modes and
-floating-point libraries and make replay bit-for-bit reproducible.
+\paragraph{Exact rationals.} Directed rounding would be faster; exact rationals make the verdict independent of floating-point libraries and reproducible bit for bit.
 
 \paragraph{Two checkers.} The main checker's ODE path is about 3{,}700 lines of
 Python, plus about 1{,}400 lines of schema and other modules, and uses only the standard library.
@@ -541,11 +553,7 @@ $\sigma(y_i)$ all respect their bounds with probability 95\%.
 
 The Gompertz pavings use $x=\ln V$, which solves $x'=a-\beta x$, $x(0)=0$; each
 data interval becomes $[\ln(y_i-b_i),\ln(y_i+b_i)]$ rounded outward, with lower
-end $-20$ when $y_i\le b_i$ (vacuous, since $x\ge0$). All other certificates
-use the models as written. \Cref{fig:growth,tab:growth} show the result: the
-two kinds of certificate settle all 40 cases. (For scalar equations, comparison
-theorems~\citep{kieffer2011guaranteed} would give tighter leaf enclosures; our
-tubes do not need monotonicity.)
+end $-20$ when $y_i\le b_i$ (vacuous, since $x\ge0$). All other certificates use the models as written. \Cref{fig:growth,tab:growth} show the result: the two kinds of certificate settle all 40 cases. (For scalar equations comparison theorems~\citep{kieffer2011guaranteed} would give tighter leaf enclosures.) 
 
 \begin{figure}[t]
 \centering
@@ -597,8 +605,7 @@ system
 \]
 with $I$ compared to the data, $(\beta,\gamma)\in[1,4]\times[0.1,1]$ per day,
 and the same bound of $\pm b$ pupils every day; no error model is published, so our
-values of $b$ only illustrate the method. The states are coupled, and the
-solution grows a hundredfold before it decays. \Cref{fig:sir} shows the outcome.
+values of $b$ only illustrate the method. \Cref{fig:sir} shows the outcome.
 
 \begin{figure}[t]
 \centering
@@ -657,12 +664,7 @@ With a stage in bed & 3 & $\beta\in[1,6]$, $\gamma\in[0.2,3]$, $\delta\in[0.1,2]
 box with the parameters as extra variables. We gave TaylorModels.jl
 (\cref{sec:external}) the SIR task at $\pm20$, with the same rule for both methods: bisect the side
 that is widest relative to the parameter box. It also proves $\Cy=\emptyset$, with 570, 194 and 169
-boxes at orders 1, 2 and 3 in the parameters; stored envelopes need 175, 82 and 56. One
-possible reason, which we have not tested, is that a candidate
-fitted to a numerical solution carries no accumulated enclosure error. TaylorModels.jl ran with time order 10,
-tolerance $10^{-12}$ and otherwise default settings; we tried no others. Its runs took 5 to 11 minutes on one process, against about
-half a minute on four for our search, exact checks included (busy laptop, indicative only). This
-compares one implementation and one setting on one problem, not the methods in general.
+boxes at orders 1, 2 and 3 in the parameters; stored envelopes need 175, 82 and 56. TaylorModels.jl ran with time order 10, tolerance $10^{-12}$ and otherwise default settings (we tried no others), for 5 to 11 minutes on one process, against about half a minute on four for our search, exact checks included (indicative only). This compares one implementation and one setting on one problem, not the methods in general.
 
 \emph{Independent check.} At 50
 parameters in each excluded box of the pavings of this section (its corners, its centre and random
@@ -764,9 +766,7 @@ moves the lower twin only from 0.547 to 0.605.
 
 \emph{COVID-19.} Reproduction numbers near both ends of the box $[1.5,5]$ fit
 every early count; the twins' recovery rates $\gamma$ differ by a factor of 6
-to 8. Early counts fix the growth rate $\gamma(R_0-1)$, not $R_0$, as
-\citet{sauer2021early} derived for a related model; here the conclusion comes
-with a proof on the actual data.
+to 8. Early counts fix the growth rate $\gamma(R_0-1)$, not $R_0$, as \citet{sauer2021early} derived for a related model.
 
 \emph{HIV-1: an inconsistency exposed.} The initial viral load is fixed at
 $1.86\times10^6$ copies/mL while the measurement at $t=0$ is $1.03\times10^6$,
@@ -797,9 +797,7 @@ Resource 1.
 (\cref{tab:cost}; the other certificates of this article are listed in Online Resource 1), except 8--14\,s for the Goldbeter pairs, against 0.5--50\,s per
 twin in TaylorModels.jl after compilation on most problems, and 10 to 24 minutes on
 sphingolipids and Goldbeter (under load, at a tolerance of $10^{-20}$, far tighter than the data need). Pavings with many leaves are the
-expensive case. All were replayed as whole files by both checkers; the largest took 3.8 core-hours in the main checker and 28 in the second. Boxes can be checked in parallel. The larger difference is what must be trusted: an
-integrator, its interval library and the floating-point environment, against
-exact-rational Python that a reader can run on a file, or replace.
+expensive case. All were replayed as whole files by both checkers; the largest took 3.8 core-hours in the main checker and 28 in the second. Boxes can be checked in parallel. The larger difference is what must be trusted: an integrator, its interval library and the floating-point environment, against exact-rational Python that a reader can replace.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -832,11 +830,7 @@ grid that succeeds}
 \section{Comparison with Gaussian 95\% intervals}\label{sec:likelihood}
 
 A bounded-error statement and a statistical interval answer different
-questions. The interval asks which values are plausible if errors are
-independent Gaussian; $\Cy$ asks which remain possible if each error is only
-bounded. It is the support of the likelihood under independent errors uniform
-on $[-b_i,b_i]$, and it admits errors that line up, such as calibration bias,
-drift, or model error absorbed into the bound.
+questions. The interval asks which values are plausible if errors are independent Gaussian; $\Cy$ asks which remain possible if each error is only bounded, and so admits errors that line up, such as calibration bias or drift.
 
 For each pair of \cref{tab:results} except theophylline at $\pm0.4$\,mg/L and the 20-year lynx--hare series we computed a profile likelihood with the
 same model, data and box, Gaussian errors of standard deviation $\sigma_i=b_i/2$,
@@ -887,9 +881,7 @@ independent Gaussian errors it is an exact 95\% confidence set for $\theta$ (wit
 1.8 to 2.3 times as wide as the joint likelihood region. And when errors exceed
 the bound, $\Cy$ can exclude the truth without becoming empty: with untruncated
 errors of $\sigma=b/2$ it misses the truth in 6--18\% of trials and is empty,
-which signals the problem, in only 1--8\%. When a specific error model can be
-defended, its interval is the sharper answer. When only a bound can be
-defended, the certificates state, checkably, how much ambiguity remains.
+which signals the problem, in only 1--8\%. When a specific error model can be defended, its interval is the sharper answer; when only a bound can, the certificates state how much ambiguity remains.
 
 \section{Limitations}\label{sec:limitations}
 
@@ -900,7 +892,7 @@ defended, the certificates state, checkably, how much ambiguity remains.
         horizons would need a bound that follows rotations, as Taylor models with
         preconditioning do.
   \item \emph{Dimension.} The number of boxes grows quickly with the number of
-        parameters and as the bound approaches the edge of feasibility: from 73 with two
+        parameters and as the bound approaches the edge of feasibility (see also \cref{thm:boxes}): from 73 with two
         parameters to 10{,}399 with four in \cref{tab:flu}. Our two-sided
         enclosures have two or three parameters and our proofs of infeasibility up to four; for the
         models with more we give lower bounds only.
@@ -921,12 +913,9 @@ Claims about the feasible set of a nonlinear ODE inverse problem can be written
 as files and verified in exact arithmetic by a separate checker that trusts no
 optimiser and no floating-point integrator, and, for rational models, every parameter that a datum strictly refutes can be excluded by such a file. The certificate carries a candidate of any order in the parameters and a polynomial envelope of its error, so a comparison system replaces the logarithmic norm. This extends two-sided certificates from scalar equations to coupled nonlinear systems, infeasibility proofs to rational models and four parameters, and pairs to a 20-year horizon. With a published initial volume and error model and parameters in stated boxes, the Gompertz law is infeasible for nine of 20 tumours and
 the logistic law for eleven, with the optimal worst-case error determined within 6\% in the other 20 cases. Numerically, only five and four animals stay infeasible if the initial volume may vary tenfold either way. None of five epidemic models
-reproduces the 1978 influenza outbreak within 20 pupils in its box, an illustrative bound. Natural next steps are
-envelopes that follow rotations, a formally verified checker, sharper splitting in higher dimension,
-and robust variants that tolerate a prescribed number of outliers.
+reproduces the 1978 influenza outbreak within 20 pupils in its box, an illustrative bound. Natural next steps are certificates that let several data refute a box together, which could avoid the growth of \cref{thm:boxes}, envelopes that follow rotations, and a formally verified checker.
 
-\bmhead{Supplementary information} Online Resource 1 contains the quotient rules and the recasting
-theorem, the coverage study, the sweep over error bounds, the BOD paving, the details of the Taylor-model
+\bmhead{Supplementary information} Online Resource 1 contains the quotient rules and the recasting theorem, the proofs of \cref{thm:tube,thm:boxes}, the coverage study, the sweep over error bounds, the BOD paving, the details of the Taylor-model
 confirmation and of the comparison with recasting, the cost of every certificate of the article, and the models with their parameter boxes.
 
 \section*{Statements and Declarations}\label{sec:decl}
@@ -963,29 +952,7 @@ completed by the author before submission.]}}
 
 \begin{appendices}
 
-\section{Proofs}\label{app:proofs}
-
-\begin{proof}[Proof of \cref{thm:tube}]
-Fix segment $k$, suppose $|u(a_k)-p_k(a_k)|_w\le E_k$, and let $e=u-p_k$ and
-$g=p_k'-F(t,p_k)$. As long as $|e|_w\le\eta$, the segment from $p_k(t)$ to
-$u(t)$ lies in the tube, which is convex in $v$ for each $t$, so
-$e'=A(t)e-g$ with $A(t)=\int_0^1\partial_uF(t,p_k+\lambda e)\,\mathrm{d}\lambda$.
-Since $\mu_w$ is convex and continuous, Jensen's inequality gives
-$\mu_w(A)\le\int_0^1\mu_w(\partial_uF(t,p_k+\lambda e))\,\mathrm{d}\lambda\le\mu_k$.
-The upper right Dini derivative satisfies
-$D^+|e|_w\le\mu_w(A)|e|_w+|g|_w\le\mu_k|e|_w+\rho_k$~\citep{soderlind2006logarithmic},
-and comparison with the scalar equation gives
-$|e(a_k+s)|_w\le E_k\exp(\mu_ks)+\rho_k(\exp(\mu_ks)-1)/\mu_k$ (read as
-$E_k+\rho_ks$ when $\mu_k=0$). Two inequalities bound the right-hand side:
-$\exp(x)\le1/(1-x)$ for every $x<1$, including negative $x$; and
-$(\exp(\mu s)-1)/\mu=\int_0^s\exp(\mu\lambda)\,\mathrm{d}\lambda\le
-s\exp(\mu^+s)\le s/(1-\mu^+s)$. Together they give $B_k(s)$. Its supremum
-over $[0,\tau_k]$ is at most $(E_k+\rho_k\tau_k)/(1-\mu_k^+\tau_k)<\eta$, so
-the first time at which $|e|_w$ reached $\eta$ would contradict the bound.
-Hence the solution stays in the tube on the whole segment, which excludes
-blow-up, and the estimate holds there. Induction over the segments, with the
-triangle inequality at each break, completes the proof.
-\end{proof}
+\section{Proof of the completeness theorem}\label{app:proofs}
 
 \begin{proof}[Proof of \cref{thm:complete}]
 (i) Let datum $i$ refute $\theta_0$, and write $u=u_{\theta_0}$, $T=t_i$. If $T=0$, the claim follows from the continuity
