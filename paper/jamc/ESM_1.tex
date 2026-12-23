@@ -18,7 +18,7 @@ ArnavMittal@my.unt.edu
 \medskip
 \noindent\textbf{Caption.} Quotient rules and the recasting theorem; coverage study of bounded-error sets and Gaussian intervals; certified
 twins for a range of error bounds; the paving for oxygen-demand data; details of the confirmation
-with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; the models with their parameter boxes; and the proofs of Theorems~3 and~6.
+with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; the models with their parameter boxes; the proofs of Theorems~3 and~6; the test and the lower bound behind the remark on refuting a box by several data; and the two errors that both checkers once shared.
 Notation is that of the article. BOD: biochemical oxygen demand.
 
 \section{Rational and elementary right-hand sides}
@@ -383,12 +383,12 @@ blow-up, and the estimate holds there. Induction over the segments, with the
 triangle inequality at each break, completes the proof. \hfill$\square$
 
 \section{Proof of the lower bound on the number of boxes}
-We prove Theorem~6 of the article, in its notation. Constants $C_1,C_2,\dots$ do not depend on $s$.
+We prove Theorem~6 of the article, in its notation. Constants $C_1,C_2,\dots$ do not depend on $s$. As in the theorem, the $f_j$ with $j\in J$ are twice continuously differentiable on $\mathcal B$ (in particular the solutions exist up to the data there), with $C$ and $\gamma$ independent of $s$.
 
 \emph{One function per box.} If datum $i$ refutes a box, then $|h_i(u_\theta(t_i))-y_i|>b_i$ on all of it. The box is
 connected, so the sign is constant and one $f_j$ is positive on the whole box. If the box meets $\mathcal B$, assumption (ii) gives $j\in J$.
 
-\emph{The box is short along $W$.} Let $\delta\le1$ with $2\sqrt P\,\delta\le\varrho$, to be fixed below. Let $x$ and $x+Tw$ be points of the box in
+\emph{The box is short along $W$.} Let $\delta\le1$ with $2\delta\le\varrho$, to be fixed below. Let $x$ and $x+Tw$ be points of the box in
 $\theta^*+W$ with $|w|=1$, $\rho=|x-\theta^*|\le\delta$ and $0<T\le\delta$. The box contains
 $v=x+T\sum_{l\in L}w_le_l$ for every index set $L$, where $e_l$ are the unit vectors; let $L$ hold those $l$ with
 $\partial_lf_j(\theta^*)w_l<0$. As $\nabla f_j(\theta^*)\cdot w=0$, the negative terms sum to minus half of
@@ -410,5 +410,86 @@ their number is at least
   =\frac{s^{-d/2}}{C_4}\int_{|z|\le\delta/\sqrt s}\frac{\mathrm dz}{(1+|z|^2)^d}\ \ge\ c\,s^{-d/2} .
 \]
 For $s_1<s\le s_0$ at least one box is needed, which gives the claim with a smaller $c$. \hfill$\square$
+
+\section{Refuting a box by several data}\label{sec:weighted}
+This section supports the remark after Theorem~6 of the article. Nothing in it is used by a certificate of the article: every
+excluded leaf there is refuted by one datum, as in Theorem~4. The released checkers (version 0.15.0) also accept the test of
+Proposition~S2 on leaves with a stored envelope; its soundness is proved here.
+
+\paragraph{Proposition S2 (weighted exclusion).} \itshape
+In the setting of Theorem~4 of the article, let $w_1,\dots,w_n$ be real numbers and suppose that (i) and (ii) hold up to
+the segment that contains the latest $t_i$ with $w_i\ne0$. If
+\begin{equation}\label{eq:weighted}
+  \sum_i w_i\,\bigl(h_i(q_0(t_i))-y_i\bigr)
+  -\sum_{1\le|\alpha|\le Q}r^\alpha\,\Bigl|\sum_i w_i\,\nu_i\cdot q_\alpha(t_i)\Bigr|
+  -\sum_i|w_i|\Bigl(b_i+\sum_m|\nu_{i,m}|\,\varepsilon_m(t_i)\Bigr)>0 ,
+\end{equation}
+then $\Lambda\cap\Cy=\emptyset$. \upshape
+
+\emph{Proof.} Let $\theta\in\Lambda$. By Theorem~4, $u_\theta$ exists up to every $t_i$ with $w_i\ne0$ and
+$|h_i(u_\theta(t_i))-h_i(p^\theta(t_i))|\le\sum_m|\nu_{i,m}|\varepsilon_m(t_i)$. As
+$h_i(p^\theta(t_i))-h_i(q_0(t_i))=\sum_{|\alpha|\ge1}(\theta-c)^\alpha\,\nu_i\cdot q_\alpha(t_i)$ and
+$|(\theta-c)^\alpha|\le r^\alpha$, the left side of \eqref{eq:weighted} is at most
+$\sum_iw_i(h_i(u_\theta(t_i))-y_i)-\sum_i|w_i|b_i$. If $\theta$ were feasible, each term would satisfy
+$w_i(h_i(u_\theta(t_i))-y_i)\le|w_i|b_i$, so this would be at most zero. \hfill$\square$
+
+With one nonzero weight $w_i=\pm1$ this is the exclusion test (2) of the article. The weights are not trusted: any choice that makes
+\eqref{eq:weighted} positive proves the claim. Combining constraints with approximate multipliers is constraint aggregation
+(Domes and Neumaier, Math.\ Program.\ 155 (2016) 375--401).
+
+\paragraph{Lemma S3 (a lower bound from a chain).} \itshape
+Let $p_1,\dots,p_N$ be distinct points of $\Theta$ such that, for each coordinate $l$, the sequence $p_{1,l},\dots,p_{N,l}$ is
+monotone (increasing in some coordinates, decreasing in others). For $k<N$ let $H_k$ be the smallest axis-parallel box that
+contains $p_k$ and $p_{k+1}$, and suppose that for every $k$ and every datum $i$ some point of $H_k$ satisfies
+$|h_i(u_\theta(t_i))-y_i|\le b_i$. Then every cover of $\Theta$ by axis-parallel boxes, each refuted throughout by one datum, has at
+least $N$ members. \upshape
+
+\emph{Proof.} Let a box contain $p_k$ and $p_l$ with $k<l$. By monotonicity, every coordinate of $p_{k+1}$ lies between those of
+$p_k$ and $p_l$, so the box contains $p_{k+1}$ and hence $H_k$. For each datum, $H_k$ holds a point that meets it, so no datum
+refutes the box throughout. A box of the cover therefore contains at most one of the $N$ points, and all of them must be
+covered. \hfill$\square$
+
+The lemma needs no assumption on gradients and holds for exact ranges: it is the packing (fooling-set) argument, here with a
+different fitting point for each datum on each $H_k$.
+
+\paragraph{A computer-assisted instance.} For the model with a stage in bed on its full box
+($\beta\in[1,6]$, $\gamma\in[0.2,3]$, $\delta\in[0.1,2]$) and a common bound of $23.8646579$ pupils, two finite facts were
+verified:
+\begin{enumerate}
+  \item a paving by 9{,}033 leaves, obtained by repeated bisection at midpoints, in which every leaf satisfies
+        \eqref{eq:weighted} with integer weights on at most three days (676 leaves use more than one day), so that $\Cy=\emptyset$;
+  \item a chain of 13{,}600 points that satisfies the assumptions of Lemma~S3, the fitting points being corners of the $H_k$.
+\end{enumerate}
+Hence every cover of this box by axis-parallel boxes that are each refuted by one datum has at least 13{,}600 members, while 9{,}033
+weighted leaves suffice. The smallest feasible bound is $23.86466$ pupils (numerically), so $s\approx8\cdot10^{-8}$.
+
+These two facts are \emph{not} certificates in the sense of the article, and Theorem~1 does not cover them. They are verified by
+programs written for this model (\texttt{studies/school\_separation} in the repository), two separately written ones for each
+fact, in integer and rational arithmetic. For the leaves, the programs rebuild a candidate of second order in the parameters by a
+Taylor recurrence on eighths of a day and bound its error by a comparison argument of the type of Theorem~4 in a norm on parameter
+power series; for the chain, they integrate single points by Taylor polynomials with a Gronwall bound. The notes that justify
+these programs are in the same directory and have not been checked as closely as the proofs of the article. As independent
+evidence, a floating-point global search over the box gives the smallest misfit $23.86466$, attained at one point with days 4, 8
+and 11 active; the same leaves are rejected by both programs at the bound $23.8646601$, just above it; and on 153 edges of the
+chain sampled at random a floating-point integration finds a fitting corner for every datum. Replay takes about five minutes on
+four cores.
+
+The gain is confined to the edge of feasibility. At $23.861657$ pupils a paving of the same kind has 8{,}905 leaves, while the
+longest chain found there has 432 points, so nothing is proved; at the bound of 20 pupils used in the article no comparison was
+made. Counts with the exponent of Theorem~6 for boxes of one given diameter and enclosures of a given accuracy are classical
+(the cluster problem: Du and Kearfott, J.\ Global Optim.\ 5 (1994) 253--265; Neumaier, Acta Numer.\ 13 (2004) 271--369, Sect.~15;
+Wechsung, Schaber and Barton, J.\ Global Optim.\ 58 (2014) 429--438), and Kannan and Barton (J.\ Global Optim.\ 69 (2017)
+629--676) give upper estimates for constrained problems. We did not find Theorem~6, a lower bound for every cover with exact
+ranges, in these works, but our search of this literature was not exhaustive.
+
+\section{Two errors that both checkers shared}\label{sec:shared}
+During development both checkers contained the same error in the rules that turn a rational right-hand side into one
+quotient $N/D$: an inner denominator was cancelled, so that $1/(1/y)$ was treated as $y$ also where $y=0$. The two
+instances were a quotient of quotients and a negative power of a quotient. Either checker could then accept a parameter at
+which the model as written has no solution, so this was an error of soundness. It was found in review, by reading
+the rules against the proof, not by a test. Inner denominators now stay in $D$,
+$(a/b)/(c/d)=ad^2/(bcd)$ and $(a/b)^{-k}=b^{k+1}/(a^kb)$, so that the sign condition on $D$ covers them. All certificates
+of the repository were replayed after the change and none changed its verdict; tests with nested quotients that vanish
+inside the tube now guard both checkers.
 
 \end{document}

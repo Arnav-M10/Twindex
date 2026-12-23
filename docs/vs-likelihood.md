@@ -65,7 +65,7 @@ under which a Gaussian error breaks the bound a third of the time, four do
 region.
 
 **It is not always the wider answer.** For BOD at ±3.2 mg/L the certified
-enclosure, θ₂ ∈ [0.449, 0.752], is narrower than the 95% interval: that bound
+enclosure, θ₂ ∈ [0.481, 0.683], is narrower than the 95% interval: that bound
 is close to the smallest achievable worst-case misfit and leaves little room.
 
 ## Two different questions
@@ -190,7 +190,7 @@ What this shows:
   the remaining 3–10% it is non-empty and silently excludes the truth.
 
 Twindex certifies an enclosure of the compatible set (an upper bound,
-`twindex ode-sivia`; for the real BOD data at ±3.2 mg/L, θ₂ ∈ [0.449, 0.752])
+`twindex ode-sivia`; for the real BOD data at ±3.2 mg/L, θ₂ ∈ [0.481, 0.683])
 and lower bounds on its size (twins).
 
 ## What to take from this
