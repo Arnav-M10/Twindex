@@ -437,7 +437,7 @@ $\lambda_i(h_i(u_\theta(t_i))-y_i)\le|\lambda_i|b_i$, so this would be at most z
 
 (A parameter whose solution ceases to exist later is outside $\Cy$ by definition.) With one nonzero weight $\lambda_i=\pm1$ this is the exclusion test (2) of the article. The weights are not trusted: any choice that makes
 \eqref{eq:weighted} positive proves the claim. Combining constraints with approximate multipliers is constraint aggregation
-(Domes and Neumaier, Math.\ Program.\ 155 (2016) 375--401).
+[S1].
 
 \paragraph{Lemma S3 (a lower bound from a chain).} \itshape
 Let $x_1,\dots,x_L$ be distinct points of $\Theta$ such that, for each coordinate $l$, the sequence $x_{1,l},\dots,x_{L,l}$ is
@@ -479,9 +479,7 @@ four cores.
 The gain is confined to the edge of feasibility. At $23.861657$ pupils a paving of the same kind has 8{,}905 leaves, while the
 longest chain found there has 432 points, so nothing is proved; at the bound of 20 pupils used in the article no comparison was
 made. Counts with the exponent of Theorem~6 for boxes of one given diameter and enclosures of a given accuracy are classical
-(the cluster problem: Du and Kearfott, J.\ Global Optim.\ 5 (1994) 253--265; Neumaier, Acta Numer.\ 13 (2004) 271--369, Sect.~15;
-Wechsung, Schaber and Barton, J.\ Global Optim.\ 58 (2014) 429--438), and Kannan and Barton (J.\ Global Optim.\ 69 (2017)
-629--676) give upper estimates for constrained problems. We did not find Theorem~6, a lower bound for every cover with exact
+(the cluster problem [S2, S3, S4]), and Kannan and Barton [S5] give upper estimates for constrained problems. We did not find Theorem~6, a lower bound for every cover with exact
 ranges, in these works, but our search of this literature was not exhaustive.
 
 \section{Two errors that both checkers shared}\label{sec:shared}
@@ -493,5 +491,14 @@ the rules against the proof, not by a test. Inner denominators now stay in $D$,
 $(a/b)/(c/d)=ad^2/(bcd)$ and $(a/b)^{-k}=b^{k+1}/(a^kb)$, so that the sign condition on $D$ covers them. All certificates
 of the repository were replayed after the change and none changed its verdict; tests with nested quotients that vanish
 inside the tube now guard both checkers.
+
+\section*{References}
+\begin{description}\setlength{\itemsep}{0pt}
+\item[{[S1]}] Domes, F., Neumaier, A.: Constraint aggregation for rigorous global optimization. Math.\ Program.\ 155, 375--401 (2016)
+\item[{[S2]}] Du, K., Kearfott, R.B.: The cluster problem in multivariate global optimization. J.\ Global Optim.\ 5, 253--265 (1994)
+\item[{[S3]}] Neumaier, A.: Complete search in continuous global optimization and constraint satisfaction. Acta Numer.\ 13, 271--369 (2004), Sect.~15
+\item[{[S4]}] Wechsung, A., Schaber, S.D., Barton, P.I.: The cluster problem revisited. J.\ Global Optim.\ 58, 429--438 (2014)
+\item[{[S5]}] Kannan, R., Barton, P.I.: The cluster problem in constrained global optimization. J.\ Global Optim.\ 69, 629--676 (2017)
+\end{description}
 
 \end{document}
