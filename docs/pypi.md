@@ -81,7 +81,7 @@ shaded band of transmission rates survives.*
 
 * **No floating point in the checker.** Every number is an exact fraction, and
   floats are rejected at every entry point, including inside JSON.
-* **A small trusted core.** About 6,600 lines of standard-library Python,
+* **A small trusted core.** About 6,700 lines of standard-library Python,
   type-checked with `mypy --strict`. The search may use floats freely, because
   it only proposes certificates.
 * **Two checkers.** A separately written reference checker, which imports
