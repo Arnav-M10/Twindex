@@ -354,6 +354,11 @@ object). They are checked by Theorem 11 (THEORY §7.3).
 * **Stored envelope.** Instead of `delta` and `scales` a witness may have `envelope`,
   shaped like `pieces`: `envelope[k][i]` is a polynomial bound of `|u_i − p_i|` on segment
   `k`, checked by THEORY Theorem 14.
+* **Stored frame.** Or a witness may have `frame` and `radius`, and optionally `decay`, instead
+  of `delta`, `scales` and `envelope`. `frame[k][j][m]` is the polynomial entry `(j, m)` of a
+  matrix `W` on segment `k`, `radius[m] > 0` is a constant bound of `|u_m − p_m|`, and
+  `decay[j] ≥ 0` (default 0) is the rate `λ_j`. THEORY Theorem 16 is the test. Certificates
+  without these fields are read exactly as before.
 * **Limits:** at most 50 states, 200 parameters, 2000 segments, piece degree 120,
   10⁵ measurements, and expression length 20000. A polynomial may have at most
   20000 terms, and total degree is capped at 64.

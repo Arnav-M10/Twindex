@@ -28,6 +28,7 @@ which is the single source of truth. CI type-checks exactly that list with
 | `elliptic2d`, `parabolic` | 2-D elliptic and heat-equation witnesses and pairs |
 | `elementary` | certified polynomialization of elementary ODE right-hand sides |
 | `envelope` | stored error envelopes for ODE witnesses and boxes (Theorem 14) |
+| `frame` | stored frames for ODE witnesses on long horizons (Theorem 16) |
 | `ode`, `ode_bounds` | ODE witnesses and pairs; ODE box exclusion and pavings |
 | `ir`, `forward` | shared problem objects, and the backend-agnostic witness/pair verifier |
 

@@ -42,6 +42,7 @@ from .elementary import (
     rational_form,
 )
 from .envelope import ExpansionLimit, point_envelope
+from .frame import frame_bound
 from .model import ProblemError
 from .mpoly import (
     ExpressionError,
@@ -290,6 +291,11 @@ class ODECandidate:
     scales: tuple[Fraction, ...] | None = None
     # Optional error bound, shaped like pieces; delta and scales are then unused (Theorem 14).
     envelope: tuple[tuple[Poly, ...], ...] | None = None
+    # Optional frame W with frame[k][j][m] on segment k, constant radii and decay rates; delta,
+    # scales and envelope are then unused (Theorem 16).
+    frame: tuple[tuple[tuple[Poly, ...], ...], ...] | None = None
+    radius: tuple[Fraction, ...] | None = None
+    decay: tuple[Fraction, ...] | None = None
 
     def __post_init__(self) -> None:
         try:
@@ -318,6 +324,30 @@ class ODECandidate:
                     or any(not isinstance(q, Poly) for e in bars for q in e)):
                 raise ProblemError("the envelope needs one Poly per segment and state")
             object.__setattr__(self, "envelope", bars)
+        if self.frame is None:
+            if self.radius is not None or self.decay is not None:
+                raise ProblemError("radius and decay belong to a frame")
+        else:
+            if self.envelope is not None or self.radius is None:
+                raise ProblemError("a frame needs radii and excludes an envelope")
+            rows = tuple(tuple(tuple(row) for row in seg) for seg in self.frame)
+            if (len(rows) != len(pieces) or any(len(seg) != n for seg in rows)
+                    or any(len(row) != n for seg in rows for row in seg)
+                    or any(not isinstance(q, Poly) for seg in rows for row in seg for q in row)):
+                raise ProblemError("the frame needs an n by n matrix of Poly per segment")
+            try:
+                rad = tuple(parse_rational(v) for v in self.radius)
+                dec = ((Fraction(0),) * n if self.decay is None
+                       else tuple(parse_rational(v) for v in self.decay))
+            except (TypeError, ValueError) as e:
+                raise ProblemError(f"candidate: {e}") from None
+            if len(rad) != n or any(not v > 0 for v in rad):
+                raise ProblemError("radius needs one positive entry per state")
+            if len(dec) != n or any(v < 0 for v in dec):
+                raise ProblemError("decay needs one nonnegative entry per state")
+            object.__setattr__(self, "frame", rows)
+            object.__setattr__(self, "radius", rad)
+            object.__setattr__(self, "decay", dec)
         object.__setattr__(self, "scales", w)
         object.__setattr__(self, "breaks", b)
         object.__setattr__(self, "pieces", pieces)
@@ -546,6 +576,23 @@ def check_witness_ode(problem: ODEProblem, theta: Sequence[Fraction | int | str]
     except ProblemError as err:
         return Report(Verdict.INVALID, (f"initial state: {err}",))
     enc = enc[:n]
+    if cand.frame is not None:
+        if rational:
+            return Report(Verdict.INCONCLUSIVE,
+                          ("a frame needs a candidate for every state of the polynomial form",))
+        radius, decay = cand.radius, cand.decay
+        assert radius is not None and decay is not None
+        try:
+            failed, share = frame_bound(f, m.states, cand.breaks, cand.pieces, cand.frame,
+                                        radius, decay, enc, min(depth, 3))
+        except ExpansionLimit as err:
+            return Report(Verdict.INCONCLUSIVE, (str(err),), code="INCONCLUSIVE_RESOURCE_LIMIT")
+        details: dict[str, Any] = {"segments": seg_rows, "frame_share": _fmt(_up(share))}
+        if failed is not None:
+            return Report(Verdict.INCONCLUSIVE, (failed,), details)
+        return _judge(problem, cand, lambda k, tau, obs: sum(
+            (abs(c) * radius[ex.index(1)] for ex, c in obs.terms.items() if any(ex)),
+            Fraction(0)), details)
     if cand.envelope is not None:
         rates = fr if rational else tuple((g, None) for g in f)
         try:
@@ -687,6 +734,7 @@ LIMITS_ODE = {"states": 50, "params": 200, "segments": 2000, "degree": 120,
 _PROBLEM_ODE_KEYS = {"model", "measurements", "epsilon", "box", "target", "noise"}
 _MODEL_ODE_KEYS = {"states", "params", "rhs", "initial", "observables"}
 _WITNESS_ODE_KEYS = {"theta", "breaks", "pieces", "delta", "scales"}
+_FRAME_ODE_KEYS = {"theta", "breaks", "pieces", "frame", "radius"}
 
 
 class InitialUndecided(ProblemError):
@@ -786,7 +834,9 @@ def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
     allowed = {n_all} | ({len(model.user_states)} if model.rational is not None else set())
     for i, w in enumerate(ws):
         keys = _WITNESS_ODE_KEYS - {"scales"}
-        if isinstance(w, dict) and "envelope" in w:       # instead of delta and scales
+        if isinstance(w, dict) and "frame" in w:          # instead of delta and scales
+            wm = _okeys(w, _FRAME_ODE_KEYS | {"decay"}, _FRAME_ODE_KEYS, f"witnesses[{i}]")
+        elif isinstance(w, dict) and "envelope" in w:     # instead of delta and scales
             keys = keys - {"delta"} | {"envelope"}
             wm = _okeys(w, keys, keys, f"witnesses[{i}]")
         else:
@@ -817,9 +867,18 @@ def parse_certificate_ode(obj: Any) -> tuple[str, ODEProblem,
         scales = None
         if "scales" in wm:
             scales = tuple(_orat(v, "scales") for v in _olist(wm["scales"], "scales", n))
+        frame = radius = decay = None
+        if "frame" in wm:
+            frame = tuple(
+                polynomials(_olist(seg, f"frame[{k}]", n), f"frame[{k}]")
+                for k, seg in enumerate(_olist(wm["frame"], "frame", lim["segments"])))
+            radius = tuple(_orat(v, "radius") for v in _olist(wm["radius"], "radius", n))
+            if "decay" in wm:
+                decay = tuple(_orat(v, "decay") for v in _olist(wm["decay"], "decay", n))
         try:
             cand = ODECandidate(tuple(_orat(b, "breaks") for b in breaks), rows,
-                                _orat(wm.get("delta", "1"), "delta"), scales, bars)
+                                _orat(wm.get("delta", "1"), "delta"), scales, bars,
+                                frame, radius, decay)
         except ProblemError as e:
             raise CertificateODEError(f"witnesses[{i}]: {e}") from None
         witnesses.append((tuple(_orat(v, "theta") for v in theta), cand))
@@ -869,7 +928,12 @@ def make_certificate_ode(problem: ODEProblem,
             "theta": [_fmt(parse_rational(v)) for v in th],
             "breaks": [_fmt(b) for b in c.breaks],
             "pieces": [[[_fmt(v) for v in q.coeffs] or ["0"] for q in seg] for seg in c.pieces],
-            **({"delta": _fmt(c.delta), "scales": [_fmt(v) for v in (c.scales or ())]}
+            **({"frame": [[[[_fmt(v) for v in q.coeffs] or ["0"] for q in row] for row in seg]
+                          for seg in c.frame],
+                "radius": [_fmt(v) for v in (c.radius or ())],
+                **({"decay": [_fmt(v) for v in c.decay]} if c.decay and any(c.decay) else {})}
+               if c.frame is not None else
+               {"delta": _fmt(c.delta), "scales": [_fmt(v) for v in (c.scales or ())]}
                if c.envelope is None else
                {"envelope": [[[_fmt(v) for v in q.coeffs] or ["0"] for q in seg]
                              for seg in c.envelope]}),

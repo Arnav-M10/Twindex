@@ -278,7 +278,10 @@ def _observable_curve(model, cand, name, detail, per_segment=40):
             v = v + term
         grid.extend(fa + h * tau)
         vals.extend(v)
-        if detail is not None and cand.envelope is not None:
+        if detail is not None and cand.frame is not None:
+            bounds.extend(np.full_like(tau, sum(abs(c) * float(cand.radius[e.index(1)])
+                                                for e, c in terms if any(e))))
+        elif detail is not None and cand.envelope is not None:
             bounds.extend(sum(abs(c) * np.polyval([float(x) for x in reversed(
                 cand.envelope[k][e.index(1)].coeffs)], tau) for e, c in terms if any(e)))
         elif detail is not None:

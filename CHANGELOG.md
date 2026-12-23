@@ -8,6 +8,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Stored frames for long horizons** (THEORY Theorem 16, `twindex.frame`, fields `frame`, `radius`
+  and optional `decay` of a witness). The error is followed in the coordinates `W (u − p)` of a
+  stored polynomial matrix `W`, where the errors of the states can cancel. Both exact checkers
+  implement the test, with different bounds. `twindex.solver_frame` builds such witnesses for
+  polynomial models by Taylor series in exact fixed-point arithmetic. Witnesses and pairs only;
+  certificates without the new fields are read exactly as before.
+- `studies/lynx_long_horizon.py`: the lynx–hare twins rebuilt with frames (both checkers VALID,
+  117 kB), and the two solutions certified for 40, 100 and 200 years with a proved error below
+  5·10⁻⁶ and at most 16 decimal digits per coefficient. There are no data after year 20, so beyond
+  it this certifies the solutions, not a fit. The floating-point generator of stored envelopes
+  reaches 20 years and gave no certificate for 30 years or more within its time limit.
 - THEORY Theorem 15: stored envelopes are complete for strictly refuted parameters.
 - `studies/sweep_twins.py`: the twins for a range of bounds, rebuilt with stored envelopes. Both
   checkers now accept all 12 pairs, and the lynx–hare ranges are wider than before.

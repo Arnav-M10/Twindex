@@ -177,6 +177,23 @@ Witnesses may carry an `envelope` too, in place of `delta` and `scales`
 (`ODECandidate(breaks, pieces, envelope=...)`), but no parameter coefficients.
 `studies/envelope_twins.py` rebuilds the tubes of an existing pair this way.
 
+## Stored frames for long horizons
+
+For one parameter vector a witness may instead carry a `frame`: a polynomial matrix `W(t)` near a
+solution of `W' = −W ∂F/∂u(t, p)`, with constant `radius` per state (THEORY Theorem 16). The error
+is followed in the coordinates `W (u − p)`, where the states' errors can cancel, so the bound
+does not grow with every cycle of an oscillator.
+
+```python
+from twindex.solver_frame import fit_frame_witness
+cand, report = fit_frame_witness(problem, theta, per_unit=8)   # tries more digits until VALID
+```
+
+`frame_candidate` builds one candidate by Taylor series in exact fixed-point arithmetic;
+`decay=[...]` gives the rates for attracting directions and `frame_start` the matrix at `t = 0`.
+The generator needs polynomial right-hand sides. Frames are for witnesses and pairs only: boxes
+and pavings still use `delta` or `envelope`.
+
 ## Current limits
 
 Polynomial and supported elementary ODE models, axis-aligned trees,

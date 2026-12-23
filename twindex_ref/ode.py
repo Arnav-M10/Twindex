@@ -702,6 +702,23 @@ def specialise(pr, theta):
 
 def load_witness(obj, n, nparams):
     require(type(obj) is dict)
+    if "frame" in obj:               # a frame with constant radii replaces delta and scales
+        keys(obj, {"theta", "breaks", "pieces", "frame", "radius"}, {"decay"})
+        out = load_witness({k: obj[k] for k in ("theta", "breaks", "pieces")} | {"delta": "1"},
+                           n, nparams)
+        rows = array(obj["frame"], LIMITS["segments"])
+        require(len(rows) == len(out["pieces"]))
+        frame = []
+        for seg in rows:
+            require(type(seg) is list and len(seg) == n)
+            frame.append([[[rational(c) for c in array(q, LIMITS["degree"] + 1)]
+                           for q in array(row, n)] for row in seg])
+            require(all(len(row) == n for row in frame[-1]))
+        radius = [rational(v) for v in array(obj["radius"], n)]
+        decay = [rational(v) for v in array(obj["decay"], n)] if "decay" in obj else [Q(0)] * n
+        require(len(radius) == n and len(decay) == n and all(v > 0 for v in radius)
+                and all(v >= 0 for v in decay))
+        return {**out, "frame": frame, "radius": radius, "decay": decay}
     if "envelope" in obj:            # a stored error bound replaces delta and scales
         keys(obj, {"theta", "breaks", "pieces", "envelope"})
         plain = {k: v for k, v in obj.items() if k != "envelope"}
@@ -867,6 +884,12 @@ def check_witness(pr, wit, cells, direct=False):
 
         def bounds(b0, h, ps, c):
             return segment_bounds(f, jac, b0, h, ps, delta, w, c)
+    radius = wit.get("radius")
+    if radius:
+        if direct:
+            raise Unsupported("a frame for a candidate of the user's states only")
+        if not frame_tube(f, breaks, pieces, wit["frame"], radius, wit["decay"], u0, cells):
+            return dict(verdict="INCONCLUSIVE", segments=[], theta=theta)
     bars = wit.get("envelope")
     if bars:
         proved = point_envelope([nd_i[0].poly for nd_i in nd] if direct else f,
@@ -878,7 +901,7 @@ def check_witness(pr, wit, cells, direct=False):
     e = up(max(max(abs(pieces[0][i][0] - lo), abs(pieces[0][i][0] - hi)) / w[i]
                for i, (lo, hi) in enumerate(u0)))
     starts, segrows = [], []
-    for k, ps in enumerate(pieces if not bars else []):
+    for k, ps in enumerate(pieces if not bars and not radius else []):
         if k:
             e = up(e + max(abs(ps[i][0] - sum(pieces[k - 1][i], Q(0))) / w[i]
                            for i in range(n)))
@@ -909,7 +932,9 @@ def check_witness(pr, wit, cells, direct=False):
         obs = pr["observables"][name]
         val = sum((c * (u_eval(pieces[k][e.index(1)], tau) if any(e) else 1)
                    for e, c in obs.items()), Q(0))
-        if bars:
+        if radius:
+            err = sum((abs(c) * radius[e.index(1)] for e, c in obs.items() if any(e)), Q(0))
+        elif bars:
             err = sum((abs(c) * u_eval(bars[k][e.index(1)], tau)
                        for e, c in obs.items() if any(e)), Q(0))
         else:
@@ -923,6 +948,116 @@ def check_witness(pr, wit, cells, direct=False):
         rows.append({"deviation": dev, "error_bound": err})
     verdict = "INVALID" if outside else "VALID" if inside else "INCONCLUSIVE"
     return dict(verdict=verdict, segments=segrows, measurements=rows, theta=theta)
+
+
+def solve_columns(a):
+    """Inverse of a square rational matrix, or None: one unit right-hand side at a time."""
+    n = len(a)
+    inverse = [[Q(0)] * n for _ in range(n)]
+    for col in range(n):
+        rows = [list(r) + [Q(int(i == col))] for i, r in enumerate(a)]
+        for i in range(n):
+            pivot = next((j for j in range(i, n) if rows[j][i]), None)
+            if pivot is None:
+                return None
+            rows[i], rows[pivot] = rows[pivot], rows[i]
+            for j in range(i + 1, n):
+                if rows[j][i]:
+                    factor = rows[j][i] / rows[i][i]
+                    rows[j] = [x - factor * y for x, y in zip(rows[j], rows[i], strict=True)]
+        for i in reversed(range(n)):
+            known = sum((rows[i][j] * inverse[j][col] for j in range(i + 1, n)), Q(0))
+            inverse[i][col] = (rows[i][n] - known) / rows[i][i]
+    return inverse
+
+
+def frame_tube(f, breaks, pieces, frame, radius, decay, u0, cells):
+    """THEORY Theorem 16: True if |u_m - p_m| < radius[m] is proved on every segment.
+
+    With v = W (u - p) and J = -diag(decay): v' = J v + (W' + W A - J W) e + W N - W rho, where
+    rho is the defect of p, A the Jacobian at p and N the second-order remainder. So each
+    |v_j| grows at most by the integral of the bounds computed here. Integrals are bounded by
+    sums of enclosures over ``cells`` subintervals, the remainder by interval arithmetic.
+    """
+    n = len(f)
+    jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in f]
+    hess = [[[differentiate(jac[i][a], 1 + b) for b in range(n)] for a in range(n)]
+            for i in range(n)]
+    grid = [(Q(c, cells), Q(c + 1, cells)) for c in range(cells)]
+
+    def mass(p):                      # upper bound on the integral of |p| over [0, 1]
+        return sum((max(abs(x) for x in enclose(p, a, b)) for a, b in grid), Q(0)) / cells
+
+    bound = [Q(0)] * n                # |v_j| so far
+    for k, ps in enumerate(pieces):
+        w = frame[k]
+        b0, h = breaks[k], breaks[k + 1] - breaks[k]
+        if k:
+            for j in range(n):
+                step = sum((abs(w[j][i][0] - sum(frame[k - 1][j][i], Q(0))) * radius[i]
+                            for i in range(n)), Q(0))
+                shift = sum((w[j][i][0] * (ps[i][0] - sum(pieces[k - 1][i], Q(0)))
+                             for i in range(n)), Q(0))
+                bound[j] += step + abs(shift)
+        else:
+            first = [max(abs(ps[i][0] - x) for x in u0[i]) for i in range(n)]
+            bound = [sum((abs(w[j][i][0]) * first[i] for i in range(n)), Q(0)) for j in range(n)]
+        rho = [u_add([m * c / h for m, c in enumerate(ps[i])][1:], compose(f[i], [b0, h], ps), -1)
+               for i in range(n)]
+        at_p = [[compose(jac[i][c], [b0, h], ps) for c in range(n)] for i in range(n)]
+        # Second-order remainder on the tube, state by state, without the frame.
+        box = [(b0, b0 + h)]
+        for i in range(n):
+            lo, hi = enclose(ps[i], Q(0), Q(1))
+            box.append((lo - radius[i], hi + radius[i]))
+        rest = []
+        for i in range(n):
+            total = Q(0)
+            for a in range(n):
+                for b in range(n):
+                    if hess[i][a][b]:
+                        total += (max(abs(x) for x in i_poly(hess[i][a][b], box))
+                                  * radius[a] * radius[b])
+            rest.append(total / 2)
+        for j in range(n):
+            gain = Q(0)
+            lead = []
+            for i in range(n):
+                lead = u_add(lead, u_mul(w[j][i], rho[i]))
+            gain += mass(lead)
+            for col in range(n):
+                res = [m * c / h for m, c in enumerate(w[j][col])][1:]
+                res = u_add(res, [decay[j] * c for c in w[j][col]])
+                for i in range(n):
+                    res = u_add(res, u_mul(w[j][i], at_p[i][col]))
+                gain += mass(res) * radius[col]
+            for i in range(n):
+                if rest[i]:
+                    gain += sup_abs(w[j][i], cells) * rest[i]
+            bound[j] = up(bound[j] + h * gain)
+        # With V = W(1/2)^{-1}: e = V v + D e, D = I - V W. Let B bound |D| entrywise on the
+        # segment and c = |V| b, with b the bounds on |v|. If g = c + B g has a positive
+        # solution, then B g < g, so the powers of B tend to zero and
+        # |e| <= c + B c + B^2 c + ... <= g.
+        mid = [[u_eval(w[j][i], Q(1, 2)) for i in range(n)] for j in range(n)]
+        inv = solve_columns(mid)
+        if inv is None or any(not x for x in bound):
+            return False
+        big = [[Q(0)] * n for _ in range(n)]
+        for i in range(n):
+            for col in range(n):
+                d = [Q(int(i == col))]
+                for j in range(n):
+                    d = u_add(d, [inv[i][j] * c for c in w[j][col]], -1)
+                big[i][col] = up(sup_abs(d, cells))
+        first = [sum((abs(inv[i][j]) * bound[j] for j in range(n)), Q(0)) for i in range(n)]
+        solved = solve_columns([[int(i == j) - big[i][j] for j in range(n)] for i in range(n)])
+        if solved is None:
+            return False
+        g = [sum((solved[i][j] * first[j] for j in range(n)), Q(0)) for i in range(n)]
+        if any(not 0 < x < r for x, r in zip(g, radius, strict=True)):
+            return False
+    return True
 
 
 def direct_mode(pr, wobj):
