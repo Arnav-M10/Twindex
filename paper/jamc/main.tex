@@ -42,8 +42,8 @@ parameters whose solutions meet every bound. We give certificates that prove the
 exact rational arithmetic, so neither the optimiser nor the integrator needs to be trusted. Two
 feasible parameter vectors bound the extent of this set, hence every estimator's worst-case
 error, from below; a paving of the parameter box bounds it from above or proves the set empty.
-Each certificate stores approximate solutions and polynomial error bounds;
-finitely many rational inequalities prove the bounds, also for a parameter box. We prove
+Each certificate stores approximate solutions and, where needed, polynomial error bounds;
+finitely many rational inequalities prove the bounds, also over a box. We prove
 the method sound and, for rational models in exact arithmetic, complete: every parameter whose solution exists and strictly
 violates a bound is excluded by some certificate. On tumour volumes from 20 animals, with the published initial volume of 1\,mm$^3$ and error model, nominal 95\% bounds and stated boxes, the
 certificates settle all 40 cases of two growth laws: the Gompertz law is infeasible for nine
@@ -142,7 +142,7 @@ identifiability, an injectivity property rather than a width, is due
 to~\citet{jauberthie2011set}. Barrier
 certificates~\citep{prajna2006barrier} and semidefinite infeasibility
 certificates~\citep{anderson2009validation,rumschinski2010set,streif2012admit}
-prove models or parameter regions inconsistent with data. Occupation measures give converging inner and outer approximations by numerical semidefinite programming~\citep{streif2013estimation}. Satisfiability solvers for ODEs decide such questions up to a tolerance $\delta$, and prove infeasibility outright~\citep{gao2013satisfiability}; BioPSy~\citep{madsen2015biopsy} uses them to sort parameter boxes into feasible, infeasible and undecided from time series, the task of our pavings. There, without an exported proof, the reader must trust the solver and its validated integrator. Structural identifiability is decided symbolically~\citep{hong2019sian,dong2023differential};
+prove models or parameter regions inconsistent with data. Occupation measures give converging inner and outer approximations by numerical semidefinite programming~\citep{streif2013estimation}. Satisfiability solvers for ODEs decide such questions up to a tolerance $\delta$, and prove infeasibility outright~\citep{gao2013satisfiability}; BioPSy~\citep{madsen2015biopsy} uses them to sort parameter boxes into feasible, infeasible and undecided from time series, the task of our pavings. There, without an exported proof, the reader must trust the solver and its validated integrator; run times were not compared. Structural identifiability is decided symbolically~\citep{hong2019sian,dong2023differential};
 practical identifiability is usually assessed by the profile
 likelihood~\citep{raue2009structural,simpson2023profile}.
 
@@ -227,21 +227,7 @@ at least (at most) the exact value. Then:
         coordinate $j$ of the hull of $\mathcal{U}$.
 \end{enumerate}
 \end{theorem}
-\begin{proof}
-(1) The bound $B$ and the envelope $\varepsilon$ below are those of \cref{thm:tube,thm:envelope}, whose proofs do not use
-this theorem. By \cref{thm:tube}, or by \cref{thm:envelope} for the box $\Lambda=\{\theta\}$, the solution
-exists on $[0,a_K]$ and the checker has a bound $d_i$ on
-$|h_i(u_\theta(t_i))-h_i(p(t_i))|$: $B(t_i)\sum_m|\nu_{i,m}|w_m$ or
-$\sum_m|\nu_{i,m}|\varepsilon_m(t_i)$. For recast systems this holds for the first
-components of the recast solution, which are $u_\theta$ (Theorem~S1 in Online Resource~1), with
-intervals as initial values. VALID requires $|h_i(p(t_i))-y_i|+d_i\le b_i$
-for every $i$; INVALID requires $|h_i(p(t_i))-y_i|-d_i>b_i$ for some $i$,
-which excludes $\theta$ because $u_\theta$ is unique. (2) follows from (1) and
-an exact comparison. (3) The exclusion test holds for every parameter of a leaf, by \cref{thm:envelope} or by
-\cref{thm:tube} with constants uniform over the leaf, and the
-checker recomputes coverage and hull from the tree; it never reads them from
-the certificate.
-\end{proof}
+The proof follows \cref{thm:envelope}, which, like \cref{thm:tube}, does not use it.
 
 \begin{proposition}[optimal worst-case error]\label{prop:radius}
 Let $\Cy\ne\emptyset$. Then
@@ -325,7 +311,7 @@ the one that contains $t_i$ and for all $m$,
   \item $\varepsilon_{0,m}(0)\ge\sup_{v\in I(\theta)}|v_m-p_{0,m}^\theta(0)|$ and, for $k\ge1$,
         $\varepsilon_{k,m}(a_k)\ge\varepsilon_{k-1,m}(a_k)
         +|p_{k,m}^\theta(a_k)-p_{k-1,m}^\theta(a_k)|$;
-  \item $D_m$ has one strict sign $\sigma_m$ on $T_k^\theta$, and for all $t$ and all
+  \item $D_m(\cdot,\cdot\,;\theta)$ has one strict sign $\sigma_m$ on $T_k^\theta$, and for all $t$ of the closed segment and all
         $v,\hat v\in T_k^\theta(t)$
         \begin{equation}\label{eq:envelope}
           \begin{aligned}
@@ -345,8 +331,8 @@ $|u_{\theta,m}-p_m^\theta|\le\varepsilon_m$ holds there for all $m$. If moreover
 then $\Lambda\cap\Cy=\emptyset$.
 \end{theorem}
 \begin{proof}
-By (i) $\varepsilon_{0,m}(0)\ge0$, and at a first zero of some $\varepsilon_{k,m}$ (ii) gives
-$\varepsilon_{k,m}'>0$, so the envelopes stay nonnegative.
+By (i) $\varepsilon_{k,m}(a_k)\ge0$, and at a first zero of some $\varepsilon_{k,m}$ the right side of \cref{eq:envelope} is nonnegative, so
+$\varepsilon_{k,m}'>0$ there: the envelopes stay nonnegative.
 Fix $\theta$, let $e=u_\theta-p_k^\theta$ on segment $k$, and suppose
 $|e_m(a_k)|\le\varepsilon_{k,m}(a_k)$ for all $m$, as (i) gives by induction. Let $t^*$ be the
 last time up to which $|e_m|\le\varepsilon_{k,m}$ for all $m$; it exists because the tube is
@@ -367,10 +353,25 @@ $h_i(p^\theta(t_i))-h_i(p(t_i))=\sum_{|\alpha|\ge1}(\theta-c)^\alpha\,\nu_i\cdot
 and the triangle inequality gives $|h_i(u_\theta(t_i))-y_i|>b_i$.
 \end{proof}
 
+
 The proof is the comparison argument for differential inequalities (M\"uller's theorem~\citep{walter1970differential}), on which interval methods for reachable sets are also built~\citep{scott2013bounds}. Those methods integrate the comparison system; here its solution is part of the certificate. Each state has its own error, which may shrink as well as grow, and no logarithmic norm, weight or radius has to be chosen. A rational right-hand side needs neither a quotient rule nor a division:
 multiplying by $D_m$ makes \cref{eq:envelope} polynomial again, and because
 no denominator is ever cancelled, its sign test covers all
 singularities of the model as written.
+
+\begin{proof}[Proof of \cref{thm:soundness}]
+(1) By \cref{thm:tube}, or by \cref{thm:envelope} for the box $\Lambda=\{\theta\}$, the solution
+exists on $[0,a_K]$ and the checker has a bound $d_i$ on
+$|h_i(u_\theta(t_i))-h_i(p(t_i))|$: $B(t_i)\sum_m|\nu_{i,m}|w_m$ or
+$\sum_m|\nu_{i,m}|\varepsilon_m(t_i)$. For recast systems this holds for the first
+components of the recast solution, which are $u_\theta$ (Theorem~S1 in Online Resource~1), with
+intervals as initial values. VALID requires $|h_i(p(t_i))-y_i|+d_i\le b_i$
+for every $i$; INVALID requires $|h_i(p(t_i))-y_i|-d_i>b_i$ for some $i$,
+which excludes $\theta$ because $u_\theta$ is unique. (2) follows from (1) and
+an exact comparison. (3) The exclusion test, \cref{eq:exclude} or $|h_i(p(t_i))-y_i|-B(t_i)\sum_m|\nu_{i,m}|w_m>b_i$ with the constants of \cref{thm:tube} valid for all $\theta$ of the leaf, holds for every parameter of the leaf, and the
+checker recomputes coverage and hull from the tree; it never reads them from
+the certificate.
+\end{proof}
 
 The dependence on $\theta$ up to order $Q$ is represented exactly by the
 $q_\alpha$; only the remainder is bounded by the envelope. On a fixed horizon, let $F$ be smooth, let $u_0$ have
@@ -440,7 +441,7 @@ gaps of pairs and the extents of pavings both come arbitrarily close to $\diam_j
 \end{theorem}
 
 The proof is in Appendix~\ref{app:proofs}. The theorem guarantees existence, not a cost. The density condition can fail in borderline cases, for example
-when a bound equals $b_{\min}$, the smallest one that any parameter meets. The same proof covers
+when a bound equals $b_{\min}$, the smallest one that any parameter meets. The same argument, which we only sketch, covers
 $\exp$, $\sin$ and $\cos$: while $u_\theta$ exists and no denominator vanishes, the atoms evaluated along $u_\theta$ solve the recast
 system, which is rational, and their initial values over a small box can be enclosed as tightly as needed. The implemented checkers
 limit sizes and round some quantities outward to multiples of $2^{-96}$, so for them the theorem applies only when the numbers needed fit these limits.
@@ -505,7 +506,7 @@ strings; model, data, bounds and box are part of the file.
 \end{algorithmic}
 \end{algorithm}
 
-\paragraph{Exact rationals.} Directed rounding would be faster; exact rationals make the verdict independent of floating-point libraries and reproducible bit for bit. The certificates of this article use the tests of \cref{thm:tube,thm:envelope} only. The released checker accepts further ones (several data on one leaf, Online Resource~1; frames; oriented boxes), on which no result here depends and which \cref{thm:soundness} does not cover.
+\paragraph{Exact rationals.} Directed rounding would be faster; exact rationals make the verdict independent of floating-point libraries and reproducible bit for bit.
 
 \paragraph{Two checkers.} The modules of the main checker that can return VALID, listed in a manifest, have about 6{,}700 lines of
 Python in all and use only the standard library.
@@ -517,7 +518,7 @@ series enclosures for $\exp$, $\sin$, $\cos$. It is usually more conservative
 and sometimes needs a finer grid. On every certificate in this paper the two
 never contradict each other. They are not independent in the sense of
 N-version programming: one author is responsible for both, and both once shared two errors in the quotient rules, since fixed without changing any verdict. \Cref{sec:external} therefore re-verifies the twins by a
-different theory; the pavings are checked in other ways in \cref{sec:results}, but only the SIR paving at $\pm20$ has a validated counterpart from another tool. Online Resource~1 describes the two errors.
+different theory; the pavings are checked in other ways in \cref{sec:results}, but only the SIR paving at $\pm20$ has a validated counterpart from another tool. Online Resource~1 describes the two errors. The certificates of this article use the tests of \cref{thm:tube,thm:envelope} only. The released checker accepts further ones (several data on one leaf, Online Resource~1; frames; oriented boxes), on which no result here depends and which \cref{thm:soundness} does not cover.
 
 \paragraph{Untrusted search.} Twins are found by minimising the worst
 normalised misfit $\max_i|h_i(u_\theta(t_i))-y_i|/b_i$ and then optimising $\pm\theta_j$ subject
@@ -583,7 +584,7 @@ independent Gaussian caliper errors of the published size as the only
 discrepancy. The certificates do not say which part fails, and the initial volume matters. Let $V(0)$ vary: numerically, nine animals remain infeasible for the Gompertz law and ten for the logistic law if $V(0)\in[0.5,2]$\,mm$^3$, but only five and four if $V(0)\in[0.1,10]$\,mm$^3$. The source itself found the Gompertz law among the best descriptions of these data and the logistic law poor~\citep{benzekry2014classical}; our test is stricter, since every measurement must lie within its bound.
 
 \emph{Feasible cases.} In the other 20 cases twins and paving bracket the extent
-of $\Cy$ in the target within a factor of 1.06, which determines, to that
+of $\Cy$ in the target within a factor of 1.06 (1.07 from the rounded values of \cref{tab:growth}), which determines, to that
 accuracy, the smallest worst-case error any estimator can guarantee
 (\cref{prop:radius}). It can be large: for animal 18, $\beta=0.0148$ and
 $\beta=0.0593$ per day both fit, a factor of four. It can also be tiny: for
@@ -611,7 +612,7 @@ values of $b$ only illustrate the method. \Cref{fig:sir} shows the outcome.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{Fig2.pdf}
+\includegraphics[width=0.93\linewidth]{Fig2.pdf}
 \caption{SIR model of the 1978 school influenza data, bound $\pm40$ pupils.
 \textbf{a} Data with bounds and the two certified twins (trajectories from a
 floating-point simulation, for display). \textbf{b} The certified paving:
@@ -887,7 +888,7 @@ errors of $\sigma=b/2$ it misses the truth in 6--18\% of trials and is empty in 
 \begin{itemize}
   \item \emph{Long horizons.} The comparison system of \cref{thm:envelope} ignores
         cancellation between states, so for oscillators its bound still grows from cycle to
-        cycle, by more than $10^5$ over the 20 lynx--hare years (\cref{sec:further}).
+        cycle, by more than $10^5$ over the 20 lynx--hare years (\cref{sec:further}); the software's frames for longer horizons are not used here.
   \item \emph{Dimension.} The number of boxes grows quickly with the number of
         parameters and near the edge of feasibility (\cref{thm:boxes}): from 73 with two
         parameters to 10{,}399 with four in \cref{tab:flu}. Our two-sided
@@ -939,7 +940,7 @@ Zenodo~\citep{benzekry2019data} (CC BY 4.0).
 
 \bmhead{Code availability} The software is open source under the MIT licence in
 the same repository and on PyPI (\texttt{pip install twindex}). Version 0.15.0
-or later replays every certificate with \texttt{twindex check}. The scripts that
+or later (commit \texttt{a238447}) replays every certificate with \texttt{twindex check}. The scripts that
 regenerate every table and figure (Matplotlib) are in the repository.
 
 \bmhead{Use of generative AI} \textcolor{red}{\textbf{[PLACEHOLDER: to be
@@ -980,7 +981,7 @@ By \cref{thm:envelope}, all parameters in $U\cap\Theta$ are refuted, so $Z$ is c
 cover the compact box $\Theta$; bisect until every leaf is smaller than a Lebesgue number of this cover.
 Each leaf then lies within $\delta$ of $Z$ and may stay unresolved, or lies in some $U$ and is excluded.
 
-(ii) Apply the same construction with $\Lambda=\{\theta\}$ and $T=H$; for small $\eta$ the
+(ii) Apply the same construction with $\Lambda=\{\theta\}$, $\theta\in\Theta$, and $T=H$; for small $\eta$ the
 strict inequalities at the data survive the error bound.
 
 For the last claim, the parameters that satisfy all data strictly form a relatively open subset of $\Theta$, by continuous dependence, so its

@@ -21,7 +21,7 @@ twins for a range of error bounds; the paving for oxygen-demand data; details of
 with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; the models with their parameter boxes; the proofs of Theorems~3 and~6; the test and the lower bound behind the remark on refuting a box by several data; and the two errors that both checkers once shared.
 Notation is that of the article. BOD: biochemical oxygen demand.
 
-\paragraph{Symbols.} Some letters of the article have more than one meaning; the context decides. $j$: target coordinate, and index of the functions $f_j$ of Theorem~6. $s$: relative gap to feasibility in Theorem~6, and noise scale of the sphingolipid problem. $w$: weights of the norm of Theorem~3, and a vector of the subspace $W$. $\delta$: a radius in proofs, and a rate of the epidemic and HIV-1 models. $c$: centre of a box, the constant of Theorem~6, and the clearance rate of HIV-1. $\gamma$: the constant of Theorem~6, and a rate of the epidemic models. $N$, $P$, $n$: numbers of states, parameters and measurements; $H$: horizon; $K$: number of segments, and in Lemma~S3 the length of a chain. $\varrho$: radius of the ball of Theorem~6; $b_i$: error bounds; $b_{\min}$: smallest common bound that some parameter of the box meets.
+\paragraph{Symbols.} Several letters of the article have more than one meaning; this list gives all of them, and the context decides. $j$: target coordinate; index of the functions $f_j$ of Theorem~6. $s$: local time on a segment (Theorem~3); a sign in the proof of Theorem~4; relative gap to feasibility (Theorem~6); noise scale of the sphingolipid problem. $w$: weights of the norm of Theorem~3; a vector of the subspace $W$. $\delta$: a tolerance or radius in statements and proofs; a rate of the epidemic and HIV-1 models. $c$: centre of a box; the constant of Theorem~6; the clearance rate of HIV-1; the lynx death rate. $\gamma$: the constant of Theorem~6; a rate of the epidemic models. $b$, $b_i$: error bounds; $b_{\min}$: smallest common bound that some parameter of the box meets. $d$: dimension of $W$; $d_i$: bound on the error of an observable. $\rho_k$: defect bound of Theorem~3; $\varrho$: radius of the ball of Theorem~6. $T_k$: tube on segment $k$; $T$: a length in proofs. $I$: set of initial values (Theorem~4); infected fraction. $H$: horizon; hares. $N$, $P$, $n$: numbers of states, parameters and measurements; $K$: number of segments; $L$: length of the chain of Lemma~S3 (an index set in the proof of Theorem~6).
 
 \section{Rational and elementary right-hand sides}
 \paragraph{Quotient rules.}
@@ -440,15 +440,15 @@ $\lambda_i(h_i(u_\theta(t_i))-y_i)\le|\lambda_i|b_i$, so this would be at most z
 (Domes and Neumaier, Math.\ Program.\ 155 (2016) 375--401).
 
 \paragraph{Lemma S3 (a lower bound from a chain).} \itshape
-Let $x_1,\dots,x_K$ be distinct points of $\Theta$ such that, for each coordinate $l$, the sequence $x_{1,l},\dots,x_{K,l}$ is
-weakly monotone (nondecreasing in some coordinates, nonincreasing in the others). For $k<K$ let $R_k$ be the smallest axis-parallel box that
+Let $x_1,\dots,x_L$ be distinct points of $\Theta$ such that, for each coordinate $l$, the sequence $x_{1,l},\dots,x_{L,l}$ is
+weakly monotone (nondecreasing in some coordinates, nonincreasing in the others). For $k<L$ let $R_k$ be the smallest axis-parallel box that
 contains $x_k$ and $x_{k+1}$, and suppose that for every $k$ and every datum $i$ some point of $R_k$ satisfies
 $|h_i(u_\theta(t_i))-y_i|\le b_i$. Then every cover of $\Theta$ by axis-parallel boxes, each refuted throughout by one datum, has at
-least $K$ members. \upshape
+least $L$ members. \upshape
 
 \emph{Proof.} Let a box contain $x_k$ and $x_l$ with $k<l$. By monotonicity, every coordinate of $x_{k+1}$ lies between those of
 $x_k$ and $x_l$, so the box contains $x_{k+1}$ and hence $R_k$. For each datum, $R_k$ holds a point that meets it, so no datum
-refutes the box throughout. A box of the cover therefore contains at most one of the $K$ points, and all of them must be
+refutes the box throughout. A box of the cover therefore contains at most one of the $L$ points, and all of them must be
 covered. \hfill$\square$
 
 The lemma needs no assumption on gradients and holds for exact ranges: it is the packing (fooling-set) argument, here with a
