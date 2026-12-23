@@ -23,20 +23,26 @@ contributions are:
 - a soundness theorem for pair and paving certificates, with the link to the
   radius of information, and a converse: for rational models, every strictly refuted
   parameter is excluded by some certificate, and under mild conditions the certified
-  bounds can be made as tight as desired;
+  bounds can in principle be made as tight as desired;
 - a theorem that lets a certificate store its own error bound: a candidate solution of
   any order in the parameters and a polynomial envelope of its error, whose validity
   reduces to finitely many inequalities between rational numbers. It covers single
   parameters and whole boxes, and keeps rational right-hand sides as written, without
   auxiliary states.
 
+Checked enclosures of ODE solutions exist (Qian and Platzer, cited in the paper), and
+completeness is known for proofs about polynomial initial value problems. What is new, to
+our knowledge, is that two-sided statements about parameters given data are issued as exact
+files that a separate checker verifies.
+
 **Evidence.** On tumour volumes from 20 animals, with a published
-measurement-error model and parameters in stated boxes, the certificates settle all 40 cases of
+initial volume and measurement-error model and parameters in stated boxes, the certificates settle all 40 cases of
 two growth laws, and where the law is feasible lower and upper bounds agree within 6%. None of
 five epidemic models, with two to four parameters in stated boxes, reproduces a school
 influenza outbreak within 20 pupils. Two
 separately written exact checkers accept every certificate, and an independent
-Taylor-model integrator confirms all 74 feasible parameter vectors of the main results and refutes 68
+Taylor-model integrator confirms all 72 distinct
+feasible vectors of the main results and refutes 68
 nearby ones.
 
 The manuscript is original, has not been published, and is not under

@@ -11,6 +11,16 @@ All notable changes to this project are documented here. The format follows
 - THEORY Theorem 15: stored envelopes are complete for strictly refuted parameters.
 - `studies/sweep_twins.py`: the twins for a range of bounds, rebuilt with stored envelopes. Both
   checkers now accept all 12 pairs, and the lynx–hare ranges are wider than before.
+- `studies/tumour_initial_volume.py`: how the tumour result depends on the fixed initial volume.
+- Coverage study: drift that starts at zero, next to drift centred on the mean sampling time.
+
+### Fixed
+
+- Sphingolipid twins: the noise of this problem is proportional to the state, but the bounds had
+  used σ at the published fit. `studies/sphingolipid_twins.py` rebuilds the pair with the correct
+  bounds (k00 = 0.0010 and 166.4). The old certificates are valid for the bounds they state.
+- `studies/external/controls_checker.py` widens the parameter box for controls outside it, so that
+  the data, not the box, decide.
 
 ## [0.14.0] - 2026-12-22
 

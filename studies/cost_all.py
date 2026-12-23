@@ -31,7 +31,7 @@ FILES = (
     'hiv_perelson/c/certificate_inward.json', 'hiv_perelson/delta/certificate_inward.json',
     'hiv_perelson/paving_tight.json.gz',
     'covid_california/certificate.json', 'covid_new_york/certificate.json',
-    'carotenoid_bruno/certificate.json', 'sphingolipid_armistead_2sigma/certificate.json',
+    'carotenoid_bruno/certificate.json', 'sphingolipid_armistead_state/certificate.json',
     *(f'biomd3/{k}/pair_envelope.json' for k in ('Kc', 'VM1', 'VM3')),
 )
 

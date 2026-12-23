@@ -33,7 +33,7 @@ CASES = [
     ('COVID-19 CA', 'covid_california/certificate.json'),
     ('COVID-19 NY', 'covid_new_york/certificate.json'),
     ('Carotenoids', 'carotenoid_bruno/certificate.json'),
-    ('Sphingolipids', 'sphingolipid_armistead_2sigma/certificate.json'),
+    ('Sphingolipids', 'sphingolipid_armistead_state/certificate.json'),
 ]
 
 

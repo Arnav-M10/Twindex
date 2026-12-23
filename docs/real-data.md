@@ -28,7 +28,7 @@ certificates and reports in `studies/results/real_data_runs/`.
 | same | infected-cell death δ (1/day) | ±0.35 log10 | 0.353 **and** 1.005 both fit | |
 | same | published c = 2.06, δ = 0.53 | ±0.2 log10 | **proved not to fit** | 5 s |
 | Carotenoid cleavage by CCD4, Bruno et al. 2016 (PEtab, condition 1) | initial amount `init_b10_1` | 2 σ | 3.814 **and** 4.660 both fit (several rate constants sit at their lower PEtab bound in both) | 1 min |
-| Sphingolipid metabolism, Armistead et al. 2024 (PEtab, wild type) | rate k00 | 2 σ | 0.00124 **and** 265.8 both fit (at 3 σ: 0.001 and 330) | 6 min |
+| Sphingolipid metabolism, Armistead et al. 2024 (PEtab, wild type) | rate k00 | 2 σ | 0.0010 **and** 166.4 both fit, with σ proportional to the state | 6 min |
 | BIOMD0000000003 (simulated data) | VM1, VM3, Kc | ±0.01 | each spans its whole prior box | 39 min, all three |
 
 "Both fit" means each parameter set provably reproduces every measurement
@@ -131,7 +131,7 @@ limit), starting from the published fit:
 | Perelson_Science1996 | c and δ not pinned down (above, ±0.35 log10) |
 | Bruno_JExpBot2016 (carotenoid cleavage by CCD4) | `init_b10_1` = 3.814 **and** 4.660 both fit |
 | Zhao_QuantBiol2020 (COVID-19 in China, 21 free parameters) | runs to completion (12 min) and certifies `R_Stage_I_Wuhan` over its whole prior, but the noise σ is a placeholder (1000 cases), so this says little |
-| Armistead_CellDeathDis2024 (sphingolipids in zebrafish) | k00 = 0.00124 **and** 265.8 both fit at 2 σ (the published fit misses one of 29 points by more than 2 σ, but a minimax fit reaches 1.77 σ; an earlier version stopped at the published fit and reported INVALID). At 3 σ, k00 spans five decades (above) |
+| Armistead_CellDeathDis2024 (sphingolipids in zebrafish) | k00 = 0.0010 **and** 166.4 both fit at 2 σ, with σ proportional to the model state as in the PEtab problem (`studies/sphingolipid_twins.py`). Earlier releases fixed σ at the published fit instead, which gave 0.00124 and 265.8: valid for those bounds, but not the stated 2 σ |
 | Okuonghae_ChaosSolitonsFractals2020 (COVID-19 in Lagos) | INVALID: the noise σ is a placeholder (1 case, on counts in the hundreds), so even the published fit misses; give a real `--eps` |
 | Crauste_CellSystems2017 (T-cell response) | INCONCLUSIVE: during clonal expansion the weighted log-norm stays near 10, so the tube bound grows by about e⁵⁰ |
 | Lucarelli_CellSystems2018 (TGF-β/SMAD signalling, 33 states, 69 free parameters) | not finished in 20 minutes |

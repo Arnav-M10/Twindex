@@ -34,6 +34,7 @@ Writes studies/results/profile_all.json.
 """
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -43,7 +44,7 @@ from scipy.optimize import minimize
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / 'studies/results/real_data_runs'
-OUT = ROOT / 'studies/results/profile_all.json'
+OUT = Path(os.environ.get('PROFILE_OUT', ROOT / 'studies/results/profile_all.json'))
 THRESHOLD = 1.920729410347062  # chi2.ppf(0.95, 1) / 2
 
 
@@ -296,7 +297,7 @@ LABELS = {
     'bod': r'BOD $\pm4.6$, $\theta_2$ (1/day)',
     'bod_eps32': r'BOD $\pm3.2$, $\theta_2$ (1/day)',
     'carotenoid_bruno': r'Carotenoids, init_b10_1',
-    'sphingolipid_armistead_2sigma': r'Sphingolipids, $k_{00}$',
+    'sphingolipid_armistead_state': r'Sphingolipids, $k_{00}$',
     'covid_california': r'COVID-19 CA, $R_0$',
     'covid_new_york': r'COVID-19 NY, $R_0$',
 }

@@ -11,6 +11,7 @@ Writes studies/results/external_controls_checker.json.
 import json
 import sys
 import time
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -40,12 +41,17 @@ def main():
             theta = list(witnesses[c['twin'] - 1][0])
             j = c.get('coordinate', target)
             theta[j] = theta[j] * Fraction(c['factor']) ** c['direction']
+            # A control outside the parameter box would be INVALID whatever the data say, so
+            # the box is widened to contain it: the verdict then rests on the data.
+            box = tuple((min(lo, v), max(hi, v)) for (lo, hi), v
+                        in zip(problem.box, theta, strict=True))
+            widened, problem_c = box != tuple(problem.box), replace(problem, box=box)
             t0 = time.perf_counter()
-            _, rep = fit_witness_ode(problem, theta)
+            _, rep = fit_witness_ode(problem_c, theta)
             if rep.verdict.name == 'INCONCLUSIVE':
-                rep = check_witness_ode(problem, theta, witness(Model(problem), theta, 16, 8))
+                rep = check_witness_ode(problem_c, theta, witness(Model(problem_c), theta, 16, 8))
             row = {'case': case['case'], 'twin': c['twin'], 'coordinate': j, 'factor': c['factor'],
-                   'direction': c['direction'], 'verdict': rep.verdict.name,
+                   'direction': c['direction'], 'box_widened': widened, 'verdict': rep.verdict.name,
                    'seconds': round(time.perf_counter() - t0, 2)}
             print(json.dumps(row), flush=True)
             rows.append(row)

@@ -44,6 +44,7 @@ Run: python studies/coverage.py   (a few minutes; writes studies/results/coverag
 """
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -221,6 +222,10 @@ def errors(kind, rng, s):
         amp = float(kind.split('±')[1].split('b')[0]) * b
         drift = rng.uniform(-amp, amp) * (t - t.mean()) / (t.max() - t.mean())
         return np.clip(drift + rng.normal(0, b / 6, n), -b, b)
+    if kind.startswith('drift from zero'):             # no error at t = 0, largest at the end
+        amp = float(kind.split('±')[1].split('b')[0]) * b
+        drift = rng.uniform(-amp, amp) * t / t.max()
+        return np.clip(drift + rng.normal(0, b / 6, n), -b, b)
     if kind == 'AR(1), rho 0.8, clipped at b':
         e = np.empty(n)
         e[0] = rng.normal(0, b / 2)
@@ -233,7 +238,8 @@ def errors(kind, rng, s):
 KINDS = ['gaussian, truncated at 2 sigma', 'gaussian, untruncated (bound can fail)',
          'uniform on [-b, b]', 'constant bias + small noise', 'gain error + small noise',
          'linear drift ±0.3b', 'linear drift ±0.5b', 'linear drift ±0.7b',
-         'AR(1), rho 0.8, clipped at b', CALIBRATED]
+         'AR(1), rho 0.8, clipped at b', CALIBRATED,
+         'drift from zero ±0.3b', 'drift from zero ±0.5b', 'drift from zero ±0.7b']
 
 
 def run(s, trials, seed):
@@ -301,7 +307,7 @@ def main(trials=4000):
                 Setting(bod_setting(np.linspace(1, 7, 12), 'bod_n12')),
                 Setting(theophylline_setting())]
     names = sys.argv[1:]
-    path = ROOT / 'studies/results/coverage.json'
+    path = Path(os.environ.get('COVERAGE_OUT', ROOT / 'studies/results/coverage.json'))
     results = json.loads(path.read_text()) if path.exists() else {}
     for k, s in enumerate(settings):
         if names and s.name not in names:
