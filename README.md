@@ -40,7 +40,21 @@ always *return* a parameter. On their own, they do not hand you an independently
 checkable proof of whether a **very different** parameter fits your measurements
 just as well. Twindex finds such *twins* and proves it: it writes an exact
 certificate that a small checker, standard-library Python with no floating
-point, replays and verifies.
+point, replays and verifies. It proves the opposite too: that **every** fit lies
+in a narrow range, or that **no** parameter of your model fits the data at all.
+
+**Proved on real data**, each line a certificate replayed by two independent checkers:
+
+| Data | Proved |
+|---|---|
+| 1978 school influenza, first five days | R₀ = 2.52 **and** R₀ = 20 both fit every count |
+| The same outbreak, all 13 days, ±20 pupils | **none of five epidemic models fits**, with two to four free parameters |
+| Tumour volumes of 20 animals | the Gompertz law **cannot fit 9** of them, the logistic law **11** |
+| Theophylline in one patient, ±1 mg/L | absorption rates 1.37 and 4.37 per hour both fit, and **every fit lies in [1.36, 4.40]** |
+| Lynx and hare pelts, 1900–1920 | lynx death rates 0.61 **and** 1.50 per year both fit; both solutions certified for **200 years** |
+
+A separate validated integrator (TaylorModels.jl) confirms all 74 twins and rejects all
+68 control parameters. [Results](#results) has the details and the assumptions.
 
 **Try it in three commands:**
 
@@ -80,6 +94,7 @@ labelled numerical audit, on any simulator you can call from Python.
 [Quick start](#quick-start) ·
 [Features](#features) ·
 [Results](#results) ·
+[Models that cannot fit](#models-that-cannot-fit) ·
 [How it works](#how-it-works) ·
 [Documentation](#documentation) ·
 [Citing](#citing-twindex)
@@ -94,10 +109,11 @@ question, *could any estimate be trusted?*, and it answers with a proof.
 |---|---|---|---|
 | least squares, PINNs | one estimate $`\hat\theta`$ | optional add-ons (linearised covariances, ensembles, bootstrap) | no |
 | Bayesian inference | a posterior | probabilistic, depends on the prior, likelihood and sampler | no |
-| **Twindex** | **certified twins** $`\theta, \theta'`$ | **worst case, under bounded noise** | **yes** |
+| **Twindex** | **certified twins** $`\theta, \theta'`$, certified ranges, certified misfits | **worst case, under bounded noise** | **yes** |
 
 Twindex complements estimators rather than replacing them: run your solver, then
-ask Twindex whether a very different answer fits the data just as well.
+ask Twindex whether a very different answer fits the data just as well, how far
+any fit can lie from yours, and whether the model can fit at all.
 
 ### Two tiers: any model, and certified backends
 
@@ -136,7 +152,7 @@ proves statements about $`\mathcal{C}_y`$ for four problem classes:
 
 | problem | equation | proof |
 |---|---|---|
-| ODE systems | $`u' = F(t, u; \theta)`$, $`u(0) = u_0(\theta)`$, with $`F`$ built from $`+, -, \times, \div`$, powers, $`\exp`$, $`\sin`$, $`\cos`$ | [Theorems 11, 12](docs/THEORY.md#73-polynomial-ode-systems) |
+| ODE systems | $`u' = F(t, u; \theta)`$, $`u(0) = u_0(\theta)`$, with $`F`$ built from $`+, -, \times, \div`$, powers, $`\exp`$, $`\sin`$, $`\cos`$ | [Theorems 11–16](docs/THEORY.md#73-polynomial-ode-systems) |
 | 1-D boundary value problem | $`-u'' + q(x;\theta) f(u) = g`$ on $`(0,1)`$ | [Theorems 1–8](docs/THEORY.md) |
 | 2-D elliptic | $`-\Delta u + q(x,y;\theta) f(u) = g`$ on $`(0,1)^2`$ | [Theorem 9](docs/THEORY.md#71-two-space-dimensions-unit-square) |
 | heat equation | $`u_t - u_{xx} + q(x;\theta) f(u) = g`$ on $`(0,1)\times(0,1]`$ | [Theorem 10](docs/THEORY.md#72-time-dependent-problems-heat-equation) |
@@ -147,10 +163,13 @@ proves statements about $`\mathcal{C}_y`$ for four problem classes:
 | `pair` | twins $`\theta, \theta' \in \mathcal{C}_y`$, so every estimator $`T`$ satisfies $`\sup_{\vartheta \in \mathcal{C}_y} \lvert T(y) - \vartheta_k \rvert \ge \tfrac12 \lvert \theta_k - \theta'_k \rvert`$ | all |
 | `box` | a whole box of parameters lies inside $`\mathcal{C}_y`$, or misses it entirely | 1-D, polynomial ODEs |
 | `paving` | a covering of $`\Theta`$ that proves an upper bound $`\mathrm{diam}_k \mathcal{C}_y \le U`$; together with a pair, $`L \le \mathrm{diam}_k \mathcal{C}_y \le U`$ | 1-D, polynomial ODEs |
+| `paving` with no box left | $`\mathcal{C}_y = \emptyset`$: no parameter in $`\Theta`$ fits the data | 1-D, polynomial and rational ODEs |
 
-So Twindex proves both directions. A pair proves that the data **cannot**
+So Twindex proves all three answers. A pair proves that the data **cannot**
 determine a parameter better than $`\pm L/2`$. A paving proves that they **do**
-determine it to within $`U`$: certified identifiability, not just ambiguity.
+determine it to within $`U`$: certified identifiability, not just ambiguity. And
+a paving that excludes every box proves that the model **cannot fit**, whatever
+its parameters.
 
 **ODE systems.** Right-hand sides are written as plain strings, with any signs
 and any number of states:
@@ -231,9 +250,17 @@ $$
 on each segment. If this stays inside the tube, the true solution exists and obeys
 it (Theorem 11), so blow-up can never be certified away.
 
+Two sharper tests serve harder problems. A certificate may store its own error
+bound, one polynomial per state, checked as a strict upper solution of the error
+equation (Theorem 14). For rational models this test is complete: every parameter
+that some measurement strictly refutes can be excluded by such a certificate
+(Theorem 15). And for long horizons a certificate may store a *frame*, a matrix
+that follows the error in moving coordinates, where the errors of the states
+cancel instead of adding up cycle after cycle (Theorem 16).
+
 There is no convergence assumption and no floating point. Residuals are bounded
 from Bernstein coefficients with exact rational subdivision, and every sensor
-inequality is decided in exact arithmetic. The checker, about 5,900 lines of
+inequality is decided in exact arithmetic. The checker, about 6,600 lines of
 standard-library Python and type-checked with `mypy --strict`, gives one of
 three verdicts:
 
@@ -389,6 +416,11 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 * **Certified identifiability.** `twindex ode-sivia` pavings prove upper bounds
   $`U`$ on polynomial ODE models. Paired with twins, they bracket how well the
   data determine a parameter.
+* **Model rejection.** A paving that excludes every box proves that no parameter
+  fits: a model is refuted by the data, with a file anyone can replay.
+* **Long horizons.** Stored frames (`twindex.solver_frame`) keep the proved error
+  of an oscillating solution small for hundreds of cycles instead of letting it
+  grow with each one.
 * **PDE models.** 1-D boundary value problems with Bernstein coefficients of any
   degree, polynomial sources, odd-power nonlinearities
   $`f(u) = \sum_m a_m u^m`$ and inhomogeneous boundary values, plus 2-D elliptic
@@ -462,8 +494,56 @@ Every certificate was replayed by both independent checkers. For BOD at ±3.2
 mg/L the proved twins reach the numerically estimated extremes to within 0.00013. PEtab
 problems import with one command (`twindex import-petab`). The 20-year
 lynx–hare twins use stored error envelopes, which follow the error where a log-norm bound
-grows too fast.
+grows too fast. A separately developed validated integrator, TaylorModels.jl,
+confirms all 74 certified twins and rejects all 68 control parameters.
 Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
+
+### Models that cannot fit
+
+A twin says that the data leave room. The opposite proof says that a model has
+no room at all: every box of parameters is excluded, so nothing in the stated
+ranges fits.
+
+For the 1978 outbreak with a common bound of ±20 pupils on all 13 daily counts:
+
+| Model | Free parameters | Smallest bound at which it could fit (numerical) | Boxes in the proof |
+|---|---|---|---|
+| SIR | 2 | 24.85 | 73 |
+| SIR with a free number of first cases | 3 | 24.17 | 1,080 |
+| SIR with saturated incidence | 3 | 24.85 | 360 |
+| With a stage in bed | 3 | 23.86 | 1,598 |
+| With a stage in bed and free first cases | 4 | 23.86 | 10,399 |
+
+**None of the five fits.** The largest proof has 387,530 polynomial pieces and
+replays in 3.8 core-hours in the main checker and 28 in the second. At ±40 pupils
+the SIR model does fit, and the same method pins its transmission rate from both
+sides: twins at 1.6009 and 1.7744, and every fit inside [1.5999, 1.7753].
+
+On tumour volumes from 20 animals, with a published initial volume and error
+model and nominal 95% bounds, the certificates settle all 40 cases of two growth
+laws. The Gompertz law is infeasible for 9 animals and the logistic law for 11.
+In the other 20 cases the best possible worst-case error is determined within
+6%. The initial volume matters: if it may vary tenfold either way, only five and
+four animals stay infeasible, and that part is numerical, not certified.
+([flu study](studies/flu_models.py), [tumour study](studies/tumour_table.py))
+
+### Long horizons: 200 years of lynx and hares
+
+Error bounds for oscillators usually grow with every cycle, because the errors
+of the states are bounded one by one. A stored frame bounds them together
+([Theorem 16](docs/THEORY.md#77-stored-frames-for-long-horizons)).
+
+| Horizon | Decimal digits per coefficient | Proved error at most | Certificate (gzip) |
+|---|---|---|---|
+| 20 years | 12 | 7·10⁻⁷ | 46 kB |
+| 40 years | 12 | 3·10⁻⁶ | 91 kB |
+| 100 years | 14 | 2·10⁻⁶ | 296 kB |
+| 200 years | 16 | 5·10⁻⁶ | 739 kB |
+
+Both checkers accept every row for both twins, and the 20-year twin certificate
+rebuilt this way is 117 kB. There are no data after 1920, so the longer rows
+certify the solutions, not a fit. Frames cover single parameter vectors so far,
+not boxes ([study](studies/lynx_long_horizon.py)).
 
 ### Next to the standard 95% interval
 
@@ -591,7 +671,9 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 2. **Bound** (trusted, exact). Residuals, and for ODEs logarithmic norms, are
    bounded from Bernstein coefficients with exact de Casteljau subdivision.
 3. **Transfer.** A barrier theorem (PDEs) or a tube theorem (ODEs) moves the
-   bound from the candidate to the true solution.
+   bound from the candidate to the true solution. Harder ODE problems store the
+   error bound itself (an envelope) or the coordinates in which it stays small
+   (a frame), and the checker tests that instead.
 4. **Decide.** With $`e_i`$ the transferred error bound at sensor $`i`$,
    $`\lvert \mathrm{obs}_i(p) - y_i \rvert + e_i \le \varepsilon`$ proves
    compatibility, and $`\lvert \mathrm{obs}_i(p) - y_i \rvert - e_i > \varepsilon`$
@@ -630,7 +712,10 @@ magnitude ([details](https://arnav-m10.github.io/Twindex/phase_diagram/)).
 * ODE certificates are proved on a finite horizon. Moderately stiff systems
   certify with graded meshes; classical Robertson kinetics and long Van der Pol
   horizons stay INCONCLUSIVE ([stiff benchmark](https://arnav-m10.github.io/Twindex/stiff/)).
-  ODE upper bounds (pavings) close in practice only for one or two parameters.
+  Two-sided ODE enclosures have been certified for up to three parameters, and
+  proofs that nothing fits for up to four; the cost grows quickly with the
+  number of parameters and as the bound nears the smallest feasible one. Frames
+  for long horizons apply to single parameter vectors and polynomial models.
 * Bounded (worst-case) noise, not a statistical model. A certificate speaks
   about the data $`y`$ it declares.
 * The search is a heuristic. A VALID result is a proof; failing to find twins
