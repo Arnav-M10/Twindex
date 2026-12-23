@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **Weighted exclusion for envelope leaves.** A box or paving envelope candidate
+  may carry `weights`, signed rational multipliers on chosen measurements. The
+  box is excluded when the weighted sum of the residuals strictly exceeds the
+  weighted noise, error and parameter-variation budgets, so several measurements
+  can refute a box that no single one does. Both checkers implement the test;
+  certificates without the field are read exactly as before
+  (`docs/ode-upper.md`, `tests/test_measurement_weights.py`).
 
 - **Stored frames for long horizons** (THEORY Theorem 16, `twindex.frame`, fields `frame`, `radius`
   and optional `decay` of a witness). The error is followed in the coordinates `W (u − p)` of a

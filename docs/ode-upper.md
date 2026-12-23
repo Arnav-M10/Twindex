@@ -223,3 +223,21 @@ retain unresolved boxes and emit the same exact midpoint partition schema. They
 promise neither convergence nor an improvement in U. The same policies are
 available in `search.sivia` for the 1-D PDE. CLI: `ode-sivia --branching-policy`.
 Equal-budget results, including failures, are in `benchmarks/`.
+
+## Optional measurement weights for envelope leaves
+
+A version-2 box or paving envelope candidate may include
+`"weights": [[0, "-1"], [1, "4"]]`. Indices count from zero in the problem's measurement
+array, independently of time order. The array must be nonempty, with distinct in-range
+integer indices and nonzero signed rational strings. Omitted indices have zero weight.
+In the Python API use a tuple of pairs with Fraction coefficients. Omit the field
+to enable the original single-measurement rule. Earlier strict parsers will reject
+the new field.
+
+The candidate still covers the problem horizon syntactically. The tube is checked
+through the segment containing the latest selected measurement. At zero the initial
+error suffices. At an internal break use the left segment. The checker combines the
+signed center residuals and subtracts the absolute-weighted noise and observable
+error budgets. For each shared normalized parameter monomial it subtracts the
+absolute value of the signed sum of its coefficients. Only a strictly positive
+remaining margin excludes the box. No fallback to an unrelated datum is allowed.

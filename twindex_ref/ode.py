@@ -1279,6 +1279,10 @@ def check_box(pr, box, cand, cells):
     e = up(e)
     rows = []
 
+    multipliers = cand.get("weights")
+    contributions = {}
+    support = list(multipliers) if multipliers else None
+
     def misses(idx, value, bound, moves=(), errors=None):
         # Whole-box exclusion by one datum, given the state error bound at its time.
         # moves[a][i]: largest change of state i of the candidate due to its term a.
@@ -1289,6 +1293,21 @@ def check_box(pr, box, cand, cells):
         dev, err = abs(val - y), weight * bound
         if errors is not None:        # one bound per state instead of the weighted norm
             err = sum((abs(c) * errors[ex.index(1)] for ex, c in obs.items() if any(ex)), Q(0))
+        if multipliers:
+            if idx not in multipliers:
+                return False
+            tol = pr["eps"] if pr["noise"] is None else pr["noise"][idx]
+            coeff = [sum((c * v[e.index(1)] for e, c in obs.items() if any(e)), Q(0))
+                     for v in moves]
+            contributions[idx] = (val - y, tol + err, coeff)
+            if contributions.keys() != multipliers.keys():
+                return False
+            lhs = sum(a * contributions[i][0] for i, a in multipliers.items())
+            rhs = sum(abs(a) * contributions[i][1] for i, a in multipliers.items())
+            for j in range(len(family)):
+                rhs += abs(sum(a * contributions[i][2][j] for i, a in multipliers.items()))
+            rows.append({"weighted_margin": lhs - rhs})
+            return lhs > rhs
         for move in moves:
             err += abs(sum((c * move[ex.index(1)] for ex, c in obs.items() if any(ex)), Q(0)))
         rows.append({"deviation": dev, "error_bound": err})
@@ -1298,7 +1317,7 @@ def check_box(pr, box, cand, cells):
     for idx, (t, _, _) in enumerate(pr["meas"]):
         if t == 0 and misses(idx, [p[0] for p in pieces[0]], e,
                              [[p[0] for p in q[0]] for _, q in family], start if bars else None):
-            return dict(verdict="VALID", excluded_by=idx, segments=[], measurements=rows)
+            return dict(verdict="VALID", excluded_by=support or idx, segments=[], measurements=rows)
     names = pr["full"]
     jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in pr["f"]]
     djac = dens and [[differentiate(d, 1 + k) for k in range(n)] for d in dens]
@@ -1363,7 +1382,7 @@ def check_box(pr, box, cand, cells):
                     if misses(idx, [u_eval(p, x) for p in ps], Q(0),
                               [[u_eval(p, x) for p in q[k]] for _, q in family],
                               [u_eval(p, x) for p in bars[k]]):
-                        return dict(verdict="VALID", excluded_by=idx, segments=segrows,
+                        return dict(verdict="VALID", excluded_by=support or idx, segments=segrows,
                                     measurements=rows)
             continue
         mu = None
@@ -1395,7 +1414,7 @@ def check_box(pr, box, cand, cells):
                 if misses(idx, [u_eval(p, s / h) for p in ps],
                           e / (1 - mu * s) + rho * s / (1 - mup * s),
                           [[u_eval(p, s / h) for p in q[k]] for _, q in family]):
-                    return dict(verdict="VALID", excluded_by=idx, segments=segrows,
+                    return dict(verdict="VALID", excluded_by=support or idx, segments=segrows,
                                 measurements=rows)
         e = up(e / (1 - mu * h) + rho * h / (1 - mup * h))
     return dict(verdict="INCONCLUSIVE", segments=segrows, measurements=rows)
@@ -1493,12 +1512,13 @@ def upper_solution(jac, defects, ps, moves, env, intervals, b0, h, cells, below=
 def load_candidate(obj, pr):
     require(type(obj) is dict)
     if "envelope" in obj:
-        keys(obj, {"breaks", "pieces", "envelope"}, {"expansion"})
+        keys(obj, {"breaks", "pieces", "envelope"}, {"expansion", "weights"})
         obj = {"delta": "1", **obj}
     else:
         keys(obj, {"breaks", "pieces", "delta"}, {"scales", "sensitivities", "expansion"})
     require(not ("sensitivities" in obj and "expansion" in obj))
-    plain = {k: v for k, v in obj.items() if k not in ("sensitivities", "expansion", "envelope")}
+    plain = {k: v for k, v in obj.items()
+             if k not in ("sensitivities", "expansion", "envelope", "weights")}
     plain["theta"] = [str(lo) for lo, _ in pr["box"]]
     n, npar = len(pr["all_states"]), len(pr["params"])
     direct = "envelope" in obj and direct_mode(pr, plain)
@@ -1507,6 +1527,15 @@ def load_candidate(obj, pr):
     out = {**load_witness(plain, n, npar), "direct": direct}
     if "envelope" in obj:
         out["envelope"] = load_witness({**plain, "pieces": obj["envelope"]}, n, npar)["pieces"]
+        if "weights" in obj:
+            ws = {}
+            for item in array(obj["weights"], len(pr["meas"])):
+                i, raw = array(item, 2)
+                require(type(i) is int and 0 <= i < len(pr["meas"]) and i not in ws)
+                ws[i] = rational(raw)
+                require(ws[i] != 0)
+            require(bool(ws))
+            out["weights"] = ws
         require(len(out["envelope"]) == len(out["pieces"]))
     if "sensitivities" in obj:
         # One array shaped like "pieces" per parameter, read by the same loader.

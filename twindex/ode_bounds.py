@@ -114,11 +114,14 @@ class EnvelopeCandidate:
     those of a PolynomialCandidate and may be empty. For a rational model that the lifting would
     enlarge, the candidate may list the model's own states only: its right-hand sides N/D are
     then used directly, and each D must keep one strict sign on the tube.
+    Optional weights are unique zero-based measurement indices paired with nonzero
+    signed fractions. When supplied, only their strict combined margin decides.
     """
 
     base: ODECandidate
     terms: tuple[tuple[tuple[int, ...], _Pieces], ...]
     envelope: _Pieces
+    weights: tuple[tuple[int, Fraction], ...] | None = None
 
     def __post_init__(self) -> None:
         if self.terms:
@@ -153,8 +156,22 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
         candidate = candidate.base
     elif isinstance(candidate, PolynomialCandidate):
         terms, candidate = candidate.terms, candidate.base
+    selected: dict[int, Fraction] = {}
     envelope: _Pieces = ()
     if isinstance(candidate, EnvelopeCandidate):
+        if candidate.weights is not None:
+            if not isinstance(problem, ODEProblem) or not isinstance(candidate.weights, tuple):
+                return Report(Verdict.INVALID, ("invalid weighted envelope",))
+            for item in candidate.weights:
+                if not isinstance(item, tuple) or len(item) != 2:
+                    return Report(Verdict.INVALID, ("invalid measurement weight pair",))
+                index, weight = item
+                if (type(index) is not int or not 0 <= index < len(problem.measurements)
+                        or type(weight) is not Fraction or not weight or index in selected):
+                    return Report(Verdict.INVALID, ("invalid measurement weights",))
+                selected[index] = weight
+            if not selected:
+                return Report(Verdict.INVALID, ("empty measurement weights",))
         terms, envelope, candidate = candidate.terms, candidate.envelope, candidate.base
     if not isinstance(problem, ODEProblem) or not isinstance(candidate, ODECandidate):
         return Report(Verdict.INVALID, ("expected ODEProblem and ODECandidate",))
@@ -223,10 +240,17 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
     segments: list[dict[str, str]] = []
     measurements: list[dict[str, str]] = []
 
+    margin = Fraction(0)
+    variation = [Fraction(0) for _ in slope]
+    pending = selected.copy()
+
     def excluded(i: int, bound: Fraction, errors: Sequence[Fraction] | None = None
                  ) -> Report | None:
         """Report if measurement i excludes the box, given |u - p|_w <= bound at its time,
         or |u_m - p_m| <= errors[m] for every state m."""
+        nonlocal margin
+        if selected and i not in pending:
+            return None
         t, name, y = problem.measurements[i]
         obs = m.observable(name)
         val = obs.compose([Poly.const(v) for v in c(t)[:len(m.user_states)]])(0)
@@ -236,6 +260,22 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
         if errors is not None:
             error = sum((abs(v) * errors[ex.index(1)] for ex, v in obs.terms.items()
                          if any(ex)), Fraction(0))
+        if selected:
+            wt = pending.pop(i)
+            margin += wt * (val - y) - abs(wt) * (problem.bound(i) + error)
+            k = _segment(c.breaks, t)
+            x = (t - c.breaks[k]) / (c.breaks[k+1] - c.breaks[k])
+            for j, q in enumerate(slope):
+                variation[j] += wt * sum((v * q[k][ex.index(1)](x)
+                                         for ex, v in obs.terms.items() if any(ex)), Fraction(0))
+            if not pending:
+                lower = margin - sum(map(abs, variation))
+                if lower > 0:
+                    return Report(Verdict.VALID, ("weighted exclusion",),
+                                  {"excluded_by": list(selected), "margin": str(lower),
+                                   "segments": segments, "measurements": measurements})
+                return Report(Verdict.INCONCLUSIVE, ("nonpositive weighted margin",))
+            return None
         if slope:
             # The observable is affine in the state: bound each power of s by one.
             k = _segment(c.breaks, t)
@@ -369,6 +409,8 @@ def _candidate_dict(c: _BoxCandidate) -> dict[str, Any]:
     if isinstance(c, EnvelopeCandidate):
         out = _candidate_dict(PolynomialCandidate(c.base, c.terms) if c.terms else c.base)
         del out["delta"], out["scales"]
+        if c.weights is not None:
+            out["weights"] = [[i, _fmt(a)] for i, a in c.weights]
         return {**out, "envelope": _pieces_list(c.envelope)}
     return {"breaks": [_fmt(b) for b in c.breaks], "pieces": _pieces_list(c.pieces),
             "delta": _fmt(c.delta), "scales": [_fmt(v) for v in (c.scales or ())]}
@@ -431,7 +473,7 @@ def _check_certificate(obj: Any, depth: int) -> Report:
         dummy["pieces"] = [[["0"] for _ in model.states]]
     for candidate in raw or [dummy]:
         if isinstance(candidate, dict) and "envelope" in candidate:
-            _okeys(candidate, {"breaks", "pieces", "expansion", "envelope"},
+            _okeys(candidate, {"breaks", "pieces", "expansion", "envelope", "weights"},
                    {"breaks", "pieces", "envelope"}, "candidate")
         else:
             _okeys(candidate, {"breaks", "pieces", "delta", "scales", "sensitivities",
@@ -439,7 +481,7 @@ def _check_certificate(obj: Any, depth: int) -> Report:
         if "sensitivities" in candidate and "expansion" in candidate:
             raise CertificateODEError("give sensitivities or an expansion, not both")
         plain = {k: v for k, v in candidate.items()
-                 if k not in ("sensitivities", "expansion", "envelope")}
+                 if k not in ("sensitivities", "expansion", "envelope", "weights")}
         witness = {"delta": "1", **plain, "theta": theta}
         base = {"format": m["format"], "version": m["version"], "kind": "witness_ode",
                 "problem": pr, "witnesses": [witness]}
@@ -463,8 +505,22 @@ def _check_certificate(obj: Any, depth: int) -> Report:
                     raise CertificateODEError("need one power per parameter")
                 terms.append((tuple(a), pieces(term["pieces"])))
         if "envelope" in candidate:
+            weights = None
+            if "weights" in candidate:
+                pairs = _olist(candidate["weights"], "weights", len(problem.measurements))
+                seen: dict[int, Fraction] = {}
+                for pair in pairs:
+                    i, a = _olist(pair, "weight pair", 2)
+                    if type(i) is not int or not 0 <= i < len(problem.measurements) or i in seen:
+                        raise CertificateODEError("invalid or repeated weight index")
+                    seen[i] = _orat(a, "weight")
+                    if not seen[i]:
+                        raise CertificateODEError("zero weight")
+                if not seen:
+                    raise CertificateODEError("empty weights")
+                weights = tuple(seen.items())
             candidates.append(EnvelopeCandidate(parsed, tuple(terms),
-                                                pieces(candidate["envelope"])))
+                                                pieces(candidate["envelope"]), weights))
             continue
         if terms:
             candidates.append(PolynomialCandidate(parsed, tuple(terms)))
