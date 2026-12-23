@@ -1,70 +1,131 @@
-# Twindex
+<p align="center">
+  <img alt="Twindex" src="https://raw.githubusercontent.com/Arnav-M10/Twindex/main/docs/assets/logo-light.svg" width="480">
+</p>
 
 **Your inverse solver returned a parameter. Twindex proves whether the data could have determined it.**
 
+[Live demo](https://arnav-m10.github.io/Twindex/demo/) ·
+[Documentation](https://arnav-m10.github.io/Twindex/) ·
+[Real-data results](https://arnav-m10.github.io/Twindex/real-data/) ·
+[Theory](https://arnav-m10.github.io/Twindex/THEORY/) ·
+[Source](https://github.com/Arnav-M10/Twindex)
+
 Least squares, Bayesian inference and physics-informed neural networks always
-*return* a parameter. On their own, they do not give an independently checkable
-proof of whether a very different parameter fits your measurements just as well.
-Twindex finds such *twins* and proves it: it writes a JSON certificate that a
-small exact checker (standard-library Python, no floating point, type-checked
-with mypy --strict) replays and verifies. A VALID pair certificate proves that
-**no method** can recover the parameter from those data with worst-case error
-below half the certified gap. Twindex also proves the opposite: that every fit
-lies in a narrow range, or that no parameter of a model fits the data at all.
+*return* a parameter. They do not hand you a proof of whether a very different
+parameter fits your measurements just as well. Twindex does. It writes an exact
+certificate, plain JSON in rational arithmetic, that a small checker replays
+using only the Python standard library and no floating point.
 
-Proved on real data, each certificate replayed by two independent checkers:
+It proves three kinds of statement about bounded-noise data:
 
-* 1978 school influenza: R0 = 2.52 and R0 = 20 both fit the first five days;
-  on all 13 days within 20 pupils, none of five epidemic models fits.
-* Tumour volumes of 20 animals: the Gompertz law cannot fit 9 of them, the
-  logistic law 11.
-* Theophylline in one patient: every fitting absorption rate lies in [1.36, 4.40] per hour.
-* Lynx and hare pelts 1900-1920: death rates 0.61 and 1.50 per year both fit,
-  and both solutions are certified for 200 years.
+* **Twins.** Two very different parameter sets both fit every measurement, so no
+  method can recover the parameter with worst-case error below half their gap.
+* **Ranges.** Every parameter that fits lies in a stated interval.
+* **Misfits.** No parameter of the model fits the data at all.
 
-Certified problem classes:
-
-    ODE systems    u' = F(t, u; theta), u(0) = u0(theta), F built from + - * /,
-                   powers, exp, sin, cos
-                   (SIR/SEIR, pharmacokinetics, mass-action kinetics, Lotka-Volterra,
-                    FitzHugh-Nagumo, ...)
-    1-D BVP        -u'' + q(x; theta) f(u) = g on (0, 1)
-    2-D elliptic   -Laplace(u) + q(x, y; theta) f(u) = g on (0, 1)^2
-    heat equation  u_t - u_xx + q(x; theta) f(u) = g on (0, 1) x (0, 1]
-
-Any other simulator you can call from Python gets a numerical audit, clearly
-labelled as evidence rather than proof.
+## Try it
 
 ```console
-$ pip install twindex                      # exact checker + CLI, zero dependencies
-$ pip install "twindex[ode]"                # + ODE workflow, audits and evidence reports
-
-$ twindex example theta500_pair > pair.json
-$ twindex check pair.json
-pair.json: VALID: ... every estimator of theta_0 has worst-case error >= 500 on these data
-
-$ twindex ode model.json data.csv --eps 1/100 --box k10=0,1 --box k12=0,1 --box k21=0,1 --target k10 --output out/
-VALID: proved that these data cannot pin down k10.
+$ pip install "twindex[ode]"
+$ twindex template sir
+$ twindex ode sir/model.json sir/data.csv --eps 1/100 --target R0 --output sir/out
+VALID: proved that these data cannot pin down R0.
   These two parameter sets both fit every measurement within +-1/100:
-  ...
-  So any method that estimates k10 from these data can be off by at least 0.2878 / 2 = 0.1439 in the worst case
-
-$ twindex report pair.json --output evidence/
+    R0 = 1, gamma = 0.1
+    R0 = 3, gamma = 0.1
+  So any method that estimates R0 from these data can be off by at least 2 / 2 = 1 in the worst case (exact gap 2).
+Files: sir/out/report.md (read this), sir/out/certificate.json
+Re-check the proof anywhere: twindex check sir/out/certificate.json
 ```
 
-* Certificates: witness and pair (twins) for every problem class; box and paving
-  (two-sided bounds, and proofs that nothing fits) for the 1-D problem and ODEs.
-* `twindex ode` / `identify_ode`: a model file and a CSV in, a certificate and a
-  report out.
-* `audit_model` / `certify_audit`: numerical audits of any simulator, with
-  certified replay where an exact model exists.
-* `twindex.fit`: check any callable (a PINN, scipy, FEM) as an exact candidate.
-* Certified derived targets such as R0 = beta/gamma, and certified upper bounds
-  (identifiability) for polynomial and elementary ODE models.
-* A tested trust boundary: a small exact core, 91 adversarial certificates,
-  mutation testing, an independent reference checker for 1-D and ODE certificates, and
-  resource budgets on every input.
-* Every step is proved: https://arnav-m10.github.io/Twindex/THEORY/
+`twindex template` lists seven ready-made models. For your own, write the model
+as JSON and the data as a CSV: see
+[Your ODE model](https://arnav-m10.github.io/Twindex/ode/).
 
-Documentation: https://arnav-m10.github.io/Twindex/ ·
-Source: https://github.com/Arnav-M10/Twindex
+## Proved on real data
+
+Each line is a certificate replayed by two independent checkers.
+
+| Data | Proved |
+|---|---|
+| 1978 school influenza, first five days | R0 = 2.52 **and** R0 = 20 both fit every count |
+| The same outbreak, all 13 days, ±20 pupils | **none of five epidemic models fits**, with two to four free parameters |
+| Tumour volumes of 20 animals | the Gompertz law **cannot fit 9** of them, the logistic law **11** |
+| Theophylline in one patient, ±1 mg/L | absorption rates 1.37 and 4.37 per hour both fit, and **every fit lies in [1.36, 4.40]** |
+| HIV-1 viral load, ±0.2 log10 | the published estimates **do not fit** |
+| Early COVID-19, California and New York | R0 near 1.5 **and** near 5 both fit the first days of cases |
+| Lynx and hare pelts, 1900–1920 | lynx death rates 0.61 **and** 1.50 per year both fit; both solutions certified for **200 years** |
+
+A separate validated integrator (TaylorModels.jl) confirms all 74 twins and
+rejects all 68 control parameters.
+
+<p align="center">
+  <img alt="Left: the 1978 influenza counts with two certified twins. Right: the certified paving of the parameter box; every white box is proved infeasible" src="https://raw.githubusercontent.com/Arnav-M10/Twindex/main/docs/assets/sir_paving.png" width="85%">
+</p>
+
+*Both sides, proved. Left: two certified twins on the 1978 influenza counts
+(±40 pupils). Right: every white box is proved to miss some count; only the
+shaded band of transmission rates survives.*
+
+## What it covers
+
+| Problem | Equation | Certificates |
+|---|---|---|
+| ODE systems | `u' = F(t, u; theta)`, with `F` built from `+ - * /`, powers, `exp`, `sin`, `cos` | twins, ranges, misfits |
+| 1-D boundary value problem | `-u'' + q(x; theta) f(u) = g` on (0, 1) | twins, ranges, misfits |
+| 2-D elliptic | `-Laplace(u) + q(x, y; theta) f(u) = g` on the unit square | twins |
+| Heat equation | `u_t - u_xx + q(x; theta) f(u) = g` | twins |
+| Any Python simulator | FEM, finite differences, surrogates | a numerical audit, labelled as evidence and never as proof |
+
+## Why you can trust a VALID
+
+* **No floating point in the checker.** Every number is an exact fraction, and
+  floats are rejected at every entry point, including inside JSON.
+* **A small trusted core.** About 6,600 lines of standard-library Python,
+  type-checked with `mypy --strict`. The search may use floats freely, because
+  it only proposes certificates.
+* **Two checkers.** A separately written reference checker, which imports
+  nothing from Twindex, replays the 1-D and ODE certificates.
+* **Every step is proved.** The theorems and their complete proofs are in the
+  [theory document](https://arnav-m10.github.io/Twindex/THEORY/).
+* **Tested as a verifier.** 91 adversarial certificates, mutation testing and
+  resource budgets on every input.
+* **Three verdicts.** VALID (proved), INVALID (malformed or false),
+  INCONCLUSIVE (nothing proved). A failed test is never reported as a disproof.
+
+## Install
+
+```console
+$ pip install "twindex[ode]"       # ODE workflow: fit, find twins, certify, report (most users)
+$ pip install twindex              # exact checker and CLI only, zero dependencies
+$ pip install "twindex[search]"    # + numerical search, audits and fitting (numpy)
+$ pip install "twindex[general]"   # + any-model audits (numpy, scipy)
+$ pip install "twindex[report]"    # + Markdown and PNG evidence reports
+```
+
+Python 3.10 or newer.
+
+## Also in the box
+
+* `twindex ode` and `identify_ode`: a model file and a CSV in, a certificate and
+  a report out. PEtab problems import with `twindex import-petab`.
+* `twindex ode-sivia`: certified ranges, and proofs that nothing fits.
+* `twindex report`: a shareable Markdown report and figure around a fresh replay.
+* `twindex.fit`: check any callable (a PINN, scipy, FEM) as an exact candidate.
+* `audit_model` and `certify_audit`: numerical audits of any simulator, with
+  certified replay where an exact model exists.
+* Derived targets such as R0 = beta/gamma, and a ranking of measurement times
+  that would separate a certified twin pair.
+* Stored frames for long horizons: the proved error of an oscillating solution
+  stays small for hundreds of cycles.
+
+## Scope
+
+Bounded (worst-case) noise, not a statistical model. A twin pair is a lower
+bound on the ambiguity; failing to find twins proves nothing. Ranges and misfit
+proofs have been certified for up to three and four parameters. Stiff systems
+and what else is out of reach are listed under
+[known limitations](https://arnav-m10.github.io/Twindex/known-limitations/).
+
+MIT licence. [Changelog](https://arnav-m10.github.io/Twindex/changelog/) ·
+[Issues](https://github.com/Arnav-M10/Twindex/issues)
