@@ -36,6 +36,59 @@ within its bound: a proved lower bound on how uncertain the target is. "Every
 fit lies in" is a proved upper bound: no value outside the interval, anywhere
 in the prior, fits.
 
+## Models that cannot fit
+
+A twin says that the data leave room. The opposite proof says that a model has
+none: every box of parameters is excluded, so nothing in the stated ranges fits
+([how](ode-upper.md), `studies/flu_models.py`).
+
+For the 1978 school influenza outbreak with a common bound of ±20 pupils on all
+13 daily counts:
+
+| Model | Free parameters | Smallest bound at which it could fit (numerical) | Boxes in the proof |
+|---|---|---|---|
+| SIR | 2 | 24.85 | 73 |
+| SIR with a free number of first cases | 3 | 24.17 | 1,080 |
+| SIR with saturated incidence | 3 | 24.85 | 360 |
+| With a stage in bed | 3 | 23.86 | 1,598 |
+| With a stage in bed and free first cases | 4 | 23.86 | 10,399 |
+
+None of the five fits. The largest proof has 387,530 polynomial pieces and
+replays in 3.8 core-hours in the main checker and 28 in the second. At ±40
+pupils the SIR model does fit, and the same method pins its transmission rate
+from both sides: twins at 1.6009 and 1.7744, and every fit inside
+[1.5999, 1.7753].
+
+![SIR twins on the 1978 data and the certified paving](assets/sir_paving.png)
+
+On tumour volumes from 20 animals, with a published initial volume and error
+model and nominal 95% bounds, the certificates settle all 40 cases of two growth
+laws (`studies/tumour_table.py`). The Gompertz law is infeasible for 9 animals
+and the logistic law for 11. In the other 20 cases the best possible worst-case
+error is determined within 6%. The initial volume matters: if it may vary
+tenfold either way, only five and four animals stay infeasible, and that part
+is numerical, not certified.
+
+![Certified ranges and proved misfits of two growth laws on 20 tumours](assets/tumour_growth.png)
+
+## Long horizons
+
+The lynx–hare twins fit all 21 years of counts. Rebuilt with stored frames
+(THEORY Theorem 16), both solutions are certified far beyond the data, and both
+checkers accept every row (`studies/lynx_long_horizon.py`):
+
+| Horizon | Decimal digits per coefficient | Proved error at most | Certificate (gzip) |
+|---|---|---|---|
+| 20 years | 12 | 7·10⁻⁷ | 46 kB |
+| 40 years | 12 | 3·10⁻⁶ | 91 kB |
+| 100 years | 14 | 2·10⁻⁶ | 296 kB |
+| 200 years | 16 | 5·10⁻⁶ | 739 kB |
+
+There are no data after 1920, so the longer rows certify the solutions, not a
+fit. Frames cover single parameter vectors so far, not boxes.
+
+![Lynx-hare twins on the data and the proved error to 200 years](assets/lynx_long_horizon.png)
+
 ## What the results say
 
 **The proved twins reach the edge of what fits.** For BOD at ±3.2 mg/L, a

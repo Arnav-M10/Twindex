@@ -94,8 +94,13 @@ Theorem 11, not from the exact arithmetic.
 * A longer horizon could be split into shorter, separately certified windows,
   with the state enclosure carried between them.
 
-Both would change the trusted checker. Neither is implemented, and nothing on
-this page claims performance beyond the table.
+Neither is part of the built-in search, and nothing on this page claims
+performance beyond the table. Since this benchmark was run, the checker has
+gained a test of the first kind for single parameter vectors: a certificate may
+store a *frame*, a matrix that follows the error in moving coordinates
+([stored frames](ode-upper.md), THEORY Theorem 16). With frames, both lynx–hare
+solutions are certified for 200 years (`studies/lynx_long_horizon.py`). Frames
+have not been run on the cases in this table.
 
 Reproduce with:
 
