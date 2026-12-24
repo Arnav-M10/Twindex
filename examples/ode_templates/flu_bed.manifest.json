@@ -1,0 +1,48 @@
+{
+  "model": "flu_bed.json",
+  "nominal": [
+    "71/25",
+    "1",
+    "9/20"
+  ],
+  "box": [
+    [
+      "1",
+      "6"
+    ],
+    [
+      "1/5",
+      "3"
+    ],
+    [
+      "1/10",
+      "2"
+    ]
+  ],
+  "target": "beta",
+  "units": {
+    "beta": "day^-1",
+    "gamma": "day^-1",
+    "delta": "day^-1"
+  },
+  "time_unit": "day",
+  "measurement_times": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+  ],
+  "epsilon": "25",
+  "observable": "in_bed",
+  "data_source": "pupils in bed on 13 days in an English boarding school of 763, 1978 (Anonymous, British Medical Journal 1 (1978) 587)",
+  "assumptions": "Closed deterministic compartment model with fixed initial numbers; the count is the number of pupils in the last stage shown; one common bound for all days."
+}

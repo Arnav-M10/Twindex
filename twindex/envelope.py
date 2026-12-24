@@ -80,9 +80,10 @@ def negative(signed: Sequence[Poly], absolute: Sequence[Poly], depth: int) -> bo
 def upper_solution(num: MPoly, den: MPoly | None, i: int, states: Sequence[str],
                     speed: Form, bars: Sequence[Poly], slope: Poly,
                     expand: Callable[[MPoly, bool], Form], zero: tuple[int, ...],
-                    depth: int) -> bool:
+                    depth: int, part: Callable[[tuple[int, ...]], bool] | None = None) -> bool:
     """Prove D e_i' > dH/dx_i e_i + sum_j |dH/dx_j| e_j + |H(p)| on the tube, for the rate N/D
     of state i and H = N - p_i' D, with D > 0 there; D is 1 if ``den`` is None.
+    With ``part``, only the monomials of H(p) that it selects are counted.
     """
     def tilted(f: MPoly, g: MPoly | None, tube: bool) -> Form:
         """f - p_i' g over the leaf."""
@@ -101,7 +102,7 @@ def upper_solution(num: MPoly, den: MPoly | None, i: int, states: Sequence[str],
             return False
         signed = [middle.scale(-sign) * slope]
         absolute = [q * slope for q in size.values()]
-    absolute += tilted(num, den, False).values()
+    absolute += [q for a, q in tilted(num, den, False).items() if part is None or part(a)]
     for j, state in enumerate(states):
         if den is None:
             row = expand(num.diff(state), True)

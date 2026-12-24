@@ -112,7 +112,10 @@ HIV-1 twins in the paper pass both ways.
   theophylline model (157 and 205 leaves), and prove epidemic models with three and four
   parameters infeasible, which takes from 360 to 10,399 leaves
   (`studies/flu_models.py`, `studies/theophylline_order.py`). Built-in pavings (`identify_ode`) still use candidates
-  independent of the parameters.
+  independent of the parameters. `twindex best-fit` uses envelopes and affine weights; near a
+  regular best fit its number of boxes stays bounded as digits are added (THEORY Theorem 18),
+  but far from it the number still grows quickly with the number of parameters: two take about a
+  minute, three much longer. It needs a right-hand side built from `+ - * /` and powers.
   Each datum is tested as soon as the tube is proved up to its time, and data at
   t = 0 need no tube at all, so parameters that blow up after a violated datum
   are still excluded.

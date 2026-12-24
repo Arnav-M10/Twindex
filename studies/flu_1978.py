@@ -1,7 +1,7 @@
 """Real data: could anyone have known R0 during the 1978 boarding-school flu outbreak?
 
 Data: boys confined to bed, 22 Jan - 4 Feb 1978, at an English boarding school with
-763 pupils (Anonymous, "Influenza in a boarding school", BMJ 1978;1:578; values as
+763 pupils (Anonymous, "Influenza in a boarding school", BMJ 1978;1:587; values as
 distributed in the R package `outbreaks`, dataset influenza_england_1978_school).
 
 Model: SIR with R0 as a parameter (beta = R0 * gamma keeps it polynomial), the
@@ -163,7 +163,7 @@ def main():
             cert = make_certificate_ode(prob, [(tl, cl), (th, ch)], gap, provenance={
                 "study": "studies/flu_1978.py", "days_of_data": days,
                 "noise_model": "3*sqrt(count) + 5 boys (assumption)",
-                "data": "BMJ 1978;1:578 via R package outbreaks"})
+                "data": "BMJ 1978;1:587 via R package outbreaks"})
             path = OUT / f"r0_pair_day{days:02d}.json"
             path.write_text(json.dumps(cert, indent=1), encoding="utf-8")
             row["certificate"] = path.name

@@ -7,6 +7,16 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **`twindex best-fit`: the best possible fit of a model, proved.** One certificate shows that no
+  parameters in the box keep every measurement within a limit, another that the parameters found
+  keep them within a slightly larger one. `--digits` sets how close the two are, and `--versus`
+  proves which of two models can fit the same data better (`docs/best-fit.md`, `twindex.search_limit`).
+- **Affine weights and graded envelopes** (THEORY Theorem 17). Optional fields `remainder`,
+  `slopes` and `relax` of a weighted envelope candidate. The weights vary over the box, and a box is
+  excluded by one positive definite rational matrix. Near a regular best fit the number of boxes
+  then stays bounded however sharp the limit (Theorem 18). Both checkers implement the
+  test separately; certificates without the fields are read exactly as before.
+- **Templates `flu` and `flu_bed`** with the real counts of the 1978 school influenza outbreak.
 - **Weighted pavings at practical bounds** (`studies/results/weighted_practice`, a study outside the
   checkers). For the model with a stage in bed at 20 pupils, 1,345 leaves, 469 of them refuted by several
   data, prove the feasible set empty (the earlier single-datum search needed 1,598; the two searches differ
@@ -20,6 +30,9 @@ All notable changes to this project are documented here. The format follows
   needs at least 13,600 boxes. Two separately written, model-specific programs check each
   fact in exact arithmetic; they are not part of the checkers. The gain is proved only this
   close to the smallest feasible tolerance.
+
+### Fixed
+- The page number of the 1978 influenza report (BMJ 1978;1:587) in the README, a study and the demo page.
 
 ## [0.15.0] - 2026-12-23
 

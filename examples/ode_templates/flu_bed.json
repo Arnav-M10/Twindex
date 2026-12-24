@@ -1,0 +1,25 @@
+{
+  "states": [
+    "S",
+    "I",
+    "B"
+  ],
+  "params": [
+    "beta",
+    "gamma",
+    "delta"
+  ],
+  "rhs": [
+    "-beta*S*I",
+    "beta*S*I - gamma*I",
+    "gamma*I - delta*B"
+  ],
+  "initial": [
+    "759/763",
+    "1/763",
+    "3/763"
+  ],
+  "observables": {
+    "in_bed": "763*B"
+  }
+}

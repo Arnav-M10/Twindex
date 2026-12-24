@@ -38,7 +38,19 @@ Files: sir/out/report.md (read this), sir/out/certificate.json
 Re-check the proof anywhere: twindex check sir/out/certificate.json
 ```
 
-`twindex template` lists seven ready-made models. For your own, write the model
+Prove how well a model can fit at best, here on the real 1978 school influenza counts:
+
+```console
+$ twindex template flu
+$ twindex best-fit flu/model.json flu/data.csv
+PROVED: whatever the parameters in the box, the model misses some measurement by more than 24.835.
+PROVED: some parameters keep every measurement within 24.861: beta = 1.68127, gamma = 0.452425 (rounded; exact in the file).
+```
+
+An optimiser reports the best fit it found. This proves that none better exists in the ranges
+you give, and `--versus` proves which of two models can fit better.
+
+`twindex template` lists nine ready-made models. For your own, write the model
 as JSON and the data as a CSV: see
 [Your ODE model](https://arnav-m10.github.io/Twindex/ode/).
 
