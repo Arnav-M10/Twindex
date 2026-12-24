@@ -26,13 +26,14 @@ models and must retain its evidence-only label.
 
 ## Editable templates
 
-The repository's `examples/ode_templates/` contains seven templates: `sir`,
-`pk2`, `enzyme`, `michaelis_menten`, `hill_repression`, `predator_prey_holling`
+The repository's `examples/ode_templates/` contains nine templates: `sir`,
+`flu`, `flu_bed`, `pk2`, `enzyme`, `michaelis_menten`, `hill_repression`, `predator_prey_holling`
 and `seasonal_sir` (see [ODE systems](ode.md)). Each uses the certificate model schema, with a separate
 `NAME.manifest.json` recording units, prior, nominal vector, assumed noise,
 schedule, future noise and data construction. Priors follow model parameter
 order. SIR uses days, PK hours, enzyme minutes; these are separate examples.
-Initial values are in the model file. These are synthetic demonstrations, not
+Initial values are in the model file. `flu` and `flu_bed` use real counts from 1978. The
+others are synthetic demonstrations, not
 clinical recommendations or calibrated physical systems.
 
 Run this from the repository root after installing `pip install -e '.[general,report]'`:

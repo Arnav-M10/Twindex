@@ -72,7 +72,19 @@ Files: sir/out/report.md (read this), sir/out/certificate.json
 Re-check the proof anywhere: twindex check sir/out/certificate.json
 ```
 
-`twindex template` lists seven ready-made models (SIR, pharmacokinetics,
+**Prove how well your model can fit at best**, here on the real 1978 outbreak:
+
+```console
+$ twindex template flu
+$ twindex best-fit flu/model.json flu/data.csv
+PROVED: whatever the parameters in the box, the model misses some measurement by more than 24.835.
+PROVED: some parameters keep every measurement within 24.861: beta = 1.68127, gamma = 0.452425 (rounded; exact in the file).
+```
+
+An optimiser reports the best fit it found. This proves that none better exists in the
+ranges you give, and `--versus` proves which of two models can fit better ([guide](docs/best-fit.md)).
+
+`twindex template` lists nine ready-made models (SIR, pharmacokinetics,
 Michaelis–Menten, enzyme kinetics, predator–prey, gene repression). For your own
 model, write it as JSON and your data as a CSV: see [Your ODE model](docs/ode.md).
 
@@ -411,7 +423,7 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 * **ODE models.** Polynomial and elementary vector fields (division, powers,
   exp, sin, cos), any number of states, affine observables, per-measurement
   noise, exact model strings, and state scaling for mixed units. `twindex ode`
-  and `identify_ode` run the whole workflow, and seven tested templates cover
+  and `identify_ode` run the whole workflow, and nine tested templates cover
   epidemics, pharmacokinetics, enzymes, gene circuits and ecology.
 * **Certified identifiability.** `twindex ode-sivia` pavings prove upper bounds
   $`U`$ on polynomial ODE models. Paired with twins, they bracket how well the
@@ -428,6 +440,8 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 * **Any forward model.** `audit_model` and `twindex audit-model module:function`
   run numerical identifiability audits on arbitrary simulators. `certify_audit`
   hands their twins to the exact checker.
+* **The best possible fit, proved.** `twindex best-fit` encloses the smallest worst-case
+  misfit of a model between two certificates, to as many digits as you ask for.
 * **Evidence reports.** `twindex report` writes Markdown and a figure around a
   fresh exact replay, ready to attach to a paper or a pull request.
 * **Audits.** `twindex audit` turns measurements, a noise level and a prior into
@@ -457,7 +471,7 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 
 In January 1978 influenza swept through an English boarding school with 763
 pupils. The nurses' daily counts of boys confined to bed are a classic dataset
-(BMJ 1978;1:578). Twindex treats R₀ as a model parameter and, for every prefix
+(BMJ 1978;1:587). Twindex treats R₀ as a model parameter and, for every prefix
 of the outbreak, certifies two SIR explanations that both fit every count seen
 so far. Each pair is searched for using only the counts available that day.
 The counting-error allowance of $`3\sqrt{c} + 5`$ boys is a stated assumption.

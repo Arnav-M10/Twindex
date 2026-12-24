@@ -47,6 +47,7 @@ nav:
   - R0 day by day vs profile likelihood: flu-profile.md
   - Evidence reports: report.md
   - ODE systems: ode.md
+  - Prove the best possible fit: best-fit.md
   - ODE certified upper bounds: ode-upper.md
   - Stiff and long-horizon ODEs: stiff.md
   - Models and measurement design: applicability.md

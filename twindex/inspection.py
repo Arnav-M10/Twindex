@@ -12,7 +12,7 @@ THEOREMS = {
     'witness2': ['9'], 'pair2': ['9'],
     'witness_heat': ['10'], 'pair_heat': ['10'],
     'witness_ode': ['11', '12'], 'pair_ode': ['11', '12'],
-    'box_ode': ['11', '12'], 'paving_ode': ['11', '12'],
+    'box_ode': ['11', '12', '14', '17'], 'paving_ode': ['11', '12', '14', '17'],
 }
 
 

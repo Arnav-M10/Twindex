@@ -824,6 +824,131 @@ Following the error in moving coordinates is classical in validated integration 
 method, preconditioned Taylor models). The point here is only that the frame is *stored* and that
 the test above is a finite, exact computation that needs no integrator.
 
+### 7.8 Affine weights, and how many boxes a proof needs near the best fit
+
+Let the box be `θ = c + r∘x`, `x ∈ [−1, 1]^P`, with an envelope candidate `p^θ` whose terms have
+order at most `Q ≥ 1` in `x`. Put `|x| = max_j |x_j|`. A *graded* envelope stores two families of
+polynomials, `e_m(t)` and `g_m(t)`, and stands for the error bound `e_m + g_m |x|^(Q+1)`. The
+candidate also stores a weight `w_i ≠ 0` and slopes `m_i ∈ ℚ^P` for each datum `i` it uses, and
+numbers `ρ_1, …, ρ_P ≥ 0`.
+
+**Theorem 17 (graded envelopes and affine weights).** Let `F = N/D` be polynomial or rational and
+suppose, on every segment up to the last datum used:
+
+1. condition 1 of Theorem 14 holds for `e` with the terms of order at most `Q` in `x` of the
+   initial error and with the jumps; `g_m(0)` bounds the terms of higher order of the initial
+   error, and `g_m` does not decrease across a break;
+2. condition 2 of Theorem 14 holds on the tube of radius `e + g` for `e`, with only the terms of
+   order at most `Q` in `x` of the defect `G_m(p^θ)`, and also for `g`, with the other terms.
+
+Then `|u_m − p_m^θ| ≤ e_m + g_m |x|^(Q+1)` for every `θ` in the box. For a datum `i` let
+`R_i(x) = h_i·p^θ(t_i) − y_i`, `σ_i = sign w_i`, `E_i = Σ_m |h_im| e_m(t_i)` and
+`Γ_i = Σ_m |h_im| g_m(t_i)`. If `|w_i| ≥ Σ_j |m_ij|` for every `i` used and
+
+`Σ_i (w_i + m_i·x) (R_i(x) − σ_i (b_i + E_i)) − Σ_i (|w_i| + Σ_j |m_ij|) Γ_i Σ_l x_l² > 0`
+
+for all `x ∈ [−1, 1]^P`, then no `θ` in the box meets all the data.
+
+*Proof.* First, `e, g ≥ 0`. This holds at the start. Let `t*` be the last time up to which it
+holds, and let a component of `g` (or `e`) vanish there. Up to `t*` the tube is nonempty, so
+condition 2 applies, and its right-hand side at that component is at least zero. So the
+derivative is positive (after the change of sign that makes `D_m > 0`) and the component stays
+nonnegative beyond `t*`; at a break it does not fall below zero either. Now fix `θ`, that is `x`, and
+put `ν = |x|^(Q+1) ∈ [0, 1]` and `B = e + ν g`. The tube of radius `B` lies in that of radius
+`e + g`. Every monomial of order above `Q` is at most `ν` in absolute value. The condition for `e` plus
+`ν` times the condition for `g` is therefore condition 2 of Theorem 14 for `B`, and condition 1
+holds in the same way. Theorem 14 gives the first claim.
+
+If `θ` met datum `i`, then `σ_i R_i(x) ≤ b_i + E_i + Γ_i ν`. The factor `w_i + m_i·x` has the sign
+`σ_i` or is zero, and is at most `|w_i| + Σ_j |m_ij|` in absolute value, so
+`(w_i + m_i·x)(R_i − σ_i (b_i + E_i)) ≤ (|w_i| + Σ_j |m_ij|) Γ_i ν`, and
+`ν ≤ |x|² ≤ Σ_l x_l²` since `Q ≥ 1`. Summing over `i` contradicts the inequality. ∎
+
+*Checking.* The first sum is a polynomial in `x`. Subtract `Σ_l ρ_l (1 − x_l²) ≥ 0`. Bound each
+monomial of order three or more by `|c x^a| ≤ ½|c| (x_i² + x_j²)` for two of its factors `x_i`, `x_j`,
+or drop it if `c > 0` and all its powers are even. A quadratic form in `(1, x)` is left, and it is
+enough that its matrix is positive definite. `twindex.quadratic` tests this by exact
+elimination, `twindex_ref` by the leading principal minors. No optimisation is trusted.
+
+**How many boxes?** Let `u_θ` exist on `[0, max t_i]` with all `D_m ≠ 0` for every `θ ∈ Θ`, let
+`M(θ) = max_i |h_i·u_θ(t_i) − y_i| / b_i`, and let `b* = min_Θ M > 0` be the *best possible
+fit*. At the level `λ = b* − s`, that is with bounds `λ b_i`, no parameter fits, and a paving has to
+prove it. Call a minimiser `θ*` *regular* if it is interior to `Θ` and there are sides
+`f_i(θ) = σ_i (h_i·u_θ(t_i) − y_i)/b_i`, `i ∈ J`, with `f_i(θ*) = b*`, and `λ_i > 0`,
+`Σ λ_i = 1`, such that `Σ λ_i ∇f_i(θ*) = 0` and `Σ λ_i ∇²f_i(θ*)` is positive definite on
+`W = {d : d·∇f_i(θ*) = 0 for i ∈ J}`. (For `W = {0}` nothing is asked of the Hessian.)
+
+**Theorem 18 (the number of boxes does not grow).** If all minimisers are regular, there are `N`
+and `s_0 > 0` such that for every `0 < s ≤ s_0` with `b* − s` rational a paving with at most `N` leaves, each passing
+the test of Theorem 14 or 17, proves that no parameter fits at the level `b* − s`.
+
+*Proof.* Regular minimisers are isolated by the inequality (∗) below, so there are finitely many.
+Take one, and write `a_i = ∇f_i(θ*)`, `λ_i(θ) = λ_i (1 + L a_i·(θ − θ*))` and
+`Φ_s = Σ_i λ_i(θ) (f_i − b* + s)`. Then `Φ_s(θ*) = s`, and
+`∇Φ_s(θ*) = Σ λ_i a_i + s L Σ λ_i a_i = 0`. The Hessian there is
+`Σ λ_i ∇²f_i + 2L Σ λ_i a_i a_iᵀ`, which is positive definite for `L` large: otherwise unit
+vectors `d_L` with a nonpositive value would accumulate at some `d ∈ W` with `dᵀ(Σ λ_i ∇²f_i) d ≤ 0`.
+Fix such an `L`, independent of `s`, and `κ > 0` with Hessian `⪰ 2κI`. The solution is analytic
+in `θ`, so near `θ*`, uniformly in `s ≤ 1`,
+
+(∗) `Φ_s(θ) ≥ s + (κ/2) |θ − θ*|₂²`,
+
+and as the `λ_i(θ)` are positive with sum one near `θ*`, `M(θ) ≥ b* + (κ/2)|θ − θ*|₂²` there.
+
+*The box around `θ*`.* Take a cube with rational centre `c`, `|c − θ*| ≤ ε`, and half-width `r`. Let
+the family have order `Q = 2`, its terms being rational polynomials in `t` within `δ` in C¹ of the Taylor
+coefficients of `u_θ` at `c`. The terms of order at most 2 of its defect are `O(δ)`, those of
+higher order `O(r³)`, with constants independent of `r ≤ r_0`, `s`, `c`. As in the proof of
+Theorem 15, rational polynomials close to `η exp(Kt)` and `C r³ exp(Kt)` in all states are then a
+graded envelope that passes the test, with `K` and `C` independent of `r`, `s`, `c`, and `η` as small as we like if `δ` is
+small enough. Use the weights `σ_i λ_i(θ)/b_i`, written in `x`; they satisfy
+`|w_i| ≥ Σ_j |m_ij|` for `r` and `ε` small. With `ρ = 0` the form tested is, up to terms that tend to
+zero with `δ` and `η` for fixed `r`, `s`, `c`,
+
+`Φ_s(c) + r ∇Φ_s(c)·x + ½ r² xᵀ ∇²Φ_s(c) x − O(r³) Σ_l x_l²`.
+
+Here `Φ_s(c) ≥ s`, `|r ∇Φ_s(c)| = O(rε)`, and the quadratic part is at least `(κ/2) r² |x|₂²` once
+`r` and `ε` are small. Fix such an `r`. The form is positive definite if `C' r² ε² < s κ r²/2`, so
+`ε = κ' √s` with a small constant `κ'` will do. Being strict, the inequalities survive the choice of small `δ`, `η` and
+rational weights. So one box of half-width `r`, which does not depend on `s`, is excluded.
+
+*The rest.* For small `s` these cubes contain the cubes `V` of half-width `r/2` around the minimisers.
+On the compact set `Θ \ int V` we have `M ≥ b* + η_0` with `η_0 > 0`, so each of its points is refuted
+at the level `b*` by one datum and, by Theorem 15, has a neighbourhood in which every rational box
+is excluded at the level `b*`, hence at `b* − s`. Let `ℓ` be a Lebesgue number of this cover. Cut `Θ`
+along the faces of the cubes and then into pieces of diameter below `ℓ`. The number of cuts and so
+the number of leaves is bounded independently of `s`. ∎
+
+**One example, three rates.** Let `Θ = [−1/32, 1/32]²`, `n = p + q`, `d = p − q`, and let two states start at zero
+with rates `d² − 4n² + n` and `d² − 4n² − n`. Both are measured at `t = 1` with value `−1`. The misfits are
+`1 + d² − 4n² ± n`, and `b* = 1`, attained only at zero, because `|n| ≤ 1/16`. At the level
+`1/(1+s)`, `0 < s ≤ s_0`:
+
+* leaves that each use a **single datum** number at least `c s^(−1/2)`, whatever bounds the solutions (the
+  lower bound of the paper, with the line `n = 0` as tangent space);
+* leaves with **constant weights** number at least `c log(1/s)`, whatever bounds the solutions.
+  Both residuals are positive, so the weights may be taken positive with sum one. If a box contains
+  `(a, −a)` and `(b, −b)` with `0 < 4a ≤ b`, it contains the corners `(a, −b)` and `(b, −a)`. The two
+  weighted violations there, times `(1+s)`, average to `s + (1+s)((a+b)² − 4(b−a)²) ≤ s − (11/16) b²`, so one is not
+  positive if `b² ≥ (16/11) s`. So no box contains two of the points `(a, −a)`, `a = 2√s·4^k ≤ 1/32`;
+* with **affine weights one box** is enough for every `s > 0`: the weights `(1 ± 5n)/2` are positive with
+  sum one and give the violation `1 + d² − 4n² + 5n² − 1/(1+s) = s/(1+s) + d² + n²`.
+
+`tests/test_affine_weights.py` replays the last case at `s = 10⁻³` and `10⁻⁸` with both checkers.
+
+**Certified best fit.** A paving at the level `lower` and a witness at the level `upper` enclose
+`b*` (the minimum over the declared box). By Theorems 15 and 18 more digits need sharper leaves near
+the minimiser, not more of them. `twindex best-fit` searches for both certificates;
+nothing in the search is trusted.
+
+*What is known.* That multipliers depending affinely on the point make a second-order
+sufficient condition into a proof on one box of fixed size is due, in substance, to Neumaier (*J.
+Global Optim.* 9 (1996) 141–151), and the growth of the number of boxes near a minimiser is the
+*cluster problem* of global optimisation (Du & Kearfott, *J. Global Optim.* 5 (1994) 253–265;
+Wechsung, Schaber & Barton, *J. Global Optim.* 58 (2014) 429–438; Kannan & Barton, *J. Global Optim.*
+69 (2017) 629–676). New here are the graded envelope, which carries this over to
+solutions of differential equations known only through error bounds, and the finite exact test.
+
 ## 8. What a certificate does not say
 
 * It concerns the declared data `y` and the bounded-noise model `max_i |noise_i| ≤ ε`.

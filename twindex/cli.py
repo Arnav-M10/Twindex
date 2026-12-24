@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+from decimal import Decimal
 from fractions import Fraction
 from importlib.resources import files
 
@@ -108,6 +109,29 @@ def main(argv=None):
     ode_parser.add_argument('--seed', type=int, default=0, help='random seed for the search')
     ode_parser.add_argument('--depth', type=int, default=6,
                             help='exact-bound subdivision depth (higher = tighter, slower)')
+    best = commands.add_parser(
+        'best-fit', help='how well can the model fit at best? proved lower and upper limits',
+        description='Prove the smallest worst-case misfit that any parameters in the box reach: '
+                    'one certificate shows that nothing fits better, another that the parameters '
+                    'found do fit that well. With noise bounds, this decides whether the model '
+                    'can explain the data at all.',
+        epilog='example:\n  twindex template sir\n  twindex best-fit sir/model.json '
+               'sir/data.csv --digits 4\n\nExit code 0: both limits proved; 2: not.',
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    best.add_argument('model', help='model JSON, as for `twindex ode`')
+    best.add_argument('data', help='CSV with columns t,observable,y (and optionally noise)')
+    best.add_argument('--eps', '--epsilon', help='noise bound; without it (and without a "noise" '
+                      'column) misfits are in the units of the data')
+    best.add_argument('--box', action='append', default=[], metavar='NAME=LO,HI',
+                      help='range of one parameter (overrides the "prior" of the model file)')
+    best.add_argument('--versus', metavar='MODEL', help='a second model for the same data: '
+                      'prove which of the two can fit better')
+    best.add_argument('--digits', type=int, default=3, help='digits to prove (default 3)')
+    best.add_argument('--workers', type=int, help='processes (default: all cores)')
+    best.add_argument('--max-seconds', type=float, default=3600)
+    best.add_argument('--seed', type=int, default=0)
+    best.add_argument('--quiet', action='store_true', help='no progress lines')
+    best.add_argument('--output', default='twindex-out', help='folder for the certificates')
     sbml = commands.add_parser(
         'import-sbml', help='convert an SBML model (supported subset) into a model file',
         description='Write a Twindex model file from SBML: species, parameters and reactions '
@@ -217,32 +241,12 @@ def main(argv=None):
         return run_import_petab(args)
     if args.command == 'template':
         return run_template(args.name, args.output)
+    if args.command == 'best-fit':
+        return run_best_fit(args)
     if args.command == 'ode':
-        from .identify import identify_ode, read_ode_data, read_ode_model
+        from .identify import identify_ode, read_ode_data
         try:
-            model, prior, start = read_ode_model(args.model, with_prior=True,
-                                                 with_estimate=True)
-            bounds = {}
-            for item in args.box:
-                name, sep, endpoints = item.partition('=')
-                name, endpoints = name.strip(), endpoints.strip()
-                if endpoints[:1] in '[(' and endpoints[-1:] in '])' and endpoints:
-                    endpoints = endpoints[1:-1]  # accept R0=[1,3] as well as R0=1,3
-                pair = [e.strip() for e in endpoints.split(',')]
-                if not sep or len(pair) != 2:
-                    raise ValueError(f'--box {item!r} must look like NAME=LO,HI')
-                if name not in model.params:
-                    raise ValueError(f'--box names {name!r}, which is not a model parameter '
-                                     f'(parameters: {", ".join(model.params)})')
-                if name in bounds:
-                    raise ValueError(f'--box gives {name!r} twice')
-                bounds[name] = tuple(pair)
-            bounds = {**prior, **bounds}  # --box overrides the model file's prior
-            missing = [name for name in model.params if name not in bounds]
-            if missing:
-                raise ValueError('--box is missing for ' + ', '.join(missing) +
-                                 ' (give one --box NAME=LO,HI per parameter, or a "prior" '
-                                 'in the model file)')
+            model, bounds, start = read_inputs(args)
             if args.target != 'all' and args.target not in model.params:
                 raise ValueError(f'--target {args.target!r} is not a model parameter '
                                  f'(parameters: {", ".join(model.params)})')
@@ -412,6 +416,8 @@ def main(argv=None):
 
 TEMPLATE_TITLES = {
     'enzyme': 'enzyme kinetics with an explicit complex (mass action)',
+    'flu': 'SIR epidemic, real data: school influenza 1978, 13 days',
+    'flu_bed': 'the same outbreak with a stage confined to bed',
     'hill_repression': 'gene repression with a Hill function',
     'michaelis_menten': 'Michaelis-Menten substrate depletion (Vmax/Km ridge)',
     'pk2': 'two-compartment pharmacokinetics',
@@ -447,14 +453,20 @@ def run_template(name, output):
     model_path, data_path = os.path.join(folder, 'model.json'), os.path.join(folder, 'data.csv')
     print(f"Wrote {model_path} and {data_path}: {TEMPLATE_TITLES.get(name, name)}.")
     nominal = ', '.join(f'{p}={v}' for p, v in zip(params, md['nominal'], strict=True))
-    print(f"Data are synthetic: the model integrated at {nominal}, "
-          f"observing {md['observable']} at t = {', '.join(md['measurement_times'])} "
-          f"({md.get('time_unit', 'time units')}).")
+    if 'data_source' in md:
+        print(f"Data are real: {md['data_source']}.")
+    else:
+        print(f"Data are synthetic: the model integrated at {nominal}, "
+              f"observing {md['observable']} at t = {', '.join(md['measurement_times'])} "
+              f"({md.get('time_unit', 'time units')}).")
     print(f"Assumptions: {md['assumptions']}")
     print('Prior ranges (the "prior" in model.json; override with --box NAME=LO,HI): '
           + ', '.join(f'{p} in [{lo}, {hi}]' for p, (lo, hi) in zip(params, md['box'],
                                                                    strict=True)))
     print('Next, run:')
+    if 'data_source' in md:
+        print(f"  twindex best-fit {model_path} {data_path} --output {os.path.join(folder, 'out')}")
+        return 0
     print(f"  twindex ode {model_path} {data_path} --eps {md['epsilon']} "
           f"--target {md['target']} --output {os.path.join(folder, 'out')}")
     return 0
@@ -510,6 +522,115 @@ def run_import_petab(args):
 def shlex_quote(text):
     import shlex
     return text if os.name == 'nt' else shlex.quote(text)
+
+
+def read_inputs(args, path=None, box=None):
+    """The model, the range of every parameter (--box over the file's prior) and its start."""
+    from .identify import read_ode_model
+    model, prior, start = read_ode_model(path or args.model, with_prior=True,
+                                         with_estimate=True)
+    bounds = {}
+    for item in args.box if box is None else box:
+        name, sep, endpoints = item.partition('=')
+        name, endpoints = name.strip(), endpoints.strip()
+        if endpoints[:1] in '[(' and endpoints[-1:] in '])' and endpoints:
+            endpoints = endpoints[1:-1]  # accept R0=[1,3] as well as R0=1,3
+        pair = [e.strip() for e in endpoints.split(',')]
+        if not sep or len(pair) != 2:
+            raise ValueError(f'--box {item!r} must look like NAME=LO,HI')
+        if name not in model.params:
+            raise ValueError(f'--box names {name!r}, which is not a model parameter '
+                             f'(parameters: {", ".join(model.params)})')
+        if name in bounds:
+            raise ValueError(f'--box gives {name!r} twice')
+        bounds[name] = tuple(pair)
+    bounds = {**prior, **bounds}  # --box overrides the model file's prior
+    missing = [name for name in model.params if name not in bounds]
+    if missing:
+        raise ValueError('--box is missing for ' + ', '.join(missing) +
+                         ' (give one --box NAME=LO,HI per parameter, or a "prior" '
+                         'in the model file)')
+    return model, bounds, start
+
+
+def _exact(v):
+    """A fraction whose denominator divides a power of ten, written out in full."""
+    text = format(Decimal(v.numerator) / Decimal(v.denominator), 'f')
+    return text.rstrip('0').rstrip('.') if '.' in text else text
+
+
+def run_best_fit(args):
+    """`twindex best-fit`: prove how well a model can fit its data at best."""
+    from .certificate_files import write_certificate_file
+    results = []
+    try:
+        from .identify import read_ode_data
+        from .ode import ODEProblem
+        from .search_limit import best_fit
+        measurements, noise = read_ode_data(args.data, with_noise=True)
+        if noise is not None and args.eps is not None:
+            print('note: --eps is ignored; the CSV\'s "noise" column sets every bound')
+        plain = noise is None and args.eps is None
+        unit = '' if plain else ' times the noise bound'
+        for path in [args.model, *([args.versus] if args.versus else [])]:
+            model, bounds, _ = read_inputs(args, path, args.box if path == args.model else [])
+            problem = ODEProblem(model, measurements, args.eps or (max(noise) if noise else 1),
+                                 [bounds[name] for name in model.params], 0, noise)
+            folder = args.output if path == args.model else os.path.join(args.output, 'versus')
+            if args.versus:
+                print(f'{path}:')
+            result = best_fit(problem, digits=args.digits, max_seconds=args.max_seconds,
+                              workers=args.workers or os.cpu_count() or 1, seed=args.seed,
+                              progress=None if args.quiet else lambda text: print(
+                                  '  ' + text, flush=True))
+            os.makedirs(folder, exist_ok=True)
+            saved = []
+            for name, cert in (('no-better-fit', result.refutation), ('best-fit', result.witness)):
+                if cert is not None:
+                    saved.append(os.path.join(folder, name + '.json.gz'))
+                    write_certificate_file(cert, saved[-1])
+            describe_best_fit(result, model, unit, plain, saved)
+            results.append(result)
+    except (ValueError, RuntimeError, OSError, ImportError) as error:
+        print(f'Best-fit search failed (nothing proved): {describe_error(error)}')
+        return 2
+    if args.versus:
+        one, two = results
+        for a, b, x, y in ((one, two, args.model, args.versus),
+                           (two, one, args.versus, args.model)):
+            if a.upper is not None and b.lower is not None and a.upper < b.lower:
+                print(f'PROVED: {x} fits these data better than {y} can with any parameters '
+                      f'in its box (worst misfit at most {_exact(a.upper)} against more than '
+                      f'{_exact(b.lower)}{unit}).')
+                break
+        else:
+            print('Neither model is proved to fit better. More --digits may decide.')
+    return 0 if all(r.lower is not None and r.upper is not None for r in results) else 2
+
+
+def describe_best_fit(result, model, unit, plain, saved):
+    """Print what was proved. The limits are written exactly, never rounded."""
+    low, high = result.lower, result.upper
+    if low is not None and low > 0:
+        print(f'PROVED: whatever the parameters in the box, the model misses some measurement by '
+              f'more than {_exact(low)}{unit}.')
+    if high is not None:
+        print(f'PROVED: some parameters keep every measurement within {_exact(high)}{unit}: '
+              + ', '.join(f'{n} = {float(v):.6g}' for n, v in
+                          zip(model.params, result.theta, strict=True))
+              + ' (rounded; exact in the file).')
+    if not plain and high is not None and high <= 1:
+        print('So the model CAN fit the data within the noise bounds.')
+    elif not plain and low is not None and low >= 1:
+        print('So NO parameters in the box fit the data within the noise bounds.')
+    if low is None:
+        print(f'No lower limit was proved in {result.seconds:.0f} s. Try fewer --digits, a smaller '
+              '--box or more --max-seconds. The numerical best fit is '
+              f'{result.numerical:.6g}{unit}.')
+    elif result.boxes:
+        print(f'({result.boxes} boxes, {result.seconds:.0f} s)')
+    if saved:
+        print('Re-check the proofs anywhere: twindex check ' + ' '.join(map(shlex_quote, saved)))
 
 
 def run_all_targets(model, measurements, noise, bounds, estimate, args):

@@ -13,7 +13,7 @@ module's own series bounds. Anything the parser does not accept is UNSUPPORTED.
 import keyword
 import re
 from fractions import Fraction as Q
-from math import comb, lcm
+from math import comb, gcd, lcm
 
 from twindex_ref import Malformed, keys, rational, require
 
@@ -1227,6 +1227,8 @@ def check_box(pr, box, cand, cells):
     n = len(pr["all_states"])
     breaks, pieces, delta, w = cand["breaks"], cand["pieces"], cand["delta"], cand["scales"]
     bars = cand.get("envelope")      # bars[k][i]: polynomial bound of |u_i - p_i| on segment k
+    rest = cand.get("remainder")     # adds rest[k][i] max_j |s_j|^(order + 1) to that bound
+    require(rest is None or not pr["lifted"])
     require(len(box) == len(pr["box"]) and all(
         a <= lo <= hi <= b for (lo, hi), (a, b) in zip(box, pr["box"], strict=True)))
     require(breaks[-1] >= max(t for t, _, _ in pr["meas"]))
@@ -1276,6 +1278,14 @@ def check_box(pr, box, cand, cells):
                 start.append(err)
     except Undecided:
         return dict(verdict="INCONCLUSIVE", segments=[])
+    order = max((sum(a) for a, _ in cand.get("expansion", [])), default=0)
+    late = []                        # initial errors of an order above that of the family
+    if rest:
+        for i, v in enumerate(pr["u0"]):
+            ex = expand_box({(0, *x): c for x, c in v.items()}, ["t", *pr["params"]], [Q(0)], [],
+                            centre, radius)
+            late.append(sum((abs(x) for a, p in ex.items() if sum(a) > order for x in p), Q(0)))
+            start[i] -= late[i]
     e = up(e)
     rows = []
 
@@ -1283,7 +1293,7 @@ def check_box(pr, box, cand, cells):
     contributions = {}
     support = list(multipliers) if multipliers else None
 
-    def misses(idx, value, bound, moves=(), errors=None):
+    def misses(idx, value, bound, moves=(), errors=None, tails=None):
         # Whole-box exclusion by one datum, given the state error bound at its time.
         # moves[a][i]: largest change of state i of the candidate due to its term a.
         _, name, y = pr["meas"][idx]
@@ -1300,8 +1310,14 @@ def check_box(pr, box, cand, cells):
             coeff = [sum((c * v[e.index(1)] for e, c in obs.items() if any(e)), Q(0))
                      for v in moves]
             contributions[idx] = (val - y, tol + err, coeff)
+            if tails is not None:
+                contributions[idx] += (sum((abs(c) * tails[ex.index(1)]
+                                            for ex, c in obs.items() if any(ex)), Q(0)),)
             if contributions.keys() != multipliers.keys():
                 return False
+            if tails is not None:
+                return certified_positive(multipliers, cand["slopes"], cand["relax"],
+                                          contributions, [a for a, _ in family])
             lhs = sum(a * contributions[i][0] for i, a in multipliers.items())
             rhs = sum(abs(a) * contributions[i][1] for i, a in multipliers.items())
             for j in range(len(family)):
@@ -1316,7 +1332,8 @@ def check_box(pr, box, cand, cells):
     # Data at t = 0 depend on the initial state only, so no tube is needed for them.
     for idx, (t, _, _) in enumerate(pr["meas"]):
         if t == 0 and misses(idx, [p[0] for p in pieces[0]], e,
-                             [[p[0] for p in q[0]] for _, q in family], start if bars else None):
+                             [[p[0] for p in q[0]] for _, q in family], start if bars else None,
+                             late if rest else None):
             return dict(verdict="VALID", excluded_by=support or idx, segments=[], measurements=rows)
     names = pr["full"]
     jac = [[differentiate(fi, 1 + k) for k in range(n)] for fi in pr["f"]]
@@ -1328,6 +1345,9 @@ def check_box(pr, box, cand, cells):
                                    + abs(ps[i][0] - sum(pieces[k - 1][i], Q(0)))
                                    + sum((abs(q[k][i][0] - sum(q[k - 1][i], Q(0)))
                                           for _, q in family), Q(0))) for i in range(n)):
+                return dict(verdict="INCONCLUSIVE", segments=segrows, measurements=rows)
+            if rest and any(rest[k][i][0] < (sum(rest[k - 1][i], Q(0)) if k else late[i])
+                            for i in range(n)):
                 return dict(verdict="INCONCLUSIVE", segments=segrows, measurements=rows)
         elif k:
             e = up(e + max((abs(ps[i][0] - sum(pieces[k - 1][i], Q(0)))
@@ -1372,8 +1392,15 @@ def check_box(pr, box, cand, cells):
         except Undecided:
             return dict(verdict="INCONCLUSIVE", segments=segrows)
         if bars:
-            if not upper_solution(jac, defects, ps, [q[k] for _, q in family], bars[k],
-                                  intervals, b0, h, cells, dens and (dens, djac)):
+            moves, sides = [q[k] for _, q in family], [(defects, bars[k])]
+            tube = bars[k]
+            if rest:                 # orders up to that of the family, then the higher ones
+                tube = [u_add(p, q) for p, q in zip(bars[k], rest[k], strict=True)]
+                sides = [([{a: p for a, p in d.items() if (sum(a) > order) == above}
+                           for d in defects], env)
+                         for above, env in ((False, bars[k]), (True, rest[k]))]
+            if not all(upper_solution(jac, part, ps, moves, env, intervals, b0, h, cells,
+                                      dens and (dens, djac), tube) for part, env in sides):
                 return dict(verdict="INCONCLUSIVE", segments=segrows, measurements=rows)
             segrows.append({"envelope_exit": max(sum(p, Q(0)) for p in bars[k])})
             for idx, (t, _, _) in enumerate(pr["meas"]):
@@ -1381,7 +1408,8 @@ def check_box(pr, box, cand, cells):
                     x = (t - breaks[k]) / h
                     if misses(idx, [u_eval(p, x) for p in ps], Q(0),
                               [[u_eval(p, x) for p in q[k]] for _, q in family],
-                              [u_eval(p, x) for p in bars[k]]):
+                              [u_eval(p, x) for p in bars[k]],
+                              [u_eval(p, x) for p in rest[k]] if rest else None):
                         return dict(verdict="VALID", excluded_by=support or idx, segments=segrows,
                                     measurements=rows)
             continue
@@ -1445,25 +1473,93 @@ def point_envelope(f, dens, breaks, pieces, bars, u0, cells):
     return True
 
 
-def upper_solution(jac, defects, ps, moves, env, intervals, b0, h, cells, below=None):
+def certified_positive(multipliers, slopes, relax, data, monomials):
+    """True if affine weights refute the box: sum_i (w_i + m_i.s) (residual_i - its largest
+    allowed value) > 0 for all |s_j| <= 1, shown by a positive definite form in (1, s).
+
+    Works on the coefficient tensor of the form; definiteness by leading principal minors.
+    """
+    size = len(relax)
+    if min(relax, default=Q(0)) < 0:
+        return False
+    form = [[Q(0)] * (size + 1) for _ in range(size + 1)]
+    form[0][0] = -sum(relax, Q(0))
+    for j in range(size):
+        form[j + 1][j + 1] = relax[j]
+    cubic = {}
+    for i, w in multipliers.items():
+        reach = sum((abs(v) for v in slopes[i]), Q(0))
+        if reach > abs(w):
+            return False
+        gap, tol, coeff, tail = data[i]
+        # The datum as an affine-times-polynomial product, with index 0 for the constant.
+        known = [((), gap - tol if w > 0 else gap + tol)]
+        known += [(tuple(j + 1 for j, x in enumerate(a) for _ in range(x)), c)
+                  for a, c in zip(monomials, coeff, strict=True)]
+        for index, c in known:
+            for j, v in enumerate([w, *slopes[i]]):
+                word = tuple(sorted(index + ((j,) if j else ())))
+                if len(word) > 2:
+                    cubic[word] = cubic.get(word, Q(0)) + v * c
+                else:
+                    a, b = ((0, 0) + word)[-2:]
+                    form[a][b] += v * c / 2
+                    form[b][a] += v * c / 2
+        for j in range(size):
+            form[j + 1][j + 1] -= (abs(w) + reach) * tail
+    for word, c in cubic.items():
+        even = all(word.count(j) % 2 == 0 for j in word)
+        if c < 0 or not even:
+            for j in word[:2]:
+                form[j][j] -= abs(c) / 2
+    return all(determinant([row[:k] for row in form[:k]]) > 0 for k in range(1, size + 2))
+
+
+def determinant(rows):
+    """Bareiss elimination on integers after clearing the denominators of each row."""
+    a, scale = [], Q(1)
+    for row in rows:
+        den = 1
+        for v in row:
+            den = den * v.denominator // gcd(den, v.denominator)
+        a.append([int(v * den) for v in row])
+        scale /= den
+    previous, sign = 1, 1
+    for k in range(len(a) - 1):
+        if a[k][k] == 0:
+            swap = next((i for i in range(k + 1, len(a)) if a[i][k]), None)
+            if swap is None:
+                return Q(0)
+            a[k], a[swap], sign = a[swap], a[k], -sign
+        for i in range(k + 1, len(a)):
+            for j in range(k + 1, len(a)):
+                a[i][j] = (a[i][j] * a[k][k] - a[i][k] * a[k][j]) // previous
+        previous = a[k][k]
+    return sign * a[-1][-1] * scale
+
+
+def upper_solution(jac, defects, ps, moves, env, intervals, b0, h, cells, below=None, tube=None):
     """True if env' > a_ii env_i + sum_l |a_il| env_l + |defect_i| on the whole segment.
 
     Interval evaluation of the Jacobian over the tube |v_i - p_i| <= env_i around the family,
     on time cells that are halved, up to six times, where the test fails.
     With ``below`` = (denominators, their Jacobian) the rates are N/D and the test is
     D env' > (N - p' D)_i env_i + ..., after a change of sign where D < 0; D may not vanish.
+    ``tube`` is the radius of the tube if it is larger than env.
     """
     n = len(ps)
+    tube = tube or env
     slopes = [[m * c / h for m, c in enumerate(p)][1:] for p in env]
     rates = [[[m * c / h for m, c in enumerate(q[i])][1:] for q in [ps, *moves]]
              for i in range(n)]
 
     def holds(a, b):
         size = [enclose(p, a, b) for p in env]
+        width = [enclose(p, a, b) for p in tube]
         box = [(b0 + h * a, b0 + h * b)]
         for i in range(n):
             lo, hi = enclose(ps[i], a, b)
-            far = max(size[i][1], Q(0)) + sum((max(abs(v) for v in enclose(q[i], a, b))
+            far = max(width[i][1], Q(0)) + sum((max(abs(v) for v in enclose(q[i], a, b))
                                                for q in moves), Q(0))
             box.append((lo - far, hi + far))
         box += intervals
@@ -1512,13 +1608,17 @@ def upper_solution(jac, defects, ps, moves, env, intervals, b0, h, cells, below=
 def load_candidate(obj, pr):
     require(type(obj) is dict)
     if "envelope" in obj:
-        keys(obj, {"breaks", "pieces", "envelope"}, {"expansion", "weights"})
+        graded = {"remainder", "slopes", "relax"}
+        keys(obj, {"breaks", "pieces", "envelope"}, {"expansion", "weights", *graded})
+        # The graded fields come together, and need weights and an expansion.
+        require(not graded & set(obj) or graded | {"weights", "expansion"} <= set(obj))
         obj = {"delta": "1", **obj}
     else:
         keys(obj, {"breaks", "pieces", "delta"}, {"scales", "sensitivities", "expansion"})
     require(not ("sensitivities" in obj and "expansion" in obj))
     plain = {k: v for k, v in obj.items()
-             if k not in ("sensitivities", "expansion", "envelope", "weights")}
+             if k not in ("sensitivities", "expansion", "envelope", "weights", "remainder",
+                          "slopes", "relax")}
     plain["theta"] = [str(lo) for lo, _ in pr["box"]]
     n, npar = len(pr["all_states"]), len(pr["params"])
     direct = "envelope" in obj and direct_mode(pr, plain)
@@ -1536,6 +1636,17 @@ def load_candidate(obj, pr):
                 require(ws[i] != 0)
             require(bool(ws))
             out["weights"] = ws
+        if "remainder" in obj:
+            out["remainder"] = load_witness(
+                {**plain, "pieces": obj["remainder"]}, n, npar)["pieces"]
+            tilt = array(obj["slopes"], len(ws))
+            require(len(tilt) == len(ws) and len(out["remainder"]) == len(out["pieces"]))
+            out["slopes"] = {}
+            for i, raw in zip(ws, tilt, strict=True):
+                out["slopes"][i] = [rational(v) for v in array(raw, npar)]
+                require(len(raw) == npar)
+            out["relax"] = [rational(v) for v in array(obj["relax"], npar)]
+            require(len(out["relax"]) == npar)
         require(len(out["envelope"]) == len(out["pieces"]))
     if "sensitivities" in obj:
         # One array shaped like "pieces" per parameter, read by the same loader.

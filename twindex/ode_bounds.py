@@ -39,6 +39,7 @@ from .ode import (
     sup_upper_bound,
 )
 from .poly import Poly, sup_abs_bound
+from .quadratic import affine_exclusion
 from .rational import parse_rational
 
 
@@ -79,6 +80,7 @@ class AffineCandidate:
 
 _Pieces = tuple[tuple[Poly, ...], ...]
 MAX_ORDER, MAX_TERMS = 8, 200
+_GRADED = ("remainder", "slopes", "relax")
 
 
 @dataclass(frozen=True)
@@ -116,18 +118,35 @@ class EnvelopeCandidate:
     then used directly, and each D must keep one strict sign on the tube.
     Optional weights are unique zero-based measurement indices paired with nonzero
     signed fractions. When supplied, only their strict combined margin decides.
+    With ``remainder`` the error bound is graded (THEORY Theorem 17): e_m + g_m max_j |x_j|^(Q+1)
+    at the normalized parameter x, with g the remainder and Q the order of the terms.
+    ``slopes`` makes the weights affine in x, and ``relax`` gives the multipliers of 1 - x_j^2 in
+    the positivity test; both have one entry per parameter.
     """
 
     base: ODECandidate
     terms: tuple[tuple[tuple[int, ...], _Pieces], ...]
     envelope: _Pieces
     weights: tuple[tuple[int, Fraction], ...] | None = None
+    remainder: _Pieces | None = None
+    slopes: tuple[tuple[Fraction, ...], ...] | None = None
+    relax: tuple[Fraction, ...] | None = None
 
     def __post_init__(self) -> None:
         if self.terms:
             PolynomialCandidate(self.base, self.terms)
         if [len(e) for e in self.envelope] != [len(ps) for ps in self.base.pieces]:
             raise ValueError("the envelope needs the segments and states of the candidate")
+        graded = (self.remainder, self.slopes, self.relax)
+        if any(v is not None for v in graded):
+            if (self.remainder is None or self.slopes is None or self.relax is None
+                    or self.weights is None or not self.terms):
+                raise ValueError("a graded envelope needs terms, weights, slopes and relax")
+            size = len(self.terms[0][0])
+            if ([len(e) for e in self.remainder] != [len(e) for e in self.envelope]
+                    or len(self.slopes) != len(self.weights) or len(self.relax) != size
+                    or any(len(v) != size for v in self.slopes)):
+                raise ValueError("wrong shape of the remainder, slopes or relax")
 
 
 _BoxCandidate = ODECandidate | AffineCandidate | PolynomialCandidate | EnvelopeCandidate
@@ -158,6 +177,9 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
         terms, candidate = candidate.terms, candidate.base
     selected: dict[int, Fraction] = {}
     envelope: _Pieces = ()
+    remainder: _Pieces | None = None
+    tilt: dict[int, tuple[Fraction, ...]] = {}
+    relax: tuple[Fraction, ...] = ()
     if isinstance(candidate, EnvelopeCandidate):
         if candidate.weights is not None:
             if not isinstance(problem, ODEProblem) or not isinstance(candidate.weights, tuple):
@@ -172,6 +194,10 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
                 selected[index] = weight
             if not selected:
                 return Report(Verdict.INVALID, ("empty measurement weights",))
+        if candidate.remainder is not None:
+            assert candidate.slopes is not None and candidate.relax is not None
+            remainder, relax = candidate.remainder, candidate.relax
+            tilt = dict(zip(selected, candidate.slopes, strict=True))
         terms, envelope, candidate = candidate.terms, candidate.envelope, candidate.base
     if not isinstance(problem, ODEProblem) or not isinstance(candidate, ODECandidate):
         return Report(Verdict.INVALID, ("expected ODEProblem and ODECandidate",))
@@ -193,6 +219,8 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
         return Report(Verdict.INVALID, ("candidate state count or horizon is wrong",))
     if any(len(a) != len(box) for a, _ in terms):
         return Report(Verdict.INVALID, ("need one sensitivity or power per parameter",))
+    if remainder is not None and (lifted is not None or len(relax) != len(box)):
+        return Report(Verdict.INVALID, ("a graded envelope needs a polynomial or rational model",))
     center = tuple((a + b) / 2 for a, b in box)
     half = tuple((b - a) / 2 for a, b in box)
     param_env = dict(zip(m.params, box, strict=True))
@@ -219,7 +247,15 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
     w = c.scales
     assert w is not None
     # Initial polynomials have only parameter variables. Give them a dummy time axis.
-    initial_errors = []
+    order = max((sum(a) for a, _ in terms), default=0)
+
+    def low(a: tuple[int, ...]) -> bool:
+        return sum(a[-len(half):]) <= order
+
+    def high(a: tuple[int, ...]) -> bool:
+        return not low(a)
+
+    initial_errors, initial_remainder = [], []
     for i, initial in enumerate(m.initial):
         initial = MPoly(("t", *m.params), {(0, *e): v for e, v in initial.terms.items()})
         ex = _expand(initial, Poly(), cp[:len(m.params)], half[:len(m.params)])
@@ -228,6 +264,9 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
         for a, q in zip(power, slope, strict=True):
             unit = a[:len(m.params)]
             ex[unit] = ex.get(unit, Poly()) - Poly.const(q[0][i](0))
+        if remainder is not None:
+            initial_remainder.append(_absolute({a: p for a, p in ex.items() if high(a)}, depth))
+            ex = {a: p for a, p in ex.items() if low(a)}
         initial_errors.append(_absolute(ex, depth) / (1 if envelope else w[i]))
     if lifted is not None:
         u0 = {s: _ieval(p, param_env) for s, p in
@@ -244,10 +283,13 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
     variation = [Fraction(0) for _ in slope]
     pending = selected.copy()
 
-    def excluded(i: int, bound: Fraction, errors: Sequence[Fraction] | None = None
-                 ) -> Report | None:
+    sides: list[tuple[Fraction, tuple[Fraction, ...], Fraction,
+                      dict[tuple[int, ...], Fraction], Fraction]] = []
+
+    def excluded(i: int, bound: Fraction, errors: Sequence[Fraction] | None = None,
+                 grade: Sequence[Fraction] | None = None) -> Report | None:
         """Report if measurement i excludes the box, given |u - p|_w <= bound at its time,
-        or |u_m - p_m| <= errors[m] for every state m."""
+        or |u_m - p_m| <= errors[m] (+ grade[m] max_j |x_j|^(Q+1)) for every state m."""
         nonlocal margin
         if selected and i not in pending:
             return None
@@ -260,6 +302,23 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
         if errors is not None:
             error = sum((abs(v) * errors[ex.index(1)] for ex, v in obs.terms.items()
                          if any(ex)), Fraction(0))
+        if grade is not None:
+            wt = pending.pop(i)
+            k = _segment(c.breaks, t)
+            x = (t - c.breaks[k]) / (c.breaks[k+1] - c.breaks[k])
+            linear = {ex.index(1): v for ex, v in obs.terms.items() if any(ex)}
+            sides.append((
+                wt, tilt[i], val - y - (problem.bound(i) + error) * (1 if wt > 0 else -1),
+                {a: sum((v * q[k][s](x) for s, v in linear.items()), Fraction(0))
+                 for a, q in zip(power, slope, strict=True)},
+                sum((abs(v) * grade[s] for s, v in linear.items()), Fraction(0))))
+            if pending:
+                return None
+            if affine_exclusion(sides, relax):
+                return Report(Verdict.VALID, ("exclusion by affine weights",),
+                              {"excluded_by": list(selected), "segments": segments,
+                               "measurements": measurements})
+            return Report(Verdict.INCONCLUSIVE, ("the affine weights do not exclude the box",))
         if selected:
             wt = pending.pop(i)
             margin += wt * (val - y) - abs(wt) * (problem.bound(i) + error)
@@ -298,7 +357,8 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
     for i, (t, _, _) in enumerate(problem.measurements):
         due.setdefault(-1 if t == 0 else _segment(c.breaks, t), []).append(i)
     for i in due.get(-1, []):
-        if (found := excluded(i, e, initial_errors if envelope else None)) is not None:
+        if (found := excluded(i, e, initial_errors if envelope else None,
+                              initial_remainder if remainder else None)) is not None:
             return found
     for k, ps in enumerate(c.pieces):
         if envelope:
@@ -310,6 +370,11 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
                 if envelope[k][i](0) < entry:
                     return Report(Verdict.INCONCLUSIVE,
                                   (f"segment {k}: the envelope misses the entry error",),
+                                  {"segments": segments, "measurements": measurements})
+                if remainder and remainder[k][i](0) < (remainder[k-1][i](1) if k
+                                                       else initial_remainder[i]):
+                    return Report(Verdict.INCONCLUSIVE,
+                                  (f"segment {k}: the remainder misses the entry error",),
                                   {"segments": segments, "measurements": measurements})
         elif k:
             e = _up(e + max((abs(ps[i](0) - c.pieces[k-1][i](1))
@@ -332,8 +397,9 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
             for i, p in enumerate(ps):
                 form = {(0,) * size: p}
                 if tube:
-                    form[mono(i)] = (envelope[k][i] if envelope
-                                     else Poly.const(c.delta * w[i]))
+                    form[mono(i)] = (envelope[k][i] + remainder[k][i] if remainder else
+                                     envelope[k][i] if envelope else
+                                     Poly.const(c.delta * w[i]))
                 for a, q in zip(power, slope, strict=True):
                     if q[k][i].coeffs:
                         form[(0,) * n + a] = q[k][i]
@@ -350,16 +416,21 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
                 speed = {zero: ps[i].deriv().scale(1/h)}
                 for a, q in zip(power, slope, strict=True):
                     speed[(0,) * n + a] = q[k][i].deriv().scale(1/h)
-                if not upper_solution(num, den, i, m.states[:n], speed, envelope[k],
-                                       envelope[k][i].deriv().scale(1/h), expand, zero,
-                                       min(depth, 3)):
+                # A graded bound e + g max|x|^(Q+1) splits the test by the order in x.
+                if not all(upper_solution(num, den, i, m.states[:n], speed, bars[k],
+                                          bars[k][i].deriv().scale(1/h), expand, zero,
+                                          min(depth, 3), part)
+                           for bars, part in ([(envelope, low), (remainder, high)] if remainder
+                                              else [(envelope, None)])):
                     return Report(Verdict.INCONCLUSIVE,
                                   (f"segment {k}: the envelope is not an upper solution",),
                                   {"segments": segments, "measurements": measurements})
             segments.append({"envelope_exit": _fmt(max(p(1) for p in envelope[k]))})
             for i in due.get(k, []):
                 at = (problem.measurements[i][0] - c.breaks[k]) / h
-                if (found := excluded(i, Fraction(0), [p(at) for p in envelope[k]])) is not None:
+                if (found := excluded(i, Fraction(0), [p(at) for p in envelope[k]],
+                                      [p(at) for p in remainder[k]] if remainder else None)
+                        ) is not None:
                     return found
             continue
         rho = Fraction(0)
@@ -411,6 +482,10 @@ def _candidate_dict(c: _BoxCandidate) -> dict[str, Any]:
         del out["delta"], out["scales"]
         if c.weights is not None:
             out["weights"] = [[i, _fmt(a)] for i, a in c.weights]
+        if c.remainder is not None and c.slopes is not None and c.relax is not None:
+            out["remainder"] = _pieces_list(c.remainder)
+            out["slopes"] = [[_fmt(v) for v in row] for row in c.slopes]
+            out["relax"] = [_fmt(v) for v in c.relax]
         return {**out, "envelope": _pieces_list(c.envelope)}
     return {"breaks": [_fmt(b) for b in c.breaks], "pieces": _pieces_list(c.pieces),
             "delta": _fmt(c.delta), "scales": [_fmt(v) for v in (c.scales or ())]}
@@ -473,15 +548,15 @@ def _check_certificate(obj: Any, depth: int) -> Report:
         dummy["pieces"] = [[["0"] for _ in model.states]]
     for candidate in raw or [dummy]:
         if isinstance(candidate, dict) and "envelope" in candidate:
-            _okeys(candidate, {"breaks", "pieces", "expansion", "envelope", "weights"},
-                   {"breaks", "pieces", "envelope"}, "candidate")
+            _okeys(candidate, {"breaks", "pieces", "expansion", "envelope", "weights",
+                               *_GRADED}, {"breaks", "pieces", "envelope"}, "candidate")
         else:
             _okeys(candidate, {"breaks", "pieces", "delta", "scales", "sensitivities",
                                "expansion"}, {"breaks", "pieces", "delta"}, "candidate")
         if "sensitivities" in candidate and "expansion" in candidate:
             raise CertificateODEError("give sensitivities or an expansion, not both")
         plain = {k: v for k, v in candidate.items()
-                 if k not in ("sensitivities", "expansion", "envelope", "weights")}
+                 if k not in ("sensitivities", "expansion", "envelope", "weights", *_GRADED)}
         witness = {"delta": "1", **plain, "theta": theta}
         base = {"format": m["format"], "version": m["version"], "kind": "witness_ode",
                 "problem": pr, "witnesses": [witness]}
@@ -519,8 +594,20 @@ def _check_certificate(obj: Any, depth: int) -> Report:
                 if not seen:
                     raise CertificateODEError("empty weights")
                 weights = tuple(seen.items())
-            candidates.append(EnvelopeCandidate(parsed, tuple(terms),
-                                                pieces(candidate["envelope"]), weights))
+            graded: tuple[Any, ...] = ()
+            if any(k in candidate for k in _GRADED):
+                if not all(k in candidate for k in (*_GRADED, "weights")):
+                    raise CertificateODEError("a graded envelope needs weights, remainder, "
+                                              "slopes and relax")
+
+                def row(v: Any, name: str) -> tuple[Fraction, ...]:
+                    return tuple(_orat(x, name) for x in _olist(v, name, LIMITS_ODE["params"]))
+                graded = (pieces(candidate["remainder"]),
+                          tuple(row(v, "slopes") for v in _olist(
+                              candidate["slopes"], "slopes", len(problem.measurements))),
+                          row(candidate["relax"], "relax"))
+            candidates.append(EnvelopeCandidate(parsed, tuple(terms), pieces(
+                candidate["envelope"]), weights, *graded))
             continue
         if terms:
             candidates.append(PolynomialCandidate(parsed, tuple(terms)))

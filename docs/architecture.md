@@ -28,6 +28,7 @@ which is the single source of truth. CI type-checks exactly that list with
 | `elliptic2d`, `parabolic` | 2-D elliptic and heat-equation witnesses and pairs |
 | `elementary` | certified polynomialization of elementary ODE right-hand sides |
 | `envelope` | stored error envelopes for ODE witnesses and boxes (Theorem 14) |
+| `quadratic` | positivity on a box by one positive definite matrix: affine weights (Theorem 17) |
 | `frame` | stored frames for ODE witnesses on long horizons (Theorem 16) |
 | `ode`, `ode_bounds` | ODE witnesses and pairs; ODE box exclusion and pavings |
 | `ir`, `forward` | shared problem objects, and the backend-agnostic witness/pair verifier |
@@ -53,7 +54,7 @@ produce a wrong VALID.
 | `witness2`, `pair2` | 2-D elliptic compatibility | Theorem 9 | `checker` → `elliptic2d` → `poly2` |
 | `witness_heat`, `pair_heat` | heat-equation compatibility | Theorem 10 | `checker` → `parabolic` → `poly2` |
 | `witness_ode`, `pair_ode` | ODE compatibility, polynomial or lifted | Theorems 11, 12 | `checker` → `ode` → `mpoly`, `elementary`, `poly` |
-| `box_ode`, `paving_ode` | ODE parameter-box exclusion; full-prior upper bound U | Theorem 11 applied uniformly, DESIGN §6.4 | `checker` → `ode_bounds` → `ode`, `elementary` |
+| `box_ode`, `paving_ode` | ODE parameter-box exclusion; full-prior upper bound U | Theorem 11 applied uniformly, DESIGN §6.4; Theorems 14 and 17 with stored envelopes | `checker` → `ode_bounds` → `ode`, `elementary`, `envelope`, `quadratic` |
 
 ## The validated-forward interface
 

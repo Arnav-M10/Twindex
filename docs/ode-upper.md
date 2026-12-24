@@ -242,6 +242,24 @@ error budgets. For each shared normalized parameter monomial it subtracts the
 absolute value of the signed sum of its coefficients. Only a strictly positive
 remaining margin excludes the box. No fallback to an unrelated datum is allowed.
 
+### Weights that vary over the box
+
+A weighted candidate may also carry `"remainder"`, `"slopes"` and `"relax"`, always together.
+
+* `remainder` has the shape of `envelope`. The error bound at the normalized parameter `x`, with
+  `|x_j| <= 1` on the box, is `envelope + remainder * max|x_j|^(Q+1)`, where `Q` is the highest
+  order in `expansion`. Low-order defects count against the first, high-order ones against the second.
+* `slopes` holds one list per entry of `weights`, in the same order: the weight of that measurement
+  is `w + slopes . x`. It may not change sign on the box.
+* `relax` holds one nonnegative number per parameter, the multiplier of `1 - x_j^2 >= 0`.
+
+The box is excluded if one symmetric matrix of rationals is positive definite
+([Theorem 17](THEORY.md)). Curvature then helps the proof, so one box of fixed size can cover the
+neighbourhood of the best fit however close the bound comes to it (Theorem 18). The model must be
+polynomial or rational, and an error bound with a remainder is not available for lifted models.
+
+`twindex best-fit` and `twindex.search_limit` search for such certificates.
+
 ### Does combining measurements pay?
 
 Near the edge of feasibility it provably does. For the 1978 school influenza data with a
