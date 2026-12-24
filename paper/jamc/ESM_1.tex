@@ -476,9 +476,19 @@ and 11 active; the same leaves are rejected by both programs at the bound $23.86
 chain sampled at random a floating-point integration finds a fitting corner for every datum. Replay takes about five minutes on
 four cores.
 
-The gain is confined to the edge of feasibility. At $23.861657$ pupils a paving of the same kind has 8{,}905 leaves, while the
-longest chain found there has 432 points, so nothing is proved; at the bound of 20 pupils used in the article no comparison was
-made. Counts with the exponent of Theorem~6 for boxes of one given diameter and enclosures of a given accuracy are classical
+This separation is proved only at the edge of feasibility. At $23.861657$ pupils a paving of the same kind has 8{,}905 leaves, while the
+longest chain found there has 432 points, so nothing is proved there.
+
+\paragraph{Practical bounds.} Away from the edge we have comparisons of searches, not lower bounds. For the BOD data at
+$\pm3.2$ and the enclosure $[0.481,0.683]$ of the article, the same bisection rule and settings give a paving of 454 leaves if every excluded leaf
+must be refuted by one datum and of 77 if \eqref{eq:weighted} is allowed; if the choice of the side to bisect may also adapt, the numbers are 164
+and 23. For the model with a stage in bed at $\pm20$ pupils, a search that allows \eqref{eq:weighted} proves $\Cy=\emptyset$ with 1{,}345
+leaves, of which 469 use several data. The proof in the article has 1{,}598 leaves, but it comes from a different search, so
+the difference cannot be attributed to the weights. Fewer leaves need not mean less work: the files of the 1{,}345 leaves are
+slightly larger in total than those of the article. These are ordinary certificates, accepted by both released checkers
+(\texttt{studies/results/weighted\_practice} in the repository, commit \texttt{53d7bd2}).
+
+Counts with the exponent of Theorem~6 for boxes of one given diameter and enclosures of a given accuracy are classical
 (the cluster problem [S2, S3, S4]), and Kannan and Barton [S5] give upper estimates for constrained problems. We did not find Theorem~6, a lower bound for every cover with exact
 ranges, in these works, but our search of this literature was not exhaustive.
 
