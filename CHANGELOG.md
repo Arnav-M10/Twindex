@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **Weighted pavings at practical bounds** (`studies/results/weighted_practice`, a study outside the
+  checkers). For the model with a stage in bed at 20 pupils, 1,345 leaves, 469 of them refuted by several
+  data, prove the feasible set empty (the earlier single-datum search needed 1,598; the two searches differ
+  in more than the test). For the oxygen-demand data with the same splitting rule, 77 leaves against 454.
+  `studies/weighted_practice_check.py` rebuilds the tree and replays every file with both checkers.
 
 - **A proved gain from combining measurements** (`studies/school_separation/`). On the 1978
   school data with a stage in bed, at a common tolerance of 23.8646579 pupils, a paving with
