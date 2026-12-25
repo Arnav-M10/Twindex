@@ -53,3 +53,16 @@ def test_command_line(capsys):
         main(['check', str(FILE), '--workers', '0'])
     with pytest.raises(ValueError):
         check_parallel({}, workers=-1)
+
+
+def test_size_limit_can_be_raised_from_python(tmp_path, monkeypatch):
+
+    from twindex import certificate
+    from twindex.certificate import CertificateError
+    path = tmp_path / "big.json"
+    path.write_text('{"format": "none"}')
+    monkeypatch.setattr(certificate, "MAX_CERTIFICATE_BYTES", 5)
+    with pytest.raises(CertificateError, match="larger than"):
+        twindex.check(path)
+    assert twindex.check(path, max_megabytes=1).verdict.value != "VALID"
+    assert certificate.MAX_CERTIFICATE_BYTES == 5

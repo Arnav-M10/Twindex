@@ -86,5 +86,29 @@
   "bound": 0.4,
   "compatible": 0,
   "smallest_misfit_over_bound": 1.0121801908298056
+ },
+ {
+  "file": "sir_i0_b40_beta6_nothing-outside.json.gz",
+  "leaves": 530,
+  "samples": 26500,
+  "bound": 0.05242463958060288,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0089718350766155
+ },
+ {
+  "file": "sir_i0_3_paving.json.gz",
+  "leaves": 754,
+  "samples": 37700,
+  "bound": 0.031655307994757534,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0005060211152699
+ },
+ {
+  "file": "sir_i0_6_paving.json.gz",
+  "leaves": 756,
+  "samples": 37800,
+  "bound": 0.03167130930537353,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0000005349838734
  }
 ]

@@ -19,13 +19,14 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - **`twindex check` uses all cores** on proofs with many boxes (`--workers N` to limit it, and
-  `twindex.check(path, workers=N)` in Python). The trusted checker still verifies that the boxes cover
+  `twindex.check(path, workers=N)` in Python;
+  `max_megabytes=N` there admits files above 64 MB). The trusted checker still verifies that the boxes cover
   everything and decides; a missing or failed box is refused. A 54-box proof takes 13 s instead of 70 s.
 - `python -m twindex` works like the `twindex` command, and `twindex --version` prints the version.
 - `studies/short_proofs.py`: a model for which one box and a short file prove the best fit at
   every accuracy tried, up to 200 binary digits.
-- TaylorModels.jl, which shares no code with Twindex, confirms all 114 parameter vectors behind the
-  published pairs and best fits and rejects all 108 altered ones (`studies/external`).
+- TaylorModels.jl, which shares no code with Twindex, confirms all 118 parameter vectors behind the
+  published pairs and best fits and rejects all 112 altered ones (`studies/external`).
 - `studies/local_search.py`: how often an ordinary local optimiser finds the proved ends of the ranges.
 - Studies behind the article: a lower estimate of the number of boxes when each box uses one
   measurement, the smallest error bound for all 12 theophylline subjects, and how far random
@@ -35,6 +36,8 @@ All notable changes to this project are documented here. The format follows
 - `studies/lp_contraction.py`: linear programs with contraction of boxes, the nearest existing method, on
   the enclosures of this package. `ideal_weights.py` and `one_datum_floor.py` take boxes off the best fit.
 - The range of the theophylline absorption rate at +-0.4 mg/L, proved to six digits with 827 boxes.
+- The influenza model with a free number of first cases: range of the infection rate to six digits (530 boxes,
+  525 for three) and the best possible fit to three and six digits (754 and 756 boxes).
 - THEORY Theorem 21: a proof of length O(m^2) bits for m correct binary digits.
 
 ## [0.17.0] - 2026-12-25
