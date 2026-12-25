@@ -6,8 +6,10 @@ Needs `julia` with TaylorModels, IntervalArithmetic and JSON3 installed.
 Writes studies/results/external_taylormodels.json.
 """
 import copy
+import gzip
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -38,8 +40,33 @@ CASES = [
       for k in range(1, 21) if k not in (2, 3, 4, 5, 7, 9)),
     ('SIR influenza, b = 25', 'flu_sir/b25/pair'), ('SIR influenza, b = 40', 'flu_sir/b40/pair'),
     ('Theophylline, b = 0.4', 'theophylline_b04/pair'),
+    *((f'SIR influenza, range of {name}, {digits} digits',
+       f'../ranges/sir_{name}{digits}_both-fit.json.gz')
+      for name in ('beta', 'gamma') for digits in (3, 6)),
+    *((f'Best fit, {model}, {digits} digits', f'../best_fit/{file}_{digits}_witness.json.gz')
+      for model, file, digits in (('SIR', 'sir', 3), ('SIR', 'sir', 5),
+                                  ('stage in bed', 'sibr', 3), ('stage in bed', 'sibr', 6))),
 ]
 JULIA = shutil.which('julia') or '/opt/homebrew/bin/julia'
+
+
+def plain(cert):
+    """The same problem with observables c*state replaced by the state, in exact arithmetic."""
+    cert, scale = copy.deepcopy(cert), {}
+    problem = cert['problem']
+    seen = problem['model']['observables']
+    for name, text in seen.items():
+        match = re.fullmatch(r'(\d+)\*(\w+)', text)
+        if match and match[2] in problem['model']['states']:
+            scale[name], seen[name] = int(match[1]), match[2]
+    if scale:
+        if len(set(scale.values())) > 1 or set(scale) != set(seen):
+            raise ValueError('one common factor is needed')
+        c = scale.popitem()[1]
+        problem['measurements'] = [[t, k, str(Fraction(v) / c)]
+                                   for t, k, v in problem['measurements']]
+        problem['epsilon'] = str(Fraction(problem['epsilon']) / c)
+    return cert
 
 
 def control_theta(cert, k, target, outward):
@@ -90,8 +117,11 @@ def main():
     for label, rel in CASES:
         if only and rel not in only:
             continue
-        path = RUNS / rel if rel.endswith('.json') else RUNS / rel / 'certificate.json'
-        cert = json.loads(path.read_text())
+        path = RUNS / rel if rel.endswith(('.json', '.gz')) else RUNS / rel / 'certificate.json'
+        raw = path.read_bytes()
+        cert = json.loads(gzip.decompress(raw) if rel.endswith('.gz') else raw)
+        if 'noise' not in cert['problem']:
+            cert = plain(cert)
         # Negative controls: each twin's target pushed outward (lower twin down, upper
         # twin up) by the first factor at which a float simulation misses some datum by
         # at least 1.2 bounds. TaylorModels.jl must then prove the control infeasible on

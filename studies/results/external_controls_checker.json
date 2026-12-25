@@ -898,5 +898,125 @@
   "box_widened": false,
   "verdict": "INVALID",
   "seconds": 0.7
+ },
+ {
+  "case": "SIR influenza, range of beta, 3 digits",
+  "twin": 1,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": -1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.27
+ },
+ {
+  "case": "SIR influenza, range of beta, 3 digits",
+  "twin": 2,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": 1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.24
+ },
+ {
+  "case": "SIR influenza, range of beta, 6 digits",
+  "twin": 1,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": -1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.25
+ },
+ {
+  "case": "SIR influenza, range of beta, 6 digits",
+  "twin": 2,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": 1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.24
+ },
+ {
+  "case": "SIR influenza, range of gamma, 3 digits",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.26
+ },
+ {
+  "case": "SIR influenza, range of gamma, 3 digits",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.26
+ },
+ {
+  "case": "SIR influenza, range of gamma, 6 digits",
+  "twin": 1,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": -1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.25
+ },
+ {
+  "case": "SIR influenza, range of gamma, 6 digits",
+  "twin": 2,
+  "coordinate": 1,
+  "factor": 1.05,
+  "direction": 1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.3
+ },
+ {
+  "case": "Best fit, SIR, 3 digits",
+  "twin": 1,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": 1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.25
+ },
+ {
+  "case": "Best fit, SIR, 5 digits",
+  "twin": 1,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": 1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.25
+ },
+ {
+  "case": "Best fit, stage in bed, 3 digits",
+  "twin": 1,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": 1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 1.35
+ },
+ {
+  "case": "Best fit, stage in bed, 6 digits",
+  "twin": 1,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": 1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 1.29
  }
 ]
