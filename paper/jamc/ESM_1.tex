@@ -414,8 +414,8 @@ their number is at least
 For $s_1<s\le s_0$ at least one box is needed, which gives the claim with a smaller $c$. \hfill$\square$
 
 \section{Refuting a box by several data}\label{sec:weighted}
-This section supports the remark after Theorem~6 of the article. Nothing in it is used by a certificate of the article: every
-excluded leaf there is refuted by one datum, as in Theorem~4. The released checkers (version 0.15.0) also accept the test of
+This section treats constant weights; the next one treats weights that vary over the box. Among the certificates of the article only those of the best possible
+fit (Sect.~5.2) refute leaves by several data; every other excluded leaf is refuted by one datum, as in Theorem~4. The released checkers (version 0.15.0) also accept the test of
 Proposition~S2 on leaves with a stored envelope; its soundness is proved here.
 
 \paragraph{Proposition S2 (weighted exclusion).} \itshape
@@ -492,6 +492,86 @@ Counts with the exponent of Theorem~6 for boxes of one given diameter and enclos
 (the cluster problem [S2, S3, S4]), and Kannan and Barton [S5] give upper estimates for constrained problems. We did not find Theorem~6, a lower bound for every cover with exact
 ranges, in these works, but our search of this literature was not exhaustive.
 
+\section{Weights that vary over the box}\label{sec:affine}
+Constant weights still need more and more boxes as the bound approaches feasibility (the example below). Weights that are affine in the
+parameters do not. The idea is known in global optimization: Neumaier [S6] shows that a second-order sufficient condition with such
+multipliers proves optimality on a box of fixed size. We add what an ODE needs: an error bound that is graded in the
+parameters, and a finite exact test.
+
+Write $\theta=c+r\circ x$ with $x\in[-1,1]^P$, $|x|=\max_j|x_j|$, and let $Q\ge1$ be the order of the candidate. A \emph{graded}
+envelope consists of polynomials $\varepsilon_{k,m}$ and $g_{k,m}$ and stands for the bound $\varepsilon_{k,m}+g_{k,m}|x|^{Q+1}$.
+For a polynomial $\sum_\alpha G_\alpha x^\alpha$ call $\sum_{|\alpha|\le Q}G_\alpha x^\alpha$ its low part and
+$\sum_{|\alpha|>Q}|G_\alpha|$ the size of its high part.
+
+\paragraph{Theorem S4 (affine weights).} \itshape
+Let $F$ be polynomial or rational and $u_0$ polynomial in $\theta$. Suppose that on every segment up to the last datum used
+(i) and (ii) of Theorem~4 hold for $\varepsilon$ if the tube is given the radius $\varepsilon+g$ and only the low parts of the initial error and of
+$G_m(t,p^\theta_k)$ are counted; and that (ii) holds on the same tube for $g$ with the size of the high part of $G_m(t,p^\theta_k)$ in place of
+$|G_m(t,p_k^\theta)|$, where $g_{0,m}(0)$ is at least the size of the high part of the initial error and $g_{k,m}(a_k)\ge g_{k-1,m}(a_k)$. Then
+$|u_{\theta,m}-p^\theta_m|\le\varepsilon_m+g_m|x|^{Q+1}$ for all $\theta\in\Lambda$. Let $\lambda_i\ne0$ and $\mu_i\in\mathbb R^P$ with
+$|\lambda_i|\ge|\mu_i|_1$ for each datum $i$ used, and put $\sigma_i=\operatorname{sign}\lambda_i$. If
+\begin{equation}\label{eq:affine}\tag{S2}
+  \sum_i(\lambda_i+\mu_i\cdot x)\Bigl(h_i(p^\theta(t_i))-y_i-\sigma_i\bigl(b_i+\textstyle\sum_m|\nu_{i,m}|\varepsilon_m(t_i)\bigr)\Bigr)
+  -\sum_i(|\lambda_i|+|\mu_i|_1)\textstyle\sum_m|\nu_{i,m}|g_m(t_i)\,\sum_lx_l^2>0
+\end{equation}
+for all $x\in[-1,1]^P$, then $\Lambda\cap\Cy=\emptyset$. \upshape
+
+\emph{Proof.} As in the proof of Theorem~4, $\varepsilon,g\ge0$. Fix $x$ and put $\nu=|x|^{Q+1}\in[0,1]$. The tube of radius
+$\varepsilon+\nu g$ lies in that of radius $\varepsilon+g$, and every monomial of order above $Q$ is at most $\nu$ in absolute value. So the
+inequality for $\varepsilon$ plus $\nu$ times that for $g$ is (ii) of Theorem~4 for $\varepsilon+\nu g$; the same holds for (i), and
+Theorem~4 gives the first claim. If $\theta$ were feasible, then
+$\sigma_i(h_i(p^\theta(t_i))-y_i)\le b_i+\sum_m|\nu_{i,m}|(\varepsilon_m+\nu g_m)(t_i)$. The number $\lambda_i+\mu_i\cdot x$ is zero or has the sign $\sigma_i$, and is at
+most $|\lambda_i|+|\mu_i|_1$ in absolute value. Multiply, sum over $i$ and use $\nu\le|x|^2\le\sum_lx_l^2$: the left side of \eqref{eq:affine} is
+at most zero. \hfill$\square$
+
+\emph{The finite test.} Subtract $\sum_l\rho_l(1-x_l^2)\ge0$ with stored $\rho_l\ge0$, and bound monomials of order three or more by
+$|x^\alpha|\le\frac12(x_a^2+x_b^2)$ for two of their factors. A quadratic form in $(1,x)$ remains, and it is enough that its rational
+matrix is positive definite. One checker uses exact elimination, the other leading principal minors.
+
+For the count, let $u_\theta$ exist up to the last datum with every $D_m\ne0$ for all $\theta\in\Theta$, let
+$M(\theta)=\max_i|h_i(u_\theta(t_i))-y_i|/b_i$ and $b^*=\min_\Theta M>0$. With the bounds $(b^*-s)b_i$ no parameter is feasible. Call a
+minimiser $\theta^*$ \emph{regular} if it is interior to $\Theta$ and there are sides $f_i=\pm(h_i(u_\theta(t_i))-y_i)/b_i$ with
+$f_i(\theta^*)=b^*$ and numbers $\lambda_i>0$, $\sum\lambda_i=1$, with $\sum\lambda_i\nabla f_i(\theta^*)=0$ and $\sum\lambda_i\nabla^2f_i(\theta^*)$
+positive definite on the common kernel of these gradients.
+
+\paragraph{Theorem S5 (the number of boxes stays bounded).} \itshape
+Let $F$ be rational. If every minimiser of $M$ is regular, there are $N$ and $s_0\in(0,b^*)$ such that for every $s\in(0,s_0]$ with $b^*-s$ rational a paving
+with at most $N$ leaves, each excluded by the test of Theorem~4 or of Theorem~S4 in exact arithmetic without size limits, proves that no parameter is feasible
+for the bounds $(b^*-s)b_i$. \upshape
+
+\emph{Proof.} Let $\theta^*$ be a minimiser, $a_i=\nabla f_i(\theta^*)$, $\lambda_i(\theta)=\lambda_i(1+L\,a_i\cdot(\theta-\theta^*))$ and
+$\Phi_s=\sum_i\lambda_i(\theta)(f_i-b^*+s)$. Then $\Phi_s(\theta^*)=s$ and $\nabla\Phi_s(\theta^*)=(1+sL)\sum\lambda_ia_i=0$, and the Hessian at
+$\theta^*$ is $\sum\lambda_i\nabla^2f_i+2L\sum\lambda_ia_ia_i^{T}$, which is positive definite for some $L$: otherwise unit vectors with
+nonpositive values for $L\to\infty$ would accumulate at one in the common kernel, against regularity. Fix $L$. The $f_i$ are analytic, so for some
+$\kappa>0$, near $\theta^*$ and uniformly in $s$, the Hessian of $\Phi_s$ is at least $\kappa I$ and $\Phi_s(\theta)\ge s+\frac\kappa2|\theta-\theta^*|_2^2$. The $\lambda_i(\theta)$ are positive there with sum one, so
+$M(\theta)\ge b^*+\frac\kappa2|\theta-\theta^*|_2^2$. Minimisers are therefore isolated, and finite in number.
+
+\emph{One cube around $\theta^*$.} Take a cube with rational centre $c$, $|c-\theta^*|\le\epsilon$, and half-width $r$, with $Q=2$ and rational
+$q_\alpha$ within $\delta$, in $C^1$, of the Taylor coefficients of $u_\theta$ at $c$. The low part of the defect is $O(\delta)$ and the size of its high part $O(r^3)$. As in the proof
+of Theorem~5, rational polynomials near $\eta e^{Kt}$ and $Cr^3e^{Kt}$, in all states, form a graded envelope that passes, with $K$ and $C$ independent of $r$,
+$s$ and $c$, and $\eta$ as small as we like if $\delta$ is. Use the weights $\pm\lambda_i(\theta)/b_i$ and $\rho=0$. Up to terms that vanish with $\delta$ and $\eta$, the form tested is at least
+\[
+  \Phi_s(c)+r\,\nabla\Phi_s(c)\cdot x+\tfrac12r^2x^{T}\nabla^2\Phi_s(c)x-O(r^3)\textstyle\sum_lx_l^2 ,
+\]
+where $\Phi_s(c)\ge s$, $|\nabla\Phi_s(c)|=O(\epsilon)$ and, for $r$ and $\epsilon$ small, the last two terms are at least $\frac\kappa4r^2|x|_2^2$. Fix such an $r$, also below a quarter of every nonzero
+difference between equal coordinates of two minimisers. The form is positive definite if $\epsilon\le\kappa'\sqrt s$ with a small constant $\kappa'$; then choose $\delta$, $\eta$ and rational weights. So one cube, of a size
+that does not depend on $s$, is excluded.
+
+\emph{The rest.} Outside the cubes of half-width $r/2$ around the minimisers $M\ge b^*+\eta_0$ with $\eta_0>0$. By Theorem~5 each point there has a neighbourhood in which every rational
+box is excluded at some rational level above $b^*$, hence at $b^*-s$. Let $\ell$ be a Lebesgue number of this cover. Cut $\Theta$ midway between consecutive distinct coordinates of
+minimisers, which for small $s$ meets no cube and leaves at most one in each part; cut each part along the faces of its cube, and what lies outside into boxes of diameter below $\ell$. The number of
+cuts does not depend on $s$. \hfill$\square$
+
+\paragraph{One example, three rates.} Let $\Theta=[-\frac1{32},\frac1{32}]^2$, $n=\theta_1+\theta_2$, $d=\theta_1-\theta_2$, and let two states start at zero with the constant rates
+$d^2-4n^2\pm n$, both measured at $t=1$ with value $-1$ and bound $1/(1+s)$. The residuals are $1+d^2-4n^2\pm n>0$, and the least feasible bound is $1$, met only at $\theta=0$.
+\begin{itemize}
+  \item Boxes refuted by one datum each: at least $c\,s^{-1/2}$, by Theorem~6 with $W=\{n=0\}$.
+  \item Boxes refuted by constant weights: at least $c\log(1/s)$. As the residuals are positive, the weights may be taken nonnegative with sum one. A box containing $(a,-a)$ and $(b,-b)$ with
+        $0<4a\le b$ contains $(a,-b)$ and $(b,-a)$, where the weighted violations, times $1+s$, have the mean $s+(1+s)((a+b)^2-4(b-a)^2)\le s-\frac{11}{16}b^2$. So no box contains two of the points $(a,-a)$ with
+        $a=2\sqrt s\,4^k\le\frac1{32}$.
+  \item Affine weights: one box for every $s>0$. The weights $(1\pm5n)/2$ are positive with sum one and give the violation $\frac{s}{1+s}+d^2+n^2$.
+\end{itemize}
+
 \section{Two errors that both checkers shared}\label{sec:shared}
 During development both checkers contained the same error in the rules that turn a rational right-hand side into one
 quotient $N/D$: an inner denominator was cancelled, so that $1/(1/y)$ was treated as $y$ also where $y=0$. The two
@@ -509,6 +589,7 @@ inside the tube now guard both checkers.
 \item[{[S3]}] Neumaier, A.: Complete search in continuous global optimization and constraint satisfaction. Acta Numer.\ 13, 271--369 (2004), Sect.~15
 \item[{[S4]}] Wechsung, A., Schaber, S.D., Barton, P.I.: The cluster problem revisited. J.\ Global Optim.\ 58, 429--438 (2014)
 \item[{[S5]}] Kannan, R., Barton, P.I.: The cluster problem in constrained global optimization. J.\ Global Optim.\ 69, 629--676 (2017)
+\item[{[S6]}] Neumaier, A.: Second-order sufficient optimality conditions for local and global nonlinear programming. J.\ Global Optim.\ 9, 141--151 (1996)
 \end{description}
 
 \end{document}

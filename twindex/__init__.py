@@ -4,10 +4,11 @@ Quick tour::
 
     import twindex as tw
 
-    model = tw.ODEModel(["S"], ["Vmax", "Km"], ["-Vmax*S/(Km + S)"], ["10"])
-    result = tw.identify_ode(model, measurements, "1/100", [(0, 5), (0, 20)], "Vmax")
-    print(result.status, result.lower)        # certified_pair, a proved lower bound
-    tw.check("certificate.json")               # replay any certificate exactly
+    model = tw.Model("S' = -Vmax*S/(Km + S)", start={"S": 10},
+                     ranges={"Vmax": (0.1, 5), "Km": (0.1, 20)})
+    print(model.best_fit(times, values))                      # how well can it fit at best?
+    print(model.twins(times, values, noise=0.1, parameter="Vmax"))   # is Vmax determined?
+    tw.check("certificate.json")                              # replay any certificate exactly
 
 Everything here is imported lazily, so ``import twindex`` needs no third-party
 packages; the numerical workflows need ``twindex[general]``.
@@ -19,6 +20,8 @@ from typing import Any
 __version__ = "0.15.0"
 
 _LAZY = {
+    # the short way in
+    "Model": ".simple",
     # exact, standard-library core
     "ODEModel": ".ode", "ODEProblem": ".ode", "ODECandidate": ".ode",
     "check_witness_ode": ".ode", "check_pair_ode": ".ode",

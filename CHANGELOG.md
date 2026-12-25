@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows
   parameters in the box keep every measurement within a limit, another that the parameters found
   keep them within a slightly larger one. `--digits` sets how close the two are, and `--versus`
   proves which of two models can fit the same data better (`docs/best-fit.md`, `twindex.search_limit`).
+- **`twindex.Model`: a short way in from Python.** Equations as text (`S' = -beta*S*I`), data as lists,
+  arrays or columns, and answers as sentences: `model.best_fit(...)`, `model.twins(...)`. It works in a
+  notebook or a plain script (`twindex.simple`).
 - **Affine weights and graded envelopes** (THEORY Theorem 17). Optional fields `remainder`,
   `slopes` and `relax` of a weighted envelope candidate. The weights vary over the box, and a box is
   excluded by one positive definite rational matrix. Near a regular best fit the number of boxes

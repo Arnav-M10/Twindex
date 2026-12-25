@@ -677,7 +677,7 @@ def numerical_best_fit(problem: ODEProblem, samples: int = 60, starts: int = 4, 
             v = _misfit(model, theta)
         return float("inf") if v is None else float(np.abs(v[:, 0]).max())
     logs = (low > 0) & (high > 20 * low)
-    pool = [np.array(g, float) for g in guess]
+    pool = [np.clip(np.array(g, float), low, high) for g in guess]
     for u in rng.random((samples, model.npar)):
         safe = np.where(logs, low, 1.)
         pool.append(np.where(logs, safe * (np.where(logs, high, 1.) / safe) ** u,
@@ -747,6 +747,32 @@ def _job(box: Any) -> tuple[dict[str, Any] | None, int, float, list[float]]:
     return None, axis, math.inf if v is None else float(np.abs(v[:, 0]).max()), centre
 
 
+class _Later:
+    """A call that runs when its result is asked for."""
+
+    def __init__(self, call: Callable[[Any], Any], box: Any) -> None:
+        self.call, self.box = call, box
+
+    def result(self) -> Any:
+        return self.call(self.box)
+
+
+class _Here:
+    """Stands in for a process pool in the current process."""
+
+    def __enter__(self) -> _Here:
+        return self
+
+    def __exit__(self, *_: Any) -> None:
+        pass
+
+    def submit(self, call: Callable[[Any], Any], box: Any) -> _Later:
+        return _Later(call, box)
+
+    def shutdown(self, **_: Any) -> None:
+        pass
+
+
 @dataclass
 class Refutation:
     """Result of ``refute``: a certificate, a better fit that stops the search, or neither."""
@@ -769,12 +795,16 @@ def refute(problem: ODEProblem, *, workers: int = 1, max_seconds: float = 3600,
     candidates: list[dict[str, Any]] = []
     waiting: dict[Any, tuple[dict[str, Any], Any]] = {}
     better = None
-    with ProcessPoolExecutor(workers, initializer=_start,
-                             initargs=(base["problem"], noise)) as pool:
+    with (_Here() if workers == 1 else ProcessPoolExecutor(workers, initializer=_start,
+                                                           initargs=(base["problem"], noise))
+          ) as pool:
+        if workers == 1:                       # no processes: works in any script or notebook
+            _start(base["problem"], noise)
         waiting[pool.submit(_job, problem.box)] = (tree, problem.box)
         shown = begin
         while waiting:
-            for job in wait(waiting, timeout=5, return_when=FIRST_COMPLETED).done:
+            for job in ([next(iter(waiting))] if workers == 1 else
+                        wait(waiting, timeout=5, return_when=FIRST_COMPLETED).done):
                 node, box = waiting.pop(job)
                 found, axis, misfit, centre = job.result()
                 if found is not None:
