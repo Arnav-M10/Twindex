@@ -48,6 +48,12 @@ CASES = [
     ('SIR with free I(0), b = 40, range of beta, 6 digits',
      '../ranges/sir_i0_b40_beta6_both-fit.json.gz'),
     ('Stage in bed, b = 30, range of beta', '../ranges/sibr_b30_beta3_both-fit.json.gz'),
+    ('Stage in bed, b = 30, range of beta, 6 digits', '../ranges/sibr_b30_beta6_both-fit.json.gz'),
+    *((f'SIR, bounds 10 + 30%, range of {name}, {digits} digits',
+       f'../count_bounds/{name}{digits}_both-fit.json.gz')
+      for name in ('beta', 'gamma') for digits in (3, 6)),
+    *((f'SIR, bounds 10 + 20%, smallest factor, {digits} digits',
+       f'../count_bounds/factor{digits}_witness.json.gz') for digits in (3, 6)),
     ('Theophylline, b = 0.4, range of k_a',
      '../ranges/theophylline_b04_ka6_both-fit.json.gz'),
     *((f'Best fit, {model}, {digits} digits', f'../best_fit/{file}_{digits}_witness.json.gz')

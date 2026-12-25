@@ -1,9 +1,10 @@
 """Do the conditions of the bounded-count theorems (THEORY 18 and 20) hold for our models?
 
-Floating point, no proof. At the best fit of each influenza model, and at the ends of the range of
-beta at a given bound, this computes the active data and faces, the multipliers, the dimension of
-the critical subspace W, and the smallest eigenvalue on W of the Hessian of the Lagrangian in
-coordinates scaled by the box. Results go to studies/results/optimality_conditions.json.
+Floating point, no proof. At the best fit of each influenza model, and at the ends of the ranges
+of the influenza models and of theophylline at a given bound, this computes the active data and
+faces, the multipliers, the dimension of the critical subspace W, and the smallest eigenvalue on W
+of the Hessian of the Lagrangian in coordinates scaled by the box. Results go to
+studies/results/optimality_conditions.json.
 """
 import json
 import sys
@@ -16,7 +17,7 @@ from scipy.optimize import linprog
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import flu_models as fm  # noqa: E402
 
-from twindex.ode import ODEProblem  # noqa: E402
+from twindex.ode import ODEModel, ODEProblem  # noqa: E402
 from twindex.search_limit import FloatModel, _misfit, numerical_best_fit, powers  # noqa: E402
 from twindex.search_range import _edge  # noqa: E402
 
@@ -106,7 +107,7 @@ def conditions(problem, x, goal=None, sign=1):
     oblique = (float(min(np.abs(g) @ np.abs(kernel[:, 0]) for g in grad)) if kernel.shape[1] == 1
                else None)
     return dict(theta=[float(t) for t in x], level=float(level),
-                days=[int(model.at[i]) for i in act],
+                days=[round(float(model.at[i]), 2) for i in act],
                 faces=[[problem.model.params[k], side] for k, side in faces],
                 multipliers=[float(w) for w in lam], face_multipliers=[float(w) for w in nu],
                 mu=None if goal is None else float(least.x[m]),
@@ -134,6 +135,16 @@ def main():
                 rows.append(dict(model=name, kind=f"{'max' if side else 'min'} "
                                  f"{p.model.params[target]} at {b}",
                                  **conditions(p, x, target, 1 if side else -1)))
+    raw = json.loads((OUT.parent / "real_data_runs/theophylline/certificate.json").read_text())
+    raw, m = raw["problem"], raw["problem"]["model"]
+    p = ODEProblem(ODEModel(m["states"], m["params"], m["rhs"], m["initial"], m["observables"]),
+                   [(F(t), k, F(y)) for t, k, y in raw["measurements"]], F(2, 5),
+                   tuple(tuple(F(v) for v in ab) for ab in raw["box"]), 0)
+    _, best = numerical_best_fit(p, samples=60, starts=4)
+    for side in (0, 1):
+        at, x = _edge(p, side, best, 0)
+        rows.append(dict(model="theophylline", kind=f"{'max' if side else 'min'} ka at 0.4",
+                         **conditions(p, x, 0, 1 if side else -1)))
     OUT.write_text(json.dumps(rows, indent=1) + "\n")
     for r in rows:
         print({k: (np.round(v, 5).tolist() if k in ("theta", "multipliers", "face_multipliers")

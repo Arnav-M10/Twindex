@@ -15,10 +15,12 @@ of digits asked for.
 | `sir_i0_b40_beta3_*` | [1.40186, 2.04249] | 1.40251, 2.04184 | 525 |
 | `sir_i0_b40_beta6_*` | [1.40218199, 2.04216186] | 1.40218264, 2.04216122 | 530 |
 | `sibr_b30_beta3_*` | [2.68251, 3.6165] | 2.68346, 3.61556 | 1,375 |
+| `sibr_b30_beta6_*` | [2.6829847, 3.6160336] | 2.68298564, 3.61603266 | 1,407 |
 | `theophylline_b04_ka6_*` | [2.08216494, 2.80952392] | 2.08216567, 2.80952318 | 827 |
 
 Both checkers accept all of them. Replay with `twindex check FILE`.
 
 `sir_i0_b40_beta3_nothing-outside.json.gz` (24 MB), `sir_i0_b40_beta6_nothing-outside.json.gz` (25 MB) and `sibr_b30_beta3_nothing-outside.json.gz` (60 MB) are
-attached to release 0.18.0 instead of being stored here; replay them with `--max-megabytes 900`. `claims.json` states the SIR claims for `studies/external/sir_claims.jl`,
+attached to release 0.18.0 instead of being stored here; replay them with `--max-megabytes 900`.
+`sibr_b30_beta6_nothing-outside.json.gz` (62 MB) is attached to release 0.18.1. `claims.json` states the SIR claims for `studies/external/sir_claims.jl`,
 which proves them again with TaylorModels.jl (`studies/results/external_sir_claims.json`).

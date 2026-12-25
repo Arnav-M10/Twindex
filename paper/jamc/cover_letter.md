@@ -50,8 +50,8 @@ of the infection rate of the SIR model to three digits and also to six (525 and 
 four extensions, with two to four parameters in stated boxes, reproduce the
 outbreak within 20 pupils. The nearest existing method, linear programs with contraction, was run on the same enclosures and is reported beside ours. Two
 separately written exact checkers accept every certificate, and an independent
-Taylor-model integrator confirms all 118
-parameter vectors behind the pairs and best fits and refutes 112
+Taylor-model integrator confirms all 130
+parameter vectors behind the pairs and best fits and refutes 124
 altered ones.
 
 The manuscript is original, has not been published, and is not under

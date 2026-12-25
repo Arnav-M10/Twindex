@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-25
+
+The library is unchanged. This release adds the proofs and scripts that the article cites.
+
+### Added
+
+- `studies/count_bounds.py`: the 1978 influenza data with error bounds that grow with the count, 10 pupils plus a
+  share of it. With 20% no parameters of the SIR model fit; with 30% both ranges are proved to six digits with
+  as many boxes as for three (74 and 68).
+- The range of the infection rate with a stage in bed, proved to six digits (1,407 boxes, 1,375 for three).
+- `studies/other_ranges.py`: numerical ranges of the remaining parameters, and best fits in much wider boxes.
+- TaylorModels.jl now confirms 130 parameter vectors and rejects 124 altered ones.
+
+### Changed
+
+- `studies/weighted_audit.py` accepts a separate bound for each measurement.
+- `studies/optimality_conditions.py` also covers the theophylline range.
+
 ## [0.18.0] - 2026-12-25
 
 ### Fixed

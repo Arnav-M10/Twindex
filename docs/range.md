@@ -35,6 +35,15 @@ From Python:
 print(model.range(days, {"I": in_bed}, noise=40, parameter="beta", workers=4))
 ```
 
+A bound can differ from day to day. If you expect errors of up to 10 pupils plus 30% of the count, write
+
+```python
+bound = [10 + 0.3 * count for count in in_bed]
+print(model.range(days, {"I": in_bed}, noise=bound, parameter="beta", workers=4))
+```
+
+or put the bounds in a `noise` column of the CSV file. This gives 1.69457 to 1.82351, with 74 boxes.
+
 ## How to read it
 
 * The statement is about the noise bound you give. A bound is the largest possible error of each
