@@ -1,5 +1,6 @@
 {
  "best": 24.84816896543551,
+ "shift": 1,
  "at": [
   1.6812667514718191,
   0.4524248637706806
@@ -17,7 +18,7 @@
     true
    ],
    "aligned, best side": [
-    8,
+    11,
     true
    ]
   },
@@ -33,7 +34,7 @@
     true
    ],
    "aligned, best side": [
-    11,
+    16,
     true
    ]
   },
@@ -49,7 +50,7 @@
     true
    ],
    "aligned, best side": [
-    11,
+    19,
     true
    ]
   },
@@ -65,7 +66,7 @@
     true
    ],
    "aligned, best side": [
-    14,
+    24,
     true
    ]
   },
@@ -81,7 +82,7 @@
     true
    ],
    "aligned, best side": [
-    14,
+    58,
     true
    ]
   },
@@ -97,7 +98,7 @@
     true
    ],
    "aligned, best side": [
-    14,
+    79,
     true
    ]
   }

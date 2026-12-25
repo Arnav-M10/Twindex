@@ -1,5 +1,6 @@
 {
  "best": 24.16522156503049,
+ "shift": 1,
  "at": [
   1.7251426854867373,
   0.4527075577326473,
@@ -10,15 +11,15 @@
    "model": "sir_i0",
    "s": 0.1,
    "longest side": [
-    66,
+    65,
     true
    ],
    "best side": [
-    53,
+    55,
     true
    ],
    "aligned, best side": [
-    6,
+    14,
     true
    ]
   },
@@ -26,15 +27,15 @@
    "model": "sir_i0",
    "s": 0.01,
    "longest side": [
-    456,
+    446,
     true
    ],
    "best side": [
-    300,
+    301,
     true
    ],
    "aligned, best side": [
-    12,
+    222,
     true
    ]
   },
@@ -42,15 +43,15 @@
    "model": "sir_i0",
    "s": 0.001,
    "longest side": [
-    1307,
+    1304,
     true
    ],
    "best side": [
-    851,
+    868,
     true
    ],
    "aligned, best side": [
-    20,
+    282,
     true
    ]
   },
@@ -58,15 +59,15 @@
    "model": "sir_i0",
    "s": 0.0001,
    "longest side": [
-    2251,
+    2278,
     true
    ],
    "best side": [
-    1474,
+    1485,
     true
    ],
    "aligned, best side": [
-    25,
+    299,
     true
    ]
   },
@@ -74,15 +75,15 @@
    "model": "sir_i0",
    "s": 1e-06,
    "longest side": [
-    4147,
+    4252,
     true
    ],
    "best side": [
-    2751,
+    2834,
     true
    ],
    "aligned, best side": [
-    36,
+    299,
     true
    ]
   },
@@ -90,15 +91,15 @@
    "model": "sir_i0",
    "s": 1e-08,
    "longest side": [
-    6025,
+    6187,
     true
    ],
    "best side": [
-    4031,
+    4161,
     true
    ],
    "aligned, best side": [
-    46,
+    299,
     true
    ]
   }

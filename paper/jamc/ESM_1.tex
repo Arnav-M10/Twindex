@@ -201,7 +201,7 @@ The figure shows the pair at $\pm1$\,mg/L.
 concentrations and their $\pm1$\,mg/L bounds (trajectories from a floating-point
 simulation; the certified tubes have radius at most $10^{-5}$\,mg/L).
 \textbf{b} The misfit of each twin at every measurement, inside the $\pm1$ band (circles: $k_a=1.37$; squares: $k_a=4.37$);
-symmetric-log time axis. Data: as in Sect.~7.2 of the article}\label{fig:theoph}
+symmetric-log time axis. Data: as in Sect.~7.3 of the article}\label{fig:theoph}
 \end{figure}
 
 \section{Confirmation with TaylorModels.jl}
@@ -263,7 +263,9 @@ Logistic, 14 animals & 28/28 & 0.5--0.8$^*$ & $7.1\times10^{-11}$ & 28/28 \\
 \end{tabular}
 \end{table}
 
-\emph{The sharp SIR claims.} \texttt{studies/external/sir\_claims.jl} proves the six claims of Section~7.1 again, from the data and the stated numbers only (Table~\ref{tab:tmclaims}). The parameters are extra variables of order~3, a box is excluded when the enclosure at one measurement time misses its data interval, and other boxes are halved along the relatively longer side. An integration that stops early excludes nothing by itself.
+\emph{Whole boxes.} For SIR at $\pm20$, with the same rule of bisection and one datum per box, TaylorModels.jl proves $\Cy=\emptyset$ with 570, 194 and 169 boxes at orders 1, 2 and 3 in the parameters, in 665, 294 and 520\,s of core time; stored envelopes need 175, 82 and 56, in at most 136, 88 and 80\,s, exact check included. This is one implementation (time order 10, tolerance $10^{-12}$, not tuned) on one problem, so we draw no conclusion from the times; weights could be used with Taylor models too. For the stage model at $\pm20$ it needs 99{,}541 pieces and 164 processor-hours with the same settings.
+
+\emph{The sharp SIR claims.} \texttt{studies/external/sir\_claims.jl} proves the six SIR claims of Table~1 of the article again, from the data and the stated numbers only (Table~\ref{tab:tmclaims}). The parameters are extra variables of order~3, a box is excluded when the enclosure at one measurement time misses its data interval, and other boxes are halved along the relatively longer side. An integration that stops early excludes nothing by itself.
 \begin{table}[!ht]
 \centering\footnotesize
 \caption{TaylorModels.jl proves the sharp SIR claims. Boxes: excluded boxes; for a range, those below and above it. Certificate: excluded boxes of our certificate for the same claim}\label{tab:tmclaims}
@@ -361,7 +363,7 @@ Stage in bed, range of $\beta$ (pair) & 3 & 3 & 13 & 52, 104 & 11 & 33 & 0.33 & 
 Stage in bed, best fit (paving, 2{,}791 boxes) & 3 & 3 & 13 & -- & -- & 100{,}720 & 61\,min$^{\mathrm e}$ & 2.9\,h$^{\mathrm e}$ \\
 Stage in bed, best fit (paving, 2{,}823 boxes) & 3 & 3 & 13 & -- & -- & 103{,}874 & 63\,min$^{\mathrm e}$ & 1.9\,h$^{\mathrm e}$ \\
 Stage in bed, best fit (2 witnesses) & 3 & 3 & 13 & 52, 104 & 11 & 23 & 0.24 & 0.56 \\
-Example (5) of the article, $m=200$ (paving and witness) & 2 & 2 & 2 & -- & -- & 294 & 0.19 & 0.19 \\
+Example (6) of the article, $m=200$ (paving and witness) & 2 & 2 & 2 & -- & -- & 294 & 0.19 & 0.19 \\
 SIR, $b=40$ (paving, one datum, 94 boxes) & 2 & 2 & 13 & -- & -- & 645 & 18 & 29$^{\mathrm c}$ \\
 Theophylline, $b=1$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 218 & 0.18 & 0.50 \\
 Theophylline, $b=0.4$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 214 & 0.18 & 1.8$^{\mathrm b}$ \\
@@ -393,7 +395,7 @@ runs of the second checker on grids too coarse to succeed. $^{\mathrm e}$ The sa
 
 \FloatBarrier
 \section{Models and parameter boxes}
-Table~\ref{tab:models} states the models behind Table~\ref{tab:results}; those of Sections~7.1 and~7.2 are given
+Table~\ref{tab:models} states the models behind Table~\ref{tab:results}; those of Sections~7.1 and~7.3 are given
 there. Every claim about ``every'' or ``no'' parameter holds within the box listed.
 \begin{table}[!ht]
 \centering\footnotesize
@@ -512,7 +514,7 @@ For $s_1<s\le s_0$ at least one box is needed, which gives the claim with a smal
 
 \section{Refuting a box by several data}\label{sec:weighted}
 This section treats constant weights; the next one treats weights that vary over the box. Among the certificates of the article only those of the best possible
-fit and of the ranges in Sect.~7.1 refute leaves by several data; every other excluded leaf is refuted by one datum, as in Theorem~4. The released checkers also accept the test of
+fit and of the ranges in Table~1, of the theophylline range at $\pm0.4$\,mg/L and of example~(6) refute leaves by several data; every other excluded leaf is refuted by one datum, as in Theorem~4. The released checkers also accept the test of
 Proposition~S2 on leaves with a stored envelope; its soundness is proved here.
 
 \paragraph{Proposition S2 (weighted exclusion).} \itshape
@@ -569,7 +571,7 @@ $|\lambda_i|\ge|\mu_i|_1$ for each datum $i$ used, and put $\sigma_i=\operatorna
 \end{equation}
 for all $x\in[-1,1]^P$, then $\Lambda\cap\Cy=\emptyset$. \upshape
 
-This is Theorem~7 of the article, where it is proved; \eqref{eq:affine} is its condition (3).
+This is Theorem~7 of the article, where it is proved; \eqref{eq:affine} is its condition (4).
 
 \emph{The finite test.} Subtract $\sum_l\rho_l(1-x_l^2)\ge0$ with stored $\rho_l\ge0$, and bound monomials of order three or more by
 $|x^\alpha|\le\frac12(x_a^2+x_b^2)$ for two of their factors. A quadratic form in $(1,x)$ remains, and it is enough that its rational
@@ -699,7 +701,7 @@ $\mathbb R^\kappa$. If the multipliers of the faces $B\ne\emptyset$ vanish, the 
 $B=\emptyset$ exclude the critical values of $\Psi$. Let $H=\sum\lambda_i\nabla^2k_i$ and suppose that $w\in W\setminus\{0\}$ satisfies $w'\cdot Hw=0$ for all $w'\in W$. The vectors $P(\nabla k_i-\nabla k_l)$ span the complement of $W$ in $V$, because $\sum\lambda_iP\nabla k_i=0$. So $P(Hw+\sum\dot\lambda_i\nabla k_i)=0$ for some
 $\dot\lambda$ with sum zero, and $(w,\dot\lambda,0)$ is a tangent vector that $\Psi$ maps to zero, a contradiction. Thus $H$ is nondegenerate on $W$. Finally, by independence each $w\in W$ is the velocity of a curve in $F$ on which all active sides stay equal; the second derivative of their common value is $w\cdot Hw$, and it is nonnegative at a minimiser. So $H$ is positive definite on $W$. \hfill$\square$
 
-The condition in (b) fails, for example, if a parameter does not influence some observable or if the same quantity is measured twice. For given data the conditions (4) of the article are easier to check directly. If only the usual conditions with a critical cone hold, so that multipliers may vanish, our proof does not apply, and we do not claim a bounded number of boxes. The proposition concerns best fits only, not the ends of ranges; whether our models satisfy (a) or (b) was not checked.
+The condition in (b) fails, for example, if a parameter does not influence some observable or if the same quantity is measured twice. For given data the conditions (5) of the article are easier to check directly. If only the usual conditions with a critical cone hold, so that multipliers may vanish, our proof does not apply, and we do not claim a bounded number of boxes. The proposition concerns best fits only, not the ends of ranges; whether our models satisfy (a) or (b) was not checked.
 
 \paragraph{One example, three rates.} Let $\Theta=[-\frac1{32},\frac1{32}]^2$, $n=\theta_1+\theta_2$, $d=\theta_1-\theta_2$, and let two states start at zero with the constant rates
 $d^2-4n^2\pm n$, both measured at $t=1$ with value $-1$ and bound $1/(1+s)$. The residuals are $1+d^2-4n^2\pm n>0$, and the least feasible bound is $1$, met only at $\theta=0$.
@@ -711,7 +713,7 @@ $d^2-4n^2\pm n$, both measured at $t=1$ with value $-1$ and bound $1/(1+s)$. The
   \item Affine weights: one box for every $s>0$. The weights $(1\pm5n)/2$ are positive with sum one and give the violation $\frac{s}{1+s}+d^2+n^2$.
 \end{itemize}
 
-\paragraph{Proposition S8 (convex pieces).} \itshape In the example (5) of the article let $\Theta$ be covered by convex sets on each of which one datum refutes the bound $1-2^{-m}$. There are at least $m/14-1$ of them. \upshape
+\paragraph{Proposition S8 (convex pieces).} \itshape In the example (6) of the article let $\Theta$ be covered by convex sets on each of which one datum refutes the bound $1-2^{-m}$. There are at least $m/14-1$ of them. \upshape
 
 \emph{Proof.} Put $s=2^{-m}$. The residuals $r_1=1+2(n-d^2)-8n^2$ and $r_2=1-2(n-4d^2)-8n^2$ are positive on $\Theta$, so datum $i$ refutes a point if and only if $r_i>1-s$. Consider the points of $\Theta$ with $d=100^k\sqrt s\le\frac1{32}$, $k=0,1,\dots$, and $n=d^2/2$. There
 $r_1\le1-d^2\le1-s$, so each of them lies in a set that datum 2 refutes. Suppose one such set contains two of them, with $d=a$ and $d=Ka$, $K\ge100$. By convexity it contains the point of the segment between them with $d=\sqrt K\,a$, for which
@@ -719,6 +721,8 @@ $r_1\le1-d^2\le1-s$, so each of them lies in a set that datum 2 refutes. Suppose
   n=\tfrac12a^2\bigl((1+K)\sqrt K-K\bigr)\ge\tfrac12a^2(9K+10)>4Ka^2+\tfrac12a^2\ge4d^2+\tfrac s2 .
 \]
 So $r_2<1-s$ there, a contradiction. The number of points is at least $\log_{100}(2^{m/2}/32)\ge m/14-1$. \hfill$\square$
+
+A number of order $m$ also suffices. Datum~1 refutes the convex set $d^2+4n^2-n<\frac s2$, and datum~2 the points with $n\le0$ and, because $n\le\frac1{16}$, the half-planes $n\le3.2(2ad-a^2)$, $a\ne0$, which lie below the parabola $n=3.2d^2$. The other points have $0<n\le\frac43d^2$ and $d^2\ge\frac s2$, and one half-plane contains those with $0.57\le d/a\le4.2$. So $a=\pm7^k\sqrt{s/2}/0.6$, $k=0,1,\dots$, are enough.
 
 For the same example $W=\{n=0\}$, so Theorem~6 gives at least $c\,2^{m/2}$ axis-parallel boxes. With the weights $(1\pm5n)/2$ the weighted residual is $1+3d^2+2n^2-25nd^2\ge1+1.4d^2+2n^2$, because $|n|\le\frac1{16}$. The script \texttt{studies/short\_proofs.py} writes the certificates for $m=10,\dots,200$; both checkers accept them and refuse the same files for bounds just above $1$.
 
@@ -741,7 +745,7 @@ and \textbf{b} logistic parameter $\kappa$: certified enclosure of the feasible
 values, and the two certified twins inside it; crosses mark animals for which
 the feasible set is proved empty (at no particular height; numbers in Table~S8). \textbf{c} Animal 5, which
 is infeasible for both laws, with the curve of smallest
-worst-case misfit for each (floating point, for display). Data:~as in Sect.~7.2 of the article}\label{fig:growth}
+worst-case misfit for each (floating point, for display). Data:~as in Sect.~7.3 of the article}\label{fig:growth}
 \end{figure}
 
 \begin{table}[htbp]
@@ -794,8 +798,12 @@ Stage in bed & min $\beta$, $b=30$ & 4, 5, 11 & 0.130 & -- & 0 & -- & 14.3 \\
 Stage in bed & max $\beta$, $b=30$ & 3, 8, 11 & 0.028 & -- & 0 & -- & 1.2 \\
 \bottomrule\end{tabular}\end{table}
 
-\paragraph{The idealised counts.} For one datum per box (\texttt{studies/one\_datum\_floor.py}) the residuals are evaluated on a grid in the box, $9^2$ points for two parameters and $5^3$ for three. A box counts as refuted if one datum misses its bound on the same side at all of them, and is otherwise halved across the side whose two halves have the largest sum of best margins; sides shorter than $1/200$ of the longest, relative to the starting box, are not halved. Always halving the relatively longest side needs more boxes: 23 to 1{,}161 for SIR, 66 to 6{,}025 for free $I(0)$, and 167, 3{,}059, 20{,}618 and 69{,}649 for the stage model down to $s=10^{-4}$. For boxes along the gradients, the edges are the dual basis of as many independent gradients of active data as there are, completed by $W$; the starting box has the volume of the box of the other tests and is centred at the best fit, so it is not the same region; for SIR it is as large as the whole parameter box.
+\paragraph{The idealised counts.} For one datum per box (\texttt{studies/one\_datum\_floor.py}) the residuals are evaluated on a grid in the box, $9^2$ points for two parameters and $5^3$ for three. A box counts as refuted if one datum misses its bound on the same side at all of them, and is otherwise halved across the side whose two halves have the largest sum of best margins; sides shorter than $1/200$ of the longest, relative to the starting box, are not halved. Always halving the relatively longest side needs more boxes: 23 to 1{,}161 for SIR, 65 to 6{,}187 for free $I(0)$, and 180, 2{,}864, 19{,}449 and 68{,}452 for the stage model down to $s=10^{-4}$. For boxes along the gradients, the edges are the dual basis of as many independent gradients of active data as there are, completed by $W$; the starting box has the volume of the box of the other tests, so it is not the same region; for SIR it is as large as the whole parameter box.
 For weights (\texttt{studies/ideal\_weights.py}) a linear program looks for constant weights, or for affine ones that keep their sign, with a positive weighted residual at all points of a grid of $21^2$ or $9^3$ points and of three finer grids around the best fit. All of this is floating point on samples and proves nothing; it shows what the tests could do with exact enclosures. With the longest side halved and exact ranges, the claims at $\pm20$ would need 15, 179 and 304 boxes for SIR, free $I(0)$ and the stage model, against 73, 1{,}080 and 1{,}598 in the certificates.
+
+\emph{Position of the box.} If the box is centred at the best fit, bisection puts that point on the cuts and in corners of the parts, which is not typical and favours some tests. So in the upper and middle parts of Table~3 the centre of the local boxes, and of those along the gradients, is moved from the best fit by $(0.31,-0.23,0.17)$ half-widths. The certified searches begin with a box around the best fit in any case. For free $I(0)$ constant weights need, from $s=10^{-1}$ to $10^{-8}$, 1, 3, 5, 5, 5 and 5 boxes in the centred position, 1, 2, 9, 14, 25 and 36 in this one, and 1, 5, 10, 17, 31, 39 and 1, 3, 8, 21, 31, 38 in two others.
+
+\paragraph{Linear programs with contraction.} \texttt{studies/lp\_contraction.py} follows Paulen et al.\ (2016, cited in the article), with our polynomial enclosures of order two and three instead of their Taylor models. On each box the monomials are replaced by variables with McCormick envelopes of their products, squares also with five tangents; all data are imposed, with our error bounds; and two linear programs for each parameter shrink the box, again as long as its volume falls by more than 20\%. An infeasible program excludes the box; otherwise the relatively longest side is halved. Everything is in floating point. As a test, bounds slightly above $b_{\min}$ were used, and the best fit was never lost in 108 sequences of contractions. In two other positions of the box the counts at $s=10^{-8}$ are 8 and 5 boxes with 73 and 86 slabs for free $I(0)$, and 23 and 18 with 224 and 241 for the stage model. The enclosures were computed 19 to 33 times for free $I(0)$, 41 to 92 times for the stage model and 351 to 357 times for SIR, in 9 to 17, 39 to 82 and 141 to 155\,s on one core; the certified searches with affine weights took 200 to 546\,s on two cores, exact check included.
 
 \paragraph{An ordinary optimiser.} \texttt{studies/local\_search.py} minimises and maximises $\beta$ subject to all bounds with SLSQP (SciPy, default tolerance, difference gradients), from the best fit and from 100 random starts in the parameter box. From the best fit it reaches all six ends. From random starts it comes within 1\% of the width of the proved range in 69 and 69 runs for SIR (lower and upper end, $\pm40$), 80 and 73 for free $I(0)$ ($\pm40$), and 93 and 51 with a stage in bed ($\pm30$). Most other runs end without a feasible point, which is visible. But 2 runs for free $I(0)$ and 3 with a stage in bed at the lower end, and 44 with a stage in bed at the upper end, report success at a feasible point elsewhere. These 44 stop at $\beta$ between 2.893 and 2.901; with the tolerances $10^{-9}$ and $10^{-12}$ all 41 such runs stop at $2.89673$.
 
@@ -830,7 +838,7 @@ For the PEtab problems other than HIV-1 the bound is twice the problem's own noi
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \caption{Certified results for further datasets. All certificates are VALID under
 both checkers, and TaylorModels.jl confirms every twin. Twin values are
-rounded inward; enclosures are rounded outward and hold within the boxes of Table~\ref{tab:models}. $b_{\min}$: smallest feasible bound (floating point); BOD: biochemical oxygen demand; HIV: human immunodeficiency virus; $R_0$: basic reproduction number. Data sources: see Sect.~7.2 of the article}\label{tab:results}
+rounded inward; enclosures are rounded outward and hold within the boxes of Table~\ref{tab:models}. $b_{\min}$: smallest feasible bound (floating point); BOD: biochemical oxygen demand; HIV: human immunodeficiency virus; $R_0$: basic reproduction number. Data sources: see Sect.~7.3 of the article}\label{tab:results}
 \begin{tabular}{@{}P{0.25\linewidth}P{0.16\linewidth}lcP{0.28\linewidth}@{}}
 \toprule
 Problem & Target & Bound & $b/b_{\min}$ & Proved \\
