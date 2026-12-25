@@ -147,6 +147,8 @@ class EnvelopeCandidate:
                     or len(self.slopes) != len(self.weights) or len(self.relax) != size
                     or any(len(v) != size for v in self.slopes)):
                 raise ValueError("wrong shape of the remainder, slopes or relax")
+            if any(type(v) is not Fraction for row in (*self.slopes, self.relax) for v in row):
+                raise ValueError("slopes and relax must be Fractions")
 
 
 _BoxCandidate = ODECandidate | AffineCandidate | PolynomialCandidate | EnvelopeCandidate

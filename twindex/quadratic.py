@@ -32,6 +32,8 @@ def positive_on_cube(poly: Mapping[tuple[int, ...], Fraction], relax: Sequence[F
     factors x_i, x_j. What is left is a quadratic form in (1, x), tested exactly.
     """
     size = len(relax)
+    if any(type(v) is not Fraction for v in (*relax, loss, *poly.values())):
+        return False                    # a NaN would pass every comparison below
     if any(v < 0 for v in relax) or loss < 0:
         return False
     m = [[Fraction(0)] * (size + 1) for _ in range(size + 1)]

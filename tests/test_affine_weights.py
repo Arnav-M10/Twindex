@@ -176,7 +176,58 @@ def test_command_line_proves_and_compares(tmp_path, capsys):
     assert main(["check", *saved]) == 0
 
 
+def test_only_exact_numbers_are_accepted():
+    """A NaN passes every comparison, so it must not reach the test (found by an audit)."""
+    from twindex.ode import ODECandidate
+    from twindex.ode_bounds import EnvelopeCandidate
+    from twindex.poly import Poly
+    piece = ((Poly.const(F(0)),),)
+    base = ODECandidate((F(0), F(1)), piece, F(1))
+    for bad in (float("nan"), 0.0, 1):
+        assert not positive_on_cube({(0,): F(1)}, [bad])
+        assert not positive_on_cube({(0,): bad}, [F(0)])
+        for slopes, relax in ((((bad,),), (F(0),)), (((F(0),),), (bad,))):
+            with pytest.raises(ValueError, match="Fractions"):
+                EnvelopeCandidate(base, (((1,), piece),), piece, ((0, F(1)),), piece, slopes, relax)
+
+
+def test_terms_of_high_order_that_cancel_at_the_edge():
+    """x^4 - x^6 is at most 4/27 on [-1, 1], but larger than |x|^3 times that inside (audit)."""
+    from twindex.ode import ODECandidate
+    from twindex.ode_bounds import EnvelopeCandidate
+    from twindex.poly import Poly
+    model = ODEModel(["u"], ["p"], ["p**4 - p**6 - 149*p**2/1000 + 0*u"], ["0"], {"u": "u"})
+    problem = ODEProblem(model, [(1, "u", F(1, 50))], F(1, 100), [(F(-1), F(1))])
+    base = ODECandidate((F(0), F(1)), ((Poly.const(F(0)),),), F(1))
+    candidate = EnvelopeCandidate(
+        base, (((2,), ((Poly([F(0), F(-149, 1000)]),),)),), ((Poly([F(0), F(1, 10**6)]),),),
+        ((0, F(-1)),), ((Poly([F(0), F(1485, 10000)]),),), ((F(0),),), (F(0),))
+    assert "VALID" not in verdicts(certificate(problem, problem.box, candidate))
+
+
+def test_blow_up_and_data_at_the_start_are_reported():
+    model = ODEModel(["u"], ["p"], ["u**2*p"], ["1"], {"u": "u"})
+    box = [(F(-1), F(40))]
+    out = refute(ODEProblem(model, [(F(1, 2), "u", 1), (1, "u", 3)], F(1, 100), box),
+                 max_seconds=5, max_boxes=20)
+    assert out.certificate is None or check_certificate(out.certificate).details["empty"]
+    with pytest.raises(ValueError, match="after t = 0"):
+        best_fit(ODEProblem(model, [(0, "u", 1)], F(1), box))
+
+
 def test_printed_limits_are_exact():
     from twindex.cli import _exact
     for text in ("24.84804", "0.72380529513", "300", "0"):
         assert _exact(F(text)) == text
+
+
+def test_large_proofs_can_be_checked(tmp_path, monkeypatch, capsys, leaf):
+    from twindex import certificate as limits
+    from twindex.certificate_files import write_certificate_file
+    from twindex.cli import main
+    path = str(tmp_path / "leaf.json.gz")
+    assert write_certificate_file(leaf, path) > 1000
+    monkeypatch.setattr(limits, "MAX_CERTIFICATE_BYTES", 1000)
+    assert main(["check", path]) == 1 and "larger than" in capsys.readouterr().out
+    assert main(["check", "--max-megabytes", "1", path]) == 0
+    assert limits.MAX_CERTIFICATE_BYTES == 1000

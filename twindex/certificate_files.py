@@ -19,8 +19,19 @@ from .certificate import CertificateError, loads_certificate_json, read_certific
 __all__ = ["read_certificate_file", "write_certificate_file"]
 
 
-def read_certificate_file(path: str | Path) -> Any:
-    """Decode a certificate from ``.json`` or gzip-compressed ``.json.gz``."""
+def read_certificate_file(path: str | Path, max_bytes: int | None = None) -> Any:
+    """Decode a certificate from ``.json`` or gzip-compressed ``.json.gz``.
+
+    ``max_bytes`` replaces the size budget, which protects against hostile files. It has
+    no effect on what a verdict means.
+    """
+    if max_bytes is not None:
+        usual = certificate.MAX_CERTIFICATE_BYTES
+        certificate.MAX_CERTIFICATE_BYTES = max_bytes
+        try:
+            return read_certificate_file(path)
+        finally:
+            certificate.MAX_CERTIFICATE_BYTES = usual
     p = Path(path)
     with open(p, "rb") as f:
         gzipped = f.read(2) == b"\x1f\x8b"
@@ -41,8 +52,12 @@ def read_certificate_file(path: str | Path) -> Any:
     return loads_certificate_json(text)
 
 
-def write_certificate_file(cert: dict[str, Any], path: str | Path) -> None:
-    """Write a certificate as compact JSON, gzip-compressed if the name ends in ``.gz``."""
+def write_certificate_file(cert: dict[str, Any], path: str | Path) -> int:
+    """Write a certificate as compact JSON, gzip-compressed if the name ends in ``.gz``.
+
+    Returns the size of the JSON text in bytes.
+    """
     raw = json.dumps(cert, separators=(",", ":")).encode()
     p = Path(path)
     p.write_bytes(gzip.compress(raw, 9, mtime=0) if p.suffix == ".gz" else raw + b"\n")
+    return len(raw)
