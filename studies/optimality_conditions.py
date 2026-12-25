@@ -94,6 +94,9 @@ def conditions(problem, x, goal=None, sign=1):
     if least.status:
         return dict(theta=list(x), level=level, data=act, faces=faces, solved=False)
     lam, nu = least.x[:len(act)], least.x[len(act):m]
+    # a direction into the box in which every active side falls: the steepest guaranteed slope
+    slope = linprog(np.r_[np.zeros(n), -1.], np.c_[np.array(grad + normal), np.ones(m)],
+                    np.zeros(m), bounds=[(-1, 1)] * n + [(None, None)], method="highs")
     _, sing, vt = np.linalg.svd(np.array(grad + normal))
     rank = int((sing > 1e-5 * sing[0]).sum())
     kernel = vt[rank:].T
@@ -103,7 +106,8 @@ def conditions(problem, x, goal=None, sign=1):
                 days=[int(model.at[i]) for i in act],
                 faces=[[problem.model.params[k], side] for k, side in faces],
                 multipliers=[float(w) for w in lam], face_multipliers=[float(w) for w in nu],
-                mu=None if goal is None else float(least.x[m]), dimension_W=int(kernel.shape[1]),
+                mu=None if goal is None else float(least.x[m]),
+                common_descent=float(slope.x[n]), dimension_W=int(kernel.shape[1]),
                 least_eigenvalue_on_W=low, least_eigenvalue=float(np.linalg.eigvalsh(whole)[0]),
                 holds=bool(min([*lam, *nu]) > 1e-6 and (low is None or low > 1e-6)
                            and (goal is None or least.x[m] > 1e-9)), solved=True)
@@ -116,7 +120,7 @@ def main():
         p = fm.problem(name, 1)
         value, x = numerical_best_fit(p, samples=80, starts=6)
         rows.append(dict(model=name, kind="best fit", **conditions(p, sharpen(p, x))))
-    for name, b in (("sir", 40), ("sibr", 30)):
+    for name, b in (("sir", 40), ("sir_i0", 40), ("sibr", 30)):
         for target in ((0, 1) if name == "sir" else (0,)):
             q = fm.problem(name, b, target)
             p = ODEProblem(q.model, q.measurements, F(b) / 763, q.box, target)

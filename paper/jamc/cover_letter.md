@@ -30,15 +30,17 @@ contributions are:
   parameters and whole boxes, and keeps rational right-hand sides as written, without
   auxiliary states;
 - a theorem on the length of such proofs: for a fixed rational model whose optima satisfy
-  second-order conditions, m binary digits of the best possible fit, or of the range of a
-  parameter, have a proof with a bounded number of boxes and O(m^2) bits, if the measurements
+  second-order conditions (for ranges also a constraint qualification), m binary digits of the best
+  possible fit, or of the range of a parameter, have a proof with a bounded number of boxes and O(m^2) bits, if the measurements
   are combined with weights that vary over the box;
-- lower bounds that show what the weights achieve: when each piece is refuted by a single measurement,
-  some models require at least c 2^(m/2) boxes parallel to the axes, and a number of convex pieces of
+- bounds that show when the weights are needed: if the active data pin the optimum down to first
+  order, a bounded number of convex pieces with one measurement each suffices; otherwise, when each
+  piece is refuted by a single measurement, some models require at least c 2^(m/2) boxes parallel to the axes, and a number of convex pieces of
   any shape that grows with m.
 
-The multipliers behind the third point are known in global optimisation (Neumaier, cited in the
-paper). Checked enclosures of ODE solutions exist (Qian and Platzer, cited in the paper), and
+The multipliers behind the third point are known in global optimisation (Neumaier), and Data
+Collaboration (Frenklach, Packard and co-workers) has combined all data for surrogate models; both
+are cited and compared. Checked enclosures of ODE solutions exist (Qian and Platzer, cited in the paper), and
 completeness is known for proofs about polynomial initial value problems. What is new, to
 our knowledge, is that two-sided statements about parameters given data are issued as exact
 files that a separate checker verifies.

@@ -109,7 +109,7 @@ def aligned(miss, box, at, best):
 
 
 def setting(name):
-    """Residuals over the bound, the box of Table 2, and the best fit of a model."""
+    """Residuals over the bound, the box of Table 3, and the best fit of a model."""
     p = flu_models.problem(name, 1)
     model = make_certificate_bounds_ode(p, [], {"status": "unresolved"}, 0)["problem"]["model"]
     days = [int(t) for t, _, _ in p.measurements]
@@ -123,7 +123,7 @@ def setting(name):
     start = box[:, 0] + rng.random((4000, len(box))) * np.ptp(box, axis=1)
     order = np.abs(miss(start)).max(0).argsort()[:6]
     best, at = min((best_fit(miss, start[k], box) for k in order), key=lambda g: g[0])
-    if name != "sir":                                    # the box of Table 2: a tenth of each width
+    if name != "sir":                                    # the box of Table 3: a tenth of each width
         half = np.ptp(box, axis=1) / 20
         box = np.c_[np.maximum(box[:, 0], at - half), np.minimum(box[:, 1], at + half)]
     print(name, "best", best, at, flush=True)
@@ -139,8 +139,7 @@ def main():
         level = (1 - gap) * best
         row = {"model": name, "s": gap, "longest side": count(miss, box, level, side, "longest"),
                "best side": count(miss, box, level, side)}
-        if name != "sir":
-            row["aligned, best side"] = count(miss, around, level, side, basis=edges, origin=at)
+        row["aligned, best side"] = count(miss, around, level, side, basis=edges, origin=at)
         rows.append(row)
         print(row, flush=True)
     (RESULTS / f"one_datum_floor_{name}.json").write_text(

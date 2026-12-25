@@ -1,0 +1,80 @@
+[
+ {
+  "model": "sir",
+  "bound": 40,
+  "end": "min",
+  "proved": 1.60077213,
+  "from best fit": 1.600772193767064,
+  "best fit start succeeds": true,
+  "random starts": 100,
+  "succeed": 69,
+  "report success at a feasible point elsewhere": 0,
+  "median there": null,
+  "end without a feasible point": 31
+ },
+ {
+  "model": "sir",
+  "bound": 40,
+  "end": "max",
+  "proved": 1.77449732,
+  "from best fit": 1.7744972321299541,
+  "best fit start succeeds": true,
+  "random starts": 100,
+  "succeed": 69,
+  "report success at a feasible point elsewhere": 0,
+  "median there": null,
+  "end without a feasible point": 31
+ },
+ {
+  "model": "sir_i0",
+  "bound": 40,
+  "end": "min",
+  "proved": 1.40186,
+  "from best fit": 1.4021823128503803,
+  "best fit start succeeds": true,
+  "random starts": 100,
+  "succeed": 80,
+  "report success at a feasible point elsewhere": 2,
+  "median there": 1.4141095774113894,
+  "end without a feasible point": 18
+ },
+ {
+  "model": "sir_i0",
+  "bound": 40,
+  "end": "max",
+  "proved": 2.04249,
+  "from best fit": 2.042161520621904,
+  "best fit start succeeds": true,
+  "random starts": 100,
+  "succeed": 73,
+  "report success at a feasible point elsewhere": 0,
+  "median there": null,
+  "end without a feasible point": 27
+ },
+ {
+  "model": "sibr",
+  "bound": 30,
+  "end": "min",
+  "proved": 2.68251,
+  "from best fit": 2.682985105039997,
+  "best fit start succeeds": true,
+  "random starts": 100,
+  "succeed": 93,
+  "report success at a feasible point elsewhere": 3,
+  "median there": 2.806776665273431,
+  "end without a feasible point": 4
+ },
+ {
+  "model": "sibr",
+  "bound": 30,
+  "end": "max",
+  "proved": 3.6165,
+  "from best fit": 3.6160337289730085,
+  "best fit start succeeds": true,
+  "random starts": 100,
+  "succeed": 51,
+  "report success at a feasible point elsewhere": 44,
+  "median there": 2.8967316877081353,
+  "end without a feasible point": 5
+ }
+]

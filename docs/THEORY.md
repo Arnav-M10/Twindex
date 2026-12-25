@@ -1009,6 +1009,10 @@ each suffice here. For the example of `studies/short_proofs.py`, whose residuals
 `1 − 2(n − 4d²) − 8n²`, no change of coordinates helps: convex pieces of any shape that use one datum each number at
 least `m/14 − 1` at the bound `1 − 2^(−m)` (Proposition S8 of the supplement), and one box with affine weights is enough.
 
+If the active data pin the optimum down to first order (the subspace `W` is zero), one datum for each piece needs only
+`O(log(1/s))` axis-parallel boxes, or a bounded number of convex polytopes (Proposition 10 of the article). So affine
+weights matter for the number of pieces only where some direction is left free to first order.
+
 `tests/test_affine_weights.py` replays the last case at `s = 10⁻³` and `10⁻⁸` with both checkers.
 
 **Certified best fit.** A paving at the level `lower` and a witness at the level `upper` enclose
