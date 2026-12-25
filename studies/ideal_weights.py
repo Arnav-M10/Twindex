@@ -14,7 +14,7 @@ import json
 import sys
 
 import numpy as np
-from one_datum_floor import RESULTS, setting
+from one_datum_floor import RESULTS, SHIFTS, setting
 from scipy.optimize import linprog
 
 
@@ -76,13 +76,13 @@ def count(miss, box, level, affine, side, near, cap=400):
 
 def main():
     name, rows = sys.argv[1], []
-    miss, box, best, at = setting(name)
-    side = 21 if len(box) == 2 else 9
-    for gap in sys.argv[2:]:
+    for shift, gap in itertools.product(range(1 if name == "sir" else len(SHIFTS)), sys.argv[2:]):
+        miss, box, best, at = setting(name, shift)
+        side = 21 if len(box) == 2 else 9
         for affine in (False, True):
             boxes, finished = count(miss, box, (1 - float(gap)) * best, affine, side, at)
-            rows.append({"model": name, "s": float(gap), "boxes": boxes, "finished": finished,
-                         "weights": "affine" if affine else "constant"})
+            rows.append({"model": name, "shift": shift, "s": float(gap), "boxes": boxes,
+                         "finished": finished, "weights": "affine" if affine else "constant"})
             print(rows[-1], flush=True)
     (RESULTS / f"ideal_weights_{name}.json").write_text(json.dumps(rows, indent=1) + "\n")
 

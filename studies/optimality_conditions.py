@@ -102,12 +102,16 @@ def conditions(problem, x, goal=None, sign=1):
     kernel = vt[rank:].T
     whole = sum(w * h for w, h in zip(lam, hess, strict=True))
     low = (float(np.linalg.eigvalsh(kernel.T @ whole @ kernel)[0]) if kernel.shape[1] else None)
+    # condition (iii) of the lower bound on axis-parallel boxes, for a line W
+    oblique = (float(min(np.abs(g) @ np.abs(kernel[:, 0]) for g in grad)) if kernel.shape[1] == 1
+               else None)
     return dict(theta=[float(t) for t in x], level=float(level),
                 days=[int(model.at[i]) for i in act],
                 faces=[[problem.model.params[k], side] for k, side in faces],
                 multipliers=[float(w) for w in lam], face_multipliers=[float(w) for w in nu],
                 mu=None if goal is None else float(least.x[m]),
                 common_descent=float(slope.x[n]), dimension_W=int(kernel.shape[1]),
+                obliqueness_of_W=oblique,
                 least_eigenvalue_on_W=low, least_eigenvalue=float(np.linalg.eigvalsh(whole)[0]),
                 holds=bool(min([*lam, *nu]) > 1e-6 and (low is None or low > 1e-6)
                            and (goal is None or least.x[m] > 1e-9)), solved=True)

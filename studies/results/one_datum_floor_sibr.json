@@ -1,5 +1,6 @@
 {
  "best": 23.864659897916933,
+ "shift": 1,
  "at": [
   2.8355729454532015,
   0.9918132350540284,
@@ -10,15 +11,15 @@
    "model": "sibr",
    "s": 0.1,
    "longest side": [
-    167,
+    180,
     true
    ],
    "best side": [
-    29,
+    32,
     true
    ],
    "aligned, best side": [
-    4,
+    6,
     true
    ]
   },
@@ -26,15 +27,15 @@
    "model": "sibr",
    "s": 0.01,
    "longest side": [
-    3059,
+    2864,
     true
    ],
    "best side": [
-    369,
+    398,
     true
    ],
    "aligned, best side": [
-    10,
+    14,
     true
    ]
   },
@@ -42,15 +43,15 @@
    "model": "sibr",
    "s": 0.001,
    "longest side": [
-    20618,
+    19449,
     true
    ],
    "best side": [
-    1980,
+    1993,
     true
    ],
    "aligned, best side": [
-    99,
+    28,
     true
    ]
   },
@@ -58,15 +59,15 @@
    "model": "sibr",
    "s": 0.0001,
    "longest side": [
-    69649,
+    68452,
     true
    ],
    "best side": [
-    7255,
+    7246,
     true
    ],
    "aligned, best side": [
-    138,
+    36,
     true
    ]
   },
@@ -74,15 +75,15 @@
    "model": "sibr",
    "s": 1e-06,
    "longest side": [
-    106724,
+    105046,
     false
    ],
    "best side": [
-    75766,
+    75691,
     true
    ],
    "aligned, best side": [
-    465,
+    36,
     true
    ]
   },
@@ -90,15 +91,15 @@
    "model": "sibr",
    "s": 1e-08,
    "longest side": [
-    107180,
+    105590,
     false
    ],
    "best side": [
-    105310,
+    105146,
     false
    ],
    "aligned, best side": [
-    3735,
+    36,
     true
    ]
   }

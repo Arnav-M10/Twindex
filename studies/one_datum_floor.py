@@ -13,6 +13,7 @@ Writes studies/results/one_datum_floor_MODEL.json.
 """
 import itertools
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -108,7 +109,12 @@ def aligned(miss, box, at, best):
     return wide[:, None] * edges, np.c_[-half, half]
 
 
-def setting(name):
+# Offsets of the box from the best fit, in half widths. With 0 the best fit lies on the cuts of
+# every bisection, which is not typical and favours some tests; the others are arbitrary.
+SHIFTS = ((0., 0., 0.), (.31, -.23, .17), (-.13, .37, -.29), (.41, .19, -.07))
+
+
+def setting(name, shift=1):
     """Residuals over the bound, the box of Table 3, and the best fit of a model."""
     p = flu_models.problem(name, 1)
     model = make_certificate_bounds_ode(p, [], {"status": "unresolved"}, 0)["problem"]["model"]
@@ -125,16 +131,19 @@ def setting(name):
     best, at = min((best_fit(miss, start[k], box) for k in order), key=lambda g: g[0])
     if name != "sir":                                    # the box of Table 3: a tenth of each width
         half = np.ptp(box, axis=1) / 20
-        box = np.c_[np.maximum(box[:, 0], at - half), np.minimum(box[:, 1], at + half)]
+        mid = at + half * SHIFTS[shift]
+        box = np.c_[np.maximum(box[:, 0], mid - half), np.minimum(box[:, 1], mid + half)]
     print(name, "best", best, at, flush=True)
     return miss, box, best, at
 
 
 def main():
     name, rows = sys.argv[1], []
-    miss, box, best, at = setting(name)
+    shift = int(os.environ.get("SHIFT", 1))
+    miss, box, best, at = setting(name, shift)
     side = 9 if len(box) == 2 else 5
     edges, around = aligned(miss, box, at, best)
+    around = around * (1 + np.outer(SHIFTS[shift][:len(at)], [-1, 1]))
     for gap in map(float, sys.argv[2:]):
         level = (1 - gap) * best
         row = {"model": name, "s": gap, "longest side": count(miss, box, level, side, "longest"),
@@ -142,8 +151,8 @@ def main():
         row["aligned, best side"] = count(miss, around, level, side, basis=edges, origin=at)
         rows.append(row)
         print(row, flush=True)
-    (RESULTS / f"one_datum_floor_{name}.json").write_text(
-        json.dumps({"best": best, "at": list(at), "rows": rows}, indent=1) + "\n")
+    (RESULTS / f"one_datum_floor_{name}{'_centred' * (not shift)}.json").write_text(
+        json.dumps({"best": best, "shift": shift, "at": list(at), "rows": rows}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

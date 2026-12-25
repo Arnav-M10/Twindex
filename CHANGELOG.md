@@ -32,6 +32,8 @@ All notable changes to this project are documented here. The format follows
   SIR epidemics lie from their best deterministic curve.
 - `studies/range_counts.py`: boxes needed to prove a range with constant and with affine weights. For the
   recovery rate of the SIR model to six digits: 493 against 56.
+- `studies/lp_contraction.py`: linear programs with contraction of boxes, the nearest existing method, on
+  the enclosures of this package. `ideal_weights.py` and `one_datum_floor.py` take boxes off the best fit.
 - The range of the theophylline absorption rate at +-0.4 mg/L, proved to six digits with 827 boxes.
 - THEORY Theorem 21: a proof of length O(m^2) bits for m correct binary digits.
 
