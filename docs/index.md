@@ -105,6 +105,7 @@ million times smaller than the measurement bound for 200 years
 * [Getting started](getting-started.md): install, check certificates, run a search.
 * [Tutorial](tutorial.md): certify your own twins in five minutes.
 * [ODE systems](ode.md): your ODE model and data in one command.
+* [Prove the range of a parameter](range.md): between which values must it lie?
 * [Prove the best possible fit](best-fit.md): how well can your model fit at all?
 * [Evidence reports](report.md): shareable Markdown and figures.
 * [Audit your data](audit.md): your measurements, your model, a certified answer.

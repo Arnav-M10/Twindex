@@ -154,9 +154,9 @@ class EnvelopeCandidate:
             if any(type(v) is not Fraction for row in (*self.slopes, self.relax) for v in row):
                 raise ValueError("slopes and relax must be Fractions")
             if self.domain is not None and (len(self.domain) != size or any(
-                    len(ab) != 2 or any(type(v) is not Fraction for v in ab)
+                    len(ab) != 2 or any(type(v) is not Fraction for v in ab) or ab[0] > ab[1]
                     for ab in self.domain)):
-                raise ValueError("the domain needs two Fractions per parameter")
+                raise ValueError("the domain needs two ordered Fractions per parameter")
         elif self.domain is not None:
             raise ValueError("a domain needs a graded envelope")
 

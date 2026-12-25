@@ -926,14 +926,15 @@ each part along the faces of its cube, and the pieces outside the cubes into box
 below `ℓ`. The number of cuts and so the number of leaves is bounded independently of `s`. ∎
 
 **Theorem 19 (families on a larger box).** Let the family, `e` and `g` of Theorem 17 satisfy its conditions 1
-and 2 on a box `B'` with normalized parameters `x ∈ [−1, 1]^P`, and let `B = {lo_l ≤ x_l ≤ hi_l}` be a part of `B'`. If the inequality of
-Theorem 17 holds for all `x` in `B`, then no `θ ∈ B` meets all the data. It is enough that the form
-left after subtracting `Σ_l ρ_l (x_l − lo_l)(hi_l − x_l)`, `ρ_l ≥ 0`, is positive definite. `B'` need not lie in `Θ`.
+and 2 on a box `B'` with normalized parameters `x ∈ [−1, 1]^P`, and let `B = {lo_l ≤ x_l ≤ hi_l}` be a part of `B'`. If the weights satisfy
+`|w_i| ≥ Σ_j |m_ij|` and the inequality of Theorem 17 holds for all `x` in `B`, then no `θ ∈ B` meets all the data. It is enough that the form
+left after bounding the monomials of order three or more as in Theorem 17 and subtracting `Σ_l ρ_l (x_l − lo_l)(hi_l − x_l)`, `ρ_l ≥ 0`, is positive definite. `B'` need not lie in `Θ`.
 
 *Proof.* The bounds hold on `B' ⊇ B`, the rest of the proof of Theorem 17 concerns one `x` at a time, and the subtracted
 terms are nonnegative on `B`. ∎
 
-**Ranges.** Let `C = {θ ∈ Θ : M(θ) ≤ 1}` be nonempty and `τ = max_C θ_j`, below the upper end of `Θ` in
+**Ranges.** Let `Θ` have nonempty interior (drop coordinates of zero width), all bounds `b_i` be positive, and solutions
+exist on `Θ` up to the last time with all `D_m ≠ 0`, as in Theorem 15. Let `C = {θ ∈ Θ : M(θ) ≤ 1}` be nonempty and `τ = max_C θ_j`, below the upper end of `Θ` in
 `θ_j`. To prove `θ_j < τ + δ` on `C`, a paving excludes `Θ_δ = {θ ∈ Θ : θ_j ≥ τ + δ}`. Call a maximiser `θ*` *regular* if there are
 sides `f_i`, `i ∈ J`, with `f_i(θ*) = 1`, a set `A ∌ j` of coordinates in which `θ*` lies on a face of `Θ`, with
 outward normal `n_k = ±e_k`, and `λ_i, ν_k, μ > 0` such that
@@ -945,7 +946,7 @@ and `Σ λ_i ∇²f_i(θ*)` is positive definite on `W = {d : d·∇f_i(θ*) = 0
 **Theorem 20 (bounded numbers of boxes for ranges).** If all maximisers are regular, there are `N` and `δ_0 > 0` such that for
 every `0 < δ ≤ δ_0` with `τ + δ` rational a paving of `Θ_δ` with at most `N` leaves, each passing the test of
 Theorem 14 or 19, proves `θ_j < τ + δ` on `C`. The same holds for the minimum. Theorem 18 also remains true for minimisers on faces of `Θ`, if
-`Σ_J λ_i ∇f_i(θ*) + Σ_A ν_k n_k = 0` with this `W`.
+`Σ_J λ_i ∇f_i(θ*) + Σ_A ν_k n_k = 0`, `Σ_J λ_i = 1`, with this `W`. As in Theorem 15, the checker is taken without its limits on size.
 
 *Proof.* Let `a_i = ∇f_i(θ*)`, `λ_i(θ) = λ_i (1 + L a_i·(θ − θ*))` and `Φ = Σ λ_i(θ)(f_i − 1)`. Then `Φ(θ*) = 0`,
 `∇Φ(θ*) = μ e_j − Σ ν_k n_k`, and the Hessian at `θ*` is `H = Σ λ_i ∇²f_i + 2L Σ λ_i a_i a_iᵀ`. Let
@@ -954,11 +955,11 @@ Theorem 14 or 19, proves `θ_j < τ + δ` on `C`. The same holds for the minimum
 `x = z + y` with `z ∈ Z` and `y` in the directions `j` and `A`. Then `½ xᵀHx ≥ (κ/2)|z|² − C|y|²`.
 
 *The box at `θ*`.* Let `B'` have half-width `r` and a rational centre `c` with `c_j = τ + δ`, `c_k = θ*_k` for `k ∈ A` and
-`|c_k − θ*_k| ≤ ε` for the others, and let `B = B' ∩ Θ_δ`. In `x = (θ − c)/r`, `0 ≤ x_j ≤ 1` on `B`, and for
+`|c_k − θ*_k| ≤ ε` for the others (coordinates of `θ*` may be irrational), and let `B = B' ∩ Θ_δ`. In `x = (θ − c)/r`, `0 ≤ x_j ≤ 1` on `B`, and for
 `k ∈ A` the inward coordinate `|x_k| = −n_k·x` runs over `[0, 1]`. Solutions exist on a neighbourhood of `Θ`, so `B'` may leave `Θ`. Take
 the family of order 2 at `c`, the graded envelope and the weights as in Theorem 18. Up to terms that tend to zero with the error of the
 family, the form is `Φ(c) + r ∇Φ(c)·x + ½ r² xᵀ∇²Φ(c)x − O(r³)|x|²`, where `Φ(c) ≥ μδ − O(δ² + ε²)` and
-`∇Φ(c) = μ e_j − Σ ν_k n_k + O(δ + ε)`. Subtract `μ r x_j (1 − x_j)` and `ν_k r |x_k| (1 − |x_k|)`. This turns `μ r x_j` into `μ r x_j²` and `ν_k r |x_k|` into
+`∇Φ(c) = μ e_j − Σ ν_k n_k + O(δ + ε)`. Subtract `μ r x_j (1 − x_j)` and `ν_k r |x_k| (1 − |x_k|)`, with nearby rational multipliers as for the weights. This turns `μ r x_j` into `μ r x_j²` and `ν_k r |x_k|` into
 `ν_k r x_k²`. What is left is at least
 
 `μδ − O(δ² + ε²) − O(r(δ + ε))|x| + m r |y|² + r²((κ/2)|z|² − C|y|²) − O(r³ + r²(δ + ε))|x|²`.
@@ -969,11 +970,12 @@ form is positive definite if `ε² ≤ κ' δ` with a small constant `κ'` and `
 *The rest.* The same estimate for `θ ∈ Θ` with `θ_j ≥ τ` near `θ*` gives `Φ(θ) > 0` for `θ ≠ θ*`, hence `M(θ) > 1` as the `λ_i(θ)` are positive. So maximisers
 are isolated and finite in number. A point of `C` with `θ_j ≥ τ` is a maximiser. So `M > 1` on `{θ ∈ Θ : θ_j ≥ τ}` without neighbourhoods of the maximisers, and by
 compactness `M ≥ 1 + η_0` there. The last part of the proof of Theorem 18 applies. For a minimiser on a face the proof is the same
-with `f_i − b* + s` for `f_i − 1`, `s` for `μδ` and `μ = 0`: the gradient of `Φ_s` at `θ*` is `−(1 + sL) Σ ν_k n_k`. ∎
+with `f_i(θ*) = b*`, `f_i − b* + s` for `f_i − 1`, `s` for `μδ`, `μ = 0` and `m` the smallest `ν_k`: `Φ_s(θ*) = s`, and the gradient of `Φ_s` at `θ*`
+is `−(1 + sL) Σ ν_k n_k`. The weights `λ_i(θ)` need not have sum one here, but they are positive near `θ*`, so `Φ_0 > 0` still gives `M > b*`. ∎
 
 *Why the larger box is needed.* On a box centred away from the face, the terms of order above `Q` are charged with `Γ Σ x_l²`, which stays at
-`Γ = O(r^(Q+1))` at the corner nearest `θ*`, where the violation is only `μδ`. With `B' = B` the test therefore needs boxes
-that shrink with `δ`.
+`Γ = O(r^(Q+1))` at the corner nearest `θ*`, where the violation is only `μδ`. With `B' = B` the test therefore needs, in general, boxes
+that shrink with `δ`; there are exceptions, such as solutions that are linear in the parameters.
 
 **One example, three rates.** Let `Θ = [−1/32, 1/32]²`, `n = p + q`, `d = p − q`, and let two states start at zero
 with rates `d² − 4n² + n` and `d² − 4n² − n`. Both are measured at `t = 1` with value `−1`. The misfits are

@@ -578,7 +578,7 @@ def _exclude(model: FloatModel, box: Any, plans: Any = PLANS, depth: int = 3,
     if domain is not None:
         box = domain
         part = [(float((2 * lo - a - b) / (b - a)), float((2 * hi - a - b) / (b - a)))
-                for (lo, hi), (a, b) in zip(leaf, box, strict=True)]
+                if a < b else (-1., 1.) for (lo, hi), (a, b) in zip(leaf, box, strict=True)]
     centre = [float(a + b) / 2 for a, b in box]
     half = tuple((b - a) / 2 for a, b in box)
     wide = [float(r) for r in half]
@@ -773,6 +773,28 @@ def _reflected(box: Any, prior: Any, near: tuple[float, ...]) -> Any:
     return tuple(out) if moved else None
 
 
+def _centred(model: FloatModel, near: tuple[float, ...]) -> tuple[Any, Any] | None:
+    """The largest tried box around the best point ``near`` that one candidate excludes.
+
+    As in the proof of THEORY Theorem 20 the family is centred at the point itself, also when
+    the point lies on a face of the prior: the box is then the part inside the prior.
+    """
+    prior, centre = model.problem.box, []
+    for v, (a, b) in zip(near, prior, strict=True):
+        tol = 1e-7 * float(b - a)
+        centre.append(a if v <= float(a) + tol else b if v >= float(b) - tol else Fraction(v))
+    for k in range(2, 13):
+        domain = tuple((c - (b - a) / 2 ** k, c + (b - a) / 2 ** k)
+                       for c, (a, b) in zip(centre, prior, strict=True))
+        leaf = tuple((max(lo, a), min(hi, b)) for (lo, hi), (a, b) in
+                     zip(domain, prior, strict=True))
+        with np.errstate(all="ignore"):
+            found, _ = _exclude(model, leaf, domain=domain)
+        if found is not None:
+            return leaf, _candidate_dict(found)
+    return None
+
+
 def _job(box: Any) -> tuple[dict[str, Any] | None, int, float, list[float]]:
     assert _MODEL is not None
     with np.errstate(all="ignore"):
@@ -845,7 +867,26 @@ def refute(problem: ODEProblem, *, workers: int = 1, max_seconds: float = 3600,
           ) as pool:
         if workers == 1:                       # no processes: works in any script or notebook
             _start(base["problem"], noise, near)
-        waiting[pool.submit(_job, problem.box)] = (tree, problem.box)
+        node, rest = tree, problem.box
+        first = _centred(FloatModel(problem), near) if near else None
+        if first is not None:                  # cut the prior along the faces of that box
+            for j, ends in enumerate(first[0]):
+                for low, at in zip((True, False), ends, strict=True):
+                    lo, hi = rest[j]
+                    if not lo < at < hi:
+                        continue
+                    children = [{"status": "unresolved"}, {"status": "unresolved"}]
+                    node.clear()
+                    node.update(split=j, at=str(at), children=children)
+                    sides = [tuple(s if i == j else ab for i, ab in enumerate(rest))
+                             for s in ((lo, at), (at, hi))]
+                    out, keep = (0, 1) if low else (1, 0)
+                    waiting[pool.submit(_job, sides[out])] = (children[out], sides[out])
+                    node, rest = children[keep], sides[keep]
+            node.update(status="outside", candidate=len(candidates))
+            candidates.append(first[1])
+        else:
+            waiting[pool.submit(_job, rest)] = (tree, rest)
         shown = begin
         while waiting:
             for job in ([next(iter(waiting))] if workers == 1 else
@@ -899,7 +940,8 @@ def _decimal(x: float, step: float, up: bool) -> Fraction:
     return Fraction((math.ceil if up else math.floor)(x * 10 ** digits), 10 ** digits)
 
 
-def _witness(problem: ODEProblem, theta: tuple[Fraction, ...]) -> dict[str, Any] | None:
+def _witness_candidate(problem: ODEProblem, theta: tuple[Fraction, ...]) -> ODECandidate | None:
+    """A candidate with which the exact checker accepts that ``theta`` fits, if one is found."""
     model = FloatModel(problem)
     centre, half = [float(v) for v in theta], (Fraction(0),) * model.npar
     for per_unit, degree, bits in ((4, 8, 40), (8, 11, 50), (16, 13, 56), (32, 14, 60)):
@@ -912,8 +954,13 @@ def _witness(problem: ODEProblem, theta: tuple[Fraction, ...]) -> dict[str, Any]
         candidate = _candidate(model, flow, breaks, half, 0, bits, errors, None)
         assert isinstance(candidate, ODECandidate)
         if check_witness_ode(problem, theta, candidate, 3).verdict.value == "VALID":
-            return make_certificate_ode(problem, [(theta, candidate)])
+            return candidate
     return None
+
+
+def _witness(problem: ODEProblem, theta: tuple[Fraction, ...]) -> dict[str, Any] | None:
+    candidate = _witness_candidate(problem, theta)
+    return None if candidate is None else make_certificate_ode(problem, [(theta, candidate)])
 
 
 def best_fit(problem: ODEProblem, *, digits: int = 3, workers: int = 1,
@@ -952,7 +999,7 @@ def best_fit(problem: ODEProblem, *, digits: int = 3, workers: int = 1,
             return BestFit(Fraction(0), upper if witness else None, theta, value, None, witness, 0,
                            time.time() - begin)
         found = refute(_at_level(problem, lower), workers=workers, max_seconds=left,
-                       progress=progress)
+                       progress=progress, near=x)
         boxes += found.boxes
         if found.fit is not None and len(guess) < 5:
             guess.append(found.fit)            # the search met a better fit: start again there

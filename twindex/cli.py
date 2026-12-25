@@ -1,5 +1,6 @@
 """Command line replay and untrusted certificate generation."""
 import argparse
+import gzip
 import json
 import os
 from decimal import Decimal
@@ -136,6 +137,26 @@ def main(argv=None):
     best.add_argument('--seed', type=int, default=0)
     best.add_argument('--quiet', action='store_true', help='no progress lines')
     best.add_argument('--output', default='twindex-out', help='folder for the certificates')
+    span = commands.add_parser(
+        'range', help='between which values must a parameter lie? proved from both sides',
+        description='Prove the range of one parameter over all parameter sets in the box that fit '
+                    'the data within the noise bounds. One certificate shows that nothing outside '
+                    'the range fits, another shows two parameter sets that fit near its two ends.',
+        epilog='example:\n  twindex template flu\n  twindex range flu/model.json flu/data.csv '
+               '--eps 40 --target beta\n\nExit code 0: proved; 2: not.',
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    span.add_argument('model', help='model JSON, as for `twindex ode`')
+    span.add_argument('data', help='CSV with columns t,observable,y (and optionally noise)')
+    span.add_argument('--target', required=True, help='the parameter')
+    span.add_argument('--eps', '--epsilon', help='noise bound, unless the CSV has a "noise" column')
+    span.add_argument('--box', action='append', default=[], metavar='NAME=LO,HI',
+                      help='range of one parameter (overrides the "prior" of the model file)')
+    span.add_argument('--digits', type=int, default=3,
+                      help='how close the two proofs come (default 3)')
+    span.add_argument('--workers', type=int, help='processes (default: all cores)')
+    span.add_argument('--max-seconds', type=float, default=3600)
+    span.add_argument('--quiet', action='store_true', help='no progress lines')
+    span.add_argument('--output', default='twindex-out', help='folder for the certificates')
     sbml = commands.add_parser(
         'import-sbml', help='convert an SBML model (supported subset) into a model file',
         description='Write a Twindex model file from SBML: species, parameters and reactions '
@@ -247,6 +268,8 @@ def main(argv=None):
         return run_template(args.name, args.output)
     if args.command == 'best-fit':
         return run_best_fit(args)
+    if args.command == 'range':
+        return run_range(args)
     if args.command == 'ode':
         from .identify import identify_ode, read_ode_data
         try:
@@ -611,6 +634,39 @@ def run_best_fit(args):
         else:
             print('Neither model is proved to fit better. More --digits may decide.')
     return 0 if all(r.lower is not None and r.upper is not None for r in results) else 2
+
+
+def run_range(args):
+    """`twindex range`: prove between which values a parameter must lie."""
+    try:
+        from .identify import read_ode_data
+        from .simple import Model
+        measurements, noise = read_ode_data(args.data, with_noise=True)
+        if noise is None and args.eps is None:
+            raise ValueError('give the noise bound with --eps or a "noise" column in the CSV')
+        if noise is not None and args.eps is not None:
+            print('note: --eps is ignored; the CSV\'s "noise" column sets every bound')
+        ode, bounds, _ = read_inputs(args, args.model, args.box)
+        model = Model.__new__(Model)
+        model.ode, model.ranges = ode, {name: tuple(map(Fraction, bounds[name]))
+                                        for name in ode.params}
+        result = model.range_of(measurements, noise or args.eps, args.target,
+                                digits=args.digits, max_seconds=args.max_seconds,
+                                workers=args.workers or os.cpu_count() or 1,
+                                progress=None if args.quiet else lambda text: print(
+                                    '  ' + text, flush=True))
+        print(result)
+        saved = result.save(args.output)
+    except (ValueError, RuntimeError, OSError, ImportError) as error:
+        print(f'Range search failed (nothing proved): {describe_error(error)}')
+        return 2
+    if saved:
+        size = max(len(gzip.decompress(path.read_bytes())) for path in saved)
+        large = f'--max-megabytes {size // 2 ** 20 + 1} ' if size > MAX_CERTIFICATE_BYTES else ''
+        print(f'({result.boxes} boxes)\nRe-check the proofs anywhere: twindex check {large}'
+              + ' '.join(shlex_quote(str(path)) for path in saved))
+    done = result.empty or all(c or r for c, r in zip(result.cut, result.reaches, strict=True))
+    return 0 if done and saved else 2
 
 
 def describe_best_fit(result, model, unit, plain, saved, size):

@@ -28,6 +28,21 @@ PROVED: these data cannot pin down beta. Both of these fit every measurement wit
 So any estimate of beta can be off by 0.08678 or more in the worst case (rounded).
 ```
 
+**Between which values must a parameter lie?**
+
+```python
+print(model.range(days, {"I": in_bed}, noise=40, parameter="beta"))
+```
+
+```text
+PROVED: if the model explains these data, beta is at least 1.60068 and at most 1.77459.
+PROVED: the range cannot be narrower than 1.60086 to 1.77441 (rounded). Both of these fit:
+  beta = 1.60086, gamma = 0.418241
+  beta = 1.77441, gamma = 0.451771
+```
+
+[More on ranges](range.md)
+
 **How well can the model fit at best?**
 
 ```python
