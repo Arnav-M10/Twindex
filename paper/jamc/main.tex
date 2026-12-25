@@ -611,7 +611,7 @@ system
 \]
 with $I$ compared to the data, $(\beta,\gamma)\in[1,4]\times[0.1,1]$ per day,
 and the same bound of $\pm b$ pupils every day. No error model is published, so our
-values of $b$ only illustrate the method; bounds that grow with the count would need no change. \Cref{fig:sir} shows the outcome.
+values of $b$ only illustrate the method; bounds that grow with the count would need no change. In short: (a) none of five models fits within $\pm20$ pupils (\cref{tab:flu}); (b) the ranges and best fits of \cref{tab:sharp} are proved to three digits, most also to five or six with nearly the same number of boxes; (c) one datum per box needs ever more boxes for this, constant weights sometimes, affine weights do not (\cref{tab:count}).
 
 \begin{figure}[t]
 \centering
@@ -662,7 +662,7 @@ proof covers a box of four parameters, which we chose narrower than that of the 
 infectious periods of 0.5 to 5 days, 1 to 5 days in bed. In floating point the
 extensions lower the smallest possible misfit by at most one pupil in these boxes (to 22.66 if $\gamma\le3$,
 $\delta\in[0.1,2]$ and $i_0\in[0.1,10]$ were allowed), so $\pm20$ is not
-far from the sharp threshold. This speaks against the deterministic models with bounded errors only. Of 1{,}000 simulated random SIR epidemics with the rates of the best fit and at least 100 pupils in bed, 34\% are more than 20 pupils away from every deterministic curve of the box on some day. A stronger objection is that the twins above infect 741 to 745 boys, while 512 fell ill; models with delays and several stages do better~\citep{avilov2024boarding}, and a stochastic SIR model has been defended~\citep{tverskoi2025fit}.
+far from the sharp threshold. This speaks against the deterministic models with bounded errors only: random SIR epidemics often stray further from every deterministic curve (Online Resource~1). A stronger objection is that the twins above infect 741 to 745 boys, while 512 fell ill; models with delays and several stages do better~\citep{avilov2024boarding}, and a stochastic SIR model has been defended~\citep{tverskoi2025fit}.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -683,8 +683,7 @@ With a stage in bed & 3 & $\beta\in[1,6]$, $\gamma\in[0.2,3]$, $\delta\in[0.1,2]
 \end{tabular}
 \end{table}
 
-\emph{The best possible fit.} With a stage in bed, 1{,}000 times more precision costs 1\% more boxes (\cref{tab:sharp}). The two models as stated differ in $b_{\min}$ by between 0.983 and 0.984 pupils. This is not the effect of the stage alone, because the models start with 3 and with 1 infectious pupils: numerically, the stage
-model with 3 has $b_{\min}=27.75$, and with a free number in both models the gain is 0.3 pupils in the boxes of \cref{tab:flu} and 1.5 in the wider ones above.
+\emph{The best possible fit.} With a stage in bed, 1{,}000 times more precision costs 1\% more boxes (\cref{tab:sharp}). The two models as stated differ in $b_{\min}$ by between 0.983 and 0.984 pupils. This is not the effect of the stage alone, because the models start with 3 and with 1 infectious pupils (Online Resource~1).
 
 \begin{table}[t]
 \centering\footnotesize
@@ -723,7 +722,7 @@ stage in bed & one datum & 154 & $\infty$ & -- & -- & -- & -- \\
 \emph{Which test needs how many boxes?} \Cref{tab:count} compares the tests. The certified proofs with weights need fewer boxes than those with one datum already at $s=10^{-1}$, and the latter soon exceed the time limit. That limit is one of our search: for SIR, TaylorModels.jl with one datum per box also proves the claims for $s\approx5\cdot10^{-4}$ and $5\cdot10^{-6}$, with 1{,}399 and 3{,}947 boxes, the second in 19 minutes on one core. Closer to the limit one datum needs ever more boxes parallel to the axes, also with exact solutions, and fewer along the gradients of the active data.
 The certified counts with affine weights level off, as \cref{thm:affine} predicts, though for the stage model only slowly. (Its boxes are smaller; on the whole parameter box this model needs 2{,}791.)
 Constant weights are the closest proxy here for the linear programs of \citet{paulen2016guaranteed}, with which we did not compare directly. They level off for two of the models, where the Hessian of their sum at the optimum is positive definite, and not for free $I(0)$, where it is indefinite: there affine weights need 38 boxes instead of 332 at $s=10^{-8}$, for the other two 29 to 44\% fewer than constant ones.
-For the ranges the picture is the same: at three digits constant weights need 68 and 77 boxes for the SIR model instead of 54 and 56, at six digits 78 for $\beta$ but 493 for $\gamma$, where affine weights still need 56.
+For the ranges the picture is the same: at three digits constant weights need 68 and 77 boxes for the SIR model, at six digits 78 for $\beta$ but 493 for $\gamma$; affine weights need at most 56.
 Search and check took 1.5 to 9 minutes with affine weights and 1.7 to 17 with constant ones, on two cores (Online Resource~1).
 With exact solutions one box would do, so the 38 to 119 boxes measure the error of enclosures of order two and three, and for these models most of the gain comes from combining the data at all.
 
