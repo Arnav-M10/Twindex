@@ -15,6 +15,10 @@
    "best side": [
     19,
     true
+   ],
+   "aligned, best side": [
+    8,
+    true
    ]
   },
   {
@@ -26,6 +30,10 @@
    ],
    "best side": [
     54,
+    true
+   ],
+   "aligned, best side": [
+    11,
     true
    ]
   },
@@ -39,6 +47,10 @@
    "best side": [
     153,
     true
+   ],
+   "aligned, best side": [
+    11,
+    true
    ]
   },
   {
@@ -50,6 +62,10 @@
    ],
    "best side": [
     312,
+    true
+   ],
+   "aligned, best side": [
+    14,
     true
    ]
   },
@@ -63,6 +79,10 @@
    "best side": [
     681,
     true
+   ],
+   "aligned, best side": [
+    14,
+    true
    ]
   },
   {
@@ -74,6 +94,10 @@
    ],
    "best side": [
     1054,
+    true
+   ],
+   "aligned, best side": [
+    14,
     true
    ]
   }

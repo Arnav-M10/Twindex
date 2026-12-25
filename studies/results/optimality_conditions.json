@@ -20,6 +20,7 @@
   ],
   "face_multipliers": [],
   "mu": null,
+  "common_descent": -0.0,
   "dimension_W": 0,
   "least_eigenvalue_on_W": null,
   "least_eigenvalue": 221.32659150571212,
@@ -50,6 +51,7 @@
   ],
   "face_multipliers": [],
   "mu": null,
+  "common_descent": -0.0,
   "dimension_W": 0,
   "least_eigenvalue_on_W": null,
   "least_eigenvalue": -608.1712282220752,
@@ -85,6 +87,7 @@
    12.416407603910622
   ],
   "mu": null,
+  "common_descent": -0.0,
   "dimension_W": 0,
   "least_eigenvalue_on_W": null,
   "least_eigenvalue": -21.54749956477245,
@@ -113,6 +116,7 @@
   ],
   "face_multipliers": [],
   "mu": null,
+  "common_descent": -7.160911898226623e-14,
   "dimension_W": 1,
   "least_eigenvalue_on_W": 211.78488737829719,
   "least_eigenvalue": 195.30671457112035,
@@ -149,6 +153,7 @@
    8.870846804486249
   ],
   "mu": null,
+  "common_descent": -0.0,
   "dimension_W": 1,
   "least_eigenvalue_on_W": 89.37706589041022,
   "least_eigenvalue": -35.10159545599898,
@@ -174,6 +179,7 @@
   ],
   "face_multipliers": [],
   "mu": 15.440528611295969,
+  "common_descent": 13.572925018205261,
   "dimension_W": 0,
   "least_eigenvalue_on_W": null,
   "least_eigenvalue": 0.5435680037821558,
@@ -199,6 +205,7 @@
   ],
   "face_multipliers": [],
   "mu": 15.917791323772006,
+  "common_descent": 15.917791323772006,
   "dimension_W": 0,
   "least_eigenvalue_on_W": null,
   "least_eigenvalue": -16.850543544925007,
@@ -224,6 +231,7 @@
   ],
   "face_multipliers": [],
   "mu": 11.229648645789435,
+  "common_descent": 11.229648645789435,
   "dimension_W": 0,
   "least_eigenvalue_on_W": null,
   "least_eigenvalue": -113.33143510989109,
@@ -249,9 +257,73 @@
   ],
   "face_multipliers": [],
   "mu": 7.840230498260925,
+  "common_descent": 7.840230498260927,
   "dimension_W": 0,
   "least_eigenvalue_on_W": null,
   "least_eigenvalue": -31.079412498285016,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sir_i0",
+  "kind": "min beta at 40",
+  "theta": [
+   1.402182313693567,
+   0.41360036339301953,
+   8.340749978461437
+  ],
+  "level": 0.9999999999999929,
+  "days": [
+   3,
+   5,
+   11
+  ],
+  "faces": [],
+  "multipliers": [
+   0.2530377486644612,
+   0.2767640724660085,
+   0.4701981788695303
+  ],
+  "face_multipliers": [],
+  "mu": 5.495962225436302,
+  "common_descent": 0.5880700021801825,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": -0.01975181982493365,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sir_i0",
+  "kind": "max beta at 40",
+  "theta": [
+   2.0421615400099635,
+   0.45439172296141245,
+   1.0
+  ],
+  "level": 1.0000000000038778,
+  "days": [
+   5,
+   8
+  ],
+  "faces": [
+   [
+    "i0",
+    -1
+   ]
+  ],
+  "multipliers": [
+   0.3706898764775189,
+   0.6293101235224812
+  ],
+  "face_multipliers": [
+   5.741449926353063
+  ],
+  "mu": 11.43663527958887,
+  "common_descent": 1.0,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": -202.29239955632164,
   "holds": true,
   "solved": true
  },
@@ -277,6 +349,7 @@
   ],
   "face_multipliers": [],
   "mu": 20.93061662586488,
+  "common_descent": 14.30970075159344,
   "dimension_W": 0,
   "least_eigenvalue_on_W": null,
   "least_eigenvalue": 8.923198612923708,
@@ -305,6 +378,7 @@
   ],
   "face_multipliers": [],
   "mu": 1.660584343085402,
+  "common_descent": 1.2056505051385582,
   "dimension_W": 0,
   "least_eigenvalue_on_W": null,
   "least_eigenvalue": -0.6621724583315086,
