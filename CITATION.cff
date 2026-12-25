@@ -7,7 +7,7 @@ authors:
     given-names: Arnav
     affiliation: "University of North Texas"
     orcid: "https://orcid.org/0009-0004-5500-1155"
-version: 0.17.0
+version: 0.18.0
 date-released: 2026-12-25
 license: MIT
 repository-code: "https://github.com/Arnav-M10/Twindex"

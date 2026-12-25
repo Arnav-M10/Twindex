@@ -53,8 +53,8 @@ in a narrow range, or that **no** parameter of your model fits the data at all.
 | Theophylline in one patient, ±1 mg/L | absorption rates 1.37 and 4.37 per hour both fit, and **every fit lies in [1.36, 4.40]** |
 | Lynx and hare pelts, 1900–1920 | lynx death rates 0.61 **and** 1.50 per year both fit; both solutions certified for **200 years** |
 
-A separate validated integrator (TaylorModels.jl) confirms all 108 parameter sets
-and rejects all 102 control parameters. [Results](#results) has the details and the assumptions.
+A separate validated integrator (TaylorModels.jl) confirms all 110 parameter sets
+and rejects all 104 control parameters. [Results](#results) has the details and the assumptions.
 
 **Try it in three commands:**
 
@@ -456,7 +456,7 @@ print(report.verdict)   # VALID: theta_hat really is consistent with the data
 ## Features
 
 * **Exact, replayable certificates.** Plain JSON that anyone can re-check with
-  `twindex check`. Floats are rejected everywhere, even inside JSON.
+  `twindex check`, on all cores for large proofs. Floats are rejected everywhere, even inside JSON.
 * **ODE models.** Polynomial and elementary vector fields (division, powers,
   exp, sin, cos), any number of states, affine observables, per-measurement
   noise, exact model strings, and state scaling for mixed units. `twindex ode`
@@ -546,7 +546,7 @@ mg/L the proved twins reach the numerically estimated extremes to within 0.00013
 problems import with one command (`twindex import-petab`). The 20-year
 lynx–hare twins use stored error envelopes, which follow the error where a log-norm bound
 grows too fast. A separately developed validated integrator, TaylorModels.jl,
-confirms all 108 certified parameter sets and rejects all 102 control parameters.
+confirms all 110 certified parameter sets and rejects all 104 control parameters.
 Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
 
 ### Models that cannot fit
@@ -569,6 +569,13 @@ For the 1978 outbreak with a common bound of ±20 pupils on all 13 daily counts:
 replays in 3.8 core-hours in the main checker and 28 in the second. At ±40 pupils
 the SIR model does fit, and the same method pins its transmission rate from both
 sides: twins at 1.6009 and 1.7744, and every fit inside [1.5999, 1.7753].
+
+Weighting the measurements makes such proofs sharp without making them longer.
+`twindex range` proves that every fit lies in [1.60077213, 1.77449732], with two
+parameter sets that fit at 1.60077231 and 1.77449714, and it takes 54 boxes, the
+same as for three digits. TaylorModels.jl, which shares no code with Twindex and
+refutes each box by one measurement, proves the same range with 598 boxes and the
+three-digit range with 371 ([its results](studies/results/external_sir_claims.json)).
 
 <p align="center">
   <img src="docs/assets/sir_paving.png" alt="Left: the 1978 influenza counts with bounds of 40 pupils and the two certified SIR twins. Right: the certified paving of the parameter box; every white box is proved infeasible and the shaded band is kept" width="85%"><br>

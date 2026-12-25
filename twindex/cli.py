@@ -15,7 +15,7 @@ from .certificate import (
     load_certificate,
 )
 from .certificate_files import read_certificate_file
-from .checker import Report, Verdict, check_certificate
+from .checker import Report, Verdict
 
 
 def main(argv=None):
@@ -28,6 +28,8 @@ def main(argv=None):
     check.add_argument("--max-megabytes", type=int, metavar="N",
                        help="accept files of up to N MB of JSON text (default 64; the limit "
                             "guards against hostile files)")
+    check.add_argument("--workers", type=int, metavar="N",
+                       help="processes for certificates with many boxes (default: all cores)")
     check.add_argument("--json", action="store_true")
     inspect = commands.add_parser(
         "inspect", help="show assumptions, theorem dependencies and fresh replay")
@@ -325,14 +327,18 @@ def main(argv=None):
     if args.command == "check":
         if args.depth < 0:
             parser.error("--depth must be nonnegative")
+        if args.workers is not None and args.workers < 1:
+            parser.error("--workers must be positive")
         import hashlib
+
+        from .parallel import check_parallel
         rows = []
         for path in args.files:
             digest = None
             try:
                 cert = read_certificate_file(
                     path, args.max_megabytes and args.max_megabytes * 1024 * 1024)
-                report = check_certificate(cert, args.depth)
+                report = check_parallel(cert, args.depth, args.workers)
                 if isinstance(cert, dict) and isinstance(cert.get('problem'), dict):
                     # What the claim is about (model, data, bounds, box, target):
                     # compare this with the problem you meant to check.

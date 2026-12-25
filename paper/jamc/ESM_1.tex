@@ -4,6 +4,7 @@
 \usepackage{amsmath,amssymb,booktabs,caption,graphicx,placeins}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\Cy}{\mathcal{C}_y}
+\DeclareMathOperator{\diam}{diam}
 \renewcommand{\thetable}{S\arabic{table}}\renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thesection}{S\arabic{section}}
 \begin{document}
@@ -18,10 +19,10 @@ ArnavMittal@my.unt.edu
 \medskip
 \noindent\textbf{Caption.} Quotient rules and the recasting theorem; coverage study of bounded-error sets and Gaussian intervals; certified
 twins for a range of error bounds; the paving for oxygen-demand data; details of the confirmation
-with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; the models with their parameter boxes; the proofs of Theorems~3 and~6; the test and the lower bound behind the remark on refuting a box by several data; and the two errors that both checkers once shared.
+with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; the models with their parameter boxes; the proofs of Theorems~3 and~5 to~8; the tests that refute a box by several data; tables for the tumours and for the comparison with Gaussian intervals; and the two errors that both checkers once shared.
 Notation is that of the article. BOD: biochemical oxygen demand.
 
-\paragraph{Symbols.} Several letters of the article have more than one meaning, decided by the context; this list gives the main ones (letters that also name a state or a rate of one model, such as $a$, $b$, $d$, $C$, $L$, $N$, $T$, $\alpha$ and $\lambda$, are not all listed). $j$: target coordinate; index of the functions $f_j$ of Theorem~6. $s$: local time on a segment (Theorem~3); a sign in the proof of Theorem~4; relative gap to feasibility (Theorem~6); noise scale of the sphingolipid problem. $w$: weights of the norm of Theorem~3; a vector of the subspace $W$. $\delta$: a tolerance or radius in statements and proofs; a rate of the epidemic and HIV-1 models. $c$: centre of a box; the constant of Theorem~6; the clearance rate of HIV-1; the lynx death rate. $\gamma$: the constant of Theorem~6; a rate of the epidemic models. $b$, $b_i$: error bounds; $b_{\min}$: smallest common bound that some parameter of the box meets. $d$: dimension of $W$; $d_i$: bound on the error of an observable. $\rho_k$: defect bound of Theorem~3; $\varrho$: radius of the ball of Theorem~6. $T_k$: tube on segment $k$; $T$: a length in proofs. $I$: set of initial values (Theorem~4); infected fraction. $H$: horizon; hares. $N$, $P$, $n$: numbers of states, parameters and measurements; $K$: number of segments; $L$: length of the chain of Lemma~S3 (an index set in the proof of Theorem~6).
+\paragraph{Symbols.} Several letters of the article have more than one meaning, decided by the context; this list gives the main ones (letters that also name a state or a rate of one model, such as $a$, $b$, $d$, $C$, $L$, $N$, $T$, $\alpha$ and $\lambda$, are not all listed). $j$: target coordinate; index of the functions $f_j$ of Theorem~6. $s$: local time on a segment (Theorem~3); a sign in the proof of Theorem~4; relative gap to feasibility (Theorem~6); noise scale of the sphingolipid problem. $w$: weights of the norm of Theorem~3; a vector of the subspace $W$. $\delta$: a tolerance or radius in statements and proofs; a rate of the epidemic and HIV-1 models. $c$: centre of a box; the constant of Theorem~6; the clearance rate of HIV-1; the lynx death rate. $\gamma$: the constant of Theorem~6; a rate of the epidemic models. $b$, $b_i$: error bounds; $b_{\min}$: smallest common bound that some parameter of the box meets. $d$: dimension of $W$; $d_i$: bound on the error of an observable. $\rho_k$: defect bound of Theorem~3; $\varrho$: radius of the ball of Theorem~6. $T_k$: tube on segment $k$; $T$: a length in proofs. $I$: set of initial values (Theorem~4); infected fraction. $H$: horizon; hares. $N$, $P$, $n$: numbers of states, parameters and measurements; $K$: number of segments; $L$: slope of the weights in the proofs of Theorems~S4 and~S5 (an index set in the proof of Theorem~6); $m$: number of binary digits (Theorem~8); an index of a state.
 
 \section{Rational and elementary right-hand sides}
 \paragraph{Quotient rules.}
@@ -191,6 +192,18 @@ only). Dashed: joint 95\% likelihood region with $\sigma=b/2$ (numerical).}
 \label{fig:bod}
 \end{figure}
 \FloatBarrier
+\section{Theophylline: the two certified twins}
+The figure shows the pair at $\pm1$\,mg/L.
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.93\linewidth]{FigS2.pdf}
+\caption{Theophylline. \textbf{a} The two certified twins against the 11
+concentrations and their $\pm1$\,mg/L bounds (trajectories from a floating-point
+simulation; the certified tubes have radius at most $10^{-5}$\,mg/L).
+\textbf{b} The misfit of each twin at every measurement, inside the $\pm1$ band (circles: $k_a=1.37$; squares: $k_a=4.37$);
+symmetric-log time axis. Data: as in Sect.~7.3 of the article}\label{fig:theoph}
+\end{figure}
+
 \section{Confirmation with TaylorModels.jl}
 Every rational that is not a binary64 number becomes an extra constant state with an interval
 initial value that encloses it, and time is rescaled so that every measurement time is an integer.
@@ -206,15 +219,15 @@ initial-value variables: on boxes of visible width we found true solutions outsi
 so we use neither. Qian and Platzer (arXiv:2611.25303, Appendix C) give an explicit example for \texttt{validated\_integ2} (version 0.10.2): for $x'=x^2$, $x(0)=1$, the
 returned enclosure at $t=1/8$ misses the solution $8/7$ by $1.8\times10^{-6}$. The factor for a negative control is the first in $1.05,1.1,1.2,\dots,5$ at
 which a floating-point simulation misses some datum by at least 1.2 bounds. Our checker returns
-INVALID on each of the 90 controls in under 10\,s; for the seven that lie outside the parameter box we widened the box to contain them, so that the data decide. Julia times were taken under varying load and
+INVALID on each of the 104 controls in under 10\,s; for the seven that lie outside the parameter box we widened the box to contain them, so that the data decide. Julia times were taken under varying load and
 are indicative.
 \begin{table}[!ht]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Independent confirmation with TaylorModels.jl. Each twin is integrated from its initial values and accepted only if every enclosure lies in its data interval. Width: the largest enclosure width at a measurement time. Controls: the target of each twin pushed outward (or, where the data barely constrain it, another parameter pushed up or down) until a float simulation misses some datum by $1.2$ bounds, if need be beyond the parameter box; a control counts as rejected only if TaylorModels.jl proves some enclosure disjoint from its data interval. Times include Julia compilation for the first twin; $^*$range over the second twins}\label{tab:external}
+\caption{Independent confirmation with TaylorModels.jl. Each twin, and each vector that proves a best fit, is integrated from its initial values and accepted only if every enclosure lies in its data interval. Width: the largest enclosure width at a measurement time. Controls: the target of each twin pushed outward (or, where the data barely constrain it, another parameter pushed up or down) until a float simulation misses some datum by $1.2$ bounds, if need be beyond the parameter box; a control counts as rejected only if TaylorModels.jl proves some enclosure disjoint from its data interval. Times include Julia compilation for the first twin; $^*$range over the second twins}\label{tab:external}
 \begin{tabular}{@{}lcrcc@{}}
 \toprule
-Pair & twins confirmed & time (s) & max width & controls rejected \\
+Problem & vectors confirmed & time (s) & max width & controls rejected \\
 \midrule
 BOD, $b=4.6$ & 2/2 & 54.5, 1.5 & $1.0\times10^{-13}$ & 2/2 \\
 BOD, $b=3.2$ & 2/2 & 57.8, 1.0 & $1.2\times10^{-13}$ & 2/2 \\
@@ -232,9 +245,36 @@ Goldbeter, $V_{\mathrm{M1}}$ & 2/2 & 2031.2, 851.2 & $6.6\times10^{-13}$ & -- \\
 Goldbeter, $V_{\mathrm{M3}}$ & 2/2 & 2027.3, 1458.3 & $3.4\times10^{-14}$ & -- \\
 SIR influenza, $b=25$ & 2/2 & 41.8, 1.8 & $4.5\times10^{-14}$ & 2/2 \\
 SIR influenza, $b=40$ & 2/2 & 33.1, 1.6 & $4.7\times10^{-14}$ & 2/2 \\
+SIR, range of $\beta$, 3 digits & 2/2 & 24.1, 0.8 & $4.6\times10^{-14}$ & 2/2 \\
+SIR, range of $\beta$, 6 digits & 2/2 & 24.6, 1.0 & $4.7\times10^{-14}$ & 2/2 \\
+SIR, range of $\gamma$, 3 digits & 2/2 & 24.2, 0.7 & $4.4\times10^{-14}$ & 2/2 \\
+SIR, range of $\gamma$, 6 digits & 2/2 & 13.5, 0.8 & $4.4\times10^{-14}$ & 2/2 \\
+SIR, best fit, 3 digits & 1/1 & 13.4 & $4.5\times10^{-14}$ & 1/1 \\
+SIR, best fit, 5 digits & 1/1 & 14.6 & $4.5\times10^{-14}$ & 1/1 \\
+Stage in bed, $b=30$, range of $\beta$ & 2/2 & 7.0, 0.5 & $8.8\times10^{-14}$ & 2/2 \\
+Stage in bed, best fit, 3 digits & 1/1 & 13.7 & $5.7\times10^{-14}$ & 1/1 \\
+Stage in bed, best fit, 6 digits & 1/1 & 13.8 & $5.7\times10^{-14}$ & 1/1 \\
 Theophylline, $b=0.4$ & 2/2 & 12.4, 1.9 & $2.9\times10^{-13}$ & 2/2 \\
 Gompertz, 17 animals & 34/34 & 0.6--1.0$^*$ & $1.1\times10^{-10}$ & 34/34 \\
 Logistic, 14 animals & 28/28 & 0.5--0.8$^*$ & $7.1\times10^{-11}$ & 28/28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The sharp SIR claims.} \texttt{studies/external/sir\_claims.jl} proves the six claims of Section~7.1 again, from the data and the stated numbers only (Table~\ref{tab:tmclaims}). The parameters are extra variables of order~3, a box is excluded when the enclosure at one measurement time misses its data interval, and other boxes are halved along the relatively longer side. An integration that stops early excludes nothing by itself.
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{TaylorModels.jl proves the sharp SIR claims. Boxes: excluded boxes; for a range, those below and above it. Certificate: excluded boxes of our certificate for the same claim}\label{tab:tmclaims}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Claim & boxes & certificate \\
+\midrule
+No parameter fits within $\pm24.835$ & 1{,}399 & 54 \\
+No parameter fits within $\pm24.84804$ & 3{,}947 & 54 \\
+At $\pm40$: $\beta\in[1.60068,1.77459]$ & 170 + 201 & 54 \\
+At $\pm40$: $\beta\in[1.60077213,1.77449732]$ & 320 + 278 & 54 \\
+At $\pm40$: $\gamma\in[0.409222,0.493138]$ & 452 + 270 & 55 \\
+At $\pm40$: $\gamma\in[0.409264488,0.493096107]$ & 752 + 430 & 56 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -288,7 +328,7 @@ $V_{\mathrm{M3}}$ & 10 & VALID & blows up & INCONCL. (685) & INCONCL. (722) \\
 \caption{Cost of checking the certificates, in core time on an Apple M5 Pro laptop
 (Python 3.11). $N$, $P$, $n$: states, parameters, measurements. Segments and
 degree are per witness; sizes are those of JSON files (pavings gzip-compressed). The 12 pairs of Table~\ref{tab:sweep} are not listed. Time to
-check, not to search, three checks at a time unless marked d; tumour rows give the worst case. Sizes of the pavings with
+check, not to search, three checks at a time unless marked d; rows for several files give the worst case. Sizes of the pavings with
 a stage in bed add up 2 and 16 files. HIV-1: human immunodeficiency virus; SIR: susceptible--infected--recovered}\label{tab:cost}
 \begin{tabular}{@{}lrrrcrrrr@{}}
 \toprule
@@ -307,8 +347,13 @@ SIR, $b=20$ (paving, 73 boxes) & 2 & 2 & 13 & -- & -- & 477 & 12 & 20$^{\mathrm 
 SIR, saturated, $b=20$ (paving, 360 boxes) & 2 & 3 & 13 & -- & -- & 4{,}699 & 333 & 618$^{\mathrm c}$ \\
 SIR, free $I(0)$, $b=20$ (paving, 1{,}080 boxes) & 2 & 3 & 13 & -- & -- & 14{,}942 & 13\,min$^{\mathrm d}$ & 1.8\,h$^{\mathrm d}$ \\
 Stage in bed, $b=20$ (paving, 1{,}598 boxes) & 3 & 3 & 13 & -- & -- & 34{,}484 & 15\,min$^{\mathrm d}$ & 2.1\,h$^{\mathrm d}$ \\
-\quad free $i_0$ (paving, 10{,}399 boxes) & 3 & 4 & 13 & -- & -- & 387{,}530 & 3.8\,h$^{\mathrm d}$ & 28\,h$^{\mathrm d}$ \\
-SIR, $b=40$ (paving, 94 boxes) & 2 & 2 & 13 & -- & -- & 645 & 18 & 29$^{\mathrm c}$ \\
+\quad free $i_0$, $b=20$ (paving, 10{,}399 boxes) & 3 & 4 & 13 & -- & -- & 387{,}530 & 3.8\,h$^{\mathrm d}$ & 28\,h$^{\mathrm d}$ \\
+Stage in bed, $b=30$, range of $\beta$ (paving, 1{,}375 boxes) & 3 & 3 & 13 & -- & -- & 58{,}752 & 38\,min$^{\mathrm d}$ & 4.1\,h$^{\mathrm d}$ \\
+SIR, ranges, $b=40$ (4 pavings, 54--56 boxes) & 2 & 2 & 13 & -- & -- & 1{,}316 & 99 & 109$^{\mathrm c}$ \\
+SIR, ranges, $b=40$ (4 pairs) & 2 & 2 & 13 & 52--104 & 11 & 30 & 0.40 & 0.76 \\
+SIR, best fit (2 pavings, 54 boxes) & 2 & 2 & 13 & -- & -- & 1{,}073 & 73 & 82$^{\mathrm c}$ \\
+SIR, best fit (2 witnesses) & 2 & 2 & 13 & 52, 104 & 11 & 15 & 0.16 & 0.33 \\
+SIR, $b=40$ (paving, one datum per box, 94 boxes) & 2 & 2 & 13 & -- & -- & 645 & 18 & 29$^{\mathrm c}$ \\
 Theophylline, $b=1$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 218 & 0.18 & 0.50 \\
 Theophylline, $b=0.4$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 214 & 0.18 & 1.8$^{\mathrm b}$ \\
 Theophylline, $b=1$ (paving, 158 boxes) & 2 & 3 & 11 & -- & -- & 257 & 4.3 & 4.6$^{\mathrm c}$ \\
@@ -331,13 +376,13 @@ Goldbeter, $V_{\mathrm{M3}}$ (pair) & 3 & 3 & 5 & 469, 555 & 10 & 1{,}212 & 12 &
 \smallskip
 \parbox{\linewidth}{\footnotesize $^{\mathrm a}$ Time of the accepting run; coarser grids tried
 first are not counted. 16 cells per segment unless marked. $^{\mathrm b}$ 64 cells for some or all. $^{\mathrm c}$ 2 or 8 cells.
-$^{\mathrm d}$ Total for whole files with 13 processes at once, up to 32 cells, including
+$^{\mathrm d}$ Total for whole files with 11 or 13 processes at once, up to 32 cells, including
 runs of the second checker on grids too coarse to succeed}
 \end{table}
 
 \FloatBarrier
 \section{Models and parameter boxes}
-Table~\ref{tab:models} states the models behind Table~3 of the article; those of Sections~6.1 and~6.2 are given
+Table~\ref{tab:models} states the models behind Table~\ref{tab:results}; those of Sections~7.1 and~7.2 are given
 there. Every claim about ``every'' or ``no'' parameter holds within the box listed.
 \begin{table}[!ht]
 \centering\footnotesize
@@ -384,8 +429,46 @@ Hence the solution stays in the tube on the whole segment, which excludes
 blow-up, and the estimate holds there. Induction over the segments, with the
 triangle inequality at each break, completes the proof. \hfill$\square$
 
+\section{Proof of the completeness theorem}
+\emph{Proof of Theorem~5.} (i) Let datum $i$ refute $\theta_0$, and write $u=u_{\theta_0}$, $T=t_i$. If $T=0$, the claim follows from the continuity
+of $u_0(\theta)$, so let $T>0$. On $[0,T]$ the solution $u$ is smooth and every $D_m$ is nonzero along it. Let
+$0<\varrho\le\eta\le1$. By Weierstrass' theorem, applied to $u'$, there is a polynomial $p$ with rational coefficients
+such that $|p_m-u_m|\le\varrho$ and $|p_m'-u_m'|\le\varrho$ on $[0,T]$ for all $m$. We take it as the candidate
+on every segment (beyond $T$ it may continue arbitrarily, because the check stops at $t_i$), for all parameters ($Q=0$, no jumps), and one envelope $\varepsilon\le2e^{\lambda T}\eta$ for all states, with
+$\lambda$ fixed below. Let $\Lambda$ lie within $\varrho$ of $\theta_0$. The check
+substitutes $\theta=c+r\circ\zeta$ and $v=p+\varepsilon\xi$, and replaces every supremum over $(\zeta,\xi)$ in
+(1) by a sum of absolute values of the coefficients of $\zeta^\alpha\xi^{\alpha'}$, which are functions of $t$. At
+$\varrho=\eta=0$ these expansions reduce to the values of $D_m$, $\partial_uG_m$ and $G_m$ along $u$, and there $G_m=N_m-u_m'D_m=0$. All
+other coefficients are $O(\varrho+\eta)$ uniformly in $t$, and those of $G_m(t,p;\theta)$, which do not contain $\varepsilon$,
+are $O(\varrho)$. Hence there are constants $d,A,M>0$ that do not depend
+on $\varrho$ and $\eta$, once these are small, such that the computed bounds satisfy
+\[
+  |D_m|\ge d,\quad \sum_l|\partial_{u_l}G_m|\le A,\quad |G_m(t,p;\theta)|\le M\varrho,\quad |u_{0,m}(\theta)-p_m(0)|\le M\varrho .
+\]
+The constants $d$, $A$ and $M$ are fixed by the model near $u$ alone; then we choose $\lambda$, $\eta$, $\varrho$, $p$ and $\varepsilon$, in this order.
+Put $\lambda=(A+1)/d$ and $\varphi(t)=\eta e^{\lambda t}$. Then
+$d\varphi'-A\varphi=\varphi\ge\eta$, so $d\varphi'>A\varphi+M\varrho$ and $\varphi(0)>M\varrho$ if $\varrho<\eta/(2M)$, both with a margin of $\eta/2$. A polynomial $\varepsilon$
+with rational coefficients that is close enough to $\varphi$ together with its derivative keeps
+these inequalities, so condition (i) of Theorem~4 and (1) hold strictly for the computed
+bounds. Since $|h_i(u(T))-y_i|>b_i$, (2) holds too when $\eta$ is small. Fix such $\eta$, $\varrho$, $p$ and
+$\varepsilon$, and divide $[0,T]$ into equal segments. As their
+length tends to zero, the Bernstein coefficients of each of the finitely many polynomials on a segment
+converge uniformly to its values there, so on short enough segments their signs prove the strict inequalities. This
+proves the first claim, with $U$ the $\varrho$-neighbourhood of $\theta_0$.
+
+By Theorem~4, all parameters in $U\cap\Theta$ are refuted, so $Z$ is compact. The open $\delta$-neighbourhood of $Z$ and the sets $U$
+cover the compact box $\Theta$; bisect until every leaf is smaller than a Lebesgue number of this cover.
+Each leaf then lies within $\delta$ of $Z$ and may stay unresolved, or lies in some $U$ and is excluded.
+
+(ii) Apply the same construction with $\Lambda=\{\theta\}$, $\theta\in\Theta$, and $T=H$; for small $\eta$ the
+strict inequalities at the data survive the error bound.
+
+For the last claim, the parameters that satisfy all data strictly form a relatively open subset of $\Theta$, by continuous dependence, so its
+rational points are dense in $\Cy$ and pairs of them have gaps arbitrarily close to $\diam_j\Cy$. The hull of
+leaves within $\delta$ of $\Cy$ has extent at most $\diam_j\Cy+2\delta$. \hfill$\square$
+
 \section{Proof of the lower bound on the number of boxes}
-We prove Theorem~6 of the article, in its notation. Constants $C_1,C_2,\dots$ do not depend on $s$. As in the theorem, the $f_j$ with $j\in J$ are twice continuously differentiable on $\mathcal B$ (in particular the solutions exist up to the data there), with every second partial derivative at most $C$ in absolute value and $C$, $\gamma$ independent of $s$.
+We prove Theorem~6 of the article. Here $f_j$ stands for the $f_l-1$ of the article, so that a datum refutes a point where some $f_j$ is positive. Constants $C_1,C_2,\dots$ do not depend on $s$. As in the theorem, the $f_j$ with $j\in J$ are twice continuously differentiable on $\mathcal B$ (in particular the solutions exist up to the data there), with every second partial derivative at most $C$ in absolute value and $C$, $\gamma$ independent of $s$.
 
 \emph{One function per box.} If datum $i$ refutes a box, then $|h_i(u_\theta(t_i))-y_i|>b_i$ on all of it. The box is
 connected, so the sign is constant and one $f_j$ is positive on the whole box. If the box meets $\mathcal B$, assumption (ii) gives $j\in J$.
@@ -415,7 +498,7 @@ For $s_1<s\le s_0$ at least one box is needed, which gives the claim with a smal
 
 \section{Refuting a box by several data}\label{sec:weighted}
 This section treats constant weights; the next one treats weights that vary over the box. Among the certificates of the article only those of the best possible
-fit (Sect.~6.2) refute leaves by several data; every other excluded leaf is refuted by one datum, as in Theorem~4. The released checkers (version 0.15.0) also accept the test of
+fit and of the ranges in Sect.~7.1 refute leaves by several data; every other excluded leaf is refuted by one datum, as in Theorem~4. The released checkers also accept the test of
 Proposition~S2 on leaves with a stored envelope; its soundness is proved here.
 
 \paragraph{Proposition S2 (weighted exclusion).} \itshape
@@ -439,47 +522,7 @@ $\lambda_i(h_i(u_\theta(t_i))-y_i)\le|\lambda_i|b_i$, so this would be at most z
 \eqref{eq:weighted} positive proves the claim. Combining constraints with approximate multipliers is constraint aggregation
 [S1].
 
-\paragraph{Lemma S3 (a lower bound from a chain).} \itshape
-Let $x_1,\dots,x_L$ be distinct points of $\Theta$ such that, for each coordinate $l$, the sequence $x_{1,l},\dots,x_{L,l}$ is
-weakly monotone (nondecreasing in some coordinates, nonincreasing in the others). For $k<L$ let $R_k$ be the smallest axis-parallel box that
-contains $x_k$ and $x_{k+1}$, and suppose that for every $k$ and every datum $i$ some point of $R_k$ satisfies
-$|h_i(u_\theta(t_i))-y_i|\le b_i$. Then every cover of $\Theta$ by axis-parallel boxes, each refuted throughout by one datum, has at
-least $L$ members. \upshape
-
-\emph{Proof.} Let a box contain $x_k$ and $x_{k'}$ with $k<k'$. By monotonicity, every coordinate of $x_{k+1}$ lies between those of
-$x_k$ and $x_{k'}$, so the box contains $x_{k+1}$ and hence $R_k$. For each datum, $R_k$ holds a point that meets it, so no datum
-refutes the box throughout. A box of the cover therefore contains at most one of the $L$ points, and all of them must be
-covered. \hfill$\square$
-
-The lemma needs no assumption on gradients and holds for exact ranges: it is the packing (fooling-set) argument, here with a
-different fitting point for each datum on each $R_k$.
-
-\paragraph{A computer-assisted instance.} For the model with a stage in bed on its full box
-($\beta\in[1,6]$, $\gamma\in[0.2,3]$, $\delta\in[0.1,2]$) and a common bound of $23.8646579$ pupils, two finite facts were
-verified:
-\begin{enumerate}
-  \item a paving by 9{,}033 leaves, obtained by repeated bisection at midpoints, in which every leaf satisfies
-        \eqref{eq:weighted} with integer weights on at most three days (676 leaves use more than one day), so that $\Cy=\emptyset$;
-  \item a chain of 13{,}600 points that satisfies the assumptions of Lemma~S3, the fitting points being corners of the $R_k$.
-\end{enumerate}
-Hence every cover of this box by axis-parallel boxes that are each refuted by one datum has at least 13{,}600 members, while 9{,}033
-weighted leaves suffice. The smallest feasible bound is $23.86466$ pupils (numerically), so $s\approx8\cdot10^{-8}$.
-
-These two facts are \emph{not} certificates in the sense of the article, and Theorem~1 does not cover them. They are verified by
-programs written for this model (\texttt{studies/school\_separation} in the repository), two separately written ones for each
-fact, in integer and rational arithmetic; they take only parsing helpers from the two checkers, and were added to the repository after release 0.15.0 (commit \texttt{fa545b8}). For the leaves, the programs rebuild a candidate of second order in the parameters by a
-Taylor recurrence on eighths of a day and bound its error by a comparison argument of the type of Theorem~4 in a norm on parameter
-power series; for the chain, they integrate single points by Taylor polynomials with a Gronwall bound. The notes that justify
-these programs are in the same directory and have not been checked as closely as the proofs of the article. As independent
-evidence, a floating-point global search over the box gives the smallest misfit $23.86466$, attained at one point with days 4, 8
-and 11 active; the same leaves are rejected by both programs at the bound $23.8646601$, just above it; and on 153 edges of the
-chain sampled at random a floating-point integration finds a fitting corner for every datum. Replay takes about five minutes on
-four cores.
-
-This separation is proved only at the edge of feasibility. At $23.861657$ pupils a paving of the same kind has 8{,}905 leaves, while the
-longest chain found there has 432 points, so nothing is proved there.
-
-\paragraph{Practical bounds.} Away from the edge we have comparisons of searches, not lower bounds. For the BOD data at
+\paragraph{Constant weights at practical bounds.} These are comparisons of searches, not lower bounds. For the BOD data at
 $\pm3.2$ and the enclosure $[0.481,0.683]$ of the article, the same bisection rule and settings give a paving of 454 leaves if every excluded leaf
 must be refuted by one datum and of 77 if \eqref{eq:weighted} is allowed; if the choice of the side to bisect may also adapt, the numbers are 164
 and 23. For the model with a stage in bed at $\pm20$ pupils, a search that allows \eqref{eq:weighted} proves $\Cy=\emptyset$ with 1{,}345
@@ -488,13 +531,9 @@ the difference cannot be attributed to the weights. Fewer leaves need not mean l
 slightly larger in total than those of the article. These are ordinary certificates, accepted by both released checkers
 (\texttt{studies/results/weighted\_practice} in the repository, commit \texttt{53d7bd2}).
 
-Counts with the exponent of Theorem~6 for boxes of one given diameter and enclosures of a given accuracy are classical
-(the cluster problem [S2, S3, S4]), and Kannan and Barton [S5] give upper estimates for constrained problems. We did not find Theorem~6, a lower bound for every cover with exact
-ranges, in these works, but our search of this literature was not exhaustive.
-
 \section{Weights that vary over the box}\label{sec:affine}
-Constant weights still need more and more boxes as the bound approaches feasibility (the example below). Weights that are affine in the
-parameters do not. The idea is known in global optimization: Neumaier [S6] shows that a second-order sufficient condition with such
+Constant weights can need more and more boxes as the bound approaches feasibility (the example below). They do not if the weighted sum of the Hessians at the optimum is positive definite on the whole space, as for two of the three models in Table~2 of the article; for the third, with a free $I(0)$, it is indefinite. Weights that are affine in the
+parameters do not. The idea is known in global optimization: Neumaier [S2] shows that a second-order sufficient condition with such
 multipliers proves optimality on a box of fixed size. We add what an ODE needs: an error bound that is graded in the
 parameters, and a finite exact test.
 
@@ -503,7 +542,7 @@ envelope consists of polynomials $\varepsilon_{k,m}$ and $g_{k,m}$ and stands fo
 For a polynomial $\sum_\alpha G_\alpha x^\alpha$ call $\sum_{|\alpha|\le Q}G_\alpha x^\alpha$ its low part and
 $\sum_{|\alpha|>Q}|G_\alpha|$ the size of its high part.
 
-\paragraph{Theorem S4 (affine weights).} \itshape
+\paragraph{Theorem S3 (affine weights).} \itshape
 Let $F$ be polynomial or rational and $u_0$ polynomial in $\theta$. Suppose that on every segment up to the last datum used
 (i) and (ii) of Theorem~4 hold for $\varepsilon$ if the tube is given the radius $\varepsilon+g$ and only the low parts of the initial error and of
 $G_m(t,p^\theta_k)$ are counted; and that (ii) holds on the same tube for $g$ with the size of the high part of $G_m(t,p^\theta_k)$ in place of
@@ -528,15 +567,19 @@ at most zero. \hfill$\square$
 $|x^\alpha|\le\frac12(x_a^2+x_b^2)$ for two of their factors. A quadratic form in $(1,x)$ remains, and it is enough that its rational
 matrix is positive definite. One checker uses exact elimination, the other leading principal minors.
 
+\paragraph{Larger families.} The family, its centre $c$ and the graded envelope may belong to a box $\Lambda'=\{c+r\circ x:|x|\le1\}$ that contains the leaf
+$\Lambda=\{\underline x_l\le x_l\le\overline x_l\}$ and need not lie in $\Theta$. If \eqref{eq:affine} holds for all $x$ in the leaf, then $\Lambda\cap\Cy=\emptyset$: the bounds hold on $\Lambda'\supseteq\Lambda$, and
+the rest of the proof concerns one $x$ at a time. The finite test then subtracts $\sum_l\rho_l(x_l-\underline x_l)(\overline x_l-x_l)$, which is nonnegative on the leaf.
+
 For the count, let $u_\theta$ exist up to the last datum with every $D_m\ne0$ for all $\theta\in\Theta$, let
 $M(\theta)=\max_i|h_i(u_\theta(t_i))-y_i|/b_i$ and $b^*=\min_\Theta M>0$. With the bounds $(b^*-s)b_i$ no parameter is feasible. Call a
 minimiser $\theta^*$ \emph{regular} if it is interior to $\Theta$ and there are sides $f_i=\pm(h_i(u_\theta(t_i))-y_i)/b_i$ with
 $f_i(\theta^*)=b^*$ and numbers $\lambda_i>0$, $\sum\lambda_i=1$, with $\sum\lambda_i\nabla f_i(\theta^*)=0$ and $\sum\lambda_i\nabla^2f_i(\theta^*)$
 positive definite on the common kernel of these gradients.
 
-\paragraph{Theorem S5 (the number of boxes stays bounded).} \itshape
+\paragraph{Theorem S4 (the number of boxes stays bounded).} \itshape
 Let $F$ be rational. If every minimiser of $M$ is regular, there are $N$ and $s_0\in(0,b^*)$ such that for every $s\in(0,s_0]$ with $b^*-s$ rational a paving
-with at most $N$ leaves, each excluded by the test of Theorem~4 or of Theorem~S4 in exact arithmetic without size limits, proves that no parameter is feasible
+with at most $N$ leaves, each excluded by the test of Theorem~4 or of Theorem~S3 in exact arithmetic without size limits, proves that no parameter is feasible
 for the bounds $(b^*-s)b_i$. \upshape
 
 \emph{Proof.} Let $\theta^*$ be a minimiser, $a_i=\nabla f_i(\theta^*)$, $\lambda_i(\theta)=\lambda_i(1+L\,a_i\cdot(\theta-\theta^*))$ and
@@ -554,13 +597,101 @@ $s$ and $c$, and $\eta$ as small as we like if $\delta$ is. Use the weights $\pm
   \Phi_s(c)+r\,\nabla\Phi_s(c)\cdot x+\tfrac12r^2x^{T}\nabla^2\Phi_s(c)x-O(r^3)\textstyle\sum_lx_l^2 ,
 \]
 where $\Phi_s(c)\ge s$, $|\nabla\Phi_s(c)|=O(\epsilon)$ and, for $r$ and $\epsilon$ small, the last two terms are at least $\frac\kappa4r^2|x|_2^2$. Fix such an $r$, also below a quarter of every nonzero
-difference between equal coordinates of two minimisers. The form is positive definite if $\epsilon\le\kappa'\sqrt s$ with a small constant $\kappa'$; then choose $\delta$, $\eta$ and rational weights. So one cube, of a size
+difference between corresponding coordinates of two minimisers and small enough for the cube to lie in $\Theta$. The form is positive definite if $\epsilon\le\kappa'\sqrt s$ with a small constant $\kappa'$; then choose $\delta$, $\eta$ and rational weights. So one cube, of a size
 that does not depend on $s$, is excluded.
 
 \emph{The rest.} Outside the cubes of half-width $r/2$ around the minimisers $M\ge b^*+\eta_0$ with $\eta_0>0$. By Theorem~5 each point there has a neighbourhood in which every rational
-box is excluded at some rational level above $b^*$, hence at $b^*-s$. Let $\ell$ be a Lebesgue number of this cover. Cut $\Theta$ midway between consecutive distinct coordinates of
+box is excluded at some rational level above $b^*$, hence at $b^*-s$. Let $\ell$ be a Lebesgue number of this cover. Cut $\Theta$ at rational points close to the midpoints between consecutive distinct coordinates of
 minimisers, which for small $s$ meets no cube and leaves at most one in each part; cut each part along the faces of its cube, and what lies outside into boxes of diameter below $\ell$. The number of
 cuts does not depend on $s$. \hfill$\square$
+
+\paragraph{Theorem S5 (ranges, and optima on faces).} \itshape
+Let $F$ be rational, let $\Theta$ have nonempty interior, and let $u_\theta$ exist up to the last datum with every $D_m\ne0$ for all $\theta\in\Theta$. Let $\Cy=\{M\le1\}\ne\emptyset$ and
+$\tau=\max_{\Cy}\theta_j$, below the upper end of $\Theta$ in $\theta_j$ (so $M=1$ at every maximiser). If every maximiser is regular for $e_j$ in the sense of Sect.~5 of the article, there are $N$ and $\delta_0>0$ such
+that for every $\delta\in(0,\delta_0]$ with $\tau+\delta$ rational a paving with at most $N$ excluded leaves, each passing the test of Theorem~4 or of Theorem~S3 with larger families, in exact arithmetic without size limits, proves
+$\theta_j<\tau+\delta$ on $\Cy$. The same holds for the minimum. Theorem~S4 remains true for minimisers on faces of $\Theta$ that are regular for $g=0$ in that sense. \upshape
+
+\emph{Proof.} The paving excludes $\Theta_\delta=\{\theta\in\Theta:\theta_j\ge\tau+\delta\}$. Let $\theta^*$ be a maximiser, $a_i=\nabla f_i(\theta^*)$, $\lambda_i(\theta)=\lambda_i(1+L\,a_i\cdot(\theta-\theta^*))$ and
+$\Phi=\sum_i\lambda_i(\theta)(f_i-1)$. Then $\Phi(\theta^*)=0$, $\nabla\Phi(\theta^*)=\mu e_j-\sum_A\nu_kn_k$, and the Hessian at $\theta^*$ is $H=\sum\lambda_i\nabla^2f_i+2L\sum\lambda_ia_ia_i^T$. Let
+$Z=\{d:d_j=0,\ d_k=0\text{ for }k\in A\}$. On $W$ we have $\mu d_j=\sum\lambda_ia_i\cdot d+\sum\nu_kn_k\cdot d=0$, so $W\subseteq Z$, and as for Theorem~S4 there are a fixed $L$ and $\kappa>0$ with
+$d^THd\ge2\kappa|d|_2^2$ on $Z$. Let $m$ be the smallest of $\mu$ and the $\nu_k$, and split $x=z+y$ with $z\in Z$ and $y$ in the directions $j$ and $A$. Then $\frac12x^THx\ge\frac\kappa2|z|_2^2-C|y|_2^2$.
+
+\emph{The box at $\theta^*$.} Let $\Lambda'$ be a cube of half-width $r$ with rational centre $c$, where $c_j=\tau+\delta$, $c_k=\theta^*_k$ for $k\in A$ and $|c_k-\theta^*_k|\le\epsilon$ for the others, and let the leaf be
+$\Lambda'\cap\Theta_\delta$. On it $0\le x_j\le1$, and for $k\in A$ the inward coordinate $|x_k|=-n_k\cdot x$ runs over $[0,1]$. Solutions exist on a neighbourhood of $\Theta$, so $\Lambda'$ may leave $\Theta$. Take $Q=2$, the
+graded envelope and the weights as for Theorem~S4. Up to terms that vanish with the error of the family, the form is
+\[
+  \Phi(c)+r\,\nabla\Phi(c)\cdot x+\tfrac12r^2x^T\nabla^2\Phi(c)x-O(r^3)\textstyle\sum_lx_l^2 ,
+\]
+with $\Phi(c)\ge\mu\delta-O(\delta^2+\epsilon^2)$ and $\nabla\Phi(c)=\mu e_j-\sum_A\nu_kn_k+O(\delta+\epsilon)$. Subtract $\mu r\,x_j(1-x_j)$ and $\nu_kr\,|x_k|(1-|x_k|)$, with nearby rational multipliers. This turns the linear terms
+$\mu rx_j$ and $\nu_kr|x_k|$ into $\mu rx_j^2$ and $\nu_krx_k^2$, and what is left is at least
+\[
+  \mu\delta-O(\delta^2+\epsilon^2)-O(r(\delta+\epsilon))|x|+mr|y|_2^2+r^2\bigl(\tfrac\kappa2|z|_2^2-C|y|_2^2\bigr)-O(r^3+r^2(\delta+\epsilon))|x|_2^2 .
+\]
+For a small fixed $r$ and small $\delta$, $\epsilon$ the quadratic terms are at least $\frac\kappa4r^2|x|_2^2$, because $mr|y|_2^2$ dominates in the directions $y$. So the form is positive definite if $\epsilon^2\le\kappa'\delta$ with a small
+constant $\kappa'$ and $\delta$ is small. The size $r$ does not depend on $\delta$.
+
+\emph{The rest.} The same estimate for $\theta\in\Theta$ near $\theta^*$ with $\theta_j\ge\tau$ gives $\Phi(\theta)>0$ for $\theta\ne\theta^*$, hence $M(\theta)>1$, as the $\lambda_i(\theta)$ are positive there. So maximisers are isolated and finite in
+number. A point of $\Cy$ with $\theta_j\ge\tau$ is a maximiser, so on $\{\theta\in\Theta:\theta_j\ge\tau\}$ without neighbourhoods of the maximisers $M\ge1+\eta_0$ with $\eta_0>0$, and the last part of the proof of Theorem~S4 applies.
+For a minimiser of $M$ on a face, normalise $\sum\lambda_i=1$ and replace $f_i-1$ by $f_i-b^*+s$, $\mu\delta$ by $s$ and $\mu$ by zero, with $m$ the smallest $\nu_k$. Then $\Phi_s(\theta^*)=s$ and $\nabla\Phi_s(\theta^*)=-(1+sL)\sum_A\nu_kn_k$. The
+weights need not have sum one, but they are positive near $\theta^*$, so $\Phi_0>0$ still gives $M>b^*$. \hfill$\square$
+
+\emph{Why a larger family.} In a box centred away from the face the terms of high order are charged with a constant of size $O(r^3)$ times $\sum_lx_l^2$, also at the corner nearest to $\theta^*$, where
+the violation is only $\mu\delta$. This is why our proof uses larger families; we do not claim that every problem needs them.
+
+\paragraph{Theorem S6 (short proofs).} \itshape
+This is Theorem~8 of the article: under its assumptions the certificates have a bounded number of leaves and $O(m^2)$ bits, and are checked in time polynomial in $m$. \upshape
+
+\emph{Proof.} Put $\eta=2^{-3m}$. Constants $C_0,C_1,\dots$ depend only on the fixed problem. We first treat large $m$. For a polynomial let $\|\cdot\|$ be the sum of the absolute values of its coefficients; it is submultiplicative.
+
+\emph{Series.} The solutions exist on a neighbourhood of the compact set $[0,T]\times\Theta$ with $D_m\ne0$, where $T$ is the last time used. So for some $\varrho,R>0$ they extend analytically to complex times and parameters within $R$ and $\varrho$ of this set, with a common bound $U$.
+By Cauchy's inequalities the coefficient of $(t-t_0)^k(\theta-c)^\alpha$ is at most $U\varrho^{-|\alpha|}R^{-k}$. Take a mesh through the data times with steps $h\le R/4$, and $v=(t-t_0)/h$ on each segment. Cutting the series of the $u_\alpha$, $|\alpha|\le2$, after degree $D$ in $v$ and rounding to $B$ binary digits changes a
+coefficient function and its time derivative by at most
+\[
+  U\max(1,\varrho^{-2})\sum_{k>D}\bigl(1+\tfrac kh\bigr)4^{-k}+(D+1)\bigl(1+\tfrac Dh\bigr)2^{-B}
+\]
+in norm, which is below $\eta$ for some $D,B=O(m)$. This gives the $q_\alpha$.
+
+\emph{Defect.} The exact Taylor coefficients make every term of order at most two in $x$ of $G_m(t,p^\theta)$ vanish identically in $t$. So after collecting terms the low part of the defect has norm at most $C_0\eta$ and the high part at most $C_0r^3$. The same holds for the initial error, and the
+jumps have norm at most $C_0\eta$. The Bernstein coefficients of a polynomial $P(v)$, in any degree, differ from $P(0)$ by at most $\|P-P(0)\|$. The checker's bounds therefore need no subdivision in time, however large $D$ is.
+
+\emph{Envelope.} Let $d_0>0$ be a lower bound for the $|D_m|$ along the solutions and let $A$ bound the norms of the rows of $\partial_uG$ on tubes of radius one. Both, $C_0$ and the constant $C_1$ below can be chosen for all $h\le R/4$, because $\sum_kk|c_k|h^{k-1}\le(U/R)\sum_kk4^{1-k}$ for the coefficients
+$c_k$ in time. Choose in this order: $K$ with $d_0K/2>2A+C_0$; the mesh, with $Kh\le1$ and $C_1h\le d_0/8$; numbers $U_0=C_0+1$, $U_{k+1}=(1+Kh)U_k+U_0$; then $r$ small; then $m$ large. On segment $k$ use, in every state,
+\[
+  \varepsilon_k=\eta\,U_k(1+Khv),\qquad g_k=r^3U_k(1+Khv).
+\]
+Entry and jump conditions hold. On the tube $D_m$ differs in norm from its value at the left end of the segment at $\theta=c$ by at most $C_1(h+r+\max_kU_k(\eta+r^3))<d_0/2$. So $|D_m|\varepsilon_k'\ge\frac12d_0K\eta U_k$, more than the
+$2A\eta U_k+C_0\eta$ that (ii) asks for, and likewise for $g_k$ with $r^3$.
+
+\emph{Paving.} In the proofs of Theorems~S4 and S5 take $\epsilon=\eta$, weights and $\rho_k$ rounded to accuracy $\eta$, and this family. The losses that vanish with the family are now $O(\eta)$, and $s,\delta\ge2^{-m-1}$, so the matrix is positive definite for a fixed $r$ and large $m$. The number of these leaves is fixed; each has
+a bounded number of polynomials with $O(m)$ coefficients of $O(m)$ bits. Every other leaf lies in a neighbourhood of one of finitely many points, where one fixed candidate excludes every subbox for all large $m$ (the inequalities in the proof of Theorem~5 are strict on a neighbourhood, so one time mesh serves all its subboxes); only the ends of the leaves, with $O(m)$ bits, change. For a range the slab between the cuts is kept.
+For the finitely many small $m$, use a paving for a larger $m$ in case (ii); in case (i) $M\ge b^*\ge\ell_-+2^{-m-1}$ on $\Theta$, so by compactness finitely many leaves as in Theorem~4 suffice.
+
+\emph{Witnesses.} At a fixed parameter the same construction with $r=0$ gives an error bound $O(\eta)$. For (i), a rational point of $\Theta$ within $2^{-2m}$ of a minimiser has $M\le b^*+O(2^{-2m})<\ell_+$. For (ii), $d$ may be taken rational, with $d_k=0$ on the faces that it does not leave. Let $\theta^*$ be the
+maximiser. For small $t>0$ the point $\theta^*+td$ lies in $\Theta$ and has $M\le1-c_1t$ with $c_1>0$. Take $t=c_22^{-m}$ with a small rational $c_2$ and round the coordinates to $O(m)$ digits. The point stays in $\Theta$, meets the data with slack of order $2^{-m}$ and loses at most $2^{-m-1}$ in $\theta_j$.
+
+\emph{Checking.} The model is fixed, so the checker multiplies and adds a fixed number of polynomials with $O(m)$ terms; over a common denominator all numbers have a length polynomial in $m$, and so do the Bernstein coefficients, whose binomial denominators have $O(m)$ bits. The matrices have a fixed size. \hfill$\square$
+
+The theorem concerns the tests as stated. The released programs limit the size of files (for example, degree 120 in time) and recast models whose denominators depend on parameters alone; for these they refuse graded envelopes unless a state is made to appear in the denominator, as in $1+\theta^4(1+u-u)$.
+
+\paragraph{When are the conditions true?} Let $g_i(\theta)=h_i(u_\theta(t_i))$. They can fail for an open set of data: for $g=(\theta_1^2,\theta_1,\theta_2,\dots)$ on $[-1,1]^2$ with unit bounds, $y_1=-10$ and the other data near zero, every point with $\theta_1=0$ is a minimiser. Two positive statements follow; the second is of the kind known in nonlinear programming [S3], except that here only the data vary.
+
+\paragraph{Proposition S7.} \itshape
+(a) If for every $\theta\in\Theta$ all square minors of all orders of the matrix $(\partial_kg_i(\theta))_{i,k}$ are nonzero, then for all data and bounds with $b^*>0$ every minimiser of $M$ is regular.
+
+(b) For a relatively open face $F$ of $\Theta$ (the interior and the vertices included) let $V$ be its directions and $I$ its fixed coordinates. Suppose that for all such $F$, all sets $J\ne\emptyset$ of data with signs $\sigma_i$, all $B\subseteq I$, $\mathcal U=V\oplus\operatorname{span}\{e_k:k\in B\}$ with orthogonal projection $P$,
+$k_i=\sigma_ig_i/b_i$, and all $\theta\in F$, $\lambda_i>0$ with $\sum_J\lambda_i=1$ and $P\sum_J\lambda_i\nabla k_i(\theta)=0$, the vectors $P\sum_J\lambda_i\nabla^2k_i(\theta)w$ $(w\in V)$ and $P(\nabla k_i-\nabla k_l)(\theta)$ $(i,l\in J)$ span $\mathcal U$. Then for almost every $y$ with $b^*>0$ every minimiser is regular. \upshape
+
+\emph{Proof.} At a minimiser there are $\lambda_i\ge0$ with sum one and $\nu_k\ge0$ with $\sum\lambda_i\nabla f_i+\sum\nu_kn_k=0$, over the active sides and faces. As $b^*>0$, the two sides of one datum are not both active.
+
+(a) Let $J$ and $A$ belong to the positive multipliers and let $\mathcal U$ be spanned by the $e_k$ with $k\notin A$. The projections to $\mathcal U$ of the $\nabla f_i$, $i\in J$, are dependent. By the condition on the minors $|J|>\dim\mathcal U$, and these projections span $\mathcal U$. Hence $W=\{0\}$.
+
+(b) Fix $F$, $J$ and the signs, and let $\kappa=|J|$. We use Sard's theorem for countably many charts and exclude a null set of data for each of the finitely many choices. First, for almost every $y$ the values $\sigma_iy_i/b_i$ are regular for $(\theta,\tau)\mapsto(k_i(\theta)-\tau)_{i\in J}$ on $F\times\mathbb R$; so the
+gradients of the active sides and faces in $(\theta,\tau)$ are independent and the multipliers unique. Next, by assumption the pairs $(\theta,\lambda)$ with $P\sum\lambda_i\nabla k_i=0$ form a manifold $S_B$ of dimension $\kappa-1-|B|$, and $\Psi(\theta,\lambda,\tau)=(k_i(\theta)-\tau)_{i\in J}$ maps $S_B\times\mathbb R$ into
+$\mathbb R^\kappa$. If the multipliers of the faces $B\ne\emptyset$ vanish, the data lie in the image of a manifold of dimension below $\kappa$; if a further side is active with multiplier zero, they lie in the image of $S_\emptyset\times\mathbb R$ in $\mathbb R^{\kappa+1}$. Both are null sets. So all multipliers are positive for almost every $y$. For
+$B=\emptyset$ exclude the critical values of $\Psi$. Let $H=\sum\lambda_i\nabla^2k_i$ and suppose that $w\in W\setminus\{0\}$ satisfies $w'\cdot Hw=0$ for all $w'\in W$. The vectors $P(\nabla k_i-\nabla k_l)$ span the complement of $W$ in $V$, because $\sum\lambda_iP\nabla k_i=0$. So $P(Hw+\sum\dot\lambda_i\nabla k_i)=0$ for some
+$\dot\lambda$ with sum zero, and $(w,\dot\lambda,0)$ is a tangent vector that $\Psi$ maps to zero, a contradiction. Thus $H$ is nondegenerate on $W$. Finally, by independence each $w\in W$ is the velocity of a curve in $F$ on which all active sides stay equal; the second derivative of their common value is $w\cdot Hw$, and it is nonnegative at a minimiser. So $H$ is positive definite on $W$. \hfill$\square$
+
+The condition in (b) fails, for example, if a parameter does not influence some observable or if the same quantity is measured twice. For given data the conditions (4) of the article are easier to check directly. If only the usual conditions with a critical cone hold, so that multipliers may vanish, our proof does not apply, and we do not claim a bounded number of boxes. The proposition concerns best fits only, not the ends of ranges; whether our models satisfy (a) or (b) was not checked.
 
 \paragraph{One example, three rates.} Let $\Theta=[-\frac1{32},\frac1{32}]^2$, $n=\theta_1+\theta_2$, $d=\theta_1-\theta_2$, and let two states start at zero with the constant rates
 $d^2-4n^2\pm n$, both measured at $t=1$ with value $-1$ and bound $1/(1+s)$. The residuals are $1+d^2-4n^2\pm n>0$, and the least feasible bound is $1$, met only at $\theta=0$.
@@ -571,6 +702,123 @@ $d^2-4n^2\pm n$, both measured at $t=1$ with value $-1$ and bound $1/(1+s)$. The
         $a=2\sqrt s\,4^k\le\frac1{32}$.
   \item Affine weights: one box for every $s>0$. The weights $(1\pm5n)/2$ are positive with sum one and give the violation $\frac{s}{1+s}+d^2+n^2$.
 \end{itemize}
+The example of the article has the residuals $1+2(d^2-4n^2)\pm2n$, so the same weights give $s+2(d^2+n^2)$ at the bound $1-s$, and the first two counts hold with other constants. The script \texttt{studies/short\_proofs.py} writes its certificates for $m=10,\dots,200$; both checkers accept them and refuse the same files for bounds just above $1$.
+
+\section{Tables for the tumours and for the comparison with Gaussian intervals}
+\paragraph{Tumours.} The Gompertz pavings use $x=\ln V$, which solves $x'=a-\beta x$, $x(0)=0$; each data interval becomes $[\ln(y_i-b_i),\ln(y_i+b_i)]$ rounded outward, with lower
+end $-20$ when $y_i\le b_i$ (vacuous, since $x\ge0$). All other certificates use the models as written. The logistic box was narrowed after trial runs to limit cost; numerically, the smallest
+misfit of every animal is the same on $[0.1,10]\times[0,0.1]$.
+\input{tab_growth_esm}
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{95\% profile-likelihood intervals under three readings of the bound
+and the certified twins, rounded inward. Bold twins lie outside the $\sigma=b/2$ interval}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Problem & $\sigma=b/2$ & $\sigma=b/z_n$ & $\sigma=b$ & Certified twins \\
+\midrule
+Theophylline, $k_a$ & 1.85--3.32 & 2.01--3.03 & 1.41--4.69 & \textbf{1.374}$^{\mathrm a}$ and \textbf{4.371}$^{\mathrm a}$ \\
+HIV-1, $c$ & 1.56--2.22 & 1.65--2.10 & 1.30--2.65 & \textbf{1.230}$^{\mathrm a}$ and \textbf{2.479}$^{\mathrm a}$ \\
+HIV-1, $\delta$ & 0.416--0.694 & 0.457--0.644 & 0.289--0.883 & \textbf{0.353}$^{\mathrm a}$ and \textbf{1.005}$^{\mathrm a}$ \\
+Lynx--hare 1900--1910, $c$ & 0.768--1.36 & 0.846--1.23 & 0.575--1.50$^{\mathrm b}$ & \textbf{0.547}$^{\mathrm a}$ and \textbf{1.499} \\
+BOD $\pm4.6$, $\theta_2$ & 0.249--1.07 & 0.305--0.895 & 0.066--10$^{\mathrm b}$ & \textbf{0.199} and \textbf{1.887}$^{\mathrm a}$ \\
+BOD $\pm3.2$, $\theta_2$ & 0.321--0.855 & 0.365--0.761 & 0.166--1.50 & 0.484 and 0.679 \\
+Sphingolipids, $k_{00}$ & 0.001$^{\mathrm b}$--174 & 0.001$^{\mathrm b}$--169 & 0.001$^{\mathrm b}$--188 & 0.0010 and 166.4 \\
+Carotenoids, initial amount & 3.75--4.72 & 3.87--4.59 & 3.29--5.22 & 3.814 and 4.660 \\
+COVID-19 CA, $R_0$ & 1.5$^{\mathrm b}$--5$^{\mathrm b}$ & 1.54--5$^{\mathrm b}$ & 1.5$^{\mathrm b}$--5$^{\mathrm b}$ & 1.504 and 4.999 \\
+COVID-19 NY, $R_0$ & 1.5$^{\mathrm b}$--5$^{\mathrm b}$ & 1.5$^{\mathrm b}$--5$^{\mathrm b}$ & 1.5$^{\mathrm b}$--5$^{\mathrm b}$ & 1.500 and 4.996 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\linewidth}{\footnotesize $^{\mathrm a}$ The twin also lies outside the projection of the joint 95\%
+likelihood region ($\sigma=b/2$). $^{\mathrm b}$ The interval reaches the box}
+\end{table}
+
+\FloatBarrier
+
+\section{The second-order conditions for the influenza models}
+Table~\ref{tab:conditions} lists the quantities in the conditions of Theorem~7 of the article, computed in floating point (\texttt{studies/optimality\_conditions.py}). Parameters are divided by the widths of their boxes.
+\begin{table}[!ht]\centering\footnotesize
+\caption{Best fits, and ends of parameter ranges, for the influenza data. Days: active data. $\lambda$: smallest multiplier of a datum, the $\lambda_l$ having sum one. $\nu$: multiplier of an active face of the box.
+Last column: least eigenvalue of the weighted Hessian on $W$}\label{tab:conditions}
+\begin{tabular}{@{}lllrrrr@{}}\toprule
+Model & Point & Days & $\lambda$ & $\nu$ & $\dim W$ & eigenvalue \\ \midrule
+SIR & best fit & 4, 8, 11 & 0.006 & -- & 0 & -- \\
+\quad free $I(0)$ & best fit & 4, 6, 8, 11 & 0.046 & -- & 0 & -- \\
+\quad saturated incidence & best fit & 4, 8, 11 & 0.006 & 12.4 & 0 & -- \\
+Stage in bed & best fit & 4, 8, 11 & 0.016 & -- & 1 & 212 \\
+\quad free $i_0$ & best fit & 4, 8, 11 & 0.016 & 8.9 & 1 & 89 \\
+SIR & min $\beta$, $b=40$ & 4, 11 & 0.308 & -- & 0 & -- \\
+SIR & max $\beta$, $b=40$ & 3, 8 & 0.472 & -- & 0 & -- \\
+SIR & min $\gamma$, $b=40$ & 3, 6 & 0.174 & -- & 0 & -- \\
+SIR & max $\gamma$, $b=40$ & 4, 8 & 0.298 & -- & 0 & -- \\
+Stage in bed & min $\beta$, $b=30$ & 4, 5, 11 & 0.130 & -- & 0 & -- \\
+Stage in bed & max $\beta$, $b=30$ & 3, 8, 11 & 0.028 & -- & 0 & -- \\
+\bottomrule\end{tabular}\end{table}
+
+\section{Eight further datasets}
+\begin{table}[!ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\caption{Certified results for further datasets. All certificates are VALID under
+both checkers, and TaylorModels.jl confirms every twin. Twin values are
+rounded inward; enclosures are rounded outward and hold within the boxes of Table~\ref{tab:models}. $b_{\min}$: smallest feasible bound (floating point); BOD: biochemical oxygen demand; HIV: human immunodeficiency virus; $R_0$: basic reproduction number. Data sources: see Sect.~7.3 of the article}\label{tab:results}
+\begin{tabular}{@{}P{0.25\linewidth}P{0.16\linewidth}lcP{0.28\linewidth}@{}}
+\toprule
+Problem & Target & Bound & $b/b_{\min}$ & Proved \\
+\midrule
+BOD, 6 points & rate $\theta_2$ (1/day) & $\pm4.6$\,mg/L & 1.55 & 0.199 and 1.887 both fit \\
+BOD & rate $\theta_2$ (1/day) & $\pm3.2$\,mg/L & 1.08 & 0.484 and 0.679 fit; every fit in $[0.481,0.683]$ \\
+Theophylline, 11 points & absorption $k_a$ (1/h) & $\pm1$\,mg/L & 3.32 & 1.374 and 4.371 fit; every fit in $[1.36,4.40]$ \\
+Theophylline & $k_a$ (1/h) & $\pm0.4$\,mg/L & 1.33 & 2.083 and 2.808 fit; every fit in $[2.076,2.815]$ \\
+Lynx--hare 1900--1910 & predator death rate $c$ (1/year) & $\pm10{,}000$ pelts & 1.51 & 0.547 and 1.499$^{\mathrm a}$ both fit \\
+Lynx--hare 1900--1920 & $c$ (1/year) & $\pm10{,}000$ pelts & 1.49 & 0.605 and 1.500$^{\mathrm b}$ both fit \\
+HIV-1 & any & $\pm0.2\log_{10}$ & $<1$ & $\Cy=\emptyset$: no parameter fits \\
+HIV-1 & clearance $c$ (1/day) & $\pm0.35\log_{10}$ & $\le$1.37$^{\mathrm c}$ & 1.230 and 2.479 both fit \\
+HIV-1 & death rate $\delta$ (1/day) & $\pm0.35\log_{10}$ & $\le$1.37$^{\mathrm c}$ & 0.353 and 1.005 both fit \\
+COVID-19, California & $R_0$ & $2\sigma$ & 1.09 & 1.504 and 4.999 both fit$^{\mathrm b}$ \\
+COVID-19, New York & $R_0$ & $2\sigma$ & 1.28 & 1.500 and 4.996 both fit$^{\mathrm b}$ \\
+Carotenoids (scalar part) & initial amount\textsuperscript{d} & $2\sigma$ & 1.23 & 3.814 and 4.660 both fit$^{\mathrm b}$ \\
+Sphingolipids & rate $k_{00}$ & $2\sigma$ & 1.08 & 0.0010 and 166.4 both fit$^{\mathrm b}$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\linewidth}{\footnotesize $^{\mathrm a}$ Within $4\times10^{-4}$ of the
+box's upper edge. $^{\mathrm b}$ At least one coordinate of a twin lies on, or
+within $10^{-4}$ of, an edge of the box, so the ambiguity may be larger.
+$^{\mathrm c}$ $b_{\min}\ge0.2567\log_{10}$, the misfit of the fixed initial
+viral load at $t=0$. $^{\mathrm d}$ Parameter \texttt{init\_b10\_1} of the benchmark, in its units, as is $k_{00}$}
+\end{table}
+
+\emph{Bounds.} For the sphingolipids the noise is proportional to the state, so $|y-u|\le2su$ becomes the interval $[y/(1+2s),y/(1-2s)]$. For HIV-1 the
+error on $\log_{10}$ viral load is bounded by $\pm0.35$, converted to linear
+intervals rounded \emph{inward}, so that a twin that fits them fits the stated
+bound. Every twin claim also holds for any larger bound.
+
+\emph{Lynx--hare: a long horizon.} Over 20 years and two population cycles a
+perturbation of either twin grows at most 21-fold, but the logarithmic norm, with the best
+constant weights, allows a factor of $4\times10^8$ to $7.5\times10^9$, and with up to 2{,}000 segments the tubes of
+Theorem~3 of the article closed for the first 18 years for one twin and 14 for the other, but not for all 20. The comparison system behind
+Theorem~4 grows by $2\times10^5$ to $5\times10^5$ (all factors numerical): still
+pessimistic, but small enough. With
+320 segments the stored error of each population stays below 0.03 thousand pelts, against a
+bound of 10 thousand, and the pair takes one second to check.
+
+\emph{Theophylline.} The data set has 12 subjects; the article uses subject~3. The smallest bounds under which the model fits subjects 1 to 12 in the same parameter box are, in floating point,
+1.03, 1.90, 0.30, 1.38, 2.07, 0.78, 0.55, 1.08, 0.91, 0.61, 0.30 and 0.99\,mg/L. So subject~3 is among the two that the model describes best, and within $\pm1$\,mg/L subjects 1, 2, 4, 5 and 8 cannot be fitted (\texttt{studies/theophylline\_subjects.py}).
+
+\emph{COVID-19.} Reproduction numbers near both ends of the box $[1.5,5]$ fit
+every early count; the twins' recovery rates $\gamma$ differ by a factor of 6
+to 8. Early counts fix the growth rate $\gamma(R_0-1)$, not $R_0$, as Sauer et al.\ [S4] derived for a related model.
+
+\emph{HIV-1: the fixed initial load.} The initial viral load is fixed at
+$1.86\times10^6$ copies/mL while the measurement at $t=0$ is $1.03\times10^6$,
+$0.257\log_{10}$ away. One leaf proves that no parameter
+in the box $c\in[0.1,100]$, $\delta\in[0.01,10]$ per day fits at $\pm0.2\log_{10}$.
 
 \section{Two errors that both checkers shared}\label{sec:shared}
 During development both checkers contained the same error in the rules that turn a rational right-hand side into one
@@ -585,11 +833,9 @@ inside the tube now guard both checkers.
 \section*{References}
 \begin{description}\setlength{\itemsep}{0pt}
 \item[{[S1]}] Domes, F., Neumaier, A.: Constraint aggregation for rigorous global optimization. Math.\ Program.\ 155, 375--401 (2016)
-\item[{[S2]}] Du, K., Kearfott, R.B.: The cluster problem in multivariate global optimization. J.\ Global Optim.\ 5, 253--265 (1994)
-\item[{[S3]}] Neumaier, A.: Complete search in continuous global optimization and constraint satisfaction. Acta Numer.\ 13, 271--369 (2004), Sect.~15
-\item[{[S4]}] Wechsung, A., Schaber, S.D., Barton, P.I.: The cluster problem revisited. J.\ Global Optim.\ 58, 429--438 (2014)
-\item[{[S5]}] Kannan, R., Barton, P.I.: The cluster problem in constrained global optimization. J.\ Global Optim.\ 69, 629--676 (2017)
-\item[{[S6]}] Neumaier, A.: Second-order sufficient optimality conditions for local and global nonlinear programming. J.\ Global Optim.\ 9, 141--151 (1996)
+\item[{[S2]}] Neumaier, A.: Second-order sufficient optimality conditions for local and global nonlinear programming. J.\ Global Optim.\ 9, 141--151 (1996)
+\item[{[S3]}] Spingarn, J.E., Rockafellar, R.T.: The generic nature of optimality conditions in nonlinear programming. Math.\ Oper.\ Res.\ 4, 425--430 (1979)
+\item[{[S4]}] Sauer, T., Berry, T., Ebeigbe, D., Norton, M.M., Whalen, A., Schiff, S.J.: Identifiability of infection model parameters early in an epidemic. SIAM J.\ Control Optim.\ 60(2), S27--S48 (2022)
 \end{description}
 
 \end{document}

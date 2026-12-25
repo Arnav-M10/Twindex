@@ -1,6 +1,7 @@
-# Ranges of the SIR parameters, proved from both sides
+# Ranges of the parameters, proved from both sides
 
-Certificates for the 1978 influenza counts at +-40 pupils. `nothing-outside` proves that every feasible value lies in
+Certificates for the 1978 influenza counts: the SIR model at +-40 pupils, and the model with a stage in bed
+(`sibr`) at +-30. `nothing-outside` proves that every feasible value lies in
 the interval; `both-fit` holds two parameter vectors that fit, near its two ends. The digit in the name is the number
 of digits asked for.
 
@@ -10,5 +11,10 @@ of digits asked for.
 | `sir_beta6_*` | [1.60077213, 1.77449732] | 1.60077231, 1.77449714 | 54 |
 | `sir_gamma3_*` | [0.409222, 0.493138] | 0.409307, 0.493054 | 55 |
 | `sir_gamma6_*` | [0.409264488, 0.493096107] | 0.409264573, 0.493096023 | 56 |
+| `sibr_b30_beta3_*` | [2.68251, 3.6165] | 2.68346, 3.61556 | 1,375 |
 
 Both checkers accept all of them. Replay with `twindex check FILE`.
+
+`sibr_b30_beta3_nothing-outside.json.gz` (60 MB) is attached to release 0.18.0 instead of being stored here;
+replay it with `--max-megabytes 900`. `claims.json` states the SIR claims for `studies/external/sir_claims.jl`,
+which proves them again with TaylorModels.jl (`studies/results/external_sir_claims.json`).

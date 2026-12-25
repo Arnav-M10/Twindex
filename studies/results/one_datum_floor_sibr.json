@@ -1,0 +1,46 @@
+{
+ "best": 23.864659897916933,
+ "at": [
+  2.8355729454532015,
+  0.9918132350540284,
+  0.44600529546457257
+ ],
+ "rows": [
+  {
+   "model": "sibr",
+   "s": 0.1,
+   "boxes": 167,
+   "finished": true
+  },
+  {
+   "model": "sibr",
+   "s": 0.01,
+   "boxes": 3059,
+   "finished": true
+  },
+  {
+   "model": "sibr",
+   "s": 0.001,
+   "boxes": 20618,
+   "finished": true
+  },
+  {
+   "model": "sibr",
+   "s": 0.0001,
+   "boxes": 69649,
+   "finished": true
+  },
+  {
+   "model": "sibr",
+   "s": 1e-06,
+   "boxes": 106724,
+   "finished": false
+  },
+  {
+   "model": "sibr",
+   "s": 1e-08,
+   "boxes": 107180,
+   "finished": false
+  }
+ ]
+}

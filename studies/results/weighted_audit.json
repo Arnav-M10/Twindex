@@ -62,5 +62,13 @@
   "bound": 0.03127738925294889,
   "compatible": 0,
   "smallest_misfit_over_bound": 1.000354238832936
+ },
+ {
+  "file": "sibr_b30_beta3_nothing-outside.json.gz",
+  "leaves": 1375,
+  "samples": 68750,
+  "bound": 0.039318479685452164,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0057472838548882
  }
 ]

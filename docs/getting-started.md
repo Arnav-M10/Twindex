@@ -24,6 +24,10 @@ $ twindex check pair.json --json --depth 10
 VALID, 1 when any file is INVALID, and 2 when any file is INCONCLUSIVE and none
 is INVALID.
 
+A proof with many boxes is checked on all cores; `--workers N` limits the number of
+processes. Files above 64 MB of text need `--max-megabytes N`. In Python, write
+`twindex.check("proof.json.gz", workers=8)`.
+
 ## Use the Python API
 
 ```python

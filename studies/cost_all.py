@@ -33,6 +33,9 @@ FILES = (
     'covid_california/certificate.json', 'covid_new_york/certificate.json',
     'carotenoid_bruno/certificate.json', 'sphingolipid_armistead_state/certificate.json',
     *(f'biomd3/{k}/pair_envelope.json' for k in ('Kc', 'VM1', 'VM3')),
+    *(f'../ranges/sir_{name}{d}_{kind}.json.gz' for name in ('beta', 'gamma') for d in (3, 6)
+      for kind in ('nothing-outside', 'both-fit')),
+    *(f'../best_fit/sir_{d}_{kind}.json.gz' for d in (3, 5) for kind in ('paving', 'witness')),
 )
 
 
@@ -45,7 +48,7 @@ def measure(name):
     main = check_certificate(json.loads(text)).verdict.value
     row = {'file': name, 'kib': round(len(raw) / 1024, 1), 'main': main,
            'main_seconds': round(time.perf_counter() - start, 3)}
-    for cells in (2, 8, 32) if 'paving' in name or 'order' in name else (16, 64):
+    for cells in (2, 8, 32) if any(k in name for k in ('paving', 'order', 'outside')) else (16, 64):
         start = time.perf_counter()
         row.update(second=ref_check(json.loads(text), cells)['verdict'], cells=cells,
                    second_seconds=round(time.perf_counter() - start, 3))

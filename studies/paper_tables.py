@@ -2,7 +2,7 @@
 
 Run: python studies/paper_tables.py
 Reads studies/results/{external_taylormodels,rational_ablation,gompertz,logistic}.json;
-writes paper/jamc/tab_growth.tex and prints the tables on which the supplement's
+writes paper/jamc/tab_growth_esm.tex and prints the tables on which the supplement's
 TaylorModels.jl and recasting tables are based.
 """
 import json
@@ -132,16 +132,16 @@ def growth_cells(r, scale, digits):
 
 def growth():
     models = {m: json.loads((RES / f'{m}.json').read_text()) for m in ('gompertz', 'logistic')}
-    lines = [r'\begin{table}[t]', r'\centering', r'\setlength{\tabcolsep}{3pt}',
+    lines = [r'\begin{table}[htbp]', r'\centering', r'\setlength{\tabcolsep}{3pt}',
              r'\caption{Certified results for tumour growth ($n$ measurements per animal). Misfit: '
              r'smallest worst-case misfit over the box, as a multiple of the bound (floating '
              r'point). Twins: two '
              r'feasible values, rounded inward. Enclosure: every feasible value, rounded outward. '
              r'Its extent is at most 1.05 times the gap of the twins (computed before rounding). '
              r'$\emptyset$: proved infeasible; there the numerically best parameter is also '
-             r'proved incompatible. All certificates are VALID under both checkers. '
-             r'Data:~\citep{benzekry2019data}}'
-             r'\label{tab:growth}',
+             r'proved incompatible. For animal 18 the box limits both intervals from below. '
+             r'All certificates are VALID under both checkers. '
+             r'Data: Benzekry et al.\ (2019), Zenodo, see the article}',
              r'\begin{tabular}{@{}rrcccccc@{}}', r'\toprule',
              r' & & \multicolumn{3}{c}{Gompertz, $\beta$ (1/day)} & '
              r'\multicolumn{3}{c}{logistic, $10^3\kappa$ (1/mm$^3$)} \\',
@@ -155,7 +155,7 @@ def growth():
         lines.append(f"{g['animal']} & {g['n']} & {growth_cells(g, 1, 4)} & "
                      f"{growth_cells(q, 1000, 4)} \\\\")
     lines += [r'\bottomrule', r'\end{tabular}', r'\end{table}']
-    (OUT / 'tab_growth.tex').write_text('\n'.join(lines) + '\n')
+    (OUT / 'tab_growth_esm.tex').write_text('\n'.join(lines) + '\n')
     for m, rows in models.items():
         good = [r for r in rows if not r['empty']]
         ratios = [float((Fraction(r['hull'][1]) - Fraction(r['hull'][0]))

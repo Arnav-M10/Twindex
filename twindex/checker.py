@@ -15,7 +15,7 @@ Consequences at a sensor x_i with s_i = rho * x_i (1 - x_i) / 2:
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from fractions import Fraction
@@ -828,12 +828,16 @@ def _check_oriented_paving(problem: Problem, paving: Paving, depth: int) -> Repo
                    "(oriented paving)",), details)
 
 
-def check_certificate(cert: Certificate | dict[str, Any], depth: int = DEFAULT_DEPTH) -> Report:
-    """Check a parsed Certificate or a raw decoded-JSON dict."""
+def check_certificate(cert: Certificate | dict[str, Any], depth: int = DEFAULT_DEPTH,
+                      run: Callable[..., Iterable[Report]] = map) -> Report:
+    """Check a parsed Certificate or a raw decoded-JSON dict.
+
+    ``run`` applies the leaf check to the leaves of an ODE paving, like ``map``.
+    """
     if isinstance(cert, dict) and cert.get("kind") in ("box_ode", "paving_ode"):
         from .ode_bounds import check_certificate_bounds_ode
 
-        return check_certificate_bounds_ode(cert, depth)
+        return check_certificate_bounds_ode(cert, depth, run)
     if isinstance(cert, dict) and cert.get("kind") in ("witness_ode", "pair_ode"):
         from .ode import check_certificate_ode  # polynomial ODE systems (THEORY 7.3)
 

@@ -4,7 +4,7 @@ Apply the weighted tube continuation theorem uniformly in theta. Expansion in
 normalized deviations bounds all parameter values, including their dependence
 in the initial data. A VALID box is an exclusion proof, not a compatible witness.
 """
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any
@@ -536,15 +536,25 @@ def make_certificate_bounds_ode(
             "paving": paving, "claim": {"upper": _fmt(parse_rational(upper))}}
 
 
-def check_certificate_bounds_ode(obj: Any, depth: int = 6) -> Report:
-    """Strict JSON replay with explicit full-prior coverage and outer hull reporting."""
+def check_leaf(job: tuple[ODEProblem, Any, _BoxCandidate, int]) -> Report:
+    """Check one excluded leaf of a paving; leaves do not depend on each other."""
+    return check_box_ode(*job)
+
+
+def check_certificate_bounds_ode(obj: Any, depth: int = 6,
+                                 run: Callable[..., Iterable[Report]] = map) -> Report:
+    """Strict JSON replay with explicit full-prior coverage and outer hull reporting.
+
+    ``run`` applies ``check_leaf`` to the excluded leaves, in order, like ``map``. A caller may
+    pass the ``map`` of a process pool; it is then trusted to run that function.
+    """
     try:
-        return _check_certificate(obj, depth)
+        return _check_certificate(obj, depth, run)
     except (CertificateODEError, ValueError, TypeError, KeyError, IndexError) as err:
         return Report(Verdict.INVALID, (f"malformed ODE bounds certificate: {err}",))
 
 
-def _check_certificate(obj: Any, depth: int) -> Report:
+def _check_certificate(obj: Any, depth: int, run: Callable[..., Iterable[Report]]) -> Report:
     kind = obj.get("kind") if isinstance(obj, dict) else None
     if kind not in ("box_ode", "paving_ode"):
         raise CertificateODEError("expected box_ode or paving_ode")
@@ -673,7 +683,7 @@ def _check_certificate(obj: Any, depth: int) -> Report:
     if upper < 0:
         raise CertificateODEError("upper must be nonnegative")
     stack = [(m["paving"], problem.box, 0)]
-    outer, reports, count, outside = [], [], 0, 0
+    outer, jobs, count = [], [], 0
     while stack:
         node, box, level = stack.pop()
         count += 1
@@ -706,13 +716,14 @@ def _check_certificate(obj: Any, depth: int) -> Report:
             if (node["status"] != "outside" or type(idx) is not int
                     or not 0 <= idx < len(candidates)):
                 raise CertificateODEError("invalid outside leaf or candidate index")
-            report = check_box_ode(problem, box, candidates[idx], depth)
-            reports.append(report)
-            outside += 1
+            jobs.append((problem, box, candidates[idx], depth))
+    reports = list(run(check_leaf, jobs))
+    if len(reports) != len(jobs):
+        raise CertificateODEError("some outside leaves were not checked")
     hull = (min(a for a, _ in outer), max(b for _, b in outer)) if outer else None
     width = hull[1]-hull[0] if hull else Fraction(0)
     details = {"upper": _fmt(width), "hull": [_fmt(v) for v in hull] if hull else None,
-               "empty": not outer, "outside_leaves": outside, "unresolved_leaves": len(outer)}
+               "empty": not outer, "outside_leaves": len(jobs), "unresolved_leaves": len(outer)}
     # An unverified exclusion cannot justify an upper claim, even if other leaves close.
     for verdict in (Verdict.INVALID, Verdict.INCONCLUSIVE):
         if any(r.verdict is verdict for r in reports):
