@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 - `best-fit`, `range` and `refute` no longer lose the large box around the best point when the
   requested accuracy is very high: a preview on a coarse mesh rejected it. Certificates were
   never affected, only the number of boxes and the search time.
+- `studies/weighted_audit.py` rounded measurement times to whole units. That was exact for the influenza
+  data, the only data it had been used for; it now uses the times as given.
 
 ### Added
 
@@ -22,12 +24,15 @@ All notable changes to this project are documented here. The format follows
 - `python -m twindex` works like the `twindex` command, and `twindex --version` prints the version.
 - `studies/short_proofs.py`: a model for which one box and a short file prove the best fit at
   every accuracy tried, up to 200 binary digits.
-- TaylorModels.jl, which shares no code with Twindex, confirms all 112 parameter vectors behind the
-  published pairs and best fits and rejects all 106 altered ones (`studies/external`).
+- TaylorModels.jl, which shares no code with Twindex, confirms all 114 parameter vectors behind the
+  published pairs and best fits and rejects all 108 altered ones (`studies/external`).
 - `studies/local_search.py`: how often an ordinary local optimiser finds the proved ends of the ranges.
 - Studies behind the article: a lower estimate of the number of boxes when each box uses one
   measurement, the smallest error bound for all 12 theophylline subjects, and how far random
   SIR epidemics lie from their best deterministic curve.
+- `studies/range_counts.py`: boxes needed to prove a range with constant and with affine weights. For the
+  recovery rate of the SIR model to six digits: 493 against 56.
+- The range of the theophylline absorption rate at +-0.4 mg/L, proved to six digits with 827 boxes.
 - THEORY Theorem 21: a proof of length O(m^2) bits for m correct binary digits.
 
 ## [0.17.0] - 2026-12-25

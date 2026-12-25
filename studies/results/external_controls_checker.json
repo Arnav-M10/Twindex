@@ -1058,5 +1058,25 @@
   "box_widened": false,
   "verdict": "INVALID",
   "seconds": 0.66
+ },
+ {
+  "case": "Theophylline, b = 0.4, range of k_a",
+  "twin": 1,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": -1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.58
+ },
+ {
+  "case": "Theophylline, b = 0.4, range of k_a",
+  "twin": 2,
+  "coordinate": 0,
+  "factor": 1.05,
+  "direction": 1,
+  "box_widened": false,
+  "verdict": "INVALID",
+  "seconds": 0.59
  }
 ]

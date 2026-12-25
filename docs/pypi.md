@@ -105,8 +105,8 @@ Each line is a certificate replayed by two independent checkers.
 | Early COVID-19, California and New York | R0 near 1.5 **and** near 5 both fit the first days of cases |
 | Lynx and hare pelts, 1900–1920 | lynx death rates 0.61 **and** 1.50 per year both fit; both solutions certified for **200 years** |
 
-A separate validated integrator (TaylorModels.jl) confirms all 112 parameter sets and
-rejects all 106 control parameters.
+A separate validated integrator (TaylorModels.jl) confirms all 114 parameter sets and
+rejects all 108 control parameters.
 
 <p align="center">
   <img alt="Left: the 1978 influenza counts with two certified twins. Right: the certified paving of the parameter box; every white box is proved infeasible" src="https://raw.githubusercontent.com/Arnav-M10/Twindex/main/docs/assets/sir_paving.png" width="85%">

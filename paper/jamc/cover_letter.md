@@ -50,8 +50,8 @@ of the infection rate of the SIR model to three digits and also to six, the best
 five epidemic models, with two to four parameters in stated boxes, reproduces a school
 influenza outbreak within 20 pupils. Two
 separately written exact checkers accept every certificate, and an independent
-Taylor-model integrator confirms all 112
-parameter vectors behind the pairs and best fits and refutes 106
+Taylor-model integrator confirms all 114
+parameter vectors behind the pairs and best fits and refutes 108
 altered ones.
 
 The manuscript is original, has not been published, and is not under

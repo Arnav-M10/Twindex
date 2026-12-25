@@ -19,7 +19,7 @@ ArnavMittal@my.unt.edu
 \medskip
 \noindent\textbf{Caption.} Quotient rules and the recasting theorem; coverage study of bounded-error sets and Gaussian intervals; certified
 twins for a range of error bounds; the paving for oxygen-demand data; details of the confirmation
-with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; the models with their parameter boxes; the proofs of Theorems~3 and~5 to~8; the tests that refute a box by several data; tables for the tumours and for the comparison with Gaussian intervals; and the two errors that both checkers once shared.
+with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; the models with their parameter boxes; the proofs of Theorems~3, 5, 6, 8 and~9; the tests that refute a box by several data; tables for the tumours and for the comparison with Gaussian intervals; and the two errors that both checkers once shared.
 Notation is that of the article. BOD: biochemical oxygen demand.
 
 \paragraph{Symbols.} Several letters of the article have more than one meaning, decided by the context; this list gives the main ones (letters that also name a state or a rate of one model, such as $a$, $b$, $d$, $C$, $L$, $N$, $T$, $\alpha$ and $\lambda$, are not all listed). $j$: target coordinate; index of the functions $f_j$ of Theorem~6. $s$: local time on a segment (Theorem~3); a sign in the proof of Theorem~4; relative gap to feasibility (Theorem~6); noise scale of the sphingolipid problem. $w$: weights of the norm of Theorem~3; a vector of the subspace $W$. $\delta$: a tolerance or radius in statements and proofs; a rate of the epidemic and HIV-1 models. $c$: centre of a box; the constant of Theorem~6; the clearance rate of HIV-1; the lynx death rate. $\gamma$: the constant of Theorem~6; a rate of the epidemic models. $b$, $b_i$: error bounds; $b_{\min}$: smallest common bound that some parameter of the box meets. $d$: dimension of $W$; $d_i$: bound on the error of an observable. $\rho_k$: defect bound of Theorem~3; $\varrho$: radius of the ball of Theorem~6. $T_k$: tube on segment $k$; $T$: a length in proofs. $I$: set of initial values (Theorem~4); infected fraction. $H$: horizon; hares. $\pi_k$: multipliers of faces, $\pi_0$: multiplier of the target; $e$: zero or $\pm e_j$. $N$, $P$, $n$: numbers of states, parameters and measurements; $K$: number of segments; $L$: slope of the weights in the proofs of Theorems~S4 and~S5 (an index set in the proof of Theorem~6); $m$: number of binary digits (Theorem~9); an index of a state.
@@ -219,7 +219,7 @@ initial-value variables: on boxes of visible width we found true solutions outsi
 so we use neither. Qian and Platzer (arXiv:2611.25303, Appendix C) give an explicit example for \texttt{validated\_integ2} (version 0.10.2): for $x'=x^2$, $x(0)=1$, the
 returned enclosure at $t=1/8$ misses the solution $8/7$ by $1.8\times10^{-6}$. The factor for a negative control is the first in $1.05,1.1,1.2,\dots,5$ at
 which a floating-point simulation misses some datum by at least 1.2 bounds. Our checker returns
-INVALID on each of the 106 controls in under 10\,s; for the seven that lie outside the parameter box we widened the box to contain them, so that the data decide. Julia times were taken under varying load and
+INVALID on each of the 108 controls in under 10\,s; for the seven that lie outside the parameter box we widened the box to contain them, so that the data decide. Julia times were taken under varying load and
 are indicative.
 \begin{table}[!ht]
 \centering\footnotesize
@@ -256,6 +256,7 @@ Stage in bed, $b=30$, range of $\beta$ & 2/2 & 7.0, 0.5 & $8.8\times10^{-14}$ & 
 Stage in bed, best fit, 3 digits & 1/1 & 13.7 & $5.7\times10^{-14}$ & 1/1 \\
 Stage in bed, best fit, 6 digits & 1/1 & 13.8 & $5.7\times10^{-14}$ & 1/1 \\
 Theophylline, $b=0.4$ & 2/2 & 12.4, 1.9 & $2.9\times10^{-13}$ & 2/2 \\
+\quad range of $k_a$, 6 digits & 2/2 & 6.9, 1.1 & $2.9\times10^{-13}$ & 2/2 \\
 Gompertz, 17 animals & 34/34 & 0.6--1.0$^*$ & $1.1\times10^{-10}$ & 34/34 \\
 Logistic, 14 animals & 28/28 & 0.5--0.8$^*$ & $7.1\times10^{-11}$ & 28/28 \\
 \bottomrule
@@ -361,11 +362,13 @@ Stage in bed, best fit (paving, 2{,}791 boxes) & 3 & 3 & 13 & -- & -- & 100{,}72
 Stage in bed, best fit (paving, 2{,}823 boxes) & 3 & 3 & 13 & -- & -- & 103{,}874 & 63\,min$^{\mathrm e}$ & 1.9\,h$^{\mathrm e}$ \\
 Stage in bed, best fit (2 witnesses) & 3 & 3 & 13 & 52, 104 & 11 & 23 & 0.24 & 0.56 \\
 Example (5) of the article, $m=200$ (paving and witness) & 2 & 2 & 2 & -- & -- & 294 & 0.19 & 0.19 \\
-SIR, $b=40$ (paving, one datum per box, 94 boxes) & 2 & 2 & 13 & -- & -- & 645 & 18 & 29$^{\mathrm c}$ \\
+SIR, $b=40$ (paving, one datum, 94 boxes) & 2 & 2 & 13 & -- & -- & 645 & 18 & 29$^{\mathrm c}$ \\
 Theophylline, $b=1$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 218 & 0.18 & 0.50 \\
 Theophylline, $b=0.4$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 214 & 0.18 & 1.8$^{\mathrm b}$ \\
 Theophylline, $b=1$ (paving, 158 boxes) & 2 & 3 & 11 & -- & -- & 257 & 4.3 & 4.6$^{\mathrm c}$ \\
-Theophylline, $b=0.4$ (paving, 206 boxes) & 2 & 3 & 11 & -- & -- & 323 & 6.3 & 6.6$^{\mathrm c}$ \\
+Theophylline, $b=0.4$ (paving, one datum, 206 boxes) & 2 & 3 & 11 & -- & -- & 323 & 6.3 & 6.6$^{\mathrm c}$ \\
+\quad range of $k_a$, 6 digits (pair) & 2 & 3 & 11 & -- & -- & 42 & 0.20 & 2.9$^{\mathrm b}$ \\
+\quad range of $k_a$, 6 digits (paving, 827 boxes) & 2 & 3 & 11 & -- & -- & 6{,}672 & 84 & $<1$\,h$^{\mathrm f}$ \\
 Lynx--hare 1900--1910 (pair) & 2 & 6 & 22 & 128, 64 & 26 & 244 & 0.52 & 4.3$^{\mathrm b}$ \\
 Lynx--hare 1900--1920 (pair) & 2 & 6 & 42 & 320, 320 & 9 & 512 & 0.94 & 1.8 \\
 HIV-1, $c$ (pair) & 4 & 2 & 16 & 128, 128 & 26 & 921 & 0.53 & 1.5 \\
@@ -385,7 +388,7 @@ Goldbeter, $V_{\mathrm{M3}}$ (pair) & 3 & 3 & 5 & 469, 555 & 10 & 1{,}212 & 12 &
 \parbox{\linewidth}{\footnotesize $^{\mathrm a}$ Time of the accepting run; coarser grids tried
 first are not counted. 16 cells per segment unless marked. $^{\mathrm b}$ 64 cells for some or all. $^{\mathrm c}$ 2 or 8 cells.
 $^{\mathrm d}$ Total for whole files with 11 to 15 processes at once, up to 32 cells, including
-runs of the second checker on grids too coarse to succeed. $^{\mathrm e}$ The same with 3 processes for the main checker; the two times of the second checker come from runs with different coarsest grids}
+runs of the second checker on grids too coarse to succeed. $^{\mathrm e}$ The same with 3 processes for the main checker; the two times of the second checker come from runs with different coarsest grids. $^{\mathrm f}$ Four processes, 32 to 512 cells, coarser grids included}
 \end{table}
 
 \FloatBarrier
@@ -827,7 +830,7 @@ For the PEtab problems other than HIV-1 the bound is twice the problem's own noi
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \caption{Certified results for further datasets. All certificates are VALID under
 both checkers, and TaylorModels.jl confirms every twin. Twin values are
-rounded inward; enclosures are rounded outward and hold within the boxes of Table~\ref{tab:models}. $b_{\min}$: smallest feasible bound (floating point); BOD: biochemical oxygen demand; HIV: human immunodeficiency virus; $R_0$: basic reproduction number. Data sources: see Sect.~7.3 of the article}\label{tab:results}
+rounded inward; enclosures are rounded outward and hold within the boxes of Table~\ref{tab:models}. $b_{\min}$: smallest feasible bound (floating point); BOD: biochemical oxygen demand; HIV: human immunodeficiency virus; $R_0$: basic reproduction number. Data sources: see Sect.~7.2 of the article}\label{tab:results}
 \begin{tabular}{@{}P{0.25\linewidth}P{0.16\linewidth}lcP{0.28\linewidth}@{}}
 \toprule
 Problem & Target & Bound & $b/b_{\min}$ & Proved \\
@@ -835,7 +838,7 @@ Problem & Target & Bound & $b/b_{\min}$ & Proved \\
 BOD, 6 points & rate $\theta_2$ (1/day) & $\pm4.6$\,mg/L & 1.55 & 0.199 and 1.887 both fit \\
 BOD & rate $\theta_2$ (1/day) & $\pm3.2$\,mg/L & 1.08 & 0.484 and 0.679 fit; every fit in $[0.481,0.683]$ \\
 Theophylline, 11 points & absorption $k_a$ (1/h) & $\pm1$\,mg/L & 3.32 & 1.374 and 4.371 fit; every fit in $[1.36,4.40]$ \\
-Theophylline & $k_a$ (1/h) & $\pm0.4$\,mg/L & 1.33 & 2.083 and 2.808 fit; every fit in $[2.076,2.815]$ \\
+Theophylline & $k_a$ (1/h) & $\pm0.4$\,mg/L & 1.33 & 2.0821657 and 2.8095231 fit; every fit in $[2.0821649,2.8095240]$ \\
 Lynx--hare 1900--1910 & predator death rate $c$ (1/year) & $\pm10{,}000$ pelts & 1.51 & 0.547 and 1.499$^{\mathrm a}$ both fit \\
 Lynx--hare 1900--1920 & $c$ (1/year) & $\pm10{,}000$ pelts & 1.49 & 0.605 and 1.500$^{\mathrm b}$ both fit \\
 HIV-1 & any & $\pm0.2\log_{10}$ & $<1$ & $\Cy=\emptyset$: no parameter fits \\
@@ -872,6 +875,20 @@ bound of 10 thousand, and the pair takes one second to check.
 
 \emph{Theophylline.} The data set has 12 subjects; the article uses subject~3. The smallest bounds under which the model fits subjects 1 to 12 in the same parameter box are, in floating point,
 1.03, 1.90, 0.30, 1.38, 2.07, 0.78, 0.55, 1.08, 0.91, 0.61, 0.30 and 0.99\,mg/L. So subject~3 is among the two that the model describes best, and within $\pm1$\,mg/L subjects 1, 2, 4, 5 and 8 cannot be fitted (\texttt{studies/theophylline\_subjects.py}).
+
+The sharp range of $k_a$ at $\pm0.4$\,mg/L uses affine weights; one datum per box gave $[2.076,2.815]$ with 206 boxes. Boxes needed to prove ranges with constant and with affine weights, on both sides together:
+\begin{center}\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{constant weights} & \multicolumn{2}{c@{}}{affine weights} \\
+Range & 3 digits & 6 digits & 3 digits & 6 digits \\
+\midrule
+SIR, $\beta$, $b=40$ & 68 & 78 & 54 & 54 \\
+SIR, $\gamma$, $b=40$ & 77 & 493 & 56 & 56 \\
+Theophylline, $k_a$, $b=0.4$ & 1{,}125 & 1{,}147 & 827 & 827 \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \emph{COVID-19.} Reproduction numbers near both ends of the box $[1.5,5]$ fit
 every early count; the twins' recovery rates $\gamma$ differ by a factor of 6

@@ -1,0 +1,170 @@
+[
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "digits": 3,
+  "test": "affine",
+  "boxes": 54,
+  "proved": true,
+  "range": [
+   1.60068,
+   1.77459
+  ],
+  "seconds": 149
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "digits": 3,
+  "test": "constant",
+  "boxes": 68,
+  "proved": true,
+  "range": [
+   1.60068,
+   1.77459
+  ],
+  "seconds": 168
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "digits": 6,
+  "test": "affine",
+  "boxes": 54,
+  "proved": true,
+  "range": [
+   1.60077213,
+   1.77449732
+  ],
+  "seconds": 169
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "digits": 6,
+  "test": "constant",
+  "boxes": 78,
+  "proved": true,
+  "range": [
+   1.60077213,
+   1.77449732
+  ],
+  "seconds": 205
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 1,
+  "digits": 3,
+  "test": "affine",
+  "boxes": 56,
+  "proved": true,
+  "range": [
+   0.409222,
+   0.493138
+  ],
+  "seconds": 197
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 1,
+  "digits": 3,
+  "test": "constant",
+  "boxes": 77,
+  "proved": true,
+  "range": [
+   0.409222,
+   0.493138
+  ],
+  "seconds": 208
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 1,
+  "digits": 6,
+  "test": "affine",
+  "boxes": 56,
+  "proved": true,
+  "range": [
+   0.409264488,
+   0.493096107
+  ],
+  "seconds": 218
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 1,
+  "digits": 6,
+  "test": "constant",
+  "boxes": 493,
+  "proved": true,
+  "range": [
+   0.409264488,
+   0.493096107
+  ],
+  "seconds": 639
+ },
+ {
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "digits": 3,
+  "test": "affine",
+  "boxes": 827,
+  "proved": true,
+  "range": [
+   2.0818,
+   2.80989
+  ],
+  "seconds": 291
+ },
+ {
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "digits": 3,
+  "test": "constant",
+  "boxes": 1125,
+  "proved": true,
+  "range": [
+   2.0818,
+   2.80989
+  ],
+  "seconds": 325
+ },
+ {
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "digits": 6,
+  "test": "affine",
+  "boxes": 827,
+  "proved": true,
+  "range": [
+   2.08216494,
+   2.80952392
+  ],
+  "seconds": 304
+ },
+ {
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "digits": 6,
+  "test": "constant",
+  "boxes": 1147,
+  "proved": true,
+  "range": [
+   2.08216494,
+   2.80952392
+  ],
+  "seconds": 361
+ }
+]
