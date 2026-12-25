@@ -36,7 +36,7 @@ __all__ = ["BestFit", "best_fit", "numerical_best_fit", "refute"]
 
 SUB = 4                       # float points per segment
 # (order in the parameters, segments per unit time, degree in time, bits), cheap first
-PLANS = ((2, 4, 6, 26), (2, 8, 8, 36), (3, 8, 8, 40), (3, 16, 11, 52))
+PLANS = ((2, 4, 6, 26), (2, 8, 8, 36), (3, 8, 8, 40), (3, 16, 11, 52), (3, 24, 14, 60))
 
 
 @cache
@@ -619,8 +619,8 @@ def _exclude(model: FloatModel, box: Any, plans: Any = PLANS, depth: int = 3,
                      for j in range(model.npar)]
             axis = int(np.argmax(share))
         if low <= 0:
-            if order < 3 and low > -.02:
-                continue                          # a higher order may still help
+            if order < 3 and low > -.02 or _coarse(model, centre, value):
+                continue                          # a higher order or finer mesh may still help
             return None, axis
         # The earliest time by which the data exclude the box shortens the proof.
         first = next(t for t in sorted(set(model.at)) if t >= model.at.max()
@@ -657,6 +657,15 @@ def _exclude(model: FloatModel, box: Any, plans: Any = PLANS, depth: int = 3,
             return candidate, axis
     return None, (int(np.argmax([r / w for r, w in zip(wide, whole, strict=True)]))
                   if axis is None else axis)
+
+
+def _coarse(model: FloatModel, centre: Any, value: Any) -> bool:
+    """Whether the residuals are too inexact to judge a box so close to the best possible fit."""
+    gap = abs(float(np.abs(value).max()) - 1)
+    if gap > 1e-3:
+        return False
+    fine = _misfit(model, centre, per_unit=24, degree=14)
+    return fine is not None and float(np.abs(fine[:, 0] - value).max()) > .01 * gap
 
 
 def _misfit(model: FloatModel, theta: Any, per_unit: int = 6, degree: int = 10,

@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `best-fit`, `range` and `refute` no longer lose the large box around the best point when the
+  requested accuracy is very high: a preview on a coarse mesh rejected it. Certificates were
+  never affected, only the number of boxes and the search time.
+
+### Added
+
+- `studies/short_proofs.py`: a model for which one box and a short file prove the best fit at
+  every accuracy tried, up to 200 binary digits.
+
 ## [0.17.0] - 2026-12-25
 
 ### Added

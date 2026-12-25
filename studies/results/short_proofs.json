@@ -1,0 +1,288 @@
+[
+ {
+  "m": 10,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 120920,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.044,
+    0.027
+   ]
+  },
+  "witness_above": {
+   "bits": 23072,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.006,
+    0.004
+   ]
+  }
+ },
+ {
+  "m": 20,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 168552,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.043,
+    0.032
+   ]
+  },
+  "witness_above": {
+   "bits": 31040,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.007,
+    0.005
+   ]
+  }
+ },
+ {
+  "m": 40,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 287016,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.053,
+    0.042
+   ]
+  },
+  "witness_above": {
+   "bits": 50848,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.008,
+    0.007
+   ]
+  }
+ },
+ {
+  "m": 60,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 436712,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.078,
+    0.06
+   ]
+  },
+  "witness_above": {
+   "bits": 75872,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.016,
+    0.013
+   ]
+  }
+ },
+ {
+  "m": 80,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 617176,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.102,
+    0.084
+   ]
+  },
+  "witness_above": {
+   "bits": 106016,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.012,
+    0.014
+   ]
+  }
+ },
+ {
+  "m": 100,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 828744,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.109,
+    0.107
+   ]
+  },
+  "witness_above": {
+   "bits": 141344,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.014,
+    0.013
+   ]
+  }
+ },
+ {
+  "m": 120,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 1071288,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.116,
+    0.136
+   ]
+  },
+  "witness_above": {
+   "bits": 181840,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.02,
+    0.013
+   ]
+  }
+ },
+ {
+  "m": 140,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 1344728,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.153,
+    0.173
+   ]
+  },
+  "witness_above": {
+   "bits": 227488,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.024,
+    0.015
+   ]
+  }
+ },
+ {
+  "m": 160,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 1649176,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.167,
+    0.175
+   ]
+  },
+  "witness_above": {
+   "bits": 278304,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.032,
+    0.025
+   ]
+  }
+ },
+ {
+  "m": 180,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 1984488,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.201,
+    0.21
+   ]
+  },
+  "witness_above": {
+   "bits": 334256,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.03,
+    0.027
+   ]
+  }
+ },
+ {
+  "m": 200,
+  "boxes": 1,
+  "nothing_below": {
+   "bits": 2350808,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.23,
+    0.241
+   ]
+  },
+  "witness_above": {
+   "bits": 395376,
+   "verdicts": [
+    "VALID",
+    "VALID"
+   ],
+   "seconds": [
+    0.036,
+    0.029
+   ]
+  }
+ }
+]

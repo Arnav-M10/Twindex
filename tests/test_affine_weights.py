@@ -1,5 +1,6 @@
 """Affine weights and graded envelopes (THEORY Theorem 17), in both checkers."""
 import copy
+import math
 import random
 from fractions import Fraction as F
 
@@ -246,3 +247,17 @@ def test_large_proofs_can_be_checked(tmp_path, monkeypatch, capsys, leaf):
     assert main(["check", path]) == 1 and "larger than" in capsys.readouterr().out
     assert main(["check", "--max-megabytes", "1", path]) == 0
     assert limits.MAX_CERTIFICATE_BYTES == 1000
+
+
+@pytest.mark.parametrize("gap", [1e-4, 1e-6, 1e-8])
+def test_the_box_at_the_best_fit_does_not_shrink_with_the_gap(gap):
+    """A preview on a coarse mesh must not reject a box so close to the best possible fit."""
+    g = "(p-q)**2 - 4*(p+q)**2"
+    model = ODEModel(["w", "u", "v"], ["p", "q"],
+                     ["-6*w", f"6*w*(1 + {g} + (p+q))", f"6*w*(1 + {g} - (p+q))"],
+                     ["1", "0", "0"], {"u": "u", "v": "v"})
+    level = F((1 - math.exp(-6)) * (1 - gap))              # the smallest misfit is 1 - e^-6
+    side = (F(-1, 32), F(1, 32))
+    problem = ODEProblem(model, [(1, "u", 0), (1, "v", 0)], level, [side, side])
+    found, _ = _exclude(FloatModel(problem), problem.box)
+    assert found is not None
