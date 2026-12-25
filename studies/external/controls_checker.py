@@ -8,6 +8,7 @@ close, the control gets a stored error envelope.
 Run: PYTHONPATH=.:studies python studies/external/controls_checker.py [case ...]
 Writes studies/results/external_controls_checker.json.
 """
+import gzip
 import json
 import sys
 import time
@@ -33,8 +34,9 @@ def main():
         if only and case['case'] not in only:
             continue
         rel = case['dir']
-        path = RUNS / rel if rel.endswith('.json') else RUNS / rel / 'certificate.json'
-        cert = json.loads(path.read_text())
+        path = RUNS / rel if rel.endswith(('.json', '.gz')) else RUNS / rel / 'certificate.json'
+        raw = path.read_bytes()
+        cert = json.loads(gzip.decompress(raw) if rel.endswith('.gz') else raw)
         _, problem, witnesses, _ = parse_certificate_ode(cert)
         target = problem.target
         for c in case['controls']:

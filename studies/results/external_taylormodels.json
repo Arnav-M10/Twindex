@@ -6365,5 +6365,897 @@
   "twins_without_control": [],
   "twins_confirmed": true,
   "controls_rejected": true
+ },
+ {
+  "case": "SIR influenza, range of beta, 3 digits",
+  "dir": "../ranges/sir_beta3_both-fit.json.gz",
+  "twins": [
+   {
+    "theta": [
+     "80043/50000",
+     "23893867387/57129389191"
+    ],
+    "steps": 181,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 24.08,
+    "all_ok": true,
+    "max_enclosure_width": 4.64628335805628e-14,
+    "failures": []
+   },
+   {
+    "theta": [
+     "177441/100000",
+     "43641659123/96601237247"
+    ],
+    "steps": 189,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 0.78,
+    "all_ok": true,
+    "max_enclosure_width": 4.3798298321462426e-14,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 0,
+    "float_misfit_over_bound": 1.781,
+    "theta": [
+     "22530101560851038208/14777436277309440625",
+     "23893867387/57129389191"
+    ],
+    "steps": 175,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 0.68,
+    "all_ok": false,
+    "max_enclosure_width": 4.546363285840016e-14,
+    "failures": [
+     {
+      "s": 4,
+      "ok": false,
+      "enc": [
+       0.20149834825929855,
+       0.201498348259326
+      ],
+      "width": 2.7450264283856995e-14,
+      "bound": [
+       0.24246395806028834,
+       0.3473132372214941
+      ]
+     },
+     {
+      "s": 5,
+      "ok": false,
+      "enc": [
+       0.3245838744749261,
+       0.32458387447497156
+      ],
+      "width": 4.546363285840016e-14,
+      "bound": [
+       0.33813892529488865,
+       0.4429882044560943
+      ]
+     },
+     {
+      "s": 10,
+      "ok": false,
+      "enc": [
+       0.14442817605999803,
+       0.14442817606001232
+      ],
+      "width": 1.429412144204889e-14,
+      "bound": [
+       0.03669724770642202,
+       0.14154652686762778
+      ]
+     },
+     {
+      "s": 11,
+      "ok": false,
+      "enc": [
+       0.1023692518426223,
+       0.10236925184263466
+      ],
+      "width": 1.2365108936762681e-14,
+      "bound": [
+       -0.014416775884665792,
+       0.09043250327653997
+      ]
+     },
+     {
+      "s": 12,
+      "ok": false,
+      "enc": [
+       0.07177613217911735,
+       0.07177613217912805
+      ],
+      "width": 1.0699774399824946e-14,
+      "bound": [
+       -0.03407601572739187,
+       0.07077326343381389
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 0,
+    "float_misfit_over_bound": 1.619,
+    "theta": [
+     "839079382554260625261/450359962737049600000",
+     "43641659123/96601237247"
+    ],
+    "steps": 195,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 1.2,
+    "all_ok": false,
+    "max_enclosure_width": 4.7351012000262926e-14,
+    "failures": [
+     {
+      "s": 3,
+      "ok": false,
+      "enc": [
+       0.1844652281363718,
+       0.18446522813639282
+      ],
+      "width": 2.1010970741031088e-14,
+      "bound": [
+       0.0471821756225426,
+       0.15203145478374835
+      ]
+     },
+     {
+      "s": 4,
+      "ok": false,
+      "enc": [
+       0.35885091124438084,
+       0.3588509112444282
+      ],
+      "width": 4.7351012000262926e-14,
+      "bound": [
+       0.24246395806028834,
+       0.3473132372214941
+      ]
+     },
+     {
+      "s": 8,
+      "ok": false,
+      "enc": [
+       0.17800300667979893,
+       0.1780030066798134
+      ],
+      "width": 1.4460654895742664e-14,
+      "bound": [
+       0.19528178243774574,
+       0.3001310615989515
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "SIR influenza, range of beta, 6 digits",
+  "dir": "../ranges/sir_beta6_both-fit.json.gz",
+  "twins": [
+   {
+    "theta": [
+     "92231297305093/57616749570770",
+     "25612495679985/61243756977932"
+    ],
+    "steps": 181,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 24.63,
+    "all_ok": true,
+    "max_enclosure_width": 4.657385588302532e-14,
+    "failures": []
+   },
+   {
+    "theta": [
+     "144609835679687/81493417160248",
+     "41631881130863/92149630103213"
+    ],
+    "steps": 189,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 0.97,
+    "all_ok": true,
+    "max_enclosure_width": 4.390932062392494e-14,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 0,
+    "float_misfit_over_bound": 1.782,
+    "theta": [
+     "207686418087557133363329368064/136228455246039958371350008085",
+     "25612495679985/61243756977932"
+    ],
+    "steps": 175,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 0.92,
+    "all_ok": false,
+    "max_enclosure_width": 4.579669976578771e-14,
+    "failures": [
+     {
+      "s": 4,
+      "ok": false,
+      "enc": [
+       0.20147734126565525,
+       0.20147734126568298
+      ],
+      "width": 2.7727820040013285e-14,
+      "bound": [
+       0.24246395806028834,
+       0.3473132372214941
+      ]
+     },
+     {
+      "s": 5,
+      "ok": false,
+      "enc": [
+       0.32456895100532324,
+       0.32456895100536903
+      ],
+      "width": 4.579669976578771e-14,
+      "bound": [
+       0.33813892529488865,
+       0.4429882044560943
+      ]
+     },
+     {
+      "s": 10,
+      "ok": false,
+      "enc": [
+       0.1444595973862949,
+       0.1444595973863091
+      ],
+      "width": 1.4183099139586375e-14,
+      "bound": [
+       0.03669724770642202,
+       0.14154652686762778
+      ]
+     },
+     {
+      "s": 11,
+      "ok": false,
+      "enc": [
+       0.10239486447717999,
+       0.10239486447719233
+      ],
+      "width": 1.2337353361147052e-14,
+      "bound": [
+       -0.014416775884665792,
+       0.09043250327653997
+      ]
+     },
+     {
+      "s": 12,
+      "ok": false,
+      "enc": [
+       0.07179632359907037,
+       0.07179632359908104
+      ],
+      "width": 1.0672018824209317e-14,
+      "bound": [
+       -0.03407601572739187,
+       0.07077326343381389
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 0,
+    "float_misfit_over_bound": 1.619,
+    "theta": [
+     "683828042185204410796533966427/367013723156041277111699243008",
+     "41631881130863/92149630103213"
+    ],
+    "steps": 195,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 0.96,
+    "all_ok": false,
+    "max_enclosure_width": 4.723998969780041e-14,
+    "failures": [
+     {
+      "s": 3,
+      "ok": false,
+      "enc": [
+       0.18449420386551046,
+       0.18449420386553136
+      ],
+      "width": 2.0899948438568572e-14,
+      "bound": [
+       0.0471821756225426,
+       0.15203145478374835
+      ]
+     },
+     {
+      "s": 4,
+      "ok": false,
+      "enc": [
+       0.35888394701048204,
+       0.3588839470105293
+      ],
+      "width": 4.723998969780041e-14,
+      "bound": [
+       0.24246395806028834,
+       0.3473132372214941
+      ]
+     },
+     {
+      "s": 8,
+      "ok": false,
+      "enc": [
+       0.17797992872176396,
+       0.17797992872177848
+      ],
+      "width": 1.4516166046973922e-14,
+      "bound": [
+       0.19528178243774574,
+       0.3001310615989515
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "SIR influenza, range of gamma, 3 digits",
+  "dir": "../ranges/sir_gamma3_both-fit.json.gz",
+  "twins": [
+   {
+    "theta": [
+     "58180759818/33704278745",
+     "17345575799/42377911443"
+    ],
+    "steps": 190,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 24.23,
+    "all_ok": true,
+    "max_enclosure_width": 4.446443213623752e-14,
+    "failures": []
+   },
+   {
+    "theta": [
+     "30827777686/18162550285",
+     "246527/500000"
+    ],
+    "steps": 182,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 0.67,
+    "all_ok": true,
+    "max_enclosure_width": 4.4020342926387457e-14,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.269,
+    "theta": [
+     "58180759818/33704278745",
+     "78117528704903093424226304/200395803492606420836517303"
+    ],
+    "steps": 191,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 0.9,
+    "all_ok": false,
+    "max_enclosure_width": 4.5130565951012613e-14,
+    "failures": [
+     {
+      "s": 3,
+      "ok": false,
+      "enc": [
+       0.1598453518156344,
+       0.15984535181565168
+      ],
+      "width": 1.7291723608536813e-14,
+      "bound": [
+       0.0471821756225426,
+       0.15203145478374835
+      ]
+     },
+     {
+      "s": 6,
+      "ok": false,
+      "enc": [
+       0.40468467991964724,
+       0.4046846799196736
+      ],
+      "width": 2.6367796834847468e-14,
+      "bound": [
+       0.28571428571428575,
+       0.39056356487549143
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.308,
+    "theta": [
+     "30827777686/18162550285",
+     "1165771850603604630067/2251799813685248000000"
+    ],
+    "steps": 180,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 1.36,
+    "all_ok": false,
+    "max_enclosure_width": 4.368727601899991e-14,
+    "failures": [
+     {
+      "s": 4,
+      "ok": false,
+      "enc": [
+       0.2262919733180757,
+       0.22629197331811
+      ],
+      "width": 3.427813588530171e-14,
+      "bound": [
+       0.24246395806028834,
+       0.3473132372214941
+      ]
+     },
+     {
+      "s": 5,
+      "ok": false,
+      "enc": [
+       0.3227386094238491,
+       0.32273860942389276
+      ],
+      "width": 4.368727601899991e-14,
+      "bound": [
+       0.33813892529488865,
+       0.4429882044560943
+      ]
+     },
+     {
+      "s": 8,
+      "ok": false,
+      "enc": [
+       0.1867784970789199,
+       0.18677849707893474
+      ],
+      "width": 1.484923295436147e-14,
+      "bound": [
+       0.19528178243774574,
+       0.3001310615989515
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "SIR influenza, range of gamma, 6 digits",
+  "dir": "../ranges/sir_gamma6_both-fit.json.gz",
+  "twins": [
+   {
+    "theta": [
+     "30467355700484/17649499632407",
+     "20097585067663/49106583842191"
+    ],
+    "steps": 190,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 13.53,
+    "all_ok": true,
+    "max_enclosure_width": 4.446443213623752e-14,
+    "failures": []
+   },
+   {
+    "theta": [
+     "168246969093767/99123658164599",
+     "12925865478184/26213688359405"
+    ],
+    "steps": 182,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 0.76,
+    "all_ok": true,
+    "max_enclosure_width": 4.424238753131249e-14,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": -1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.27,
+    "theta": [
+     "30467355700484/17649499632407",
+     "90511476621773931438929870848/232214212327785887538767835011"
+    ],
+    "steps": 191,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 0.72,
+    "all_ok": false,
+    "max_enclosure_width": 4.546363285840016e-14,
+    "failures": [
+     {
+      "s": 3,
+      "ok": false,
+      "enc": [
+       0.1598735138181872,
+       0.1598735138182045
+      ],
+      "width": 1.7291723608536813e-14,
+      "bound": [
+       0.0471821756225426,
+       0.15203145478374835
+      ]
+     },
+     {
+      "s": 6,
+      "ok": false,
+      "enc": [
+       0.40471212291244263,
+       0.4047121229124689
+      ],
+      "width": 2.6256774532384952e-14,
+      "bound": [
+       0.28571428571428575,
+       0.39056356487549143
+      ]
+     }
+    ]
+   },
+   {
+    "twin": 2,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 1,
+    "float_misfit_over_bound": 1.309,
+    "theta": [
+     "168246969093767/99123658164599",
+     "7640446137317519262928127233/14756994640927833328042639360"
+    ],
+    "steps": 180,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 0.87,
+    "all_ok": false,
+    "max_enclosure_width": 4.368727601899991e-14,
+    "failures": [
+     {
+      "s": 4,
+      "ok": false,
+      "enc": [
+       0.2262725592049085,
+       0.22627255920494288
+      ],
+      "width": 3.4389158187764224e-14,
+      "bound": [
+       0.24246395806028834,
+       0.3473132372214941
+      ]
+     },
+     {
+      "s": 5,
+      "ok": false,
+      "enc": [
+       0.3227118070714394,
+       0.3227118070714831
+      ],
+      "width": 4.368727601899991e-14,
+      "bound": [
+       0.33813892529488865,
+       0.4429882044560943
+      ]
+     },
+     {
+      "s": 8,
+      "ok": false,
+      "enc": [
+       0.1867602313081923,
+       0.1867602313082071
+      ],
+      "width": 1.479372180313021e-14,
+      "bound": [
+       0.19528178243774574,
+       0.3001310615989515
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Best fit, SIR, 3 digits",
+  "dir": "../best_fit/sir_3_witness.json.gz",
+  "twins": [
+   {
+    "theta": [
+     "1166271024/693685891",
+     "446998993/988007134"
+    ],
+    "steps": 183,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 13.42,
+    "all_ok": true,
+    "max_enclosure_width": 4.5352610555937645e-14,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 0,
+    "float_misfit_over_bound": 1.559,
+    "theta": [
+     "344689914784648585651719/195255220013735656554496",
+     "446998993/988007134"
+    ],
+    "steps": 189,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 0.66,
+    "all_ok": false,
+    "max_enclosure_width": 4.346523141407488e-14,
+    "failures": [
+     {
+      "s": 3,
+      "ok": false,
+      "enc": [
+       0.14866704798224303,
+       0.14866704798225977
+      ],
+      "width": 1.6736612096224235e-14,
+      "bound": [
+       0.06702359108781128,
+       0.13219003931847967
+      ]
+     },
+     {
+      "s": 8,
+      "ok": false,
+      "enc": [
+       0.19690170710316776,
+       0.196901707103183
+      ],
+      "width": 1.5237811012980274e-14,
+      "bound": [
+       0.21512319790301443,
+       0.2802896461336828
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Best fit, SIR, 5 digits",
+  "dir": "../best_fit/sir_5_witness.json.gz",
+  "twins": [
+   {
+    "theta": [
+     "44684416706/26577826919",
+     "42643916373/94256350144"
+    ],
+    "steps": 183,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 14.63,
+    "all_ok": true,
+    "max_enclosure_width": 4.5352610555937645e-14,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 0,
+    "float_misfit_over_bound": 1.56,
+    "theta": [
+     "105651379273865026783242413/59847945704362968887590912",
+     "42643916373/94256350144"
+    ],
+    "steps": 189,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 0.78,
+    "all_ok": false,
+    "max_enclosure_width": 4.346523141407488e-14,
+    "failures": [
+     {
+      "s": 3,
+      "ok": false,
+      "enc": [
+       0.14866704798224303,
+       0.14866704798225977
+      ],
+      "width": 1.6736612096224235e-14,
+      "bound": [
+       0.06704023591087813,
+       0.13217339449541282
+      ]
+     },
+     {
+      "s": 8,
+      "ok": false,
+      "enc": [
+       0.19690170710316776,
+       0.196901707103183
+      ],
+      "width": 1.5237811012980274e-14,
+      "bound": [
+       0.21513984272608128,
+       0.28027300131061594
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Best fit, stage in bed, 3 digits",
+  "dir": "../best_fit/sibr_3_witness.json.gz",
+  "twins": [
+   {
+    "theta": [
+     "1495994992/527581215",
+     "917023644/924593149",
+     "428699973/961199270"
+    ],
+    "steps": 218,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 13.65,
+    "all_ok": true,
+    "max_enclosure_width": 5.667688540711424e-14,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 0,
+    "float_misfit_over_bound": 1.46,
+    "theta": [
+     "442139413309080928186427/148500910205104595927040",
+     "917023644/924593149",
+     "428699973/961199270"
+    ],
+    "steps": 224,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 1.09,
+    "all_ok": false,
+    "max_enclosure_width": 5.978550987606468e-14,
+    "failures": [
+     {
+      "s": 8,
+      "ok": false,
+      "enc": [
+       0.20201967212052996,
+       0.2020196721205493
+      ],
+      "width": 1.9345636204093353e-14,
+      "bound": [
+       0.21641284403669725,
+       0.27899999999999997
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
+ },
+ {
+  "case": "Best fit, stage in bed, 6 digits",
+  "dir": "../best_fit/sibr_6_witness.json.gz",
+  "twins": [
+   {
+    "theta": [
+     "1306598493975/460788187564",
+     "106442941015/107321566533",
+     "2646941877/5934776674"
+    ],
+    "steps": 218,
+    "excluded": false,
+    "reached": 13.0,
+    "seconds": 13.81,
+    "all_ok": true,
+    "max_enclosure_width": 5.667688540711424e-14,
+    "failures": []
+   }
+  ],
+  "controls": [
+   {
+    "twin": 1,
+    "factor": 1.05,
+    "direction": 1,
+    "coordinate": 0,
+    "float_misfit_over_bound": 1.461,
+    "theta": [
+     "6178616315118094587415898475/2075205509809956618967711744",
+     "106442941015/107321566533",
+     "2646941877/5934776674"
+    ],
+    "steps": 224,
+    "excluded": true,
+    "reached": 13.0,
+    "seconds": 1.14,
+    "all_ok": false,
+    "max_enclosure_width": 5.978550987606468e-14,
+    "failures": [
+     {
+      "s": 8,
+      "ok": false,
+      "enc": [
+       0.20201967212052996,
+       0.2020196721205493
+      ],
+      "width": 1.9345636204093353e-14,
+      "bound": [
+       0.21642900131061601,
+       0.27898384272608123
+      ]
+     }
+    ]
+   }
+  ],
+  "twins_without_control": [],
+  "twins_confirmed": true,
+  "controls_rejected": true
  }
 ]
