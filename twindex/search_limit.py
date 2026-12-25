@@ -642,7 +642,6 @@ def _exclude(model: FloatModel, box: Any, plans: Any = PLANS, depth: int = 3
         assert isinstance(candidate, EnvelopeCandidate)
         if check_box_ode(model.problem, box, candidate, depth).verdict.value == "VALID":
             return candidate, axis
-    assert axis is not None or not plans
     return None, (int(np.argmax([r / w for r, w in zip(wide, whole, strict=True)]))
                   if axis is None else axis)
 
@@ -762,6 +761,8 @@ class Refutation:
 def refute(problem: ODEProblem, *, workers: int = 1, max_seconds: float = 3600,
            max_boxes: int = 9000, progress: Callable[[str], None] | None = None) -> Refutation:
     """Search for a certificate that no parameter of the box meets every bound."""
+    if problem.horizon <= 0:
+        raise ValueError("the search needs a measurement after t = 0")
     begin, tree = time.time(), {"status": "unresolved"}
     base = make_certificate_bounds_ode(problem, [], tree, 0)
     noise = None if problem.noise is None else [str(v) for v in problem.noise]
@@ -848,6 +849,8 @@ def best_fit(problem: ODEProblem, *, digits: int = 3, workers: int = 1,
     Misfits are multiples of the bounds of ``problem``: the model fits its data if and only if
     the value is at most one.
     """
+    if problem.horizon <= 0:
+        raise ValueError("the search needs a measurement after t = 0")
     begin, guess, boxes = time.time(), [], 0
     while True:
         value, x = numerical_best_fit(problem, seed=seed, guess=guess)

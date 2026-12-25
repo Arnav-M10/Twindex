@@ -27,6 +27,14 @@ The data are the numbers of pupils in bed on 13 days of the 1978 influenza outbr
 boarding school. The classical SIR model misses one of them by at least 24.835 pupils. That is not
 a failure of the optimiser or of the starting point. It is a property of the model with these ranges.
 
+## Which model is better, proved
+
+`flu_bed` adds a stage in which the pupils are confined to bed. Some of its parameters keep every miss within
+23.877 pupils, and none of the parameters in its box keep them within 23.852. So it fits better than
+the SIR model can, and that is proved. The gain is also proved to be small: about one pupil on the
+worst day, for one more parameter. The optimiser alone could suggest this but not exclude that
+it had stopped too early on one of the models.
+
 ## Uses
 
 * **Is my model wrong, or is my fit bad?** Give the noise bound with `--eps`, or a `noise` column
@@ -74,8 +82,11 @@ of fixed size around the best fit is enough, however many digits are asked for
 
 ## Limits
 
-* Two parameters take about a minute on a laptop, three much longer. The number of
+* Two parameters take about a minute on a laptop. The three-parameter `flu_bed` template took 33 minutes
+  on a busy one, with five processes: 2,791 boxes and a proof of 0.5 GB (0.1 GB compressed). The number of
   boxes grows quickly with the number of parameters and the width of their ranges.
+* The checker refuses files above 64 MB of text unless told otherwise. For a larger proof the
+  command to re-check it, with `--max-megabytes`, is printed.
 * The right-hand side must be built from `+ - * /` and whole powers, not `exp`, `sin` or `cos`.
 * The statement holds for the ranges you give. A wider box may contain a better fit.
 * The largest miss is the measure. A least-squares fit is a different question.

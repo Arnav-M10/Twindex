@@ -7,6 +7,7 @@ from fractions import Fraction
 from importlib.resources import files
 
 from .certificate import (
+    MAX_CERTIFICATE_BYTES,
     CertificateError,
     dump_certificate,
     load_certificate,
@@ -21,6 +22,9 @@ def main(argv=None):
     check = commands.add_parser("check", help="replay certificates using exact arithmetic")
     check.add_argument("files", nargs="+")
     check.add_argument("--depth", type=int, default=6)
+    check.add_argument("--max-megabytes", type=int, metavar="N",
+                       help="accept files of up to N MB of JSON text (default 64; the limit "
+                            "guards against hostile files)")
     check.add_argument("--json", action="store_true")
     inspect = commands.add_parser(
         "inspect", help="show assumptions, theorem dependencies and fresh replay")
@@ -301,7 +305,8 @@ def main(argv=None):
         for path in args.files:
             digest = None
             try:
-                cert = read_certificate_file(path)
+                cert = read_certificate_file(
+                    path, args.max_megabytes and args.max_megabytes * 1024 * 1024)
                 report = check_certificate(cert, args.depth)
                 if isinstance(cert, dict) and isinstance(cert.get('problem'), dict):
                     # What the claim is about (model, data, bounds, box, target):
@@ -584,12 +589,12 @@ def run_best_fit(args):
                               progress=None if args.quiet else lambda text: print(
                                   '  ' + text, flush=True))
             os.makedirs(folder, exist_ok=True)
-            saved = []
+            saved, size = [], 0
             for name, cert in (('no-better-fit', result.refutation), ('best-fit', result.witness)):
                 if cert is not None:
                     saved.append(os.path.join(folder, name + '.json.gz'))
-                    write_certificate_file(cert, saved[-1])
-            describe_best_fit(result, model, unit, plain, saved)
+                    size = max(size, write_certificate_file(cert, saved[-1]))
+            describe_best_fit(result, model, unit, plain, saved, size)
             results.append(result)
     except (ValueError, RuntimeError, OSError, ImportError) as error:
         print(f'Best-fit search failed (nothing proved): {describe_error(error)}')
@@ -608,7 +613,7 @@ def run_best_fit(args):
     return 0 if all(r.lower is not None and r.upper is not None for r in results) else 2
 
 
-def describe_best_fit(result, model, unit, plain, saved):
+def describe_best_fit(result, model, unit, plain, saved, size):
     """Print what was proved. The limits are written exactly, never rounded."""
     low, high = result.lower, result.upper
     if low is not None and low > 0:
@@ -630,7 +635,9 @@ def describe_best_fit(result, model, unit, plain, saved):
     elif result.boxes:
         print(f'({result.boxes} boxes, {result.seconds:.0f} s)')
     if saved:
-        print('Re-check the proofs anywhere: twindex check ' + ' '.join(map(shlex_quote, saved)))
+        large = f'--max-megabytes {size // 2 ** 20 + 1} ' if size > MAX_CERTIFICATE_BYTES else ''
+        print(f'Re-check the proofs anywhere: twindex check {large}'
+              + ' '.join(map(shlex_quote, saved)))
 
 
 def run_all_targets(model, measurements, noise, bounds, estimate, args):

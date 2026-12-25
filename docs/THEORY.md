@@ -836,13 +836,16 @@ numbers `ρ_1, …, ρ_P ≥ 0`.
 suppose, on every segment up to the last datum used:
 
 1. condition 1 of Theorem 14 holds for `e` with the terms of order at most `Q` in `x` of the
-   initial error and with the jumps; `g_m(0)` bounds the terms of higher order of the initial
-   error, and `g_m` does not decrease across a break;
+   initial error and with the jumps; `g_m(0)` is at least the sum of the absolute values of the
+   coefficients of the terms of higher order of the initial error, and `g_m` does not decrease
+   across a break;
 2. condition 2 of Theorem 14 holds on the tube of radius `e + g` for `e`, with only the terms of
-   order at most `Q` in `x` of the defect `G_m(p^θ)`, and also for `g`, with the other terms.
+   order at most `Q` in `x` of the defect `G_m(p^θ) = Σ_a G_{m,a}(t) x^a`, and also for `g`, with
+   `Σ_{|a|>Q} |G_{m,a}(t)|` in place of `|G_m(p^θ)|`. (A bound on the value of the sum of these terms
+   would not do: terms of different order may cancel at `|x| = 1` and not inside.)
 
 Then `|u_m − p_m^θ| ≤ e_m + g_m |x|^(Q+1)` for every `θ` in the box. For a datum `i` let
-`R_i(x) = h_i·p^θ(t_i) − y_i`, `σ_i = sign w_i`, `E_i = Σ_m |h_im| e_m(t_i)` and
+`R_i(x) = h_i·p^θ(t_i) − y_i` (plus the constant term of the observable, if any), `σ_i = sign w_i`, `E_i = Σ_m |h_im| e_m(t_i)` and
 `Γ_i = Σ_m |h_im| g_m(t_i)`. If `|w_i| ≥ Σ_j |m_ij|` for every `i` used and
 
 `Σ_i (w_i + m_i·x) (R_i(x) − σ_i (b_i + E_i)) − Σ_i (|w_i| + Σ_j |m_ij|) Γ_i Σ_l x_l² > 0`
@@ -879,7 +882,7 @@ prove it. Call a minimiser `θ*` *regular* if it is interior to `Θ` and there a
 `W = {d : d·∇f_i(θ*) = 0 for i ∈ J}`. (For `W = {0}` nothing is asked of the Hessian.)
 
 **Theorem 18 (the number of boxes does not grow).** If all minimisers are regular, there are `N`
-and `s_0 > 0` such that for every `0 < s ≤ s_0` with `b* − s` rational a paving with at most `N` leaves, each passing
+and `s_0 ∈ (0, b*)` such that for every `0 < s ≤ s_0` with `b* − s` rational a paving with at most `N` leaves, each passing
 the test of Theorem 14 or 17, proves that no parameter fits at the level `b* − s`.
 
 *Proof.* Regular minimisers are isolated by the inequality (∗) below, so there are finitely many.
@@ -914,10 +917,13 @@ rational weights. So one box of half-width `r`, which does not depend on `s`, is
 
 *The rest.* For small `s` these cubes contain the cubes `V` of half-width `r/2` around the minimisers.
 On the compact set `Θ \ int V` we have `M ≥ b* + η_0` with `η_0 > 0`, so each of its points is refuted
-at the level `b*` by one datum and, by Theorem 15, has a neighbourhood in which every rational box
-is excluded at the level `b*`, hence at `b* − s`. Let `ℓ` be a Lebesgue number of this cover. Cut `Θ`
-along the faces of the cubes and then into pieces of diameter below `ℓ`. The number of cuts and so
-the number of leaves is bounded independently of `s`. ∎
+at a rational level above `b*` by one datum and, by Theorem 15, has a neighbourhood in which every
+rational box is excluded at that level, hence at the smaller level `b* − s`. Let `ℓ` be a Lebesgue number of this
+cover. Take `r` below a quarter of the smallest nonzero difference between equal coordinates of two
+minimisers. Cut `Θ` midway between any two consecutive distinct values of a coordinate of the
+minimisers. For small `s` these cuts meet no cube, and each part holds at most one cube. Cut
+each part along the faces of its cube, and the pieces outside the cubes into boxes of diameter
+below `ℓ`. The number of cuts and so the number of leaves is bounded independently of `s`. ∎
 
 **One example, three rates.** Let `Θ = [−1/32, 1/32]²`, `n = p + q`, `d = p − q`, and let two states start at zero
 with rates `d² − 4n² + n` and `d² − 4n² − n`. Both are measured at `t = 1` with value `−1`. The misfits are
@@ -927,7 +933,7 @@ with rates `d² − 4n² + n` and `d² − 4n² − n`. Both are measured at `t 
 * leaves that each use a **single datum** number at least `c s^(−1/2)`, whatever bounds the solutions (the
   lower bound of the paper, with the line `n = 0` as tangent space);
 * leaves with **constant weights** number at least `c log(1/s)`, whatever bounds the solutions.
-  Both residuals are positive, so the weights may be taken positive with sum one. If a box contains
+  Both residuals are positive, so the weights may be taken nonnegative with sum one. If a box contains
   `(a, −a)` and `(b, −b)` with `0 < 4a ≤ b`, it contains the corners `(a, −b)` and `(b, −a)`. The two
   weighted violations there, times `(1+s)`, average to `s + (1+s)((a+b)² − 4(b−a)²) ≤ s − (11/16) b²`, so one is not
   positive if `b² ≥ (16/11) s`. So no box contains two of the points `(a, −a)`, `a = 2√s·4^k ≤ 1/32`;
@@ -937,7 +943,7 @@ with rates `d² − 4n² + n` and `d² − 4n² − n`. Both are measured at `t 
 `tests/test_affine_weights.py` replays the last case at `s = 10⁻³` and `10⁻⁸` with both checkers.
 
 **Certified best fit.** A paving at the level `lower` and a witness at the level `upper` enclose
-`b*` (the minimum over the declared box). By Theorems 15 and 18 more digits need sharper leaves near
+`b*` (the minimum over the declared box). If all minimisers are regular, then by Theorems 15 and 18 more digits need sharper leaves near
 the minimiser, not more of them. `twindex best-fit` searches for both certificates;
 nothing in the search is trusted.
 

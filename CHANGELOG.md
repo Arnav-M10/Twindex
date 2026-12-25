@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The format follows
   excluded by one positive definite rational matrix. Near a regular best fit the number of boxes
   then stays bounded however sharp the limit (Theorem 18). Both checkers implement the
   test separately; certificates without the fields are read exactly as before.
+- `twindex check --max-megabytes N` replays proofs above the usual size limit of 64 MB of text.
 - **Templates `flu` and `flu_bed`** with the real counts of the 1978 school influenza outbreak.
 - **Weighted pavings at practical bounds** (`studies/results/weighted_practice`, a study outside the
   checkers). For the model with a stage in bed at 20 pupils, 1,345 leaves, 469 of them refuted by several
