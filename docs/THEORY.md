@@ -1004,6 +1004,11 @@ with rates `d² − 4n² + n` and `d² − 4n² − n`. Both are measured at `t 
 * with **affine weights one box** is enough for every `s > 0`: the weights `(1 ± 5n)/2` are positive with
   sum one and give the violation `1 + d² − 4n² + 5n² − 1/(1+s) = s/(1+s) + d² + n²`.
 
+Theorem 6 of the article is about boxes parallel to the axes. In the coordinates `n`, `d` two pieces with one datum
+each suffice here. For the example of `studies/short_proofs.py`, whose residuals are `1 + 2(n − d²) − 8n²` and
+`1 − 2(n − 4d²) − 8n²`, no change of coordinates helps: convex pieces of any shape that use one datum each number at
+least `m/14 − 1` at the bound `1 − 2^(−m)` (Proposition S8 of the supplement), and one box with affine weights is enough.
+
 `tests/test_affine_weights.py` replays the last case at `s = 10⁻³` and `10⁻⁸` with both checkers.
 
 **Certified best fit.** A paving at the level `lower` and a witness at the level `upper` enclose

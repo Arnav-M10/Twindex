@@ -53,8 +53,8 @@ in a narrow range, or that **no** parameter of your model fits the data at all.
 | Theophylline in one patient, ±1 mg/L | absorption rates 1.37 and 4.37 per hour both fit, and **every fit lies in [1.36, 4.40]** |
 | Lynx and hare pelts, 1900–1920 | lynx death rates 0.61 **and** 1.50 per year both fit; both solutions certified for **200 years** |
 
-A separate validated integrator (TaylorModels.jl) confirms all 110 parameter sets
-and rejects all 104 control parameters. [Results](#results) has the details and the assumptions.
+A separate validated integrator (TaylorModels.jl) confirms all 112 parameter sets
+and rejects all 106 control parameters. [Results](#results) has the details and the assumptions.
 
 **Try it in three commands:**
 
@@ -546,7 +546,7 @@ mg/L the proved twins reach the numerically estimated extremes to within 0.00013
 problems import with one command (`twindex import-petab`). The 20-year
 lynx–hare twins use stored error envelopes, which follow the error where a log-norm bound
 grows too fast. A separately developed validated integrator, TaylorModels.jl,
-confirms all 110 certified parameter sets and rejects all 104 control parameters.
+confirms all 112 certified parameter sets and rejects all 106 control parameters.
 Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
 
 ### Models that cannot fit

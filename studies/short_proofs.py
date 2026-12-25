@@ -1,12 +1,14 @@
 """One box and a short file at every accuracy, for a model whose solution is not a polynomial.
 
-    u' = u/(2 - t),  v' = v/(2 - t),  u(0), v(0) = 1 + d^2 - 4 n^2 +- n,  n = p + q, d = p - q,
+    u' = u/(2 - t),      u(0) = 1 + n - d^2 - 4 n^2,      n = p + q,
+    v' = v/(2 - t),      v(0) = 1 - n + 4 d^2 - 4 n^2,    d = p - q,
 
 on |p|, |q| <= 1/32, with both states measured at t = 1 as 1. The residuals are
-1 + 2 d^2 - 8 n^2 +- 2 n, so the smallest bound that any parameter meets is 1, only at p = q = 0.
-For each m a certificate with one leaf proves that nothing fits within 1 - 2^-m, and a witness
-proves that p = q = 0 fits within 1 + 2^-m. Covers by boxes that use one datum each need at least
-c 2^(m/2) boxes. Both checkers replay every file; false claims next to the optimum must fail.
+1 + 2 (n - d^2) - 8 n^2 and 1 - 2 (n - 4 d^2) - 8 n^2, so the smallest bound that any parameter
+meets is 1, only at p = q = 0. For each m a certificate with one leaf proves that nothing fits
+within 1 - 2^-m, and a witness proves that p = q = 0 fits within 1 + 2^-m. With one datum each,
+at least c 2^(m/2) boxes are needed, and at least m/14 - 1 convex pieces of any shape. Both checkers
+replay every file; false claims next to the optimum must fail.
 """
 import json
 import sys
@@ -23,7 +25,7 @@ SEGMENTS = 4
 
 def certificates(m, below=None, above=None):
     s, top = F(1, 2 ** m), (m + 26) // 2 + 1
-    start = ["1 + (p-q)**2 - 4*(p+q)**2 " + sign + " (p+q)" for sign in "+-"]
+    start = ["1 + (p+q) - (p-q)**2 - 4*(p+q)**2", "1 - (p+q) + 4*(p-q)**2 - 4*(p+q)**2"]
     model = {"states": ["u", "v"], "params": ["p", "q"], "initial": start,
              "rhs": ["u/(2-t)", "v/(2-t)"], "observables": {"u": "u", "v": "v"}}
     problem = {"model": model, "box": [[str(-R), str(R)]] * 2, "target": 0,
@@ -34,8 +36,8 @@ def certificates(m, below=None, above=None):
 
     def pieces(pair):
         return [[[str(c * x) for x in row] if c else ["0"] for c in pair] for row in series]
-    moves = {(1, 0): (1, -1), (0, 1): (1, -1), (2, 0): (-3, -3), (0, 2): (-3, -3),
-             (1, 1): (-10, -10)}
+    moves = {(1, 0): (1, -1), (0, 1): (1, -1), (2, 0): (-5, 0), (0, 2): (-5, 0),
+             (1, 1): (-6, -16)}
     bars = [[[str(s / 2048 * 3 ** j)] * 2] * 2 for j in range(SEGMENTS)]
     family = {"breaks": [str(F(j, SEGMENTS)) for j in range(SEGMENTS + 1)],
               "pieces": pieces((1, 1))}

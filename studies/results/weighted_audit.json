@@ -70,5 +70,13 @@
   "bound": 0.039318479685452164,
   "compatible": 0,
   "smallest_misfit_over_bound": 1.0057472838548882
+ },
+ {
+  "file": "sir_i0_b40_beta3_nothing-outside.json.gz",
+  "leaves": 525,
+  "samples": 26250,
+  "bound": 0.05242463958060288,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.018343699252173
  }
 ]

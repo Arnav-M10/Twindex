@@ -9,38 +9,98 @@
   {
    "model": "sibr",
    "s": 0.1,
-   "boxes": 167,
-   "finished": true
+   "longest side": [
+    167,
+    true
+   ],
+   "best side": [
+    29,
+    true
+   ],
+   "aligned, best side": [
+    4,
+    true
+   ]
   },
   {
    "model": "sibr",
    "s": 0.01,
-   "boxes": 3059,
-   "finished": true
+   "longest side": [
+    3059,
+    true
+   ],
+   "best side": [
+    369,
+    true
+   ],
+   "aligned, best side": [
+    10,
+    true
+   ]
   },
   {
    "model": "sibr",
    "s": 0.001,
-   "boxes": 20618,
-   "finished": true
+   "longest side": [
+    20618,
+    true
+   ],
+   "best side": [
+    1980,
+    true
+   ],
+   "aligned, best side": [
+    99,
+    true
+   ]
   },
   {
    "model": "sibr",
    "s": 0.0001,
-   "boxes": 69649,
-   "finished": true
+   "longest side": [
+    69649,
+    true
+   ],
+   "best side": [
+    7255,
+    true
+   ],
+   "aligned, best side": [
+    138,
+    true
+   ]
   },
   {
    "model": "sibr",
    "s": 1e-06,
-   "boxes": 106724,
-   "finished": false
+   "longest side": [
+    106724,
+    false
+   ],
+   "best side": [
+    75766,
+    true
+   ],
+   "aligned, best side": [
+    465,
+    true
+   ]
   },
   {
    "model": "sibr",
    "s": 1e-08,
-   "boxes": 107180,
-   "finished": false
+   "longest side": [
+    107180,
+    false
+   ],
+   "best side": [
+    105310,
+    false
+   ],
+   "aligned, best side": [
+    3735,
+    true
+   ]
   }
  ]
 }
