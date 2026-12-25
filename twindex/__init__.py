@@ -47,15 +47,17 @@ def __getattr__(name: str) -> Any:
     raise AttributeError(f"module 'twindex' has no attribute {name!r}")
 
 
-def check(certificate: Any, depth: int = 6, workers: int = 1) -> Any:
+def check(certificate: Any, depth: int = 6, workers: int = 1,
+          max_megabytes: int | None = None) -> Any:
     """Replay a certificate (a path to JSON or JSON.gz, or a decoded dict) exactly.
 
     ``workers`` processes share the boxes of a large proof; a script that uses more than one
-    needs the usual ``if __name__ == "__main__":`` guard.
+    needs the usual ``if __name__ == "__main__":`` guard. ``max_megabytes`` raises the limit on
+    the size of a file's text (64 by default).
     """
     if not isinstance(certificate, dict):
         certificate = import_module(".certificate_files", __name__).read_certificate_file(
-            certificate)
+            certificate, max_megabytes and max_megabytes * 1024 * 1024)
     return import_module(".parallel", __name__).check_parallel(certificate, depth, workers)
 
 

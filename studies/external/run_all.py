@@ -45,11 +45,14 @@ CASES = [
       for name in ('beta', 'gamma') for digits in (3, 6)),
     ('SIR with free I(0), b = 40, range of beta',
      '../ranges/sir_i0_b40_beta3_both-fit.json.gz'),
+    ('SIR with free I(0), b = 40, range of beta, 6 digits',
+     '../ranges/sir_i0_b40_beta6_both-fit.json.gz'),
     ('Stage in bed, b = 30, range of beta', '../ranges/sibr_b30_beta3_both-fit.json.gz'),
     ('Theophylline, b = 0.4, range of k_a',
      '../ranges/theophylline_b04_ka6_both-fit.json.gz'),
     *((f'Best fit, {model}, {digits} digits', f'../best_fit/{file}_{digits}_witness.json.gz')
       for model, file, digits in (('SIR', 'sir', 3), ('SIR', 'sir', 5),
+                                  ('free I(0)', 'sir_i0', 3), ('free I(0)', 'sir_i0', 6),
                                   ('stage in bed', 'sibr', 3), ('stage in bed', 'sibr', 6))),
 ]
 JULIA = shutil.which('julia') or '/opt/homebrew/bin/julia'
