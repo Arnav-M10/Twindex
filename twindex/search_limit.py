@@ -338,7 +338,8 @@ def _errors(model: FloatModel, flow: Any, breaks: list[Fraction], centre: Any, h
 
 
 def _weights(value: Any, terms: Any, monos: tuple[tuple[int, ...], ...], e0: Any, e1: Any,
-             affine: bool = True, stages: int = 4, rounds: int = 25) -> tuple[float, Any]:
+             affine: bool = True, stages: int = 4, rounds: int = 25,
+             part: Any = None) -> tuple[float, Any]:
     """Weights, slopes and relaxation that make the matrix of the positivity test definite.
 
     ``value`` holds the residuals and ``terms`` their coefficients, both divided by the bounds.
@@ -386,7 +387,10 @@ def _weights(value: Any, terms: Any, monos: tuple[tuple[int, ...], ...], e0: Any
                 form[i, j, v] += c / 2
                 form[j, i, v] += c / 2
     for q in range(npar):
-        form[0, 0, relax + q] -= 1
+        lo, hi = (-1., 1.) if part is None else part[q]
+        form[0, 0, relax + q] += lo * hi
+        form[0, q + 1, relax + q] -= (lo + hi) / 2
+        form[q + 1, 0, relax + q] -= (lo + hi) / 2
         form[q + 1, q + 1, relax + q] += 1
         form[q + 1, q + 1, :count] -= 2 * loss
     sides = []
@@ -525,7 +529,7 @@ def _bars(curves: Any, jumps: Any) -> tuple[tuple[Poly, ...], ...]:
 
 def _candidate(model: FloatModel, flow: Any, breaks: list[Fraction],
                half: tuple[Fraction, ...], order: int, bits: int, errors: Any,
-               solution: Any) -> EnvelopeCandidate | ODECandidate:
+               solution: Any, domain: Any = None) -> EnvelopeCandidate | ODECandidate:
     monos, size, pieces = _family(model, flow, breaks, half, order, bits)
     used = len(flow)
 
@@ -561,12 +565,20 @@ def _candidate(model: FloatModel, flow: Any, breaks: list[Fraction],
         slopes.append(tuple(v / bound for v in row))
     return EnvelopeCandidate(base, tuple(zip(monos[1:], map(tuple, pieces[1:]), strict=True)),
                              bars, tuple(weights), rest, tuple(slopes),
-                             tuple(max(Fraction(0), _fraction(v / top)) for v in relax))
+                             tuple(max(Fraction(0), _fraction(v / top)) for v in relax), domain)
 
 
-def _exclude(model: FloatModel, box: Any, plans: Any = PLANS, depth: int = 3
-             ) -> tuple[EnvelopeCandidate | None, int]:
-    """Try to exclude a box: (candidate accepted by the exact checker or None, axis to split)."""
+def _exclude(model: FloatModel, box: Any, plans: Any = PLANS, depth: int = 3,
+             domain: Any = None) -> tuple[EnvelopeCandidate | None, int]:
+    """Try to exclude a box: (candidate accepted by the exact checker or None, axis to split).
+
+    With a domain the family of solutions lives on that larger box.
+    """
+    leaf, part = box, None
+    if domain is not None:
+        box = domain
+        part = [(float((2 * lo - a - b) / (b - a)), float((2 * hi - a - b) / (b - a)))
+                for (lo, hi), (a, b) in zip(leaf, box, strict=True)]
     centre = [float(a + b) / 2 for a, b in box]
     half = tuple((b - a) / 2 for a, b in box)
     wide = [float(r) for r in half]
@@ -594,7 +606,7 @@ def _exclude(model: FloatModel, box: Any, plans: Any = PLANS, depth: int = 3
             factor = np.array([math.prod(s ** k for s, k in zip(shrink, a, strict=True))
                                for a in monos])[:, None]
             low, got = _weights(value[keep], (v * factor)[1:, keep], monos[1:], e0[keep],
-                                e1[keep], affine)
+                                e1[keep], affine, part=part)
             return low, ({int(keep[i]): w for i, w in got[0].items()}, got[1])
         full = np.ones(model.npar)
         low = solve(full, zero, zero)[0]
@@ -638,9 +650,10 @@ def _exclude(model: FloatModel, box: Any, plans: Any = PLANS, depth: int = 3
         low, solution = solve(full, e[0], e[1], first)
         if low <= 0:
             continue
-        candidate = _candidate(model, flow[:count], breaks, half, order, bits, errors, solution)
+        candidate = _candidate(model, flow[:count], breaks, half, order, bits, errors, solution,
+                               domain)
         assert isinstance(candidate, EnvelopeCandidate)
-        if check_box_ode(model.problem, box, candidate, depth).verdict.value == "VALID":
+        if check_box_ode(model.problem, leaf, candidate, depth).verdict.value == "VALID":
             return candidate, axis
     return None, (int(np.argmax([r / w for r, w in zip(wide, whole, strict=True)]))
                   if axis is None else axis)

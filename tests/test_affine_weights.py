@@ -97,7 +97,8 @@ def test_higher_orders_must_be_covered_by_the_remainder():
     assert "VALID" not in verdicts(cert)
 
 
-def test_positivity_test_is_sound_and_the_two_versions_agree():
+@pytest.mark.parametrize("partial", [False, True])
+def test_positivity_test_is_sound_and_the_two_versions_agree(partial):
     rng = random.Random(1)
     seen = {True: 0, False: 0}
     for _ in range(300):
@@ -107,23 +108,37 @@ def test_positivity_test_is_sound_and_the_two_versions_agree():
                  {(1, 0): q(3), (0, 1): q(3), (2, 0): q(3), (1, 1): q(2)}, F(rng.randint(0, 1), 8))
                 for _ in range(2)]
         relax = [F(rng.randint(0, 4), 4) for _ in range(2)]
-        ours = affine_exclusion(data, relax)
+        part = [(F(-1), F(1))] * 2
+        if partial:
+            part = [tuple(sorted(F(rng.randint(-4, 4), 4) for _ in range(2))) for _ in range(2)]
+        ours = affine_exclusion(data, relax, part if partial else None)
         rows = {i: (r, F(0), [t[a] for a in ((1, 0), (0, 1), (2, 0), (1, 1))], g)
                 for i, (_, _, r, t, g) in enumerate(data)}
         theirs = certified_positive({i: d[0] for i, d in enumerate(data)},
                                     {i: d[1] for i, d in enumerate(data)}, relax, rows,
-                                    [(1, 0), (0, 1), (2, 0), (1, 1)])
+                                    [(1, 0), (0, 1), (2, 0), (1, 1)], part)
         assert ours == theirs
         seen[ours] += 1
         if ours:
             for _ in range(40):
-                x = [F(rng.randint(-8, 8), 8) for _ in range(2)]
+                x = [a + (b - a) * F(rng.randint(0, 8), 8) for a, b in part]
                 total = sum((w + m[0] * x[0] + m[1] * x[1])
                             * (r + sum(c * x[0] ** a[0] * x[1] ** a[1] for a, c in t.items()))
                             - (abs(w) + abs(m[0]) + abs(m[1])) * g * max(map(abs, x)) ** 2
                             for w, m, r, t, g in data)
                 assert total > 0
     assert min(seen.values()) > 5
+
+
+def test_a_part_must_lie_in_the_cube():
+    one = {(0,): F(1)}
+    assert positive_on_cube(one, [F(1, 2)], F(0), [(F(0), F(1))])
+    for part in ([(F(0), F(2))], [(F(1), F(0))], [], [(F(0), F(1))] * 2, [(float("nan"), F(1))]):
+        assert not positive_on_cube(one, [F(1, 2)], F(0), part)
+    # x + 1/8 is positive on [0, 1] and not on [-1, 1].
+    line = {(0,): F(1, 8), (1,): F(1)}
+    assert positive_on_cube(line, [F(1)], F(0), [(F(0), F(1))])
+    assert not any(positive_on_cube(line, [F(k, 8)]) for k in range(17))
 
 
 def test_definiteness():

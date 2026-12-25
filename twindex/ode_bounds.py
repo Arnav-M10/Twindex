@@ -122,6 +122,9 @@ class EnvelopeCandidate:
     at the normalized parameter x, with g the remainder and Q the order of the terms.
     ``slopes`` makes the weights affine in x, and ``relax`` gives the multipliers of 1 - x_j^2 in
     the positivity test; both have one entry per parameter.
+    ``domain`` is a box that contains the box to exclude. The family, its centre, its normalized
+    parameters and its error bound then belong to the domain, and the positivity test uses only
+    the part of it to exclude (THEORY Theorem 19). It may leave the prior box.
     """
 
     base: ODECandidate
@@ -131,6 +134,7 @@ class EnvelopeCandidate:
     remainder: _Pieces | None = None
     slopes: tuple[tuple[Fraction, ...], ...] | None = None
     relax: tuple[Fraction, ...] | None = None
+    domain: tuple[tuple[Fraction, Fraction], ...] | None = None
 
     def __post_init__(self) -> None:
         if self.terms:
@@ -149,6 +153,12 @@ class EnvelopeCandidate:
                 raise ValueError("wrong shape of the remainder, slopes or relax")
             if any(type(v) is not Fraction for row in (*self.slopes, self.relax) for v in row):
                 raise ValueError("slopes and relax must be Fractions")
+            if self.domain is not None and (len(self.domain) != size or any(
+                    len(ab) != 2 or any(type(v) is not Fraction for v in ab)
+                    for ab in self.domain)):
+                raise ValueError("the domain needs two Fractions per parameter")
+        elif self.domain is not None:
+            raise ValueError("a domain needs a graded envelope")
 
 
 _BoxCandidate = ODECandidate | AffineCandidate | PolynomialCandidate | EnvelopeCandidate
@@ -182,6 +192,8 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
     remainder: _Pieces | None = None
     tilt: dict[int, tuple[Fraction, ...]] = {}
     relax: tuple[Fraction, ...] = ()
+    domain: tuple[tuple[Fraction, Fraction], ...] | None = None
+    part: list[tuple[Fraction, Fraction]] | None = None
     if isinstance(candidate, EnvelopeCandidate):
         if candidate.weights is not None:
             if not isinstance(problem, ODEProblem) or not isinstance(candidate.weights, tuple):
@@ -199,6 +211,7 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
         if candidate.remainder is not None:
             assert candidate.slopes is not None and candidate.relax is not None
             remainder, relax = candidate.remainder, candidate.relax
+            domain = candidate.domain
             tilt = dict(zip(selected, candidate.slopes, strict=True))
         terms, envelope, candidate = candidate.terms, candidate.envelope, candidate.base
     if not isinstance(problem, ODEProblem) or not isinstance(candidate, ODECandidate):
@@ -210,6 +223,16 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
         if any(not a <= lo <= hi <= b for (lo, hi), (a, b) in
                zip(box, problem.box, strict=True)):
             raise ValueError("box must be contained in the prior")
+        if domain is not None:
+            if len(domain) != len(box) or any(not a <= lo <= hi <= b for (lo, hi), (a, b) in
+                                              zip(box, domain, strict=True)):
+                raise ValueError("the domain must contain the box")
+            # From here on everything is proved on the domain; ``part`` is the box in its
+            # normalized parameters.
+            part = [((2 * lo - a - b) / (b - a), (2 * hi - a - b) / (b - a)) if a < b
+                    else (Fraction(-1), Fraction(1))
+                    for (lo, hi), (a, b) in zip(box, domain, strict=True)]
+            box = domain
     except (TypeError, ValueError) as err:
         return Report(Verdict.INVALID, (str(err),))
     m, c = problem.model, candidate
@@ -316,7 +339,7 @@ def _check_box_ode(problem: ODEProblem, box: Any, candidate: _BoxCandidate,
                 sum((abs(v) * grade[s] for s, v in linear.items()), Fraction(0))))
             if pending:
                 return None
-            if affine_exclusion(sides, relax):
+            if affine_exclusion(sides, relax, part):
                 return Report(Verdict.VALID, ("exclusion by affine weights",),
                               {"excluded_by": list(selected), "segments": segments,
                                "measurements": measurements})
@@ -488,6 +511,8 @@ def _candidate_dict(c: _BoxCandidate) -> dict[str, Any]:
             out["remainder"] = _pieces_list(c.remainder)
             out["slopes"] = [[_fmt(v) for v in row] for row in c.slopes]
             out["relax"] = [_fmt(v) for v in c.relax]
+            if c.domain is not None:
+                out["domain"] = [[_fmt(v) for v in ab] for ab in c.domain]
         return {**out, "envelope": _pieces_list(c.envelope)}
     return {"breaks": [_fmt(b) for b in c.breaks], "pieces": _pieces_list(c.pieces),
             "delta": _fmt(c.delta), "scales": [_fmt(v) for v in (c.scales or ())]}
@@ -551,14 +576,15 @@ def _check_certificate(obj: Any, depth: int) -> Report:
     for candidate in raw or [dummy]:
         if isinstance(candidate, dict) and "envelope" in candidate:
             _okeys(candidate, {"breaks", "pieces", "expansion", "envelope", "weights",
-                               *_GRADED}, {"breaks", "pieces", "envelope"}, "candidate")
+                               *_GRADED, "domain"}, {"breaks", "pieces", "envelope"}, "candidate")
         else:
             _okeys(candidate, {"breaks", "pieces", "delta", "scales", "sensitivities",
                                "expansion"}, {"breaks", "pieces", "delta"}, "candidate")
         if "sensitivities" in candidate and "expansion" in candidate:
             raise CertificateODEError("give sensitivities or an expansion, not both")
         plain = {k: v for k, v in candidate.items()
-                 if k not in ("sensitivities", "expansion", "envelope", "weights", *_GRADED)}
+                 if k not in ("sensitivities", "expansion", "envelope", "weights", *_GRADED,
+                              "domain")}
         witness = {"delta": "1", **plain, "theta": theta}
         base = {"format": m["format"], "version": m["version"], "kind": "witness_ode",
                 "problem": pr, "witnesses": [witness]}
@@ -608,6 +634,14 @@ def _check_certificate(obj: Any, depth: int) -> Report:
                           tuple(row(v, "slopes") for v in _olist(
                               candidate["slopes"], "slopes", len(problem.measurements))),
                           row(candidate["relax"], "relax"))
+                if "domain" in candidate:
+                    ends = [row(v, "domain") for v in _olist(candidate["domain"], "domain",
+                                                             LIMITS_ODE["params"])]
+                    if any(len(v) != 2 for v in ends):
+                        raise CertificateODEError("domain intervals need two endpoints")
+                    graded += (tuple((v[0], v[1]) for v in ends),)
+            elif "domain" in candidate:
+                raise CertificateODEError("a domain needs a graded envelope")
             candidates.append(EnvelopeCandidate(parsed, tuple(terms), pieces(
                 candidate["envelope"]), weights, *graded))
             continue

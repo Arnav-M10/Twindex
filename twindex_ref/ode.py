@@ -1231,6 +1231,15 @@ def check_box(pr, box, cand, cells):
     require(rest is None or not pr["lifted"])
     require(len(box) == len(pr["box"]) and all(
         a <= lo <= hi <= b for (lo, hi), (a, b) in zip(box, pr["box"], strict=True)))
+    reach = [(Q(-1), Q(1))] * len(box)   # the box to refute, in the family's coordinates s
+    if "domain" in cand:
+        leaf, box = box, cand["domain"]
+        require(len(box) == len(leaf))
+        for j, ((lo, hi), (a, b)) in enumerate(zip(leaf, box, strict=True)):
+            require(a <= lo and hi <= b)
+            if a != b:
+                mid, r = (a + b) / 2, (b - a) / 2
+                reach[j] = ((lo - mid) / r, (hi - mid) / r)
     require(breaks[-1] >= max(t for t, _, _ in pr["meas"]))
     # The family is pieces + sum_a s^a family[a], |s_j| <= 1, s = (theta - centre) / radius.
     family = []
@@ -1317,7 +1326,7 @@ def check_box(pr, box, cand, cells):
                 return False
             if tails is not None:
                 return certified_positive(multipliers, cand["slopes"], cand["relax"],
-                                          contributions, [a for a, _ in family])
+                                          contributions, [a for a, _ in family], reach)
             lhs = sum(a * contributions[i][0] for i, a in multipliers.items())
             rhs = sum(abs(a) * contributions[i][1] for i, a in multipliers.items())
             for j in range(len(family)):
@@ -1473,9 +1482,10 @@ def point_envelope(f, dens, breaks, pieces, bars, u0, cells):
     return True
 
 
-def certified_positive(multipliers, slopes, relax, data, monomials):
+def certified_positive(multipliers, slopes, relax, data, monomials, reach):
     """True if affine weights refute the box: sum_i (w_i + m_i.s) (residual_i - its largest
-    allowed value) > 0 for all |s_j| <= 1, shown by a positive definite form in (1, s).
+    allowed value) > 0 for all s with reach[j][0] <= s_j <= reach[j][1], a part of |s_j| <= 1,
+    shown by a positive definite form in (1, s).
 
     Works on the coefficient tensor of the form; definiteness by leading principal minors.
     """
@@ -1483,9 +1493,13 @@ def certified_positive(multipliers, slopes, relax, data, monomials):
     if min(relax, default=Q(0)) < 0:
         return False
     form = [[Q(0)] * (size + 1) for _ in range(size + 1)]
-    form[0][0] = -sum(relax, Q(0))
-    for j in range(size):
-        form[j + 1][j + 1] = relax[j]
+    # Take away relax_j (s_j - lo) (hi - s_j) >= 0, that is relax_j times
+    # -s_j^2 + (lo + hi) s_j - lo hi.
+    for j, (lo, hi) in enumerate(reach):
+        minus = {(0, 0): -lo * hi, (0, j + 1): (lo + hi) / 2, (j + 1, 0): (lo + hi) / 2,
+                 (j + 1, j + 1): Q(-1)}
+        for (a, b), v in minus.items():
+            form[a][b] -= relax[j] * v
     cubic = {}
     for i, w in multipliers.items():
         reach = sum((abs(v) for v in slopes[i]), Q(0))
@@ -1609,16 +1623,17 @@ def load_candidate(obj, pr):
     require(type(obj) is dict)
     if "envelope" in obj:
         graded = {"remainder", "slopes", "relax"}
-        keys(obj, {"breaks", "pieces", "envelope"}, {"expansion", "weights", *graded})
+        keys(obj, {"breaks", "pieces", "envelope"}, {"expansion", "weights", "domain", *graded})
         # The graded fields come together, and need weights and an expansion.
         require(not graded & set(obj) or graded | {"weights", "expansion"} <= set(obj))
+        require("domain" not in obj or graded <= set(obj))
         obj = {"delta": "1", **obj}
     else:
         keys(obj, {"breaks", "pieces", "delta"}, {"scales", "sensitivities", "expansion"})
     require(not ("sensitivities" in obj and "expansion" in obj))
     plain = {k: v for k, v in obj.items()
              if k not in ("sensitivities", "expansion", "envelope", "weights", "remainder",
-                          "slopes", "relax")}
+                          "slopes", "relax", "domain")}
     plain["theta"] = [str(lo) for lo, _ in pr["box"]]
     n, npar = len(pr["all_states"]), len(pr["params"])
     direct = "envelope" in obj and direct_mode(pr, plain)
@@ -1647,6 +1662,11 @@ def load_candidate(obj, pr):
                 require(len(raw) == npar)
             out["relax"] = [rational(v) for v in array(obj["relax"], npar)]
             require(len(out["relax"]) == npar)
+        if "domain" in obj:
+            ends = [array(ab, 2) for ab in array(obj["domain"], npar)]
+            require(len(ends) == npar and all(len(ab) == 2 for ab in ends))
+            out["domain"] = [(rational(a), rational(b)) for a, b in ends]
+            require(all(a <= b for a, b in out["domain"]))
         require(len(out["envelope"]) == len(out["pieces"]))
     if "sensitivities" in obj:
         # One array shaped like "pieces" per parameter, read by the same loader.
