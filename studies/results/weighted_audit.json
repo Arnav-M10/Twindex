@@ -1,0 +1,66 @@
+[
+ {
+  "file": "sir_beta3_nothing-outside.json.gz",
+  "leaves": 54,
+  "samples": 2700,
+  "bound": 40.0,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0316264499796037
+ },
+ {
+  "file": "sir_beta6_nothing-outside.json.gz",
+  "leaves": 54,
+  "samples": 2700,
+  "bound": 40.0,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0439101188939695
+ },
+ {
+  "file": "sir_gamma3_nothing-outside.json.gz",
+  "leaves": 55,
+  "samples": 2750,
+  "bound": 40.0,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0153358478875105
+ },
+ {
+  "file": "sir_gamma6_nothing-outside.json.gz",
+  "leaves": 56,
+  "samples": 2800,
+  "bound": 40.0,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0100139115896767
+ },
+ {
+  "file": "sir_3_paving.json.gz",
+  "leaves": 54,
+  "samples": 2700,
+  "bound": 24.835,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0005302703465428
+ },
+ {
+  "file": "sir_5_paving.json.gz",
+  "leaves": 54,
+  "samples": 2700,
+  "bound": 24.84804,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0000052021832062
+ },
+ {
+  "file": "sibr_3_paving.json.gz",
+  "leaves": 2791,
+  "samples": 139550,
+  "bound": 0.0312608125819135,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0047410588759655
+ },
+ {
+  "file": "sibr_6_paving.json.gz",
+  "leaves": 2823,
+  "samples": 141150,
+  "bound": 0.03127738925294889,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.000354238832936
+ }
+]

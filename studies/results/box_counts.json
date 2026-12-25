@@ -449,5 +449,16 @@
 "open": 1633,
 "proved": false,
 "seconds": 1801
+},
+{
+"model": "sir_i0",
+"local": 0.1,
+"s": 0.1,
+"test": "one",
+"best": 24.165221564314265,
+"boxes": 1208,
+"open": 168,
+"proved": false,
+"seconds": 1801
 }
 ]
