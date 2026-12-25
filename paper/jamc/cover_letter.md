@@ -29,22 +29,27 @@ contributions are:
   reduces to finitely many inequalities between rational numbers. It covers single
   parameters and whole boxes, and keeps rational right-hand sides as written, without
   auxiliary states;
-- a lower bound on the number of boxes that such a proof of infeasibility needs near the edge of
-  feasibility, when each box is refuted by a single measurement.
+- a theorem on the length of such proofs: for a fixed rational model whose optima satisfy
+  second-order conditions, m binary digits of the best possible fit, or of the range of a
+  parameter, have a proof with a bounded number of boxes and O(m^2) bits, if the measurements
+  are combined with weights that vary over the box;
+- a lower bound that shows why the weights are needed: some models require at least c 2^(m/2)
+  boxes when each box is refuted by a single measurement.
 
-Checked enclosures of ODE solutions exist (Qian and Platzer, cited in the paper), and
+The multipliers behind the third point are known in global optimisation (Neumaier, cited in the
+paper). Checked enclosures of ODE solutions exist (Qian and Platzer, cited in the paper), and
 completeness is known for proofs about polynomial initial value problems. What is new, to
 our knowledge, is that two-sided statements about parameters given data are issued as exact
 files that a separate checker verifies.
 
-**Evidence.** For the daily counts of the 1978 school influenza outbreak, the best worst-case misfit of the SIR
-model is proved to five digits, and an extra stage lowers it by at most one pupil. None of
+**Evidence.** For the daily counts of the 1978 school influenza outbreak, 54 boxes prove the range
+of the infection rate of the SIR model to three digits and also to six, the best worst-case misfit is proved to five digits, and an extra stage lowers it by at most one pupil. None of
 five epidemic models, with two to four parameters in stated boxes, reproduces a school
 influenza outbreak within 20 pupils. Two
 separately written exact checkers accept every certificate, and an independent
-Taylor-model integrator confirms the 94
-parameter vectors that show ambiguity and refutes 90
-nearby ones.
+Taylor-model integrator confirms all 110
+parameter vectors behind the pairs and best fits and refutes 104
+altered ones.
 
 The manuscript is original, has not been published, and is not under
 consideration elsewhere. All code, data and certificates are openly available, as

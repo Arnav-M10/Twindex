@@ -17,6 +17,7 @@ from scipy.optimize import brentq
 from .checker import check_certificate
 from .ode import ODEProblem, make_certificate_ode
 from .ode_bounds import make_certificate_bounds_ode
+from .parallel import check_parallel
 from .search_limit import _decimal, _witness_candidate, numerical_best_fit, refute
 
 __all__ = ["ParameterRange", "parameter_range"]
@@ -156,7 +157,7 @@ def parameter_range(problem: ODEProblem, *, digits: int = 3, workers: int = 1,
     if candidates:
         certificate = {**make_certificate_bounds_ode(problem, [], tree, outer[1] - outer[0]),
                        "candidates": candidates}
-        report = check_certificate(certificate)
+        report = check_parallel(certificate, workers=workers)
         if report.verdict.value != "VALID":
             raise RuntimeError(f"the checker did not accept the range: {report.reasons}")
     inner, (first, second) = None, points

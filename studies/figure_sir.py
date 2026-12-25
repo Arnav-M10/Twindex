@@ -1,7 +1,7 @@
 """Publication figure: SIR and the 1978 school influenza data, within +-40 pupils.
 
 (a) the data and the two certified twins (trajectories from a float simulation, for display);
-(b) the certified paving of the parameter box, the kept range and the feasible set on a grid.
+(b) the certified paving behind the range of beta (affine weights), and the feasible set on a grid.
 
 Run: PYTHONPATH=.:studies python studies/figure_sir.py
 Writes studies/results/figure_sir.pdf and .png.
@@ -25,9 +25,10 @@ def main():
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.collections import PolyCollection
     from matplotlib.figure import Figure
-    pair = json.loads((sir.OUT / f'b{B}/pair/certificate.json').read_text())
+    ranges = sir.OUT.parents[1] / 'ranges'
+    pair = json.loads(gzip.decompress((ranges / 'sir_beta3_both-fit.json.gz').read_bytes()))
     twins = [[float(Fraction(v)) for v in w['theta']] for w in pair['witnesses']]
-    paving = sir.OUT.parent / f'flu_models/sir_b{B}_order2.json.gz'
+    paving = ranges / 'sir_beta3_nothing-outside.json.gz'
     cert = json.loads(gzip.decompress(paving.read_bytes()))
     box = [[Fraction(v) for v in ab] for ab in cert['problem']['box']]
     fig = Figure(figsize=(WIDTH, 2.6), layout='constrained')

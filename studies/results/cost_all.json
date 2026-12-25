@@ -1515,6 +1515,178 @@
     555
    ],
    "degree": 10
+  },
+  {
+   "file": "../ranges/sir_beta3_nothing-outside.json.gz",
+   "kib": 1086.1,
+   "main": "VALID",
+   "main_seconds": 71.935,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 81.396,
+   "measurements": 13,
+   "leaves": 54,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "../ranges/sir_beta3_both-fit.json.gz",
+   "kib": 12.9,
+   "main": "VALID",
+   "main_seconds": 0.145,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.317,
+   "measurements": 13,
+   "leaves": 0,
+   "segments": [
+    52,
+    52
+   ],
+   "degree": 8
+  },
+  {
+   "file": "../ranges/sir_beta6_nothing-outside.json.gz",
+   "kib": 1263.4,
+   "main": "VALID",
+   "main_seconds": 85.941,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 95.381,
+   "measurements": 13,
+   "leaves": 54,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "../ranges/sir_beta6_both-fit.json.gz",
+   "kib": 29.9,
+   "main": "VALID",
+   "main_seconds": 0.348,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.727,
+   "measurements": 13,
+   "leaves": 0,
+   "segments": [
+    104,
+    104
+   ],
+   "degree": 11
+  },
+  {
+   "file": "../ranges/sir_gamma3_nothing-outside.json.gz",
+   "kib": 1214.8,
+   "main": "VALID",
+   "main_seconds": 95.981,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 104.675,
+   "measurements": 13,
+   "leaves": 55,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "../ranges/sir_gamma3_both-fit.json.gz",
+   "kib": 12.9,
+   "main": "VALID",
+   "main_seconds": 0.141,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.301,
+   "measurements": 13,
+   "leaves": 0,
+   "segments": [
+    52,
+    52
+   ],
+   "degree": 8
+  },
+  {
+   "file": "../ranges/sir_gamma6_nothing-outside.json.gz",
+   "kib": 1316.0,
+   "main": "VALID",
+   "main_seconds": 98.714,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 108.901,
+   "measurements": 13,
+   "leaves": 56,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "../ranges/sir_gamma6_both-fit.json.gz",
+   "kib": 30.1,
+   "main": "VALID",
+   "main_seconds": 0.402,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.76,
+   "measurements": 13,
+   "leaves": 0,
+   "segments": [
+    104,
+    104
+   ],
+   "degree": 11
+  },
+  {
+   "file": "../best_fit/sir_3_paving.json.gz",
+   "kib": 983.5,
+   "main": "VALID",
+   "main_seconds": 70.079,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 79.668,
+   "measurements": 13,
+   "leaves": 54,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "../best_fit/sir_3_witness.json.gz",
+   "kib": 6.8,
+   "main": "VALID",
+   "main_seconds": 0.072,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.155,
+   "measurements": 13,
+   "leaves": 0,
+   "segments": [
+    52
+   ],
+   "degree": 8
+  },
+  {
+   "file": "../best_fit/sir_5_paving.json.gz",
+   "kib": 1073.2,
+   "main": "VALID",
+   "main_seconds": 73.398,
+   "second": "VALID",
+   "cells": 8,
+   "second_seconds": 81.862,
+   "measurements": 13,
+   "leaves": 54,
+   "segments": [],
+   "degree": null
+  },
+  {
+   "file": "../best_fit/sir_5_witness.json.gz",
+   "kib": 15.3,
+   "main": "VALID",
+   "main_seconds": 0.16,
+   "second": "VALID",
+   "cells": 16,
+   "second_seconds": 0.334,
+   "measurements": 13,
+   "leaves": 0,
+   "segments": [
+    104
+   ],
+   "degree": 11
   }
  ]
 }

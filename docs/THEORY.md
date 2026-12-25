@@ -977,6 +977,18 @@ is `−(1 + sL) Σ ν_k n_k`. The weights `λ_i(θ)` need not have sum one here,
 `Γ = O(r^(Q+1))` at the corner nearest `θ*`, where the violation is only `μδ`. With `B' = B` the test therefore needs, in general, boxes
 that shrink with `δ`; there are exceptions, such as solutions that are linear in the parameters.
 
+**Theorem 21 (short proofs).** Fix a rational instance as in Theorem 18 or 20 with the rates used in the form `N/D`. (a) If `b* > 0` and
+all minimisers are regular, then for all rational `ℓ₋ < b* < ℓ₊` at distances between `2^(−m−1)` and `2^(−m)` from `b*` and with `O(m)`
+bits, a paving proves that nothing fits at the level `ℓ₋` and a witness that something fits at `ℓ₊`. (b) If the maximisers and minimisers of `θ_j` on `C` are regular,
+and at one of each some direction `d` into `Θ` has `d·∇f_i < 0` for all `i` with `f_i = 1`, then a paving encloses the range with an excess
+of at most `2^(−m)` at each end, and a pair has a gap that is at most `2^(−m)` too small. The number of leaves is bounded, the certificates have `O(m²)` bits, and the
+rules without limits on size check them in time polynomial in `m`.
+
+The proof is in the supplement of the article (Theorem S6 in `paper/jamc/ESM_1.tex`): polynomials of degree `O(m)` in time on a mesh that does not depend on `m`, and
+bars `2^(−3m) U_k (1 + K h v)` and `r³ U_k (1 + K h v)`. The theorem is about the existence of short proofs, not about the time to find
+them. If denominators depend on parameters alone, the programs recast the model and refuse graded envelopes; writing `1 + a` as
+`1 + a (1 + u − u)` avoids this, here and in Theorems 18 and 20. `studies/short_proofs.py` replays an example up to `m = 200`.
+
 **One example, three rates.** Let `Θ = [−1/32, 1/32]²`, `n = p + q`, `d = p − q`, and let two states start at zero
 with rates `d² − 4n² + n` and `d² − 4n² − n`. Both are measured at `t = 1` with value `−1`. The misfits are
 `1 + d² − 4n² ± n`, and `b* = 1`, attained only at zero, because `|n| ≤ 1/16`. At the level

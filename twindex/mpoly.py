@@ -15,7 +15,7 @@ import keyword
 import re
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
-from typing import TypeGuard
+from typing import Any, TypeGuard
 
 from .poly import Poly
 from .rational import parse_rational
@@ -71,6 +71,10 @@ class MPoly:
 
     def __setattr__(self, name: str, value: object) -> None:
         raise AttributeError("MPoly is immutable")
+
+    def __reduce__(self) -> tuple[type[MPoly], tuple[Any, ...]]:
+        """Copies sent to another process go through the validating constructor."""
+        return MPoly, (self._names, self.terms)
 
     @property
     def names(self) -> tuple[str, ...]:

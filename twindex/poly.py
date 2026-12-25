@@ -19,6 +19,7 @@ import heapq
 from collections.abc import Iterable
 from fractions import Fraction
 from math import comb, gcd
+from typing import Any
 
 from .rational import parse_rational
 
@@ -60,6 +61,10 @@ class Poly:
 
     def __delattr__(self, name: str) -> None:
         raise AttributeError("Poly is immutable")
+
+    def __reduce__(self) -> tuple[type[Poly], tuple[Any, ...]]:
+        """Copies sent to another process go through the validating constructor."""
+        return Poly, (self._coeffs,)
 
     # construction helpers -------------------------------------------------
     @staticmethod

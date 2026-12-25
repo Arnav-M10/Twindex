@@ -17,7 +17,7 @@ packages; the numerical workflows need ``twindex[general]``.
 from importlib import import_module
 from typing import Any
 
-__version__ = "0.17.0"
+__version__ = "0.18.0"
 
 _LAZY = {
     # the short way in
@@ -47,13 +47,16 @@ def __getattr__(name: str) -> Any:
     raise AttributeError(f"module 'twindex' has no attribute {name!r}")
 
 
-def check(certificate: Any, depth: int = 6) -> Any:
-    """Replay a certificate (a path to JSON or JSON.gz, or a decoded dict) exactly."""
-    checker = import_module(".checker", __name__)
-    if isinstance(certificate, dict):
-        return checker.check_certificate(certificate, depth)
-    cert = import_module(".certificate_files", __name__).read_certificate_file(certificate)
-    return checker.check_certificate(cert, depth)
+def check(certificate: Any, depth: int = 6, workers: int = 1) -> Any:
+    """Replay a certificate (a path to JSON or JSON.gz, or a decoded dict) exactly.
+
+    ``workers`` processes share the boxes of a large proof; a script that uses more than one
+    needs the usual ``if __name__ == "__main__":`` guard.
+    """
+    if not isinstance(certificate, dict):
+        certificate = import_module(".certificate_files", __name__).read_certificate_file(
+            certificate)
+    return import_module(".parallel", __name__).check_parallel(certificate, depth, workers)
 
 
 def identify_ode(model: Any, measurements: Any, epsilon: Any, box: Any, target: Any = 0,
