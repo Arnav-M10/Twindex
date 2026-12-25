@@ -739,20 +739,48 @@ def _at_level(problem: ODEProblem, level: Fraction) -> ODEProblem:
 
 
 _MODEL: FloatModel | None = None
+_NEAR: tuple[float, ...] = ()
 
 
-def _start(problem: dict[str, Any], noise: list[str] | None) -> None:
-    global _MODEL
+def _start(problem: dict[str, Any], noise: list[str] | None, near: tuple[float, ...]) -> None:
+    global _MODEL, _NEAR
+    _NEAR = near
     _MODEL = FloatModel(ODEProblem(
         ODEModel(**problem["model"]), tuple(tuple(x) for x in problem["measurements"]),
         problem["epsilon"], tuple(tuple(x) for x in problem["box"]), problem["target"],
         None if noise is None else tuple(noise)))
 
 
+def _reflected(box: Any, prior: Any, near: tuple[float, ...]) -> Any:
+    """The box doubled across the faces of the prior on which the best point ``near`` lies.
+
+    None if the box does not hold that point. Near it a family centred on the face is needed
+    (THEORY Theorem 20).
+    """
+    out, moved = [], False
+    for (lo, hi), (a, b), v in zip(box, prior, near, strict=True):
+        tol = 1e-7 * float(b - a)
+        if not float(lo) - tol <= v <= float(hi) + tol:
+            return None
+        if lo == a and v <= float(a) + tol and hi > lo:
+            out.append((2 * lo - hi, hi))
+            moved = True
+        elif hi == b and v >= float(b) - tol and hi > lo:
+            out.append((lo, 2 * hi - lo))
+            moved = True
+        else:
+            out.append((lo, hi))
+    return tuple(out) if moved else None
+
+
 def _job(box: Any) -> tuple[dict[str, Any] | None, int, float, list[float]]:
     assert _MODEL is not None
     with np.errstate(all="ignore"):
         found, axis = _exclude(_MODEL, box)
+        if found is None and _NEAR:
+            domain = _reflected(box, _MODEL.problem.box, _NEAR)
+            if domain is not None:
+                found, _ = _exclude(_MODEL, box, domain=domain)
         if found is not None:
             return _candidate_dict(found), axis, math.inf, []
         centre = [float(a + b) / 2 for a, b in box]
@@ -798,8 +826,12 @@ class Refutation:
 
 
 def refute(problem: ODEProblem, *, workers: int = 1, max_seconds: float = 3600,
-           max_boxes: int = 9000, progress: Callable[[str], None] | None = None) -> Refutation:
-    """Search for a certificate that no parameter of the box meets every bound."""
+           max_boxes: int = 9000, progress: Callable[[str], None] | None = None,
+           near: tuple[float, ...] = ()) -> Refutation:
+    """Search for a certificate that no parameter of the box meets every bound.
+
+    ``near`` may name the parameters that come closest to fitting; it only steers the search.
+    """
     if problem.horizon <= 0:
         raise ValueError("the search needs a measurement after t = 0")
     begin, tree = time.time(), {"status": "unresolved"}
@@ -809,10 +841,10 @@ def refute(problem: ODEProblem, *, workers: int = 1, max_seconds: float = 3600,
     waiting: dict[Any, tuple[dict[str, Any], Any]] = {}
     better = None
     with (_Here() if workers == 1 else ProcessPoolExecutor(workers, initializer=_start,
-                                                           initargs=(base["problem"], noise))
+                                                           initargs=(base["problem"], noise, near))
           ) as pool:
         if workers == 1:                       # no processes: works in any script or notebook
-            _start(base["problem"], noise)
+            _start(base["problem"], noise, near)
         waiting[pool.submit(_job, problem.box)] = (tree, problem.box)
         shown = begin
         while waiting:
