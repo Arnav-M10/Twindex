@@ -22,7 +22,7 @@ STARTS = {'gompertz': [(a, q) for a in (.4, .6, .8, 1.2) for q in (.03, .06, .1,
 
 
 def sigma(v):
-    return .21 * np.maximum(v, 83) ** .84
+    return gompertz.SIGMA * np.maximum(v, 83) ** .84
 
 
 def curve(law, p, t):

@@ -1,11 +1,14 @@
 """Gompertz tumour growth on all 20 animals of the Lewis lung data (examples/real_data/gompertz).
 
 Model and initial volume as in the source (Benzekry et al. 2014, eq. 4):
-V' = a exp(-beta t) V, V(0) = 1 mm^3. The bound is fixed by the source, not by us: its
-replicate caliper study gives the error standard deviation 0.21 max(V, 83)^0.84 (eq. 22),
-and b_i is that value at the measured volume times the two-sided normal quantile at which
-all n points of an animal lie within their bounds with probability 95% (Sidak), rounded up
-to 0.01 mm^3.
+V' = a exp(-beta t) V, V(0) = 1 mm^3. The size of the error comes from the source's repeated
+caliper readings (eq. 22 and Fig. 1): 0.21 max(V, 83)^0.84 is the standard deviation of
+y1 - (y1 + y2)/2, one reading minus the mean of two. If the two errors are independent, that
+is the standard deviation of one reading divided by sqrt(2), so one reading has
+SIGMA max(V, 83)^0.84 with SIGMA = 0.21 sqrt(2) = 0.297. b_i is that value at the measured
+volume times the two-sided normal quantile at which all n points of an animal lie within
+their bounds with probability 95% (Sidak), rounded up to 0.01 mm^3.
+(Results before December 2026 used 0.21 itself, which is too small by sqrt(2).)
 
 pairs:   the ordinary `twindex ode` workflow on the model as written.
 pavings: on x = ln V, which solves x' = a - beta x, x(0) = 0 (both forms have the solution
@@ -30,6 +33,7 @@ from statistics import NormalDist
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'examples/real_data/gompertz'
 OUT = ROOT / 'studies/results/real_data_runs/gompertz'
+SIGMA = 0.297
 
 
 def animals():
@@ -42,7 +46,7 @@ def animals():
 
 def bounds(rows):
     z = NormalDist().inv_cdf((1 + 0.95 ** (1 / len(rows))) / 2)
-    return [Fraction(math.ceil(100 * z * 0.21 * max(float(v), 83.0) ** 0.84), 100)
+    return [Fraction(math.ceil(100 * z * SIGMA * max(float(v), 83.0) ** 0.84), 100)
             for _, v in rows]
 
 

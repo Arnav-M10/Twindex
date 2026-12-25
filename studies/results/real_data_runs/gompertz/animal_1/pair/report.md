@@ -2,13 +2,13 @@
 
 Exact replay: **VALID**.
 
-**In plain words:** two parameter sets, one with beta = 0.07697 and one with beta = 0.1105, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine beta from these data to better than ±0.01677 in the worst case. This says beta is *at least* this uncertain; it does not say how uncertain it actually is.
+**In plain words:** two parameter sets, one with beta = 0.06464 and one with beta = 0.1237, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine beta from these data to better than ±0.02951 in the worst case. This says beta is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.12.0; certificate SHA-256 `3b9cf7fb4aeeec1d05664b5e20f293ec47c39d8edb8891feb3062b01e664cd8e`.
+Twindex 0.15.0; certificate SHA-256 `93fb2feadad59e1a1d7ec9d3a83defefc6bf0425e0852144faf0c16e5d3fe5a2`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- twins certified; beta differs by 3353654587/100000000000 across data-compatible parameters
+- twins certified; beta differs by 59024545519/1000000000000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -43,20 +43,20 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-**Certified L = 3353654587/100000000000.** The target diameter is at least this exact checked gap.
+**Certified L = 59024545519/1000000000000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 
 | Location / observable | Value | ± Noise | Exact data |
 | --- | --- | --- | --- |
-| t=7, V | 50.0218 | 23.4 | 250109/5000 |
-| t=11, V | 309.519 | 70.8 | 309519/1000 |
-| t=12, V | 324.896 | 73.8 | 40612/125 |
-| t=13, V | 450.842 | 97.1 | 225421/500 |
-| t=14, V | 572.451 | 119 | 572451/1000 |
-| t=15, V | 664.337 | 134 | 664337/1000 |
-| t=18, V | 1151.69 | 214 | 115169/100 |
-| t=19, V | 1338.38 | 242 | 66919/50 |
+| t=7, V | 50.0218 | 33.1 | 250109/5000 |
+| t=11, V | 309.519 | 100 | 309519/1000 |
+| t=12, V | 324.896 | 104 | 40612/125 |
+| t=13, V | 450.842 | 137 | 225421/500 |
+| t=14, V | 572.451 | 168 | 572451/1000 |
+| t=15, V | 664.337 | 190 | 664337/1000 |
+| t=18, V | 1151.69 | 302 | 115169/100 |
+| t=19, V | 1338.38 | 343 | 66919/50 |
 
 ![Observations and candidate samples](observations.png)
 

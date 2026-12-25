@@ -206,7 +206,7 @@ initial-value variables: on boxes of visible width we found true solutions outsi
 so we use neither. Qian and Platzer (arXiv:2611.25303, Appendix C) give an explicit example for \texttt{validated\_integ2} (version 0.10.2): for $x'=x^2$, $x(0)=1$, the
 returned enclosure at $t=1/8$ misses the solution $8/7$ by $1.8\times10^{-6}$. The factor for a negative control is the first in $1.05,1.1,1.2,\dots,5$ at
 which a floating-point simulation misses some datum by at least 1.2 bounds. Our checker returns
-INVALID on each of the 68 controls in under 10\,s; for the seven that lie outside the parameter box we widened the box to contain them, so that the data decide. Julia times were taken under varying load and
+INVALID on each of the 90 controls in under 10\,s; for the seven that lie outside the parameter box we widened the box to contain them, so that the data decide. Julia times were taken under varying load and
 are indicative.
 \begin{table}[!ht]
 \centering\footnotesize
@@ -233,8 +233,8 @@ Goldbeter, $V_{\mathrm{M3}}$ & 2/2 & 2027.3, 1458.3 & $3.4\times10^{-14}$ & -- \
 SIR influenza, $b=25$ & 2/2 & 41.8, 1.8 & $4.5\times10^{-14}$ & 2/2 \\
 SIR influenza, $b=40$ & 2/2 & 33.1, 1.6 & $4.7\times10^{-14}$ & 2/2 \\
 Theophylline, $b=0.4$ & 2/2 & 12.4, 1.9 & $2.9\times10^{-13}$ & 2/2 \\
-Gompertz, 11 animals & 22/22 & 1.5--4.8$^*$ & $1.2\times10^{-10}$ & 22/22 \\
-Logistic, 9 animals & 18/18 & 0.5--2.1$^*$ & $5.7\times10^{-11}$ & 18/18 \\
+Gompertz, 17 animals & 34/34 & 0.6--1.0$^*$ & $1.1\times10^{-10}$ & 34/34 \\
+Logistic, 14 animals & 28/28 & 0.5--0.8$^*$ & $7.1\times10^{-11}$ & 28/28 \\
 \bottomrule
 \end{tabular}
 \end{table}

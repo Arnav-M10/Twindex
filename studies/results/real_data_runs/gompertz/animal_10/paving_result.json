@@ -1,21 +1,21 @@
 {
  "animal": 10,
  "n": 10,
- "leaves": 418,
- "unresolved": 62,
+ "leaves": 322,
+ "unresolved": 45,
  "main": "VALID",
- "main_seconds": 4.2,
+ "main_seconds": 1.3,
  "second": "VALID",
- "second_seconds": 6.6,
+ "second_seconds": 1.3,
  "empty": false,
  "hull": [
-  "152927/3276800",
-  "23233/256000"
+  "286913/8192000",
+  "53459/512000"
  ],
  "float_range": [
-  0.04705,
-  0.08988
+  0.03594,
+  0.10367
  ],
- "search_seconds": 5.0,
- "gzip_kib": 91
+ "search_seconds": 1.4,
+ "gzip_kib": 71
 }

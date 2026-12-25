@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-25
+
+### Corrected
+- **The tumour result was too strong.** The source's 0.21 is the standard deviation of one caliper
+  reading minus the mean of two readings. One reading has √2 times that error if the two are independent.
+  With the corrected bounds the Gompertz law is infeasible for 3 of 20 animals, not 9, and the logistic law
+  for 6, not 11. All 40 cases are certified again. The earlier certificates were correct for the bounds they state;
+  the bounds were wrong.
+
 ### Added
 - **`twindex best-fit`: the best possible fit of a model, proved.** One certificate shows that no
   parameters in the box keep every measurement within a limit, another that the parameters found

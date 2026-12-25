@@ -29,12 +29,12 @@ Each line is a certificate replayed by two independent checkers.
 |---|---|
 | 1978 school influenza, first five days | R₀ = 2.52 **and** R₀ = 20 both fit every count |
 | The same outbreak, all 13 days, ±20 pupils | **none of five epidemic models fits**, with two to four free parameters |
-| Tumour volumes of 20 animals | the Gompertz law **cannot fit 9** of them, the logistic law **11** |
+| Tumour volumes of 20 animals | the Gompertz law **cannot fit 3** of them, the logistic law **6** |
 | Theophylline in one patient, ±1 mg/L | absorption rates 1.37 and 4.37 per hour both fit, and **every fit lies in [1.36, 4.40]** |
 | Lynx and hare pelts, 1900–1920 | lynx death rates 0.61 **and** 1.50 per year both fit; both solutions certified for **200 years** |
 
-A separate validated integrator (TaylorModels.jl) confirms all 74 twins and
-rejects all 68 control parameters. Details and assumptions: [Real data](real-data.md).
+A separate validated integrator (TaylorModels.jl) confirms all 96 twins and
+rejects all 90 control parameters. Details and assumptions: [Real data](real-data.md).
 
 ![The 1978 influenza counts with two certified twins, and the certified paving of the parameter box](assets/sir_paving.png)
 
