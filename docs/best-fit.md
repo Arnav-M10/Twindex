@@ -78,7 +78,7 @@ trusted. The checker replays every box exactly.
 Near the best fit, proofs that refute each box by one measurement need more and more boxes as the limit gets
 sharper. Weights that vary over the box avoid this: under a regularity condition, one box
 of fixed size around the best fit is enough, however many digits are asked for
-([Theorems 17 and 18](THEORY.md)). For the model above, 3 digits took 119 boxes and 5 digits 125.
+([Theorems 17 and 18](THEORY.md)). For the model above, 3 digits and 5 digits both took 54 boxes.
 
 ## Limits
 

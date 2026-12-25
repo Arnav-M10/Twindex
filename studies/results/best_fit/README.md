@@ -6,8 +6,8 @@ every miss within the upper limit. Unit: pupils.
 
 | Files | Model | Best worst-case miss | Boxes |
 |---|---|---|---|
-| `sir_3_*` | SIR | in (24.835, 24.861] | 119 |
-| `sir_5_*` | SIR | in (24.84804, 24.8483] | 125 |
+| `sir_3_*` | SIR | in (24.835, 24.861] | 54 |
+| `sir_5_*` | SIR | in (24.84804, 24.8483] | 54 |
 | `sibr_3_*` | SIR with a stage in bed | in (23.852, 23.877] | 2,791 |
 | `sibr_6_*` | SIR with a stage in bed | in (23.864648, 23.864672] | 2,823 |
 
