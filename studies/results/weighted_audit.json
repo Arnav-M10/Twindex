@@ -13,7 +13,7 @@
   "samples": 2700,
   "bound": 40.0,
   "compatible": 0,
-  "smallest_misfit_over_bound": 1.0439101188939695
+  "smallest_misfit_over_bound": 1.031131562881583
  },
  {
   "file": "sir_gamma3_nothing-outside.json.gz",
@@ -21,7 +21,7 @@
   "samples": 2750,
   "bound": 40.0,
   "compatible": 0,
-  "smallest_misfit_over_bound": 1.0153358478875105
+  "smallest_misfit_over_bound": 1.0139703394200636
  },
  {
   "file": "sir_gamma6_nothing-outside.json.gz",
@@ -78,5 +78,13 @@
   "bound": 0.05242463958060288,
   "compatible": 0,
   "smallest_misfit_over_bound": 1.018343699252173
+ },
+ {
+  "file": "theophylline_b04_ka6_nothing-outside.json.gz",
+  "leaves": 827,
+  "samples": 41350,
+  "bound": 0.4,
+  "compatible": 0,
+  "smallest_misfit_over_bound": 1.0121801908298056
  }
 ]

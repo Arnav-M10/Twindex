@@ -33,8 +33,8 @@ Each line is a certificate replayed by two independent checkers.
 | Theophylline in one patient, ±1 mg/L | absorption rates 1.37 and 4.37 per hour both fit, and **every fit lies in [1.36, 4.40]** |
 | Lynx and hare pelts, 1900–1920 | lynx death rates 0.61 **and** 1.50 per year both fit; both solutions certified for **200 years** |
 
-A separate validated integrator (TaylorModels.jl) confirms all 112 parameter sets and
-rejects all 106 control parameters. Details and assumptions: [Real data](real-data.md).
+A separate validated integrator (TaylorModels.jl) confirms all 114 parameter sets and
+rejects all 108 control parameters. Details and assumptions: [Real data](real-data.md).
 
 ![The 1978 influenza counts with two certified twins, and the certified paving of the parameter box](assets/sir_paving.png)
 

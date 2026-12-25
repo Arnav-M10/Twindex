@@ -1,7 +1,8 @@
 # Ranges of the parameters, proved from both sides
 
 Certificates for the 1978 influenza counts: the SIR model at +-40 pupils, the same with a free
-number of first cases (`sir_i0`), and the model with a stage in bed (`sibr`) at +-30. `nothing-outside` proves that every feasible value lies in
+number of first cases (`sir_i0`), and the model with a stage in bed (`sibr`) at +-30. The last row is the absorption rate of theophylline
+(subject 3) at +-0.4 mg/L. `nothing-outside` proves that every feasible value lies in
 the interval; `both-fit` holds two parameter vectors that fit, near its two ends. The digit in the name is the number
 of digits asked for.
 
@@ -13,6 +14,7 @@ of digits asked for.
 | `sir_gamma6_*` | [0.409264488, 0.493096107] | 0.409264573, 0.493096023 | 56 |
 | `sir_i0_b40_beta3_*` | [1.40186, 2.04249] | 1.40251, 2.04184 | 525 |
 | `sibr_b30_beta3_*` | [2.68251, 3.6165] | 2.68346, 3.61556 | 1,375 |
+| `theophylline_b04_ka6_*` | [2.08216494, 2.80952392] | 2.08216567, 2.80952318 | 827 |
 
 Both checkers accept all of them. Replay with `twindex check FILE`.
 

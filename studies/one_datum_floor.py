@@ -117,7 +117,7 @@ def setting(name):
     scale = float(p.epsilon if not isinstance(p.epsilon, tuple) else p.epsilon[0])
 
     def miss(theta):
-        return (simulate(model, theta, max(days))[np.array(days) - 1] - data[:, None]) / scale
+        return (simulate(model, theta, days) - data[:, None]) / scale
     box = np.array([[float(a), float(b)] for a, b in p.box])
     rng = np.random.default_rng(0)
     start = box[:, 0] + rng.random((4000, len(box))) * np.ptp(box, axis=1)
