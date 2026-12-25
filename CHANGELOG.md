@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **`twindex range`: the range of a parameter, proved from both sides.** One certificate shows that
+  nothing outside two values fits the data, another shows two parameter sets that fit near its
+  ends. Also `Model.range(...)` in Python (`docs/range.md`, `twindex.search_range`).
+- **Solutions centred on a face of the box** (THEORY Theorems 19 and 20). The optional field `domain` of a graded envelope
+  candidate lets the family of solutions live on a box larger than the leaf. Under stated conditions the number
+  of boxes for a range, or for a best fit on a face of the box, stays bounded however many digits are
+  asked for. On the 1978 influenza data 54 boxes prove the range of the infection rate to three
+  and to six digits. Both checkers implement the field separately; an independent audit found no false acceptance.
+- The second checker reports the proved interval of a paving (`hull`).
+
+### Changed
+- `twindex best-fit` starts with a box centred at the best fit. The influenza example needs 54 boxes
+  instead of 119.
+
+### Fixed
+- `refute` no longer fails when a parameter has a range of zero width.
+
 ## [0.16.0] - 2026-12-25
 
 ### Corrected

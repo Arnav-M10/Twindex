@@ -10,7 +10,7 @@ pytest.importorskip("scipy")
 from twindex.checker import check_certificate  # noqa: E402
 from twindex.ode import ODEModel, ODEProblem  # noqa: E402
 from twindex.ode_bounds import _candidate_dict, check_box_ode  # noqa: E402
-from twindex.search_limit import FloatModel, _exclude  # noqa: E402
+from twindex.search_limit import FloatModel, _exclude, refute  # noqa: E402
 from twindex_ref import check_certificate as ref_check  # noqa: E402
 
 # y = exp(-k t) with y(1) >= 1/2 - 1/10 and y(1) <= 1/2 + 1/10: k <= ln(5/2) = 0.91629...
@@ -88,3 +88,20 @@ def test_a_domain_needs_a_graded_envelope(found):
         del cert["candidate"][key]
     assert check_certificate(cert).verdict.value != "VALID"
     assert ref_check(cert, 8)["verdict"] != "VALID"
+
+
+def test_reversed_domains_are_refused_also_when_unused(found):
+    p, _, candidate = found
+    from twindex.ode_bounds import make_certificate_bounds_ode
+    base = make_certificate_bounds_ode(p, [], {"status": "unresolved"}, 1)
+    unused = {**_candidate_dict(candidate), "domain": [["2", "0"]]}
+    cert = json.loads(json.dumps({**base, "candidates": [unused]}))
+    assert check_certificate(cert).verdict.value == ref_check(cert, 8)["verdict"] == "INVALID"
+
+
+def test_zero_width_ranges_do_not_stop_the_search():
+    model = ODEModel(["y"], ["k", "a"], ["-k*y + a"], ["1"], {"y": "y"})
+    p = ODEProblem(model, [(1, "y", "1/2"), (2, "y", "1/4")], F(1, 10),
+                   [(F(9163, 10000), F(3, 2)), (0, 0)])
+    out = refute(p, near=(0.9163, 0.))
+    assert out.certificate and ref_check(out.certificate, 8)["verdict"] == "VALID"

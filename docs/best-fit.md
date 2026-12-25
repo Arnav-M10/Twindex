@@ -19,7 +19,7 @@ $ twindex template flu
 $ twindex best-fit flu/model.json flu/data.csv --output flu/out
 PROVED: whatever the parameters in the box, the model misses some measurement by more than 24.835.
 PROVED: some parameters keep every measurement within 24.861: beta = 1.68127, gamma = 0.452425 (rounded; exact in the file).
-(119 boxes, 69 s)
+(54 boxes, 31 s)
 Re-check the proofs anywhere: twindex check flu/out/no-better-fit.json.gz flu/out/best-fit.json.gz
 ```
 

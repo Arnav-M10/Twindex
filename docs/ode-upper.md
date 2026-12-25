@@ -252,13 +252,17 @@ A weighted candidate may also carry `"remainder"`, `"slopes"` and `"relax"`, alw
 * `slopes` holds one list per entry of `weights`, in the same order: the weight of that measurement
   is `w + slopes . x`. It may not change sign on the box.
 * `relax` holds one nonnegative number per parameter, the multiplier of `1 - x_j^2 >= 0`.
+* `domain`, optional, holds one ordered pair `["lo", "hi"]` per parameter: a box that contains the leaf and
+  may leave the prior box. The solutions, their centre, the error bounds and the normalized `x` then belong to the
+  domain, and `relax` multiplies `(x_j - lo_j)(hi_j - x_j) >= 0`, where `[lo_j, hi_j]` is the leaf in these
+  coordinates. A leaf at a face of the prior can so use solutions centred on the face (Theorem 19).
 
 The box is excluded if one symmetric matrix of rationals is positive definite
 ([Theorem 17](THEORY.md)). Curvature then helps the proof, so one box of fixed size can cover the
 neighbourhood of the best fit however close the bound comes to it (Theorem 18). The model must be
 polynomial or rational, and an error bound with a remainder is not available for lifted models.
 
-`twindex best-fit` and `twindex.search_limit` search for such certificates.
+`twindex best-fit` and `twindex range` search for such certificates.
 
 ### Does combining measurements pay?
 

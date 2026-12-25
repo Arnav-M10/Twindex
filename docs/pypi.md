@@ -61,6 +61,20 @@ So any estimate of beta can be off by 0.08678 or more in the worst case (rounded
 
 [Python guide](https://arnav-m10.github.io/Twindex/python/)
 
+Prove between which values a parameter must lie, here on the real 1978 school influenza counts with
+errors of up to 40 pupils:
+
+```console
+$ twindex template flu
+$ twindex range flu/model.json flu/data.csv --eps 40 --target beta
+PROVED: if the model explains these data, beta is at least 1.60068 and at most 1.77459.
+PROVED: the range cannot be narrower than 1.60086 to 1.77441 (rounded). Both of these fit:
+  beta = 1.60086, gamma = 0.418241
+  beta = 1.77441, gamma = 0.451771
+```
+
+[Guide to ranges](https://arnav-m10.github.io/Twindex/range/)
+
 Prove how well a model can fit at best, here on the real 1978 school influenza counts:
 
 ```console

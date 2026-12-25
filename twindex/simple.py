@@ -7,6 +7,7 @@
         I' = beta*S*I/763 - gamma*I
         ''', start={"S": 760, "I": 3}, ranges={"beta": (1, 4), "gamma": (0.1, 1)})
     print(model.best_fit(days, {"I": counts}))
+    print(model.range(days, {"I": counts}, noise=40, parameter="beta"))
     print(model.twins(days, {"I": counts}, noise=40, parameter="beta"))
 
 Nothing here is trusted: every "PROVED" rests on a certificate that the exact checker accepted.
@@ -23,7 +24,7 @@ from typing import Any
 
 from .ode import ODEModel, ODEProblem
 
-__all__ = ["FitLimits", "Model", "Twins"]
+__all__ = ["FitLimits", "Model", "Range", "Twins"]
 
 _LINE = re.compile(r"\s*(?:d([A-Za-z_]\w*)\s*/\s*dt|([A-Za-z_]\w*)\s*'|([A-Za-z_]\w*)_dot)\s*=(.*)")
 
@@ -168,6 +169,32 @@ class Model:
         return FitLimits(found.lower, found.upper, theta, noise is not None, found.boxes,
                          found.numerical, found.refutation, found.witness)
 
+    def range(self, times: Iterable[Any], data: Any, noise: Any, parameter: str, *,
+              digits: int = 3, workers: int = 1, max_seconds: float = 3600,
+              progress: Callable[[str], None] | None = None) -> Range:
+        """Prove between which two values ``parameter`` must lie if the data are to be explained.
+
+        A second proof shows two parameter sets that fit near the two ends, so the range cannot
+        be much narrower. ``digits`` sets how close the two proofs come.
+        """
+        return self._range(self.problem(times, data, noise, parameter), digits=digits,
+                           workers=workers, max_seconds=max_seconds, progress=progress)
+
+    def range_of(self, measurements: Any, noise: Any, parameter: str, **options: Any) -> Range:
+        """``range`` for rows ``(time, observable, value)`` and one bound or one per row."""
+        each = tuple(noise) if isinstance(noise, (list, tuple)) else None
+        return self._range(ODEProblem(
+            self.ode, measurements, max(each) if each else noise,
+            [self.ranges[p] for p in self.ode.params], self._index(parameter), each), **options)
+
+    def _range(self, problem: ODEProblem, **options: Any) -> Range:
+        from .search_range import parameter_range
+        parameter, found = self.ode.params[problem.target], parameter_range(problem, **options)
+        one, two = (None if v is None else dict(zip(self.ode.params, v, strict=True))
+                    for v in (found.first, found.second))
+        return Range(parameter, found.lower, found.upper, found.cut, found.reaches, one, two,
+                     found.empty, found.boxes, found.outer, found.inner)
+
     def twins(self, times: Iterable[Any], data: Any, noise: Any, parameter: str,
               *, starts: int = 2) -> Twins:
         """Search for two parameter sets that both fit, far apart in ``parameter``."""
@@ -267,6 +294,47 @@ class Twins:
                 f"measurement within the noise:\n  {_show(self.first)}\n  {_show(self.second)}\n"
                 f"So any estimate of {self.parameter} can be off by {float(self.gap) / 2:.4g} or "
                 "more in the worst case (rounded).")
+
+
+@dataclass(frozen=True)
+class Range:
+    """Where ``parameter`` must lie if the model is to explain the data within the noise."""
+
+    parameter: str
+    lower: Fraction
+    upper: Fraction
+    cut: tuple[bool, bool]             # which ends were proved; the others are the model's range
+    reaches: tuple[bool, bool]         # numerically, the fits go on to that end of the range
+    first: dict[str, Fraction] | None  # these two fit, near the two ends
+    second: dict[str, Fraction] | None
+    empty: bool                        # proved: nothing fits
+    boxes: int
+    outer: dict[str, Any] | None
+    inner: dict[str, Any] | None
+
+    def save(self, folder: str | Path) -> list[Path]:
+        """Write the certificates, for ``twindex check``."""
+        return _save({"nothing-outside": self.outer, "both-fit": self.inner}, folder)
+
+    def __str__(self) -> str:
+        p, low, high = self.parameter, _decimal(self.lower), _decimal(self.upper)
+        if self.empty:
+            return "PROVED: no parameters in the ranges explain these data within the noise."
+        said = ([f"at least {low}"] if self.cut[0] else []) + (
+            [f"at most {high}"] if self.cut[1] else [])
+        out = []
+        if said:
+            out.append(f"PROVED: if the model explains these data, {p} is {' and '.join(said)}.")
+        for cut, reaches, name, end in zip(self.cut, self.reaches, ("lower", "upper"), (low, high),
+                                           strict=True):
+            if not cut:
+                out.append(f"The data give no {name} limit inside the range you set ({end})."
+                           if reaches else f"NOT PROVED: a {name} limit for {p}.")
+        if self.first and self.second:
+            out.append(f"PROVED: the range cannot be narrower than {float(self.first[p]):.10g} to "
+                       f"{float(self.second[p]):.10g} (rounded). Both of these fit:\n"
+                       f"  {_show(self.first)}\n  {_show(self.second)}")
+        return "\n".join(out)
 
 
 def _decimal(v: Fraction) -> str:

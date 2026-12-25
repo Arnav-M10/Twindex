@@ -1735,7 +1735,8 @@ def check_bounds(obj, cells):
     reports = [check_box(pr, box, cands[idx], cells) for box, idx in leaves]
     width = (max(b for _, b in retained) - min(a for a, _ in retained)) if retained else Q(0)
     result = dict(upper=width, outside_leaves=len(leaves), unresolved_leaves=len(retained),
-                  leaf_verdicts=[r["verdict"] for r in reports])
+                  hull=(min(a for a, _ in retained), max(b for _, b in retained)) if retained
+                  else None, leaf_verdicts=[r["verdict"] for r in reports])
     if any(r["verdict"] != "VALID" for r in reports):
         return dict(result, verdict="INCONCLUSIVE")
     require(upper >= width)
