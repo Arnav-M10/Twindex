@@ -14,7 +14,7 @@ All notable changes to this project are documented here. The format follows
   candidate lets the family of solutions live on a box larger than the leaf. Under stated conditions the number
   of boxes for a range, or for a best fit on a face of the box, stays bounded however many digits are
   asked for. On the 1978 influenza data 54 boxes prove the range of the infection rate to three
-  and to six digits. Both checkers implement the field separately; an independent audit found no false acceptance.
+  and to six digits. Both checkers implement the field separately; an adversarial audit with some 95,000 random and altered certificates found no false acceptance.
 - The second checker reports the proved interval of a paving (`hull`).
 
 ### Changed
