@@ -107,7 +107,7 @@ PROVED: the range cannot be narrower than 1.60086 to 1.77441 (rounded). Both of 
   beta = 1.77441, gamma = 0.451771
 ```
 
-Both sides are proved, and six digits need no more work than three ([guide](docs/range.md)).
+Both sides are proved, and six digits need no more boxes than three ([guide](docs/range.md)).
 
 **Prove how well your model can fit at best**, here on the real 1978 outbreak:
 
