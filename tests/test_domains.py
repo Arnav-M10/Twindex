@@ -105,3 +105,10 @@ def test_zero_width_ranges_do_not_stop_the_search():
                    [(F(9163, 10000), F(3, 2)), (0, 0)])
     out = refute(p, near=(0.9163, 0.))
     assert out.certificate and ref_check(out.certificate, 8)["verdict"] == "VALID"
+
+
+def test_a_measurement_at_time_zero_can_exclude_the_box():
+    model = ODEModel(["y"], ["k"], ["-k*y"], ["1"], {"y": "y"})
+    data = [(0, "y", F(499, 500)), (F(1, 2), "y", F(237, 500)), (1, "y", F(131, 500))]
+    out = refute(ODEProblem(model, data, F(1, 1000), [(F(1214, 1000), F(5, 4))]))
+    assert out.certificate and ref_check(out.certificate, 8)["verdict"] == "VALID"

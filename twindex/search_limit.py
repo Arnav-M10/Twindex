@@ -460,7 +460,7 @@ def _weights(value: Any, terms: Any, monos: tuple[tuple[int, ...], ...], e0: Any
                 break
         x0 = best[1].copy()
         matrix = form @ x0
-        h = float(np.abs(np.diag(matrix)[1:]).max()) + 1e-300
+        h = max(float(np.abs(np.diag(matrix)[1:]).max()), 1e-12 * abs(matrix[0, 0]), 1e-300)
         old, scale = scale, np.r_[1 / math.sqrt(max(matrix[0, 0], 1e-9 * h)),
                                   np.full(npar, 1 / math.sqrt(h))]
         tests = [t * old / scale for t in tests][-60:]
