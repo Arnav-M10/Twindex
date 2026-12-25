@@ -22,8 +22,8 @@ All notable changes to this project are documented here. The format follows
 - `python -m twindex` works like the `twindex` command, and `twindex --version` prints the version.
 - `studies/short_proofs.py`: a model for which one box and a short file prove the best fit at
   every accuracy tried, up to 200 binary digits.
-- TaylorModels.jl, which shares no code with Twindex, confirms all 110 parameter vectors behind the
-  published pairs and best fits and rejects all 104 altered ones (`studies/external`).
+- TaylorModels.jl, which shares no code with Twindex, confirms all 112 parameter vectors behind the
+  published pairs and best fits and rejects all 106 altered ones (`studies/external`).
 - Studies behind the article: a lower estimate of the number of boxes when each box uses one
   measurement, the smallest error bound for all 12 theophylline subjects, and how far random
   SIR epidemics lie from their best deterministic curve.

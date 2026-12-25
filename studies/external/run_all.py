@@ -43,6 +43,8 @@ CASES = [
     *((f'SIR influenza, range of {name}, {digits} digits',
        f'../ranges/sir_{name}{digits}_both-fit.json.gz')
       for name in ('beta', 'gamma') for digits in (3, 6)),
+    ('SIR with free I(0), b = 40, range of beta',
+     '../ranges/sir_i0_b40_beta3_both-fit.json.gz'),
     ('Stage in bed, b = 30, range of beta', '../ranges/sibr_b30_beta3_both-fit.json.gz'),
     *((f'Best fit, {model}, {digits} digits', f'../best_fit/{file}_{digits}_witness.json.gz')
       for model, file, digits in (('SIR', 'sir', 3), ('SIR', 'sir', 5),

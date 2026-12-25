@@ -33,8 +33,9 @@ contributions are:
   second-order conditions, m binary digits of the best possible fit, or of the range of a
   parameter, have a proof with a bounded number of boxes and O(m^2) bits, if the measurements
   are combined with weights that vary over the box;
-- a lower bound that shows why the weights are needed: some models require at least c 2^(m/2)
-  boxes when each box is refuted by a single measurement.
+- lower bounds that show what the weights achieve: when each piece is refuted by a single measurement,
+  some models require at least c 2^(m/2) boxes parallel to the axes, and a number of convex pieces of
+  any shape that grows with m.
 
 The multipliers behind the third point are known in global optimisation (Neumaier, cited in the
 paper). Checked enclosures of ODE solutions exist (Qian and Platzer, cited in the paper), and
@@ -47,8 +48,8 @@ of the infection rate of the SIR model to three digits and also to six, the best
 five epidemic models, with two to four parameters in stated boxes, reproduces a school
 influenza outbreak within 20 pupils. Two
 separately written exact checkers accept every certificate, and an independent
-Taylor-model integrator confirms all 110
-parameter vectors behind the pairs and best fits and refutes 104
+Taylor-model integrator confirms all 112
+parameter vectors behind the pairs and best fits and refutes 106
 altered ones.
 
 The manuscript is original, has not been published, and is not under

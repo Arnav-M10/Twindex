@@ -8,38 +8,74 @@
   {
    "model": "sir",
    "s": 0.1,
-   "boxes": 23,
-   "finished": true
+   "longest side": [
+    23,
+    true
+   ],
+   "best side": [
+    19,
+    true
+   ]
   },
   {
    "model": "sir",
    "s": 0.01,
-   "boxes": 62,
-   "finished": true
+   "longest side": [
+    62,
+    true
+   ],
+   "best side": [
+    54,
+    true
+   ]
   },
   {
    "model": "sir",
    "s": 0.001,
-   "boxes": 169,
-   "finished": true
+   "longest side": [
+    169,
+    true
+   ],
+   "best side": [
+    153,
+    true
+   ]
   },
   {
    "model": "sir",
    "s": 0.0001,
-   "boxes": 339,
-   "finished": true
+   "longest side": [
+    339,
+    true
+   ],
+   "best side": [
+    312,
+    true
+   ]
   },
   {
    "model": "sir",
    "s": 1e-06,
-   "boxes": 743,
-   "finished": true
+   "longest side": [
+    743,
+    true
+   ],
+   "best side": [
+    681,
+    true
+   ]
   },
   {
    "model": "sir",
    "s": 1e-08,
-   "boxes": 1161,
-   "finished": true
+   "longest side": [
+    1161,
+    true
+   ],
+   "best side": [
+    1054,
+    true
+   ]
   }
  ]
 }

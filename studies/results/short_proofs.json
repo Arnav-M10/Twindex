@@ -3,18 +3,18 @@
   "m": 10,
   "boxes": 1,
   "nothing_below": {
-   "bits": 120920,
+   "bits": 101992,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.044,
-    0.027
+    0.036,
+    0.022
    ]
   },
   "witness_above": {
-   "bits": 23072,
+   "bits": 23088,
    "verdicts": [
     "VALID",
     "VALID"
@@ -29,18 +29,18 @@
   "m": 20,
   "boxes": 1,
   "nothing_below": {
-   "bits": 168552,
+   "bits": 141576,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.043,
-    0.032
+    0.036,
+    0.024
    ]
   },
   "witness_above": {
-   "bits": 31040,
+   "bits": 31056,
    "verdicts": [
     "VALID",
     "VALID"
@@ -55,25 +55,25 @@
   "m": 40,
   "boxes": 1,
   "nothing_below": {
-   "bits": 287016,
+   "bits": 240104,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.053,
-    0.042
+    0.046,
+    0.033
    ]
   },
   "witness_above": {
-   "bits": 50848,
+   "bits": 50864,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
     0.008,
-    0.007
+    0.006
    ]
   }
  },
@@ -81,25 +81,25 @@
   "m": 60,
   "boxes": 1,
   "nothing_below": {
-   "bits": 436712,
+   "bits": 364696,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.078,
-    0.06
+    0.058,
+    0.045
    ]
   },
   "witness_above": {
-   "bits": 75872,
+   "bits": 75888,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.016,
-    0.013
+    0.01,
+    0.009
    ]
   }
  },
@@ -107,25 +107,25 @@
   "m": 80,
   "boxes": 1,
   "nothing_below": {
-   "bits": 617176,
+   "bits": 514904,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.102,
-    0.084
+    0.069,
+    0.058
    ]
   },
   "witness_above": {
-   "bits": 106016,
+   "bits": 106032,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
     0.012,
-    0.014
+    0.01
    ]
   }
  },
@@ -133,25 +133,25 @@
   "m": 100,
   "boxes": 1,
   "nothing_below": {
-   "bits": 828744,
+   "bits": 691024,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.109,
-    0.107
+    0.081,
+    0.073
    ]
   },
   "witness_above": {
-   "bits": 141344,
+   "bits": 141360,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
     0.014,
-    0.013
+    0.012
    ]
   }
  },
@@ -159,25 +159,25 @@
   "m": 120,
   "boxes": 1,
   "nothing_below": {
-   "bits": 1071288,
+   "bits": 892984,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.116,
-    0.136
+    0.098,
+    0.095
    ]
   },
   "witness_above": {
-   "bits": 181840,
+   "bits": 181856,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.02,
-    0.013
+    0.017,
+    0.014
    ]
   }
  },
@@ -185,25 +185,25 @@
   "m": 140,
   "boxes": 1,
   "nothing_below": {
-   "bits": 1344728,
+   "bits": 1120704,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.153,
-    0.173
+    0.113,
+    0.105
    ]
   },
   "witness_above": {
-   "bits": 227488,
+   "bits": 227504,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.024,
-    0.015
+    0.019,
+    0.016
    ]
   }
  },
@@ -211,25 +211,25 @@
   "m": 160,
   "boxes": 1,
   "nothing_below": {
-   "bits": 1649176,
+   "bits": 1374256,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.167,
-    0.175
+    0.125,
+    0.133
    ]
   },
   "witness_above": {
-   "bits": 278304,
+   "bits": 278320,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.032,
-    0.025
+    0.022,
+    0.018
    ]
   }
  },
@@ -237,25 +237,25 @@
   "m": 180,
   "boxes": 1,
   "nothing_below": {
-   "bits": 1984488,
+   "bits": 1653504,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.201,
-    0.21
+    0.141,
+    0.147
    ]
   },
   "witness_above": {
-   "bits": 334256,
+   "bits": 334272,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.03,
-    0.027
+    0.028,
+    0.019
    ]
   }
  },
@@ -263,25 +263,25 @@
   "m": 200,
   "boxes": 1,
   "nothing_below": {
-   "bits": 2350808,
+   "bits": 1958584,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.23,
-    0.241
+    0.158,
+    0.165
    ]
   },
   "witness_above": {
-   "bits": 395376,
+   "bits": 395392,
    "verdicts": [
     "VALID",
     "VALID"
    ],
    "seconds": [
-    0.036,
-    0.029
+    0.027,
+    0.024
    ]
   }
  }

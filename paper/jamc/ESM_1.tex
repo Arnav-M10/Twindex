@@ -219,7 +219,7 @@ initial-value variables: on boxes of visible width we found true solutions outsi
 so we use neither. Qian and Platzer (arXiv:2611.25303, Appendix C) give an explicit example for \texttt{validated\_integ2} (version 0.10.2): for $x'=x^2$, $x(0)=1$, the
 returned enclosure at $t=1/8$ misses the solution $8/7$ by $1.8\times10^{-6}$. The factor for a negative control is the first in $1.05,1.1,1.2,\dots,5$ at
 which a floating-point simulation misses some datum by at least 1.2 bounds. Our checker returns
-INVALID on each of the 104 controls in under 10\,s; for the seven that lie outside the parameter box we widened the box to contain them, so that the data decide. Julia times were taken under varying load and
+INVALID on each of the 106 controls in under 10\,s; for the seven that lie outside the parameter box we widened the box to contain them, so that the data decide. Julia times were taken under varying load and
 are indicative.
 \begin{table}[!ht]
 \centering\footnotesize
@@ -251,6 +251,7 @@ SIR, range of $\gamma$, 3 digits & 2/2 & 24.2, 0.7 & $4.4\times10^{-14}$ & 2/2 \
 SIR, range of $\gamma$, 6 digits & 2/2 & 13.5, 0.8 & $4.4\times10^{-14}$ & 2/2 \\
 SIR, best fit, 3 digits & 1/1 & 13.4 & $4.5\times10^{-14}$ & 1/1 \\
 SIR, best fit, 5 digits & 1/1 & 14.6 & $4.5\times10^{-14}$ & 1/1 \\
+SIR, free $I(0)$, $b=40$, range of $\beta$ & 2/2 & 7.0, 0.4 & $5.8\times10^{-14}$ & 2/2 \\
 Stage in bed, $b=30$, range of $\beta$ & 2/2 & 7.0, 0.5 & $8.8\times10^{-14}$ & 2/2 \\
 Stage in bed, best fit, 3 digits & 1/1 & 13.7 & $5.7\times10^{-14}$ & 1/1 \\
 Stage in bed, best fit, 6 digits & 1/1 & 13.8 & $5.7\times10^{-14}$ & 1/1 \\
@@ -348,6 +349,7 @@ SIR, saturated, $b=20$ (paving, 360 boxes) & 2 & 3 & 13 & -- & -- & 4{,}699 & 33
 SIR, free $I(0)$, $b=20$ (paving, 1{,}080 boxes) & 2 & 3 & 13 & -- & -- & 14{,}942 & 13\,min$^{\mathrm d}$ & 1.8\,h$^{\mathrm d}$ \\
 Stage in bed, $b=20$ (paving, 1{,}598 boxes) & 3 & 3 & 13 & -- & -- & 34{,}484 & 15\,min$^{\mathrm d}$ & 2.1\,h$^{\mathrm d}$ \\
 \quad free $i_0$, $b=20$ (paving, 10{,}399 boxes) & 3 & 4 & 13 & -- & -- & 387{,}530 & 3.8\,h$^{\mathrm d}$ & 28\,h$^{\mathrm d}$ \\
+SIR, free $I(0)$, $b=40$, range of $\beta$ (paving, 525 boxes) & 2 & 3 & 13 & -- & -- & 23{,}361 & 49\,min$^{\mathrm d}$ & 1.9\,h$^{\mathrm d}$ \\
 Stage in bed, $b=30$, range of $\beta$ (paving, 1{,}375 boxes) & 3 & 3 & 13 & -- & -- & 58{,}752 & 38\,min$^{\mathrm d}$ & 4.1\,h$^{\mathrm d}$ \\
 SIR, ranges, $b=40$ (4 pavings, 54--56 boxes) & 2 & 2 & 13 & -- & -- & 1{,}316 & 99 & 109$^{\mathrm c}$ \\
 SIR, ranges, $b=40$ (4 pairs) & 2 & 2 & 13 & 52--104 & 11 & 30 & 0.40 & 0.76 \\
@@ -376,7 +378,7 @@ Goldbeter, $V_{\mathrm{M3}}$ (pair) & 3 & 3 & 5 & 469, 555 & 10 & 1{,}212 & 12 &
 \smallskip
 \parbox{\linewidth}{\footnotesize $^{\mathrm a}$ Time of the accepting run; coarser grids tried
 first are not counted. 16 cells per segment unless marked. $^{\mathrm b}$ 64 cells for some or all. $^{\mathrm c}$ 2 or 8 cells.
-$^{\mathrm d}$ Total for whole files with 11 or 13 processes at once, up to 32 cells, including
+$^{\mathrm d}$ Total for whole files with 11 to 15 processes at once, up to 32 cells, including
 runs of the second checker on grids too coarse to succeed}
 \end{table}
 
@@ -466,6 +468,9 @@ strict inequalities at the data survive the error bound.
 For the last claim, the parameters that satisfy all data strictly form a relatively open subset of $\Theta$, by continuous dependence, so its
 rational points are dense in $\Cy$ and pairs of them have gaps arbitrarily close to $\diam_j\Cy$. The hull of
 leaves within $\delta$ of $\Cy$ has extent at most $\diam_j\Cy+2\delta$. \hfill$\square$
+
+\paragraph{Exponentials, sines and cosines.} The same argument, which we only sketch, covers $\exp$, $\sin$ and $\cos$: while $u_\theta$ exists and no denominator vanishes, the atoms evaluated along $u_\theta$ solve the recast
+system, which is rational, and their initial values over a small box can be enclosed as tightly as needed.
 
 \section{Proof of the lower bound on the number of boxes}
 We prove Theorem~6 of the article. Here $f_j$ stands for the $f_l-1$ of the article, so that a datum refutes a point where some $f_j$ is positive. Constants $C_1,C_2,\dots$ do not depend on $s$. As in the theorem, the $f_j$ with $j\in J$ are twice continuously differentiable on $\mathcal B$ (in particular the solutions exist up to the data there), with every second partial derivative at most $C$ in absolute value and $C$, $\gamma$ independent of $s$.
@@ -702,7 +707,17 @@ $d^2-4n^2\pm n$, both measured at $t=1$ with value $-1$ and bound $1/(1+s)$. The
         $a=2\sqrt s\,4^k\le\frac1{32}$.
   \item Affine weights: one box for every $s>0$. The weights $(1\pm5n)/2$ are positive with sum one and give the violation $\frac{s}{1+s}+d^2+n^2$.
 \end{itemize}
-The example of the article has the residuals $1+2(d^2-4n^2)\pm2n$, so the same weights give $s+2(d^2+n^2)$ at the bound $1-s$, and the first two counts hold with other constants. The script \texttt{studies/short\_proofs.py} writes its certificates for $m=10,\dots,200$; both checkers accept them and refuse the same files for bounds just above $1$.
+
+\paragraph{Proposition S8 (convex pieces).} \itshape In the example (5) of the article let $\Theta$ be covered by convex sets on each of which one datum refutes the bound $1-2^{-m}$. There are at least $m/14-1$ of them. \upshape
+
+\emph{Proof.} Put $s=2^{-m}$. The residuals $r_1=1+2(n-d^2)-8n^2$ and $r_2=1-2(n-4d^2)-8n^2$ are positive on $\Theta$, so datum $i$ refutes a point if and only if $r_i>1-s$. Consider the points of $\Theta$ with $d=100^k\sqrt s\le\frac1{32}$, $k=0,1,\dots$, and $n=d^2/2$. There
+$r_1\le1-d^2\le1-s$, so each of them lies in a set that datum 2 refutes. Suppose one such set contains two of them, with $d=a$ and $d=Ka$, $K\ge100$. By convexity it contains the point of the segment between them with $d=\sqrt K\,a$, for which
+\[
+  n=\tfrac12a^2\bigl((1+K)\sqrt K-K\bigr)\ge\tfrac12a^2(9K+10)>4Ka^2+\tfrac12a^2\ge4d^2+\tfrac s2 .
+\]
+So $r_2<1-s$ there, a contradiction. The number of points is at least $\log_{100}(2^{m/2}/32)\ge m/14-1$. \hfill$\square$
+
+For the same example $W=\{n=0\}$, so Theorem~6 gives at least $c\,2^{m/2}$ axis-parallel boxes. With the weights $(1\pm5n)/2$ the weighted residual is $1+3d^2+2n^2-25nd^2\ge1+1.4d^2+2n^2$, because $|n|\le\frac1{16}$. The script \texttt{studies/short\_proofs.py} writes the certificates for $m=10,\dots,200$; both checkers accept them and refuse the same files for bounds just above $1$.
 
 \section{Tables for the tumours and for the comparison with Gaussian intervals}
 \paragraph{Tumours.} The Gompertz pavings use $x=\ln V$, which solves $x'=a-\beta x$, $x(0)=0$; each data interval becomes $[\ln(y_i-b_i),\ln(y_i+b_i)]$ rounded outward, with lower
@@ -733,7 +748,7 @@ COVID-19 NY, $R_0$ & 1.5$^{\mathrm b}$--5$^{\mathrm b}$ & 1.5$^{\mathrm b}$--5$^
 
 \smallskip
 \parbox{\linewidth}{\footnotesize $^{\mathrm a}$ The twin also lies outside the projection of the joint 95\%
-likelihood region ($\sigma=b/2$). $^{\mathrm b}$ The interval reaches the box}
+likelihood region ($\sigma=b/2$). $^{\mathrm b}$ The interval reaches the box. Number of the ten problems in which a twin lies outside the interval, and outside the projected joint region: 5 and 5 for $\sigma=b/2$, 7 and 5 for $\sigma=b/z_n$, 4 and 1 for $\sigma=b$}
 \end{table}
 
 \FloatBarrier
@@ -757,6 +772,31 @@ SIR & max $\gamma$, $b=40$ & 4, 8 & 0.298 & -- & 0 & -- \\
 Stage in bed & min $\beta$, $b=30$ & 4, 5, 11 & 0.130 & -- & 0 & -- \\
 Stage in bed & max $\beta$, $b=30$ & 3, 8, 11 & 0.028 & -- & 0 & -- \\
 \bottomrule\end{tabular}\end{table}
+
+\paragraph{The idealised counts.} For one datum per box (\texttt{studies/one\_datum\_floor.py}) the residuals are evaluated on a grid in the box, $9^2$ points for two parameters and $5^3$ for three. A box counts as refuted if one datum misses its bound on the same side at all of them, and is otherwise halved across the side whose two halves have the largest sum of best margins; sides shorter than $1/200$ of the longest, relative to the starting box, are not halved. Always halving the relatively longest side needs more boxes: 23 to 1{,}161 for SIR, 66 to 6{,}025 for free $I(0)$, and 167, 3{,}059, 20{,}618 and 69{,}649 for the stage model down to $s=10^{-4}$. For boxes along the gradients, the edges are the dual basis of as many independent gradients of active data as there are, completed by $W$; the starting box has the volume of the box of the other tests and is centred at the best fit, so it is not the same region.
+For weights (\texttt{studies/ideal\_weights.py}) a linear program looks for constant weights, or for affine ones that keep their sign, with a positive weighted residual at all points of a grid of $21^2$ or $9^3$ points and of three finer grids around the best fit. All of this is floating point on samples and proves nothing; it shows what the tests could do with exact enclosures. With the longest side halved and exact ranges, the claims at $\pm20$ would need 15, 179 and 304 boxes for SIR, free $I(0)$ and the stage model, against 73, 1{,}080 and 1{,}598 in the certificates.
+
+\paragraph{Time against precision.} Table~\ref{tab:times} gives the time of search and exact check for the runs behind Table~2 of the article, and for the test with one datum per box in our software with its own enclosures and choice of cuts.
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{Wall time in seconds with two processes (excluded boxes in brackets) to prove that no parameter fits within $(1-s)b_{\min}$; boxes as in Table~2 of the article. A dash: not run; $>1{,}800$: stopped without a proof}\label{tab:times}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Model & Test & $s=10^{-1}$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-6}$ & $10^{-8}$ \\
+\midrule
+SIR & one datum & 188 (172) & 458 (486) & $>1{,}800$ & -- & -- & -- \\
+ & constant weights & 104 (64) & 110 (80) & 115 (82) & 133 (96) & 133 (96) & 134 (96) \\
+ & affine weights & 96 (54) & 93 (57) & 92 (52) & 89 (54) & 96 (54) & 101 (54) \\
+free $I(0)$ & one datum & $>1{,}800$ & -- & -- & -- & -- & -- \\
+ & constant weights & 229 (32) & 332 (42) & 319 (58) & 391 (69) & 562 (110) & 1{,}010 (332) \\
+ & affine weights & 200 (20) & 270 (30) & 278 (37) & 268 (38) & 289 (38) & 289 (38) \\
+stage in bed & one datum & 403 (154) & $>1{,}800$ & -- & -- & -- & -- \\
+ & constant weights & 222 (50) & 344 (85) & 408 (110) & 633 (160) & 607 (167) & 580 (167) \\
+ & affine weights & 200 (36) & 327 (67) & 391 (90) & 546 (108) & 544 (117) & 546 (119) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Eight further datasets}
 \begin{table}[!ht]

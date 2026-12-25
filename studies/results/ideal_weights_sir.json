@@ -1,0 +1,86 @@
+[
+ {
+  "model": "sir",
+  "s": 0.1,
+  "weights": "constant",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 0.1,
+  "weights": "affine",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 0.01,
+  "weights": "constant",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 0.01,
+  "weights": "affine",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 0.001,
+  "weights": "constant",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 0.001,
+  "weights": "affine",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 0.0001,
+  "weights": "constant",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 0.0001,
+  "weights": "affine",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 1e-06,
+  "weights": "constant",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 1e-06,
+  "weights": "affine",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 1e-08,
+  "weights": "constant",
+  "boxes": 1,
+  "finished": true
+ },
+ {
+  "model": "sir",
+  "s": 1e-08,
+  "weights": "affine",
+  "boxes": 1,
+  "finished": true
+ }
+]
