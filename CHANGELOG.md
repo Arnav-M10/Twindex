@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-25
+
 ### Added
 - **`twindex range`: the range of a parameter, proved from both sides.** One certificate shows that
   nothing outside two values fits the data, another shows two parameter sets that fit near its
@@ -22,7 +24,8 @@ All notable changes to this project are documented here. The format follows
   instead of 119.
 
 ### Fixed
-- `refute` no longer fails when a parameter has a range of zero width.
+- `refute` no longer fails when a parameter has a range of zero width, or when a measurement at `t = 0`
+  excludes the whole box.
 
 ## [0.16.0] - 2026-12-25
 
