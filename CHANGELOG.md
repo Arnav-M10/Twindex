@@ -44,6 +44,11 @@ All notable changes to this project are documented here. The format follows
   fact in exact arithmetic; they are not part of the checkers. The gain is proved only this
   close to the smallest feasible tolerance.
 
+- **An outside tool confirms a three-parameter infeasibility proof.** TaylorModels.jl, which shares no code or
+  theory with Twindex, proves again that no parameters of the model with a stage in bed come within 20
+  pupils of the 1978 counts: 99,541 pieces cover the whole parameter box, checked exactly
+  (`studies/external/stage_boxes_tm.jl`, `studies/stage_tm_check.py`). It took 164 processor-hours.
+
 ### Fixed
 - The page number of the 1978 influenza report (BMJ 1978;1:587) in the README, a study and the demo page.
 
