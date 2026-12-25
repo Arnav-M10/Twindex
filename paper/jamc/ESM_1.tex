@@ -265,7 +265,7 @@ Logistic, 14 animals & 28/28 & 0.5--0.8$^*$ & $7.1\times10^{-11}$ & 28/28 \\
 
 \emph{Whole boxes.} For SIR at $\pm20$, with the same rule of bisection and one datum per box, TaylorModels.jl proves $\Cy=\emptyset$ with 570, 194 and 169 boxes at orders 1, 2 and 3 in the parameters, in 665, 294 and 520\,s of core time; stored envelopes need 175, 82 and 56, in at most 136, 88 and 80\,s, exact check included. This is one implementation (time order 10, tolerance $10^{-12}$, not tuned) on one problem, so we draw no conclusion from the times; weights could be used with Taylor models too. For the stage model at $\pm20$ it needs 99{,}541 pieces and 164 processor-hours with the same settings.
 
-\emph{The sharp SIR claims.} \texttt{studies/external/sir\_claims.jl} proves the six SIR claims of Table~1 of the article again, from the data and the stated numbers only (Table~\ref{tab:tmclaims}). The parameters are extra variables of order~3, a box is excluded when the enclosure at one measurement time misses its data interval, and other boxes are halved along the relatively longer side. An integration that stops early excludes nothing by itself.
+\emph{The sharp SIR claims.} \texttt{studies/external/sir\_claims.jl} proves the six SIR claims of Table~1 of the article again, from the data and the stated numbers only (Table~\ref{tab:tmclaims}). The parameters are extra variables of order~3, a box is excluded when the enclosure at one measurement time misses its data interval, and other boxes are halved along the relatively longer side. An integration that stops early excludes nothing by itself. The runs took between 12 and 75\,min each; the load of the machine was not controlled, so these times should not be compared with ours.
 \begin{table}[!ht]
 \centering\footnotesize
 \caption{TaylorModels.jl proves the sharp SIR claims. Boxes: excluded boxes; for a range, those below and above it. Certificate: excluded boxes of our certificate for the same claim}\label{tab:tmclaims}
@@ -394,6 +394,24 @@ runs of the second checker on grids too coarse to succeed. $^{\mathrm e}$ The sa
 \end{table}
 
 \FloatBarrier
+\paragraph{The vectors behind Table~1 of the article.} With them any solver of ODEs can test the feasibility claims in floating point; the files hold the exact fractions. Order: $(\beta,\gamma)$ for SIR, $(\beta,\gamma,763\,I(0))$ for free $I(0)$, $(\beta,\gamma,\delta)$ with a stage in bed.
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Claim & first vector & second vector \\
+\midrule
+SIR, $\beta$, $\pm40$ & $(1.60086,\,0.418241254)$ & $(1.77441,\,0.451771223)$ \\
+ & $(1.60077231,\,0.418205821194)$ & $(1.77449714,\,0.451785656483)$ \\
+SIR, $\gamma$, $\pm40$ & $(1.726212872,\,0.409307)$ & $(1.697326488,\,0.493054)$ \\
+ & $(1.726244728465,\,0.409264573)$ & $(1.697344228503,\,0.493096023)$ \\
+free $I(0)$, $\beta$, $\pm40$ & $(1.40251,\,0.413658370,\,8.331567650)$ & $(2.04184,\,0.454392593,\,1)$ \\
+stage in bed, $\beta$, $\pm30$ & $(2.68346,\,0.678997950,\,0.468225647)$ & $(3.61556,\,1.880823586,\,0.345208452)$ \\
+SIR, best fit & $(1.681266750746,\,0.452424863766)$ & \\
+stage in bed, best fit & $(2.835572892791,\,0.991813150456,\,0.446005304394)$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \section{Models and parameter boxes}
 Table~\ref{tab:models} states the models behind Table~\ref{tab:results}; those of Sections~7.1 and~7.3 are given
 there. Every claim about ``every'' or ``no'' parameter holds within the box listed.
@@ -484,7 +502,7 @@ leaves within $\delta$ of $\Cy$ has extent at most $\diam_j\Cy+2\delta$. \hfill$
 system, which is rational, and their initial values over a small box can be enclosed as tightly as needed.
 
 \section{Proof of the lower bound on the number of boxes}
-We prove Theorem~6 of the article. Here $f_j$ stands for the $f_l-1$ of the article, so that a datum refutes a point where some $f_j$ is positive. Constants $C_1,C_2,\dots$ do not depend on $s$. As in the theorem, the $f_j$ with $j\in J$ are twice continuously differentiable on $\mathcal B$ (in particular the solutions exist up to the data there), with every second partial derivative at most $C$ in absolute value and $C$, $\gamma$ independent of $s$.
+We prove Theorem~6 of the article. Here $f_j$ stands for the $f_l-1$ of the article, so that a datum refutes a point where some $f_j$ is positive. Constants $C_1,C_2,\dots$ do not depend on $s$; $|\cdot|$ is here the Euclidean norm, but any norm gives the same statement. As in the theorem, the $f_j$ with $j\in J$ are twice continuously differentiable on $\mathcal B$ (in particular the solutions exist up to the data there), with every second partial derivative at most $C$ in absolute value and $C$, $\gamma$ independent of $s$.
 
 \emph{One function per box.} If datum $i$ refutes a box, then $|h_i(u_\theta(t_i))-y_i|>b_i$ on all of it. The box is
 connected, so the sign is constant and one $f_j$ is positive on the whole box. If the box meets $\mathcal B$, assumption (ii) gives $j\in J$.
@@ -592,23 +610,7 @@ Let $F$ be rational. If every minimiser of $M$ is interior and regular, there ar
 with at most $N$ leaves, each excluded by the test of Theorem~4 or of Theorem~S3 in exact arithmetic without size limits, proves that no parameter is feasible
 for the bounds $(b^*-s)b_i$. \upshape
 
-\emph{Proof.} Let $\theta^*$ be a minimiser, $a_i=\nabla f_i(\theta^*)$, $\lambda_i(\theta)=\lambda_i(1+L\,a_i\cdot(\theta-\theta^*))$ and
-$\Phi_s=\sum_i\lambda_i(\theta)(f_i-b^*+s)$. Then $\Phi_s(\theta^*)=s$ and $\nabla\Phi_s(\theta^*)=(1+sL)\sum\lambda_ia_i=0$, and the Hessian at
-$\theta^*$ is $\sum\lambda_i\nabla^2f_i+2L\sum\lambda_ia_ia_i^{T}$, which is positive definite for some $L$: otherwise unit vectors with
-nonpositive values for $L\to\infty$ would accumulate at one in the common kernel, against regularity. Fix $L$. The $f_i$ are analytic, so for some
-$\kappa>0$, near $\theta^*$ and uniformly in $s$, the Hessian of $\Phi_s$ is at least $\kappa I$ and $\Phi_s(\theta)\ge s+\frac\kappa2|\theta-\theta^*|_2^2$. The $\lambda_i(\theta)$ are positive there with sum one, so
-$M(\theta)\ge b^*+\frac\kappa2|\theta-\theta^*|_2^2$. Minimisers are therefore isolated, and finite in number.
-
-\emph{One cube around $\theta^*$.} Take a cube with rational centre $c$, $|c-\theta^*|\le\epsilon$, and half-width $r$, with $Q=2$ and rational
-$q_\alpha$ within $\delta$, in $C^1$, of the Taylor coefficients of $u_\theta$ at $c$. The low part of the defect is $O(\delta)$ and the size of its high part $O(r^3)$. As in the proof
-of Theorem~5, rational polynomials near $\eta e^{Kt}$ and $Cr^3e^{Kt}$, in all states, form a graded envelope that passes, with $K$ and $C$ independent of $r$,
-$s$ and $c$, and $\eta$ as small as we like if $\delta$ is. Use the weights $\pm\lambda_i(\theta)/b_i$ and $\rho=0$. Up to terms that vanish with $\delta$ and $\eta$, the form tested is at least
-\[
-  \Phi_s(c)+r\,\nabla\Phi_s(c)\cdot x+\tfrac12r^2x^{T}\nabla^2\Phi_s(c)x-O(r^3)\textstyle\sum_lx_l^2 ,
-\]
-where $\Phi_s(c)\ge s$, $|\nabla\Phi_s(c)|=O(\epsilon)$ and, for $r$ and $\epsilon$ small, the last two terms are at least $\frac\kappa4r^2|x|_2^2$. Fix such an $r$, also below a quarter of every nonzero
-difference between corresponding coordinates of two minimisers and small enough for the cube to lie in $\Theta$. The form is positive definite if $\epsilon\le\kappa'\sqrt s$ with a small constant $\kappa'$; then choose $\delta$, $\eta$ and rational weights. So one cube, of a size
-that does not depend on $s$, is excluded.
+\emph{Proof.} The article proves (below its Theorem~8, with $\delta$ for $s$) that minimisers are finite in number and that around each a cube of half-width $r$, which does not depend on $s$, is excluded; $r$ may be taken below a quarter of every nonzero difference between corresponding coordinates of two minimisers. We use its $L$, $\kappa$ and $\Phi$ again below.
 
 \emph{The rest.} Outside the cubes of half-width $r/2$ around the minimisers $M\ge b^*+\eta_0$ with $\eta_0>0$. By Theorem~5 each point there has a neighbourhood in which every rational
 box is excluded at some rational level above $b^*$, hence at $b^*-s$. Let $\ell$ be a Lebesgue number of this cover. Cut $\Theta$ at rational points close to the midpoints between consecutive distinct coordinates of
@@ -674,7 +676,7 @@ $2A\eta U_k+C_0\eta$ that (ii) asks for, and likewise for $g_k$ with $r^3$.
 
 \emph{Paving.} In the proofs of Theorems~S4 and S5 take $\epsilon=\eta$, weights and $\rho_k$ rounded to accuracy $\eta$, and this family. The losses that vanish with the family are now $O(\eta)$, and $s,\delta\ge2^{-m-1}$, so the matrix is positive definite for a fixed $r$ and large $m$. The number of these leaves is fixed; each has
 a bounded number of polynomials with $O(m)$ coefficients of $O(m)$ bits. Every other leaf lies in a neighbourhood of one of finitely many points, where one fixed candidate excludes every subbox for all large $m$ (the inequalities in the proof of Theorem~5 are strict on a neighbourhood, so one time mesh serves all its subboxes); only the ends of the leaves, with $O(m)$ bits, change. For a range the slab between the cuts is kept.
-For the finitely many small $m$, use a paving for a larger $m$ in case (ii); in case (i) $M\ge b^*\ge\ell_-+2^{-m-1}$ on $\Theta$, so by compactness one paving with finitely many leaves as in Theorem~4, at a rational bound between $b^*-2^{-m-1}$ and $b^*$, serves every admissible $\ell_-$.
+For the finitely many small $m$, use the witnesses of a larger $m$, which satisfy the weaker claims as well, and a paving for a larger $m$ in case (ii); in case (i) $M\ge b^*\ge\ell_-+2^{-m-1}$ on $\Theta$, so by compactness one paving with finitely many leaves as in Theorem~4, at a rational bound between $b^*-2^{-m-1}$ and $b^*$, serves every admissible $\ell_-$.
 
 \emph{Witnesses.} At a fixed parameter the same construction with $r=0$ gives an error bound $O(\eta)$. For (i), a rational point of $\Theta$ within $2^{-2m}$ of a minimiser has $M\le b^*+O(2^{-2m})<\ell_+$. For (ii), $d$ may be taken rational, with $d_k=0$ on the faces that it does not leave. Let $\theta^*$ be the
 maximiser. For small $t>0$ the point $\theta^*+td$ lies in $\Theta$ and has $M\le1-c_1t$ with $c_1>0$. Take $t=c_22^{-m}$ with a small rational $c_2$ and round the coordinates to $O(m)$ digits. The point stays in $\Theta$, meets the data with slack of order $2^{-m}$ and loses at most $2^{-m-1}$ in $\theta_j$.
