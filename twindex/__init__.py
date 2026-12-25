@@ -17,7 +17,7 @@ packages; the numerical workflows need ``twindex[general]``.
 from importlib import import_module
 from typing import Any
 
-__version__ = "0.18.0"
+__version__ = "0.18.1"
 
 _LAZY = {
     # the short way in

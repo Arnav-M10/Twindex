@@ -78,16 +78,19 @@ def main():
             whole *= hi - lo
         assert volume == whole                               # the leaves tile the box exactly
         theta = np.concatenate(points)
-        data = sorted((Fraction(t), float(Fraction(v))) for t, _, v in problem["measurements"])
-        bound = float(Fraction(problem["epsilon"]))
+        rows_in = problem["measurements"]
+        bounds = problem.get("noise") or [problem["epsilon"]] * len(rows_in)
+        data = sorted((Fraction(t), float(Fraction(v)), float(Fraction(b)))
+                      for (t, _, v), b in zip(rows_in, bounds, strict=True))
         worst = np.zeros(len(theta))
         for k in range(0, len(theta), 20000):
-            part = simulate(problem["model"], theta[k:k + 20000], [t for t, _ in data])
-            errors = [np.abs(u - v) for u, (_, v) in zip(part, data, strict=True)]
+            part = simulate(problem["model"], theta[k:k + 20000], [row[0] for row in data])
+            errors = [np.abs(u - v) / b for u, (_, v, b) in zip(part, data, strict=True)]
             worst[k:k + 20000] = np.max(errors, axis=0)
-        row = {"file": Path(name).name, "leaves": count, "samples": len(theta), "bound": bound,
-               "compatible": int((worst <= bound).sum()),
-               "smallest_misfit_over_bound": float(worst.min() / bound)}
+        row = {"file": Path(name).name, "leaves": count, "samples": len(theta),
+               "bound": None if problem.get("noise") else float(Fraction(problem["epsilon"])),
+               "compatible": int((worst <= 1).sum()),
+               "smallest_misfit_over_bound": float(worst.min())}
         rows[row["file"]] = row
         print(row, flush=True)
     OUT.write_text(json.dumps(list(rows.values()), indent=1) + "\n")
