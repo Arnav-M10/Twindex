@@ -7,6 +7,7 @@ from decimal import Decimal
 from fractions import Fraction
 from importlib.resources import files
 
+from . import __version__
 from .certificate import (
     MAX_CERTIFICATE_BYTES,
     CertificateError,
@@ -19,6 +20,7 @@ from .checker import Report, Verdict, check_certificate
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="twindex")
+    parser.add_argument("--version", action="version", version=f"twindex {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("check", help="replay certificates using exact arithmetic")
     check.add_argument("files", nargs="+")

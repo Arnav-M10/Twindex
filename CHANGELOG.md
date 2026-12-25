@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `python -m twindex` works like the `twindex` command, and `twindex --version` prints the version.
 - `studies/short_proofs.py`: a model for which one box and a short file prove the best fit at
   every accuracy tried, up to 200 binary digits.
 
