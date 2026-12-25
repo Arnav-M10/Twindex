@@ -49,12 +49,12 @@ in a narrow range, or that **no** parameter of your model fits the data at all.
 |---|---|
 | 1978 school influenza, first five days | R₀ = 2.52 **and** R₀ = 20 both fit every count |
 | The same outbreak, all 13 days, ±20 pupils | **none of five epidemic models fits**, with two to four free parameters |
-| Tumour volumes of 20 animals | the Gompertz law **cannot fit 9** of them, the logistic law **11** |
+| Tumour volumes of 20 animals | the Gompertz law **cannot fit 3** of them, the logistic law **6** |
 | Theophylline in one patient, ±1 mg/L | absorption rates 1.37 and 4.37 per hour both fit, and **every fit lies in [1.36, 4.40]** |
 | Lynx and hare pelts, 1900–1920 | lynx death rates 0.61 **and** 1.50 per year both fit; both solutions certified for **200 years** |
 
-A separate validated integrator (TaylorModels.jl) confirms all 74 twins and rejects all
-68 control parameters. [Results](#results) has the details and the assumptions.
+A separate validated integrator (TaylorModels.jl) confirms all 96 twins and rejects all
+90 control parameters. [Results](#results) has the details and the assumptions.
 
 **Try it in three commands:**
 
@@ -71,6 +71,29 @@ VALID: proved that these data cannot pin down R0.
 Files: sir/out/report.md (read this), sir/out/certificate.json
 Re-check the proof anywhere: twindex check sir/out/certificate.json
 ```
+
+**Or from Python**, with your equations as text and your data as lists or arrays:
+
+```python
+import twindex as tw
+
+model = tw.Model("""
+    S' = -beta*S*I/763
+    I' =  beta*S*I/763 - gamma*I
+    """, start={"S": 760, "I": 3}, ranges={"beta": (1, 4), "gamma": (0.1, 1)})
+
+in_bed = [8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4]
+print(model.twins(range(1, 14), {"I": in_bed}, noise=40, parameter="beta"))
+```
+
+```text
+PROVED: these data cannot pin down beta. Both of these fit every measurement within the noise:
+  beta = 1.60085, gamma = 0.418238
+  beta = 1.7744, gamma = 0.45177
+So any estimate of beta can be off by 0.08678 or more in the worst case (rounded).
+```
+
+[Python guide](docs/python.md)
 
 **Prove how well your model can fit at best**, here on the real 1978 outbreak:
 
@@ -509,7 +532,7 @@ mg/L the proved twins reach the numerically estimated extremes to within 0.00013
 problems import with one command (`twindex import-petab`). The 20-year
 lynx–hare twins use stored error envelopes, which follow the error where a log-norm bound
 grows too fast. A separately developed validated integrator, TaylorModels.jl,
-confirms all 74 certified twins and rejects all 68 control parameters.
+confirms all 96 certified twins and rejects all 90 control parameters.
 Details: [real data](https://arnav-m10.github.io/Twindex/real-data/).
 
 ### Models that cannot fit
@@ -540,10 +563,11 @@ sides: twins at 1.6009 and 1.7744, and every fit inside [1.5999, 1.7753].
 
 On tumour volumes from 20 animals, with a published initial volume and error
 model and nominal 95% bounds, the certificates settle all 40 cases of two growth
-laws. The Gompertz law is infeasible for 9 animals and the logistic law for 11.
-In the other 20 cases the best possible worst-case error is determined within
-6%. The initial volume matters: if it may vary tenfold either way, only five and
-four animals stay infeasible, and that part is numerical, not certified.
+laws. The Gompertz law is infeasible for 3 animals and the logistic law for 6.
+The size of one caliper error comes from the source's repeated readings:
+its 0.21 is the spread of one reading minus the mean of two, so one reading has √2 times that.
+The initial volume matters too: if it may vary tenfold either way, only one
+animal stays infeasible for each law (numerical, not certified).
 ([flu study](studies/flu_models.py), [tumour study](studies/tumour_table.py))
 
 <p align="center">

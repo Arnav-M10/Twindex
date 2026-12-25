@@ -38,6 +38,29 @@ Files: sir/out/report.md (read this), sir/out/certificate.json
 Re-check the proof anywhere: twindex check sir/out/certificate.json
 ```
 
+**Or from Python**, with your equations as text and your data as lists or arrays:
+
+```python
+import twindex as tw
+
+model = tw.Model("""
+    S' = -beta*S*I/763
+    I' =  beta*S*I/763 - gamma*I
+    """, start={"S": 760, "I": 3}, ranges={"beta": (1, 4), "gamma": (0.1, 1)})
+
+in_bed = [8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4]
+print(model.twins(range(1, 14), {"I": in_bed}, noise=40, parameter="beta"))
+```
+
+```text
+PROVED: these data cannot pin down beta. Both of these fit every measurement within the noise:
+  beta = 1.60085, gamma = 0.418238
+  beta = 1.7744, gamma = 0.45177
+So any estimate of beta can be off by 0.08678 or more in the worst case (rounded).
+```
+
+[Python guide](https://arnav-m10.github.io/Twindex/python/)
+
 Prove how well a model can fit at best, here on the real 1978 school influenza counts:
 
 ```console
@@ -62,14 +85,14 @@ Each line is a certificate replayed by two independent checkers.
 |---|---|
 | 1978 school influenza, first five days | R0 = 2.52 **and** R0 = 20 both fit every count |
 | The same outbreak, all 13 days, ±20 pupils | **none of five epidemic models fits**, with two to four free parameters |
-| Tumour volumes of 20 animals | the Gompertz law **cannot fit 9** of them, the logistic law **11** |
+| Tumour volumes of 20 animals | the Gompertz law **cannot fit 3** of them, the logistic law **6** |
 | Theophylline in one patient, ±1 mg/L | absorption rates 1.37 and 4.37 per hour both fit, and **every fit lies in [1.36, 4.40]** |
 | HIV-1 viral load, ±0.2 log10 | **no parameter in the box fits** |
 | Early COVID-19, California and New York | R0 near 1.5 **and** near 5 both fit the first days of cases |
 | Lynx and hare pelts, 1900–1920 | lynx death rates 0.61 **and** 1.50 per year both fit; both solutions certified for **200 years** |
 
-A separate validated integrator (TaylorModels.jl) confirms all 74 twins and
-rejects all 68 control parameters.
+A separate validated integrator (TaylorModels.jl) confirms all 96 twins and
+rejects all 90 control parameters.
 
 <p align="center">
   <img alt="Left: the 1978 influenza counts with two certified twins. Right: the certified paving of the parameter box; every white box is proved infeasible" src="https://raw.githubusercontent.com/Arnav-M10/Twindex/main/docs/assets/sir_paving.png" width="85%">

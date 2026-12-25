@@ -1,14 +1,14 @@
 # Twindex evidence report
 
-Exact replay: **INVALID**.
+Exact replay: **VALID**.
 
-**In plain words:** the exact checker did not accept this certificate, so this report proves nothing.
+**In plain words:** two parameter sets, one with kappa = 0.0004612 and one with kappa = 0.0008749, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine kappa from these data to better than ±0.0002069 in the worst case. This says kappa is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.12.0; certificate SHA-256 `d71afa5724316720b897e6aa5070ea885bcb91010d9e5e5941c9841222567c8f`.
+Twindex 0.15.0; certificate SHA-256 `6936c14eb47d1e664bac4e43c15c14ccd9af4947e04ab3a42151aa674e9674ab`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- proved incompatible with some measurement
+- twins certified; kappa differs by 206853339/500000000000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -43,20 +43,20 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-No certified pair lower bound is reported.
+**Certified L = 206853339/500000000000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 
 | Location / observable | Value | ± Noise | Exact data |
 | --- | --- | --- | --- |
-| t=11, V | 109.368 | 29.6 | 13671/125 |
-| t=14, V | 390.509 | 86.1 | 390509/1000 |
-| t=15, V | 430.638 | 93.5 | 215319/500 |
-| t=16, V | 413.646 | 90.3 | 206823/500 |
-| t=17, V | 544.865 | 114 | 108973/200 |
-| t=18, V | 749.495 | 149 | 149899/200 |
-| t=21, V | 1312.83 | 238 | 131283/100 |
-| t=22, V | 1414.76 | 254 | 35369/25 |
+| t=11, V | 109.368 | 41.8 | 13671/125 |
+| t=14, V | 390.509 | 122 | 390509/1000 |
+| t=15, V | 430.638 | 132 | 215319/500 |
+| t=16, V | 413.646 | 128 | 206823/500 |
+| t=17, V | 544.865 | 161 | 108973/200 |
+| t=18, V | 749.495 | 210 | 149899/200 |
+| t=21, V | 1312.83 | 337 | 131283/100 |
+| t=22, V | 1414.76 | 359 | 35369/25 |
 
 ![Observations and candidate samples](observations.png)
 

@@ -33,9 +33,9 @@ CASES = [
     ('Goldbeter, Kc (rational)', 'biomd3/Kc'), ('Goldbeter, VM1 (rational)', 'biomd3/VM1'),
     ('Goldbeter, VM3 (rational)', 'biomd3/VM3'),
     *((f'Gompertz, animal {k} (exp)', f'gompertz/animal_{k}/pair')
-      for k in (1, 2, 7, 8, 10, 12, 14, 15, 16, 18, 19)),
+      for k in range(1, 21) if k not in (3, 5, 11)),
     *((f'Logistic, animal {k}', f'logistic/animal_{k}/pair')
-      for k in (1, 6, 8, 10, 14, 15, 18, 19, 20)),
+      for k in range(1, 21) if k not in (2, 3, 4, 5, 7, 9)),
     ('SIR influenza, b = 25', 'flu_sir/b25/pair'), ('SIR influenza, b = 40', 'flu_sir/b40/pair'),
     ('Theophylline, b = 0.4', 'theophylline_b04/pair'),
 ]

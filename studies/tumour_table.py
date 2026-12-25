@@ -41,7 +41,7 @@ def row(model, k):
     start = time.time()
     first = check_certificate(cert).verdict.value
     main_s = time.time() - start
-    for cells in (4, 16, 64):
+    for cells in (4, 16, 64, 256):
         start = time.time()
         second = ref_check(cert, cells)['verdict']
         second_s = time.time() - start

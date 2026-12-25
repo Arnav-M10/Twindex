@@ -36,7 +36,7 @@ def external():
              r'Pair & twins confirmed & time (s) & max width & controls rejected \\', r'\midrule']
     n_ok = n_ctrl = n_rej = 0
     merged = {m: {'case': f'{m.capitalize()}, {n} animals', 'twins': [], 'controls': []}
-              for m, n in (('gompertz', 11), ('logistic', 9))}
+              for m, n in (('gompertz', 17), ('logistic', 14))}
     single = []
     for r in rows:
         m = r['dir'].split('/')[0]
@@ -137,7 +137,7 @@ def growth():
              r'smallest worst-case misfit over the box, as a multiple of the bound (floating '
              r'point). Twins: two '
              r'feasible values, rounded inward. Enclosure: every feasible value, rounded outward. '
-             r'Its extent is at most 1.06 times the gap of the twins (computed before rounding). '
+             r'Its extent is at most 1.05 times the gap of the twins (computed before rounding). '
              r'$\emptyset$: proved infeasible; there the numerically best parameter is also '
              r'proved incompatible. All certificates are VALID under both checkers. '
              r'Data:~\citep{benzekry2019data}}'

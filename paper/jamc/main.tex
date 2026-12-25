@@ -45,13 +45,10 @@ error, from below; a paving of the parameter box bounds it from above or proves 
 We prove
 the method sound and, for rational models in exact arithmetic, complete: every parameter whose solution exists and strictly
 violates a bound is excluded by some certificate. Near the best possible fit, weights that combine data and vary over a
-box keep the number of boxes bounded, under second-order conditions. On tumour volumes from 20 animals, with the published initial volume of 1\,mm$^3$ and error model, nominal 95\% bounds and stated boxes, the
-certificates settle all 40 cases of two growth laws: the Gompertz law is infeasible for nine
-animals and the logistic for eleven, and in the other 20 lower and upper bounds agree
-within 6\%. None of five epidemic models, with two to four parameters in stated boxes,
-reproduces a school influenza outbreak within 20 pupils, an illustrative bound. Two separate checkers accept
-every certificate, and a Taylor-model integrator confirms all 72
-feasible vectors.}
+box keep the number of boxes bounded, under second-order conditions. For the daily counts of a school influenza outbreak, the best worst-case misfit of the SIR model is proved to lie between 24.848 and
+24.849 pupils, and an extra stage lowers it by at most one pupil. On 20 tumours, 40 certificates decide whether two growth laws can meet
+stated bounds and, where they can, bracket a parameter within 5\%. Two separate checkers accept
+every certificate, and a Taylor-model integrator confirms the 94 parameter vectors that show ambiguity.}
 
 \keywords{validated numerics, a posteriori error bounds, ordinary differential equations, inverse problems, certifying algorithms, set-membership estimation}
 
@@ -115,7 +112,7 @@ explain the data within the bounds.
         ambiguities for eight further datasets, one over a 20-year horizon, with a comparison with
         Gaussian 95\% intervals (\cref{sec:likelihood}).
   \item \emph{Independent confirmation}: two separately written exact checkers
-        (\cref{sec:checking}), and a re-verification of all 74 twins (72 distinct) of the main results by a
+        (\cref{sec:checking}), and a re-verification of all 96 twins (94 distinct) of the main results by a
         Taylor-model integrator~\citep{taylormodelsjl} that shares no code or
         candidate with them (\cref{sec:external}).
 \end{enumerate}
@@ -548,10 +545,11 @@ volume $V(0)=1$\,mm$^3$, the Gompertz law and the logistic law,
 with time in days and $1/\kappa$ the carrying capacity in mm$^3$. The logistic
 box was narrowed after trial runs to limit cost; numerically, the smallest
 misfit of every animal is the same on $[0.1,10]\times[0,0.1]$. We also take
-their error model: from 133 repeated measurements they estimated the standard
-deviation of a caliper measurement as
-$\sigma(V)=0.21\max(V,83)^{0.84}$\,mm$^3$. The source thus fixes $\sigma$, and
-we choose only the nominal joint level, 95\%: for an animal with $n$ measurements,
+their error model. From 133 pairs of repeated readings they estimated
+$0.21\max(V,83)^{0.84}$\,mm$^3$ for the standard deviation of one reading minus the mean of two
+(their Fig.~1). If the two errors are independent, one reading has $\sqrt2$ times that, so we take
+$\sigma(V)=0.297\max(V,83)^{0.84}$. The readings were minutes apart, so $\sigma$ does not cover
+day-to-day variation. We choose the nominal joint level, 95\%: for an animal with $n$ measurements,
 $b_i=z_n\sigma(y_i)$, rounded up to $0.01$\,mm$^3$, where
 $z_n=\Phi^{-1}((1+0.95^{1/n})/2)$ is the \v{S}id\'ak quantile (2.63 to 2.86),
 at which $n$ independent Gaussian errors with standard deviations
@@ -568,35 +566,32 @@ end $-20$ when $y_i\le b_i$ (vacuous, since $x\ge0$). All other certificates use
 and \textbf{b} logistic parameter $\kappa$: certified enclosure of the feasible
 values, and the two certified twins inside it; crosses mark animals for which
 the feasible set is proved empty (their height has no meaning; \cref{tab:growth} gives the
-numbers). \textbf{c} Animal 4, which has the most
-measurements and is infeasible for both laws, with the curve of smallest
+numbers). \textbf{c} Animal 5, which
+is infeasible for both laws, with the curve of smallest
 worst-case misfit for each (floating point, for display). Data:~\citep{benzekry2019data}}\label{fig:growth}
 \end{figure}
 
 \input{tab_growth}
 
-\emph{Infeasible cases.} Pavings prove $\Cy=\emptyset$ for nine animals under
-the Gompertz law and for eleven under the logistic law, seven of them under
-both. Because $\sigma$ is evaluated at the measured volume, a low reading
-shrinks its own bound, and the probability that a true parameter violates some
-bound is not exactly 5\%; simulation at the closest curve of each law gives
-7--9\%. Even at 10\% per animal, nine or more empty sets among 20 animals, taken as independent, would have probability below $10^{-4}$. With $\sigma$ evaluated at the
-model volume the same cases are infeasible (numerically). What is refuted is a
+\emph{Infeasible cases.} Pavings prove $\Cy=\emptyset$ for three animals under
+the Gompertz law and for six under the logistic law, two of them under
+both. What is refuted is a
 conjunction: the growth law with $V(0)=1$ and parameters in the box, and
-independent Gaussian caliper errors of the published size as the only
-discrepancy. The certificates do not say which part fails, and the initial volume matters. Let $V(0)$ vary: numerically, nine animals remain infeasible for the Gompertz law and ten for the logistic law if $V(0)\in[0.5,2]$\,mm$^3$, but only five and four if $V(0)\in[0.1,10]$\,mm$^3$. The source itself found the Gompertz law among the best descriptions of these data and the logistic law poor~\citep{benzekry2014classical}; our test is stricter, since every measurement must lie within its bound.
+bounds of the stated size. The certificates do not say which part fails, and the initial volume matters. Numerically, if $V(0)$ may vary in $[0.5,2]$\,mm$^3$, three and five animals remain infeasible, and if it may vary in $[0.1,10]$\,mm$^3$, one for each law. Because $\sigma$ is evaluated at the measured volume, the probability that a true parameter violates some
+bound is not exactly 5\%; simulation at the closest curve of each law gives 9\%, so three empty sets among 20 animals are not evidence against the Gompertz law as such.
 
-\emph{Feasible cases.} In the other 20 cases twins and paving bracket the extent
-of $\Cy$ in the target within a factor of 1.06 (1.07 from the rounded values of \cref{tab:growth}), which determines, to that
+Bounds on single errors are also a weak test of fit. The usual $\chi^2$ test with the same $\sigma$ ($n-2$ degrees of freedom, level 5\%) rejects the Gompertz law for nine animals and the logistic law for twelve, including all the infeasible ones. The certificates answer another question: which parameters are compatible with errors of at most $b_i$, whatever their distribution.
+
+\emph{Feasible cases.} In the other 31 cases twins and paving bracket the extent
+of $\Cy$ in the target within a factor of 1.05, which determines, to that
 accuracy, the smallest worst-case error any estimator can guarantee
-(\cref{prop:radius}). It can be large: for animal 18, $\beta=0.0148$ and
-$\beta=0.0593$ per day both fit, a factor of four. It can also be tiny: for
-animal 6 the logistic law is barely feasible, and $\kappa$ is known to 2\%.
+(\cref{prop:radius}). It can be large: for animal 15, $\beta=0.0789$ and
+$\beta=0.3006$ per day both fit. A narrow set, on the other hand, need not mean precise knowledge: $\Cy$ shrinks as the bounds approach the smallest misfit $b_{\min}$, that is, as the model fits worse. \Cref{tab:growth} therefore gives the misfit beside every enclosure.
 
 \emph{Independent check.} Both laws have closed-form solutions, monotone in each
 parameter, so the range of $V$ over a box is attained at two corners.
 Evaluating these with 60-digit decimals on the original volumes confirms every
-one of the 28{,}181 excluded leaves of the 40 pavings and of the oxygen-demand
+one of the 30{,}122 excluded leaves of the 40 pavings and of the oxygen-demand
 paving below, without our theorems or either checker.
 
 \subsection{A coupled nonlinear system: epidemic data}\label{sec:sir}
@@ -666,7 +661,7 @@ With a stage in bed & 3 & $\beta\in[1,6]$, $\gamma\in[0.2,3]$, $\delta\in[0.1,2]
 
 \emph{The best possible fit.} Affine weights (\cref{thm:affine}) close the gap to $b_{\min}$. For SIR, 119 leaves and a witness prove
 $b_{\min}\in(24.835,24.861]$, and 125 leaves prove $b_{\min}\in(24.84804,24.8483]$. With a stage in bed, 2{,}791 leaves prove $b_{\min}\in(23.852,23.877]$. So the extra stage lowers the best worst-case
-misfit, provably, by between 0.95 and 1.01 pupils in these boxes.
+misfit, provably, by between 0.97 and 1.00 pupils in these boxes.
 
 \emph{Against parametric Taylor models.} The natural competitor integrates a whole
 box with the parameters as extra variables. We gave TaylorModels.jl the SIR task at $\pm20$, with the same rule for both methods: bisect the side
@@ -791,10 +786,10 @@ faults that can make it throw and rejected two older routines whose enclosures m
 wide boxes (Online Resource 1); \citet{qian2026proof} report an explicit unsound enclosure of one of them. A separate translator reads only the model, data
 and parameters, turns every rational that is not a binary64 number into an
 interval, and accepts a twin only if every enclosure at a measurement time lies
-inside the data interval. All 74 twins are confirmed: those of
-\cref{tab:growth,tab:results}, the SIR model and three pairs of Goldbeter's oscillator~\citep{goldbeter1991minimal} on simulated data (Online Resource 1). These three pairs share one vector, so 72 are distinct.
+inside the data interval. All 96 twins are confirmed: those of
+\cref{tab:growth,tab:results}, the SIR model and three pairs of Goldbeter's oscillator~\citep{goldbeter1991minimal} on simulated data (Online Resource 1). These three pairs share one vector, so 94 are distinct.
 As negative controls, each twin's target (or, where the data barely constrain it, another parameter) was pushed outward until a floating-point simulation
-missed some datum by 1.2 bounds. TaylorModels.jl proves all 68 controls
+missed some datum by 1.2 bounds. TaylorModels.jl proves all 90 controls
 infeasible and our checker returns INVALID on each (for seven controls outside the parameter box, with the box widened to contain them), although a control differs
 from its twin by a factor of only 1.05 to 1.5 in one parameter. Details are in Online
 Resource 1.
@@ -911,9 +906,8 @@ errors of $\sigma=b/2$ it misses the truth in 6--18\% of trials and is empty in 
 
 Claims about the feasible set of a nonlinear ODE inverse problem can be written
 as files and verified in exact arithmetic by a separate checker that trusts no
-optimiser and no floating-point integrator, and, for rational models, every parameter that a datum strictly refutes can be excluded by such a file. Near the best possible fit the number of boxes stays bounded if weights that combine the data vary over each box. With a published initial volume and error model and parameters in stated boxes, the Gompertz law is infeasible for nine of 20 tumours and
-the logistic law for eleven, with the optimal worst-case error determined within 6\% in the other 20 cases. Numerically, only five and four animals stay infeasible if the initial volume may vary tenfold either way. None of five epidemic models
-reproduces the 1978 influenza outbreak within 20 pupils in its box, an illustrative bound. Natural next steps are bounded numbers of boxes for ranges of parameters too, envelopes that follow rotations, and a formally verified checker.
+optimiser and no floating-point integrator, and, for rational models, every parameter that a datum strictly refutes can be excluded by such a file. Near the best possible fit the number of boxes stays bounded if weights that combine the data vary over each box. For the SIR model on the 1978 influenza counts the best worst-case misfit is proved to five digits, and an extra stage lowers it by at most one pupil. None of five epidemic models
+reproduces this outbreak within 20 pupils in its box, an illustrative bound. Natural next steps are bounded numbers of boxes for ranges of parameters too, envelopes that follow rotations, and a formally verified checker.
 
 \bmhead{Supplementary information} Online Resource 1 contains the quotient rules and the recasting theorem, the proofs of \cref{thm:tube,thm:boxes,thm:affine}, the further studies, costs and parameter boxes, the tests for several data, the two errors the checkers shared, and a list of symbols.
 
@@ -934,7 +928,7 @@ previously published, de-identified data.
 \bmhead{Data availability} Every certificate, input file and replay verdict
 behind this paper is at \url{https://github.com/Arnav-M10/Twindex}. The largest pavings
 of \cref{tab:flu} are attached to its release 0.14.0 and unchanged since, those with a stage in bed as 2 and 16 certificates whose
-boxes tile the parameter box. The datasets
+boxes tile the parameter box; the paving behind the best possible fit with a stage in bed is attached to release 0.16.0. The datasets
 are public: BOD and theophylline as distributed with R~\citep{rcore2024}, the
 lynx--hare series as compiled by~\citet{carpenter2018predator}, the influenza
 counts as distributed in~\citet{outbreaks}, the PEtab problems from the benchmark
@@ -942,8 +936,8 @@ collection~\citep{petabcollection}, and the tumour volumes from
 Zenodo~\citep{benzekry2019data} (CC BY 4.0).
 
 \bmhead{Code availability} The software is open source under the MIT licence in
-the same repository and on PyPI (\texttt{pip install twindex}). Release 0.15.0
-replays every certificate with \texttt{twindex check}; the scripts of this article are in the repository at commit \texttt{9e490d7}. They
+the same repository and on PyPI (\texttt{pip install twindex}). Release 0.16.0
+replays every certificate with \texttt{twindex check} and contains the scripts of this article (tag \texttt{v0.16.0}). They
 produce the figures (Matplotlib) and the numbers of the tables.
 
 \bmhead{Use of generative AI} \textcolor{red}{\textbf{[PLACEHOLDER: to be

@@ -2,13 +2,13 @@
 
 Exact replay: **VALID**.
 
-**In plain words:** two parameter sets, one with kappa = 0.0003216 and one with kappa = 0.000769, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine kappa from these data to better than ±0.0002237 in the worst case. This says kappa is *at least* this uncertain; it does not say how uncertain it actually is.
+**In plain words:** two parameter sets, one with kappa = 1.164e-06 and one with kappa = 0.0009505, both reproduce every measurement within its noise bound, and the exact checker verified this. So no method can determine kappa from these data to better than ±0.0004746 in the worst case. This says kappa is *at least* this uncertain; it does not say how uncertain it actually is.
 
-Twindex 0.12.0; certificate SHA-256 `97cc9c7294e085b68ad54192abcfba57932e6bdf481a78b3f5aa50afb25a5d15`.
+Twindex 0.15.0; certificate SHA-256 `96091bc285af8a043dc7eb28c60542bad8187cc773503a860ffe8393127d0bd3`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
-- twins certified; kappa differs by 44741201/100000000000 across data-compatible parameters
+- twins certified; kappa differs by 94929983/100000000000 across data-compatible parameters
 
 **No U claimed** (no upper bound on the uncertainty). A small lower bound or a failed search proves nothing about uniqueness.
 
@@ -43,20 +43,20 @@ Model and initial/boundary data (exact input):
 }
 ```
 
-**Certified L = 44741201/100000000000.** The target diameter is at least this exact checked gap.
+**Certified L = 94929983/100000000000.** The target diameter is at least this exact checked gap.
 
 ## Observations
 
 | Location / observable | Value | ± Noise | Exact data |
 | --- | --- | --- | --- |
-| t=9, V | 70.7443 | 23.4 | 707443/10000 |
-| t=10, V | 94.6204 | 26.2 | 236551/2500 |
-| t=11, V | 118.289 | 31.6 | 118289/1000 |
-| t=14, V | 326.417 | 74 | 326417/1000 |
-| t=15, V | 477.248 | 102 | 59656/125 |
-| t=16, V | 617.306 | 126 | 308653/500 |
-| t=17, V | 847.312 | 165 | 105914/125 |
-| t=18, V | 1168.65 | 216 | 23373/20 |
+| t=9, V | 70.7443 | 33.1 | 707443/10000 |
+| t=10, V | 94.6204 | 37 | 236551/2500 |
+| t=11, V | 118.289 | 44.6 | 118289/1000 |
+| t=14, V | 326.417 | 105 | 326417/1000 |
+| t=15, V | 477.248 | 144 | 59656/125 |
+| t=16, V | 617.306 | 179 | 308653/500 |
+| t=17, V | 847.312 | 233 | 105914/125 |
+| t=18, V | 1168.65 | 306 | 23373/20 |
 
 ![Observations and candidate samples](observations.png)
 

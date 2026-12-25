@@ -37,14 +37,13 @@ completeness is known for proofs about polynomial initial value problems. What i
 our knowledge, is that two-sided statements about parameters given data are issued as exact
 files that a separate checker verifies.
 
-**Evidence.** On tumour volumes from 20 animals, with a published
-initial volume and measurement-error model and parameters in stated boxes, the certificates settle all 40 cases of
-two growth laws, and where the law is feasible lower and upper bounds agree within 6%. None of
+**Evidence.** For the daily counts of the 1978 school influenza outbreak, the best worst-case misfit of the SIR
+model is proved to five digits, and an extra stage lowers it by at most one pupil. None of
 five epidemic models, with two to four parameters in stated boxes, reproduces a school
 influenza outbreak within 20 pupils. Two
 separately written exact checkers accept every certificate, and an independent
-Taylor-model integrator confirms all 72
-feasible vectors and refutes 68
+Taylor-model integrator confirms the 94
+parameter vectors that show ambiguity and refutes 90
 nearby ones.
 
 The manuscript is original, has not been published, and is not under

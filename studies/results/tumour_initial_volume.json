@@ -22,7 +22,7 @@
   },
   "0.5-2": {
    "gompertz": true,
-   "logistic": false
+   "logistic": true
   },
   "0.1-10": {
    "gompertz": true,
@@ -40,18 +40,18 @@
    "logistic": false
   },
   "0.1-10": {
-   "gompertz": false,
+   "gompertz": true,
    "logistic": false
   }
  },
  {
   "animal": 4,
   "1-1": {
-   "gompertz": false,
+   "gompertz": true,
    "logistic": false
   },
   "0.5-2": {
-   "gompertz": false,
+   "gompertz": true,
    "logistic": false
   },
   "0.1-10": {
@@ -71,21 +71,21 @@
   },
   "0.1-10": {
    "gompertz": true,
-   "logistic": false
+   "logistic": true
   }
  },
  {
   "animal": 6,
   "1-1": {
-   "gompertz": false,
+   "gompertz": true,
    "logistic": true
   },
   "0.5-2": {
-   "gompertz": false,
+   "gompertz": true,
    "logistic": true
   },
   "0.1-10": {
-   "gompertz": false,
+   "gompertz": true,
    "logistic": true
   }
  },
@@ -122,11 +122,11 @@
  {
   "animal": 9,
   "1-1": {
-   "gompertz": false,
+   "gompertz": true,
    "logistic": false
   },
   "0.5-2": {
-   "gompertz": false,
+   "gompertz": true,
    "logistic": false
   },
   "0.1-10": {
@@ -153,11 +153,11 @@
   "animal": 11,
   "1-1": {
    "gompertz": false,
-   "logistic": false
+   "logistic": true
   },
   "0.5-2": {
    "gompertz": false,
-   "logistic": false
+   "logistic": true
   },
   "0.1-10": {
    "gompertz": false,
@@ -168,11 +168,11 @@
   "animal": 12,
   "1-1": {
    "gompertz": true,
-   "logistic": false
+   "logistic": true
   },
   "0.5-2": {
    "gompertz": true,
-   "logistic": false
+   "logistic": true
   },
   "0.1-10": {
    "gompertz": true,
@@ -182,16 +182,16 @@
  {
   "animal": 13,
   "1-1": {
-   "gompertz": false,
-   "logistic": false
+   "gompertz": true,
+   "logistic": true
   },
   "0.5-2": {
-   "gompertz": false,
-   "logistic": false
+   "gompertz": true,
+   "logistic": true
   },
   "0.1-10": {
-   "gompertz": false,
-   "logistic": false
+   "gompertz": true,
+   "logistic": true
   }
  },
  {
@@ -228,7 +228,7 @@
   "animal": 16,
   "1-1": {
    "gompertz": true,
-   "logistic": false
+   "logistic": true
   },
   "0.5-2": {
    "gompertz": true,
@@ -242,16 +242,16 @@
  {
   "animal": 17,
   "1-1": {
-   "gompertz": false,
-   "logistic": false
+   "gompertz": true,
+   "logistic": true
   },
   "0.5-2": {
-   "gompertz": false,
-   "logistic": false
+   "gompertz": true,
+   "logistic": true
   },
   "0.1-10": {
-   "gompertz": false,
-   "logistic": false
+   "gompertz": true,
+   "logistic": true
   }
  },
  {
@@ -287,11 +287,11 @@
  {
   "animal": 20,
   "1-1": {
-   "gompertz": false,
+   "gompertz": true,
    "logistic": true
   },
   "0.5-2": {
-   "gompertz": false,
+   "gompertz": true,
    "logistic": true
   },
   "0.1-10": {

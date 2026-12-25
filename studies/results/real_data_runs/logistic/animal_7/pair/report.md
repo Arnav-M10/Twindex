@@ -4,7 +4,7 @@ Exact replay: **INVALID**.
 
 **In plain words:** the exact checker did not accept this certificate, so this report proves nothing.
 
-Twindex 0.12.0; certificate SHA-256 `0c2a981ee86b56b5dfb813ca66a707e8fb3df3d51bcdab5a19339bf169d309cc`.
+Twindex 0.15.0; certificate SHA-256 `ca0087b60f16306ce4bdcb047f130b73f09bff055b0dd2a0a168b8189253a89d`.
 
 [Certificate](certificate.json) · [Exact replay details](replay.json)
 
@@ -49,13 +49,13 @@ No certified pair lower bound is reported.
 
 | Location / observable | Value | ± Noise | Exact data |
 | --- | --- | --- | --- |
-| t=6, V | 94.728 | 25.8 | 11841/125 |
-| t=7, V | 126.094 | 32.8 | 63047/500 |
-| t=11, V | 333.137 | 74.1 | 333137/1000 |
-| t=12, V | 538.681 | 111 | 538681/1000 |
-| t=13, V | 669.93 | 133 | 66993/100 |
-| t=14, V | 762.528 | 149 | 95316/125 |
-| t=15, V | 923.718 | 175 | 461859/500 |
+| t=6, V | 94.728 | 36.5 | 11841/125 |
+| t=7, V | 126.094 | 46.3 | 63047/500 |
+| t=11, V | 333.137 | 105 | 333137/1000 |
+| t=12, V | 538.681 | 157 | 538681/1000 |
+| t=13, V | 669.93 | 188 | 66993/100 |
+| t=14, V | 762.528 | 210 | 95316/125 |
+| t=15, V | 923.718 | 247 | 461859/500 |
 
 ![Observations and candidate samples](observations.png)
 

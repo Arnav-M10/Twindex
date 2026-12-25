@@ -63,11 +63,12 @@ from both sides: twins at 1.6009 and 1.7744, and every fit inside
 
 On tumour volumes from 20 animals, with a published initial volume and error
 model and nominal 95% bounds, the certificates settle all 40 cases of two growth
-laws (`studies/tumour_table.py`). The Gompertz law is infeasible for 9 animals
-and the logistic law for 11. In the other 20 cases the best possible worst-case
-error is determined within 6%. The initial volume matters: if it may vary
-tenfold either way, only five and four animals stay infeasible, and that part
-is numerical, not certified.
+laws (`studies/tumour_table.py`). The Gompertz law is infeasible for 3 animals
+and the logistic law for 6. The size of one caliper error comes from the source's repeated readings:
+its 0.21 is the spread of one reading minus the mean of two, so one reading has √2 times that. Versions before 0.16
+used 0.21 itself and so reported 9 and 11. The initial volume matters too: if it may
+vary tenfold either way, only one animal stays infeasible for each law (numerical,
+not certified).
 
 ![Certified ranges and proved misfits of two growth laws on 20 tumours](assets/tumour_growth.png)
 

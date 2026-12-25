@@ -17,7 +17,7 @@ from tumour_table import misfit
 
 OUT = gompertz.ROOT / 'studies/results/figure_growth'
 BLUE, LIGHT, RED, GREEN = '#1f6fb4', '#a9c6e3', '#c0392b', '#d9861f'
-SHOW = 4                                    # the animal with the most measurements
+SHOW = 5                                    # infeasible for both, 11 measurements
 
 
 def ranges(ax, rows, scale, low):
@@ -54,16 +54,16 @@ def main():
     ax = fig.subplot_mosaic([['a', 'c'], ['b', 'c']], width_ratios=[1.15, 1])
     ranges(ax['a'], json.loads((res / 'gompertz.json').read_text()), 1, -.03)
     ranges(ax['b'], json.loads((res / 'logistic.json').read_text()), 1000, -.23)
-    ax['a'].set(ylabel='Gompertz $\\beta$ (1/day)', ylim=(-.06, .40), xlabel='animal',
+    ax['a'].set(ylabel='Gompertz $\\beta$ (1/day)', ylim=(-.06, .46), xlabel='animal',
                 yticks=[0, .1, .2, .3, .4])
-    ax['b'].set(ylabel='logistic $10^3\\kappa$ (1/mm$^3$)', ylim=(-.46, 3.1), xlabel='animal',
+    ax['b'].set(ylabel='logistic $10^3\\kappa$ (1/mm$^3$)', ylim=(-.46, 3.5), xlabel='animal',
                 yticks=[0, 1, 2, 3])
-    ax['a'].legend(frameon=False, loc='upper center', borderaxespad=0, labelspacing=.2)
+    ax['a'].legend(frameon=False, loc='upper left', borderaxespad=0, labelspacing=.2)
 
     data = gompertz.animals()[SHOW]
     t, y = np.array(data, float).T
     b = np.array([float(v) for v in gompertz.bounds(data)])
-    fine = np.linspace(5, 22.4, 300)
+    fine = np.linspace(4, 22.4, 300)
     c = ax['c']
     c.errorbar(t, y, yerr=b, fmt='o', color='black', ms=3.5, capsize=2.5, lw=1,
                label=f'animal {SHOW} and bounds', zorder=3)
@@ -73,7 +73,7 @@ def main():
     (a, q), m2 = closest('logistic', data, [(x, z) for x in (.4, .5) for z in (5e-4, 1e-3)])
     c.plot(fine, 1 / (q + (1 - q) * np.exp(-a * fine)), color=GREEN, lw=1.6, ls='--',
            label='closest logistic')
-    c.set(xlabel='time (days)', ylabel='tumour volume (mm$^3$)', xlim=(5, 23), yscale='log',
+    c.set(xlabel='time (days)', ylabel='tumour volume (mm$^3$)', xlim=(4, 23), yscale='log',
           yticks=[10, 30, 100, 300, 1000], yticklabels=['10', '30', '100', '300', '1000'],
           ylim=(7, 2500))
     c.minorticks_off()
