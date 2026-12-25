@@ -1,0 +1,314 @@
+[
+ {
+  "model": "sir",
+  "kind": "best fit",
+  "theta": [
+   1.6812667507460886,
+   0.4524248637662343
+  ],
+  "level": 24.848168975603844,
+  "days": [
+   4,
+   8,
+   11
+  ],
+  "faces": [],
+  "multipliers": [
+   0.0063823236959400925,
+   0.34750312425270796,
+   0.646114552051352
+  ],
+  "face_multipliers": [],
+  "mu": null,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": 221.32659150571212,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sir_i0",
+  "kind": "best fit",
+  "theta": [
+   1.7251426854058507,
+   0.4527075577353371,
+   2.490329368259869
+  ],
+  "level": 24.165221564311768,
+  "days": [
+   4,
+   6,
+   8,
+   11
+  ],
+  "faces": [],
+  "multipliers": [
+   0.04614488289118776,
+   0.10646579515240003,
+   0.35851938403588063,
+   0.4888699379205317
+  ],
+  "face_multipliers": [],
+  "mu": null,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": -608.1712282220752,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sat",
+  "kind": "best fit",
+  "theta": [
+   1.6812667507460886,
+   0.4524248637662343,
+   0.0
+  ],
+  "level": 24.848168975603844,
+  "days": [
+   4,
+   8,
+   11
+  ],
+  "faces": [
+   [
+    "alpha",
+    -1
+   ]
+  ],
+  "multipliers": [
+   0.0063823236959400925,
+   0.34750312425270796,
+   0.646114552051352
+  ],
+  "face_multipliers": [
+   12.416407603910622
+  ],
+  "mu": null,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": -21.54749956477245,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sibr",
+  "kind": "best fit",
+  "theta": [
+   2.835572944974596,
+   0.9918132444014884,
+   0.44600529428094454
+  ],
+  "level": 23.86465993862162,
+  "days": [
+   4,
+   8,
+   11
+  ],
+  "faces": [],
+  "multipliers": [
+   0.01604281166065377,
+   0.36058415293022483,
+   0.6233730354091214
+  ],
+  "face_multipliers": [],
+  "mu": null,
+  "dimension_W": 1,
+  "least_eigenvalue_on_W": 211.78488737829719,
+  "least_eigenvalue": 195.30671457112035,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sibr4s",
+  "kind": "best fit",
+  "theta": [
+   2.8355729449745963,
+   0.9918132444014885,
+   0.4460052942809446,
+   1.0
+  ],
+  "level": 23.864659938621642,
+  "days": [
+   4,
+   8,
+   11
+  ],
+  "faces": [
+   [
+    "i0",
+    -1
+   ]
+  ],
+  "multipliers": [
+   0.016042811660653595,
+   0.36058415293022494,
+   0.6233730354091213
+  ],
+  "face_multipliers": [
+   8.870846804486249
+  ],
+  "mu": null,
+  "dimension_W": 1,
+  "least_eigenvalue_on_W": 89.37706589041022,
+  "least_eigenvalue": -35.10159545599898,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sir",
+  "kind": "min beta at 40",
+  "theta": [
+   1.600772222510128,
+   0.41820578584445794
+  ],
+  "level": 1.0000000000000735,
+  "days": [
+   4,
+   11
+  ],
+  "faces": [],
+  "multipliers": [
+   0.3077836902583009,
+   0.6922163097416991
+  ],
+  "face_multipliers": [],
+  "mu": 15.440528611295969,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": 0.5435680037821558,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sir",
+  "kind": "max beta at 40",
+  "theta": [
+   1.774497231883809,
+   0.4517856717051329
+  ],
+  "level": 1.000000000000022,
+  "days": [
+   3,
+   8
+  ],
+  "faces": [],
+  "multipliers": [
+   0.5277685149332313,
+   0.47223148506676876
+  ],
+  "face_multipliers": [],
+  "mu": 15.917791323772006,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": -16.850543544925007,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sir",
+  "kind": "min gamma at 40",
+  "theta": [
+   1.7262447606331424,
+   0.40926453015193165
+  ],
+  "level": 0.9999999999998319,
+  "days": [
+   3,
+   6
+  ],
+  "faces": [],
+  "multipliers": [
+   0.17371055329542281,
+   0.8262894467045773
+  ],
+  "face_multipliers": [],
+  "mu": 11.229648645789435,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": -113.33143510989109,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sir",
+  "kind": "max gamma at 40",
+  "theta": [
+   1.697344246244605,
+   0.49309606502313924
+  ],
+  "level": 1.0000000000000167,
+  "days": [
+   4,
+   8
+  ],
+  "faces": [],
+  "multipliers": [
+   0.29752828115396873,
+   0.7024717188460311
+  ],
+  "face_multipliers": [],
+  "mu": 7.840230498260925,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": -31.079412498285016,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sibr",
+  "kind": "min beta at 30",
+  "theta": [
+   2.682985166571362,
+   0.6781725471234418,
+   0.4681832794180045
+  ],
+  "level": 1.0000000000008837,
+  "days": [
+   4,
+   5,
+   11
+  ],
+  "faces": [],
+  "multipliers": [
+   0.4814252987054495,
+   0.12967046580209154,
+   0.388904235492459
+  ],
+  "face_multipliers": [],
+  "mu": 20.93061662586488,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": 8.923198612923708,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "sibr",
+  "kind": "max beta at 30",
+  "theta": [
+   3.616033127036088,
+   1.8813998556056533,
+   0.34516313623241013
+  ],
+  "level": 1.0000000000101845,
+  "days": [
+   3,
+   8,
+   11
+  ],
+  "faces": [],
+  "multipliers": [
+   0.02789890314005027,
+   0.3927448716553682,
+   0.5793562252045813
+  ],
+  "face_multipliers": [],
+  "mu": 1.660584343085402,
+  "dimension_W": 0,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue": -0.6621724583315086,
+  "holds": true,
+  "solved": true
+ }
+]
