@@ -219,7 +219,7 @@ initial-value variables: on boxes of visible width we found true solutions outsi
 so we use neither. Qian and Platzer (arXiv:2611.25303, Appendix C) give an explicit example for \texttt{validated\_integ2} (version 0.10.2): for $x'=x^2$, $x(0)=1$, the
 returned enclosure at $t=1/8$ misses the solution $8/7$ by $1.8\times10^{-6}$. The factor for a negative control is the first in $1.05,1.1,1.2,\dots,5$ at
 which a floating-point simulation misses some datum by at least 1.2 bounds. Our checker returns
-INVALID on each of the 108 controls in under 10\,s; for the seven that lie outside the parameter box we widened the box to contain them, so that the data decide. Julia times were taken under varying load and
+INVALID on each of the 112 controls in under 10\,s; for the seven that lie outside the parameter box we widened the box to contain them, so that the data decide. Julia times were taken under varying load and
 are indicative.
 \begin{table}[!ht]
 \centering\footnotesize
@@ -251,7 +251,9 @@ SIR, range of $\gamma$, 3 digits & 2/2 & 24.2, 0.7 & $4.4\times10^{-14}$ & 2/2 \
 SIR, range of $\gamma$, 6 digits & 2/2 & 13.5, 0.8 & $4.4\times10^{-14}$ & 2/2 \\
 SIR, best fit, 3 digits & 1/1 & 13.4 & $4.5\times10^{-14}$ & 1/1 \\
 SIR, best fit, 5 digits & 1/1 & 14.6 & $4.5\times10^{-14}$ & 1/1 \\
-SIR, free $I(0)$, $b=40$, range of $\beta$ & 2/2 & 7.0, 0.4 & $5.8\times10^{-14}$ & 2/2 \\
+SIR, free $I(0)$, $b=40$, range of $\beta$, 3 digits & 2/2 & 7.0, 0.4 & $5.8\times10^{-14}$ & 2/2 \\
+SIR, free $I(0)$, $b=40$, range of $\beta$, 6 digits & 2/2 & 6.5, 0.3 & $5.7\times10^{-14}$ & 2/2 \\
+SIR, free $I(0)$, best fit, 3 and 6 digits & 2/2 & 6.6, 7.1 & $4.7\times10^{-14}$ & 2/2 \\
 Stage in bed, $b=30$, range of $\beta$ & 2/2 & 7.0, 0.5 & $8.8\times10^{-14}$ & 2/2 \\
 Stage in bed, best fit, 3 digits & 1/1 & 13.7 & $5.7\times10^{-14}$ & 1/1 \\
 Stage in bed, best fit, 6 digits & 1/1 & 13.8 & $5.7\times10^{-14}$ & 1/1 \\
@@ -358,7 +360,10 @@ SIR, ranges, $b=40$ (4 pavings, 54--56 boxes) & 2 & 2 & 13 & -- & -- & 1{,}316 &
 SIR, ranges, $b=40$ (4 pairs) & 2 & 2 & 13 & 52--104 & 11 & 30 & 0.40 & 0.76 \\
 SIR, best fit (2 pavings, 54 boxes) & 2 & 2 & 13 & -- & -- & 1{,}073 & 73 & 82$^{\mathrm c}$ \\
 SIR, best fit (2 witnesses) & 2 & 2 & 13 & 52, 104 & 11 & 15 & 0.16 & 0.33 \\
-SIR, free $I(0)$, range of $\beta$ (pair) & 2 & 3 & 13 & 52, 52 & 8 & 13 & 0.16 & 0.35 \\
+SIR, free $I(0)$, range of $\beta$ (2 pairs) & 2 & 3 & 13 & 52--104 & 8--11 & 30 & 0.40 & 0.76 \\
+SIR, free $I(0)$, best fit (2 witnesses) & 2 & 3 & 13 & 52, 104 & 8--11 & 22 & 0.14 & 0.29 \\
+SIR, free $I(0)$, range of $\beta$, 6 digits (paving, 530 boxes) & 2 & 3 & 13 & -- & -- & 24{,}701 & 58\,min$^{\mathrm g}$ & 1.6\,h$^{\mathrm g}$ \\
+SIR, free $I(0)$, best fit (2 pavings, 754 and 756 boxes) & 2 & 3 & 13 & -- & -- & 33{,}616 & 71\,min$^{\mathrm g}$ & 2.2\,h$^{\mathrm g}$ \\
 Stage in bed, range of $\beta$ (pair) & 3 & 3 & 13 & 52, 104 & 11 & 33 & 0.33 & 0.79 \\
 Stage in bed, best fit (paving, 2{,}791 boxes) & 3 & 3 & 13 & -- & -- & 100{,}720 & 61\,min$^{\mathrm e}$ & 2.9\,h$^{\mathrm e}$ \\
 Stage in bed, best fit (paving, 2{,}823 boxes) & 3 & 3 & 13 & -- & -- & 103{,}874 & 63\,min$^{\mathrm e}$ & 1.9\,h$^{\mathrm e}$ \\
@@ -390,10 +395,12 @@ Goldbeter, $V_{\mathrm{M3}}$ (pair) & 3 & 3 & 5 & 469, 555 & 10 & 1{,}212 & 12 &
 \parbox{\linewidth}{\footnotesize $^{\mathrm a}$ Time of the accepting run; coarser grids tried
 first are not counted. 16 cells per segment unless marked. $^{\mathrm b}$ 64 cells for some or all. $^{\mathrm c}$ 2 or 8 cells.
 $^{\mathrm d}$ Total for whole files with 11 to 15 processes at once, up to 32 cells, including
-runs of the second checker on grids too coarse to succeed. $^{\mathrm e}$ The same with 3 processes for the main checker; the two times of the second checker come from runs with different coarsest grids. $^{\mathrm f}$ Four processes, 32 to 512 cells, coarser grids included}
+runs of the second checker on grids too coarse to succeed. $^{\mathrm e}$ The same with 3 processes for the main checker; the two times of the second checker come from runs with different coarsest grids. $^{\mathrm f}$ Four processes, 32 to 512 cells, coarser grids included. $^{\mathrm g}$ Eight times the wall time with eight processes, 8 to 128 cells}
 \end{table}
 
 \FloatBarrier
+\paragraph{Time to search.} It was recorded only for some proofs. With six processes, exact check included and two searches running at once, the sharp claims for free $I(0)$ took 23\,min (range of $\beta$, six digits), 17\,min and 18\,min (best fit, three and six digits). For SIR they take a few minutes; Table~\ref{tab:times} has the runs of Table~3 of the article. For the proofs with a stage in bed we have no reliable times.
+
 \paragraph{The vectors behind Table~1 of the article.} With them any solver of ODEs can test the feasibility claims in floating point; the files hold the exact fractions. Order: $(\beta,\gamma)$ for SIR, $(\beta,\gamma,763\,I(0))$ for free $I(0)$, $(\beta,\gamma,\delta)$ with a stage in bed.
 \begin{center}\footnotesize
 \begin{tabular}{@{}lll@{}}
@@ -405,8 +412,10 @@ SIR, $\beta$, $\pm40$ & $(1.60086,\,0.418241254)$ & $(1.77441,\,0.451771223)$ \\
 SIR, $\gamma$, $\pm40$ & $(1.726212872,\,0.409307)$ & $(1.697326488,\,0.493054)$ \\
  & $(1.726244728465,\,0.409264573)$ & $(1.697344228503,\,0.493096023)$ \\
 free $I(0)$, $\beta$, $\pm40$ & $(1.40251,\,0.413658370,\,8.331567650)$ & $(2.04184,\,0.454392593,\,1)$ \\
+ & $(1.40218264,\,0.413600421154,\,8.340740829720)$ & $(2.04216122,\,0.454391723880,\,1)$ \\
 stage in bed, $\beta$, $\pm30$ & $(2.68346,\,0.678997950,\,0.468225647)$ & $(3.61556,\,1.880823586,\,0.345208452)$ \\
 SIR, best fit & $(1.681266750746,\,0.452424863766)$ & \\
+free $I(0)$, best fit & $(1.725142685406,\,0.452707557735,\,2.490329368261)$ & \\
 stage in bed, best fit & $(2.835572892791,\,0.991813150456,\,0.446005304394)$ & \\
 \bottomrule
 \end{tabular}
