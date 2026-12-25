@@ -42,9 +42,9 @@
 \abstract{Fitting a nonlinear ordinary differential equation to data yields an estimate, but no
 proof of how well the data determine the parameters, or that any parameter fits. If errors are known only to be bounded, both questions concern the feasible set: the
 parameters whose solutions meet every bound. We give certificates that prove the answers in
-exact rational arithmetic. For rational models they can exclude every parameter that a measurement strictly refutes. Refuting each box of parameters by one measurement can take ever more boxes near the limits of feasibility. We combine
-the measurements with weights that vary over the box. Under second-order conditions with positive multipliers, checked numerically for the epidemic models, the number of boxes then stays bounded, and $m$ binary digits of the best possible fit or, under a constraint qualification, of the range
-of a parameter have a proof of $O(m^2)$ bits. In our examples most of the gain comes from combining the data; varying the weights helps mainly close to the limit. For a school influenza outbreak and errors of at most 40 pupils, 54 boxes enclose the range of the infection rate of the SIR model to 0.2\% of its width, and also to 0.0002\%; ranges and best fits of three-parameter models take up to 2{,}823. Neither this model nor four extensions fit within 20 pupils in stated parameter boxes.
+exact rational arithmetic. For rational models they can exclude every parameter that a measurement strictly refutes. Refuting each box by one measurement can take ever more boxes near the limits of feasibility. We combine
+the measurements with weights that vary over the box. Under second-order conditions, checked numerically for the epidemic models, the number of boxes then stays bounded, and $m$ binary digits of the best possible fit or, under a constraint qualification, of the range
+of a parameter have a proof of $O(m^2)$ bits. In our examples most of the gain comes from combining the data; varying the weights helps mainly near the limit. For a school influenza outbreak and errors of at most 40 pupils, 54 boxes enclose the range of the infection rate of the SIR model to 0.2\% of its width, or to 0.0002\%; with a free initial number of infectious pupils, 525 and 530. Best fits of a third model take up to 2{,}823. Neither this model nor four extensions fit within 20 pupils in stated parameter boxes.
 Two checkers, separately written by the author, accept
 every certificate, and a Taylor-model integrator confirms the parameter vectors that show ambiguity.}
 
@@ -634,7 +634,7 @@ exists: the smallest bound under which this model explains the outbreak lies bet
 and 25 pupils (numerically, 24.85); the largest count is
 298.
 
-\emph{The range of a parameter.} \Cref{tab:sharp} lists the ranges that we proved. For SIR a thousand times smaller margins need 54 boxes again. These digits test the method; they say little about influenza, because they assume that exactly 3 pupils were infectious on day~0. If this number may be anything from 1 to 10, the range of $\beta$ is 3.7 times as wide. With a stage in bed even the range at the tighter bound $\pm30$ is disjoint from that of SIR at $\pm40$: the value of $\beta$ depends on the model.
+\emph{The range of a parameter.} \Cref{tab:sharp} lists the ranges that we proved. A thousand times smaller margins need 54 boxes again for SIR, 530 instead of 525 if $I(0)$ is free, and also for the best fits hardly more. These digits test the method; they say little about influenza, because they assume that exactly 3 pupils were infectious on day~0. If this number may be anything from 1 to 10, the range of $\beta$ is 3.7 times as wide. With a stage in bed even the range at the tighter bound $\pm30$ is disjoint from that of SIR at $\pm40$: the value of $\beta$ depends on the model.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -650,6 +650,9 @@ SIR & $\beta$ & $\pm40$ & $[1.60068,1.77459]$ & $1.60086$, $1.77441$ & 54 \\
  & $b_{\min}$ & & $(24.835,24.861]$ & & 54 \\
  & $b_{\min}$ & & $(24.84804,24.8483]$ & & 54 \\
 free $I(0)$ & $\beta$ & $\pm40$ & $[1.40186,2.04249]$ & $1.40251$, $2.04184$ & 525 \\
+ & $\beta$ & $\pm40$ & $[1.40218199,2.04216186]$ & $1.40218264$, $2.04216122$ & 530 \\
+ & $b_{\min}$ & & $(24.153,24.178]$ & & 754 \\
+ & $b_{\min}$ & & $(24.165209,24.165234]$ & & 756 \\
 stage in bed & $\beta$ & $\pm30$ & $[2.68251,3.61650]$ & $2.68346$, $3.61556$ & 1{,}375 \\
  & $b_{\min}$ & & $(23.852,23.877]$ & & 2{,}791 \\
  & $b_{\min}$ & & $(23.864648,23.864672]$ & & 2{,}823 \\
@@ -730,7 +733,7 @@ stage in bed & one datum & 154 & -- & -- & -- & -- & -- \\
 
 \emph{One datum per box.} \Cref{tab:count} compares the tests. Even with exact solutions one datum needs ever more axis-parallel boxes. For the stage model, where $W$ has dimension one and is oblique to the axes, the count grows by a factor of 10.4 from $s=10^{-4}$ to $10^{-6}$, close to the $\sqrt{100}$ of \cref{thm:boxes}; for the others $W=\{0\}$ and it grows like $\log(1/s)$, as \cref{prop:log} allows. The dashes belong to our search: TaylorModels.jl, also with one datum per box, proves the SIR claims for $s\approx5\cdot10^{-4}$ and $5\cdot10^{-6}$ with 1{,}399 and 3{,}947 boxes.
 
-\emph{Constant and affine weights.} With affine weights the certified counts level off or nearly so, as \cref{thm:affine} predicts. Constant weights suffice for two of the models, where the Hessian of the weighted sum is positive definite; there affine ones save 29 to 44\% of the boxes at $s=10^{-8}$, but only 6 to 25\% of the time. For free $I(0)$ that Hessian is indefinite and constant weights need more and more boxes, also with exact solutions; on the reduced box affine ones need 38 instead of 332, in 5 minutes instead of 17.
+\emph{Constant and affine weights.} With affine weights the certified counts level off or nearly so, as \cref{thm:affine} predicts. Constant weights suffice for two of the models, where the Hessian of the weighted sum is positive definite; there affine ones save 29 to 44\% of the boxes at $s=10^{-8}$, but only 6 to 25\% of the time. For free $I(0)$ that Hessian is indefinite and constant weights need more and more boxes, also with exact solutions; on the reduced box affine ones need 38 instead of 332, in 5 minutes instead of 17, and on the whole box the search took 17 and 18 minutes with six processes for the two best fits of \cref{tab:sharp}.
 For the ranges the picture is the same: at three digits constant weights need 68 and 77 boxes for the SIR model, at six digits 78 for $\beta$ but 493 for $\gamma$; affine weights need at most 56. With exact solutions one box would do, so the 38 to 119 boxes measure the error of our enclosures, and most of the gain comes from combining the data at all. At $\pm20$, far from the limit, there is little to gain: another search that may combine the data needs 1{,}345 instead of 1{,}598 leaves for the stage model, in larger files.
 
 \emph{Linear programs.} The nearest existing method~\citep{paulen2016guaranteed} imposes all data on a polyhedral relaxation of the solution and shrinks a box repeatedly before halving it. We ran it on our own enclosures of order two and three, in floating point and without a certificate. The number of boxes is small for two models and levels off for all three, but repeated shrinking takes over the work of halving. Each slab that it cuts off is, by duality, an exclusion with constant weights, so a certificate in our format would need the slabs as further leaves, and their number still grows with the precision for all three models. The programs took 9 to 155\,s on one core, our certified searches 89 to 546\,s on two, exact check included. We know of no bound for either number. Contraction could precede our test.
@@ -767,13 +770,13 @@ re-verified the parameter vectors with the validated integrator of
 TaylorModels.jl~\citep{taylormodelsjl} (version 0.13.1, routine
 \texttt{validated\_integ3} with two repairs, see Online Resource~1), which shares no code or candidate with them. A separate translator reads only the model, data
 and parameters, and a vector is accepted only if every enclosure at a measurement time lies
-inside the data interval. All 114 parameter vectors are confirmed: the twins of
-Table~\StabTumours{}, Table~\StabData{} and \cref{sec:sir}, the four vectors that prove the best fits, and three pairs of Goldbeter's oscillator~\citep{goldbeter1991minimal} on simulated data (Online Resource 1). As negative controls, each vector's target (or, where the data barely constrain it, another parameter) was pushed outward until a floating-point simulation
-missed some datum by 1.2 bounds. TaylorModels.jl proves all 108 controls
+inside the data interval. All 118 parameter vectors are confirmed: the twins of
+Table~\StabTumours{}, Table~\StabData{} and \cref{sec:sir}, the six vectors that prove the best fits, and three pairs of Goldbeter's oscillator~\citep{goldbeter1991minimal} on simulated data (Online Resource 1). As negative controls, each vector's target (or, where the data barely constrain it, another parameter) was pushed outward until a floating-point simulation
+missed some datum by 1.2 bounds. TaylorModels.jl proves all 112 controls
 infeasible and our checker returns INVALID on each.
 
 The certified claims were also tested otherwise. At 50
-parameters in each excluded box of the pavings behind \cref{tab:flu}, the best fits and the ranges, theophylline included, a floating-point simulation finds none within the bounds (1{,}108{,}900 samples). TaylorModels.jl proves all six sharp SIR claims on its own, from the data and the stated numbers only, with one datum per box and 371 to 3{,}947 boxes, where the certificates have 54 to 56. Online Resource~1 compares box counts at $\pm20$.
+parameters in each excluded box of the pavings behind \cref{tab:flu}, the best fits and the ranges, theophylline included, a floating-point simulation finds none within the bounds (1{,}210{,}900 samples). TaylorModels.jl proves all six sharp SIR claims on its own, from the data and the stated numbers only, with one datum per box and 371 to 3{,}947 boxes, where the certificates have 54 to 56. Online Resource~1 compares box counts at $\pm20$.
 
 \paragraph{Cost.} On a laptop (Apple M5 Pro, Python 3.11, core time) the main checker needs at most about one second for a pair, except 8--14\,s for the Goldbeter pairs, against 0.5--50\,s per
 vector in TaylorModels.jl on most problems. A proof of 54 to 56 weighted boxes has 1 to 1.3\,MB compressed and takes 70 to 99\,s, the second checker 80 to 109\,s; the largest proof, 10{,}399 boxes and 0.4\,GB, takes 3.8 and 28\,h. The boxes can be checked in parallel (all certificates: Online Resource~1).
@@ -808,7 +811,7 @@ In simulations with a calibrated bound $\Cy$ is 1.8 to 2.3 times as wide as the 
 Claims about the feasible set of a nonlinear ODE inverse problem can be written
 as files and verified in exact arithmetic by a separate checker that trusts no
 optimiser and no floating-point integrator. For rational models every parameter that a datum strictly refutes can be excluded by such a file, and under second-order conditions sharper claims about the best fit or about the range of a
-parameter need, asymptotically, sharper boxes and not more of them, although we have no explicit number, and three parameters already took up to 2{,}823. In practice the main gain is the combination of the data and a file that others can check. For the SIR model on the 1978 influenza counts the same number of boxes proves the range of the infection rate to three and to six digits. Natural next steps are certified statistical regions and a formally verified checker.
+parameter need, asymptotically, sharper boxes and not more of them, although we have no explicit number, and three parameters already took up to 2{,}823. In practice the main gain is the combination of the data and a file that others can check. For the SIR model on the 1978 influenza counts 54 boxes prove the range of the infection rate to three and to six digits, and with a free initial number of infectious pupils 525 and 530. Natural next steps are certified statistical regions and a formally verified checker.
 
 \bmhead{Supplementary information} Online Resource 1 contains the remaining proofs, the tests for several data, further tables and studies, costs, parameter boxes and a list of symbols.
 
@@ -829,7 +832,7 @@ previously published, de-identified data.
 \bmhead{Data availability} Every certificate, input file and replay verdict
 behind this paper is at \url{https://github.com/Arnav-M10/Twindex}. The largest pavings
 of \cref{tab:flu} are attached to its release 0.14.0 and unchanged since, those with a stage in bed as 2 and 16 certificates whose
-boxes tile the parameter box; the paving behind the best possible fit with a stage in bed is attached to release 0.16.0, those behind its range of $\beta$ and that of SIR with free $I(0)$ to release 0.18.0. The datasets
+boxes tile the parameter box; the paving behind the best possible fit with a stage in bed is attached to release 0.16.0, those behind its range of $\beta$ and all for SIR with free $I(0)$ at the sharp bounds to release 0.18.0. The datasets
 are public: BOD and theophylline as distributed with R~\citep{rcore2024}, the
 lynx--hare series as compiled by~\citet{carpenter2018predator}, the influenza
 counts as distributed in~\citet{outbreaks}, the PEtab problems from the benchmark

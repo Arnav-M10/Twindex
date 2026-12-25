@@ -46,12 +46,12 @@ our knowledge, is that two-sided statements about parameters given data are issu
 files that a separate checker verifies.
 
 **Evidence.** For the daily counts of the 1978 school influenza outbreak, 54 boxes prove the range
-of the infection rate of the SIR model to three digits and also to six, the best worst-case misfit is proved to five digits, and an extra stage lowers it by at most one pupil. Neither the SIR model nor
+of the infection rate of the SIR model to three digits and also to six (525 and 530 boxes if the initial number of infectious pupils is free), the best worst-case misfit is proved to five digits, and an extra stage lowers it by at most one pupil. Neither the SIR model nor
 four extensions, with two to four parameters in stated boxes, reproduce the
 outbreak within 20 pupils. The nearest existing method, linear programs with contraction, was run on the same enclosures and is reported beside ours. Two
 separately written exact checkers accept every certificate, and an independent
-Taylor-model integrator confirms all 114
-parameter vectors behind the pairs and best fits and refutes 108
+Taylor-model integrator confirms all 118
+parameter vectors behind the pairs and best fits and refutes 112
 altered ones.
 
 The manuscript is original, has not been published, and is not under
