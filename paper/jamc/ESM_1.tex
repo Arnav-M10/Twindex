@@ -297,10 +297,10 @@ Certificate & $N$ & $P$ & $n$ & segments & degree & size (KiB) & main (s) & seco
 BOD, $b=4.6$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.01 \\
 BOD, $b=3.2$ (pair) & 1 & 2 & 6 & 8, 8 & 14 & 7 & 0.01 & 0.01 \\
 BOD, $b=3.2$ (paving, 697 leaves) & 1 & 2 & 6 & -- & -- & 96 & 0.71 & 0.48$^{\mathrm c}$ \\
-Gompertz (11 pairs) & 1 & 2 & 6--11 & 32, 32 & 22 & 63 & 0.08 & 0.69$^{\mathrm b}$ \\
-Gompertz (20 pavings, 90--657 leaves) & 1 & 2 & 6--12 & -- & -- & 111 & 0.95 & 0.67$^{\mathrm c}$ \\
-Logistic (9 pairs) & 1 & 2 & 6--10 & 16, 16 & 18 & 17 & 0.03 & 0.21$^{\mathrm b}$ \\
-Logistic (20 pavings, 86--3{,}499 leaves) & 1 & 2 & 6--12 & -- & -- & 4{,}857 & 159 & 105$^{\mathrm c}$ \\
+Gompertz (17 pairs) & 1 & 2 & 6--12 & 16--32 & 22 & 64 & 0.12 & 1.1$^{\mathrm b}$ \\
+Gompertz (20 pavings, 131--610 leaves) & 1 & 2 & 6--12 & -- & -- & 100 & 1.3 & 0.88$^{\mathrm c}$ \\
+Logistic (14 pairs) & 1 & 2 & 6--10 & 8--64 & 26 & 51 & 0.14 & 1.2$^{\mathrm b}$ \\
+Logistic (20 pavings, 128--3{,}384 leaves) & 1 & 2 & 6--12 & -- & -- & 4{,}641 & 230 & 144$^{\mathrm c}$ \\
 SIR, $b=25$ (pair) & 2 & 2 & 13 & 64, 32 & 26 & 87 & 0.18 & 0.46 \\
 SIR, $b=40$ (pair) & 2 & 2 & 13 & 32, 32 & 22 & 62 & 0.13 & 0.32 \\
 SIR, $b=20$ (paving, 73 boxes) & 2 & 2 & 13 & -- & -- & 477 & 12 & 20$^{\mathrm c}$ \\
@@ -415,7 +415,7 @@ For $s_1<s\le s_0$ at least one box is needed, which gives the claim with a smal
 
 \section{Refuting a box by several data}\label{sec:weighted}
 This section treats constant weights; the next one treats weights that vary over the box. Among the certificates of the article only those of the best possible
-fit (Sect.~5.2) refute leaves by several data; every other excluded leaf is refuted by one datum, as in Theorem~4. The released checkers (version 0.15.0) also accept the test of
+fit (Sect.~6.2) refute leaves by several data; every other excluded leaf is refuted by one datum, as in Theorem~4. The released checkers (version 0.15.0) also accept the test of
 Proposition~S2 on leaves with a stored envelope; its soundness is proved here.
 
 \paragraph{Proposition S2 (weighted exclusion).} \itshape
