@@ -24,6 +24,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 221.32659150571212,
   "least_eigenvalue": 221.32659150571212,
   "holds": true,
   "solved": true
@@ -56,6 +57,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": -608.1712282220752,
   "least_eigenvalue": -608.1712282220752,
   "holds": true,
   "solved": true
@@ -93,6 +95,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 221.32659150571212,
   "least_eigenvalue": -21.54749956477245,
   "holds": true,
   "solved": true
@@ -123,6 +126,7 @@
   "dimension_W": 1,
   "obliqueness_of_W": 151.06045065322036,
   "least_eigenvalue_on_W": 211.78488737829719,
+  "least_eigenvalue_on_Z": 195.30671457112035,
   "least_eigenvalue": 195.30671457112035,
   "holds": true,
   "solved": true
@@ -161,6 +165,7 @@
   "dimension_W": 1,
   "obliqueness_of_W": 98.1332855514178,
   "least_eigenvalue_on_W": 89.37706589041022,
+  "least_eigenvalue_on_Z": 86.98271122884486,
   "least_eigenvalue": -35.10159545599898,
   "holds": true,
   "solved": true
@@ -188,6 +193,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 15.154341854058181,
   "least_eigenvalue": 0.5435680037821558,
   "holds": true,
   "solved": true
@@ -215,6 +221,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": -7.967967354778558,
   "least_eigenvalue": -16.850543544925007,
   "holds": true,
   "solved": true
@@ -242,6 +249,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": -112.00503283953489,
   "least_eigenvalue": -113.33143510989109,
   "holds": true,
   "solved": true
@@ -269,6 +277,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": -23.62327639831576,
   "least_eigenvalue": -31.079412498285016,
   "holds": true,
   "solved": true
@@ -299,6 +308,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 0.737402196207024,
   "least_eigenvalue": -0.01975181982493365,
   "holds": true,
   "solved": true
@@ -334,6 +344,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": -16.64673142157747,
   "least_eigenvalue": -202.29239955632164,
   "holds": true,
   "solved": true
@@ -364,6 +375,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 50.481138450496864,
   "least_eigenvalue": 8.923198612923708,
   "holds": true,
   "solved": true
@@ -394,6 +406,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 2.745239066984255,
   "least_eigenvalue": -0.6621724583315086,
   "holds": true,
   "solved": true
@@ -421,6 +434,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 10.214256266520884,
   "least_eigenvalue": 6.537172303371684,
   "holds": true,
   "solved": true
@@ -448,6 +462,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": -4.964613270357802,
   "least_eigenvalue": -12.024321822466982,
   "holds": true,
   "solved": true
@@ -475,6 +490,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 78.29525193535758,
   "least_eigenvalue": 32.850387521220604,
   "holds": true,
   "solved": true
@@ -502,6 +518,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": -12.161506162294017,
   "least_eigenvalue": -13.939663407798635,
   "holds": true,
   "solved": true
@@ -531,6 +548,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 7.014444695339266,
   "least_eigenvalue": 7.014444695339266,
   "holds": true,
   "solved": true
@@ -561,6 +579,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": -1804.192648913035,
   "least_eigenvalue": -1804.4295670516829,
   "holds": true,
   "solved": true
@@ -591,6 +610,7 @@
   "dimension_W": 0,
   "obliqueness_of_W": null,
   "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": -1.3449723663585281e-30,
   "least_eigenvalue": -13.594592344797167,
   "holds": true,
   "solved": true

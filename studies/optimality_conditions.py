@@ -104,6 +104,10 @@ def conditions(problem, x, goal=None, sign=1):
     kernel = vt[rank:].T
     whole = sum(w * h for w, h in zip(lam, hess, strict=True))
     low = (float(np.linalg.eigvalsh(kernel.T @ whole @ kernel)[0]) if kernel.shape[1] else None)
+    # constant weights have a proven bound if the Hessian is positive definite where the target and
+    # the active faces are fixed (Z), a weaker condition than on the whole space
+    kept = [k for k in range(n) if k != goal and k not in [k for k, _ in faces]]
+    on_z = float(np.linalg.eigvalsh(whole[np.ix_(kept, kept)])[0]) if kept else None
     # condition (iii) of the lower bound on axis-parallel boxes, for a line W
     oblique = (float(min(np.abs(g) @ np.abs(kernel[:, 0]) for g in grad)) if kernel.shape[1] == 1
                else None)
@@ -114,7 +118,8 @@ def conditions(problem, x, goal=None, sign=1):
                 mu=None if goal is None else float(least.x[m]),
                 common_descent=float(slope.x[n]), dimension_W=int(kernel.shape[1]),
                 obliqueness_of_W=oblique,
-                least_eigenvalue_on_W=low, least_eigenvalue=float(np.linalg.eigvalsh(whole)[0]),
+                least_eigenvalue_on_W=low, least_eigenvalue_on_Z=on_z,
+                least_eigenvalue=float(np.linalg.eigvalsh(whole)[0]),
                 holds=bool(min([*lam, *nu]) > 1e-6 and (low is None or low > 1e-6)
                            and (goal is None or least.x[m] > 1e-9)), solved=True)
 

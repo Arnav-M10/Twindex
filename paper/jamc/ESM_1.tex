@@ -762,29 +762,29 @@ likelihood region ($\sigma=b/2$). $^{\mathrm b}$ The interval reaches the box. N
 \section{The second-order conditions}
 Table~\ref{tab:conditions} lists the quantities in the conditions of Theorems~8 and~9 of the article, computed in floating point (\texttt{studies/optimality\_conditions.py}). Parameters are divided by the widths of their boxes; residuals are in pupils for best fits with a uniform bound and in multiples of the bound otherwise.
 \begin{table}[!ht]\centering\footnotesize
-\caption{Best fits, and ends of parameter ranges, for the influenza data and for theophylline at $\pm0.4$\,mg/L (last two rows; there the times are in hours). Days: active data. $\lambda$: smallest multiplier of a datum, the $\lambda_l$ having sum one. $\pi$: multiplier of an active face of the box. Next: least eigenvalue of the weighted Hessian on $W$. Slope, for ranges: the largest $\zeta$ such that some direction $d$ into the box with $|d_k|\le1$ has $\nabla f_l\cdot d\le-\zeta$ for all active data and $n_k\cdot d\le-\zeta$ for the active faces; it is positive, as Theorem~9 (ii) requires}\label{tab:conditions}
-\begin{tabular}{@{}lllrrrrr@{}}\toprule
-Model & Point & Days & $\lambda$ & $\pi$ & $\dim W$ & eigenvalue & slope \\ \midrule
-SIR & best fit & 4, 8, 11 & 0.006 & -- & 0 & -- & -- \\
-\quad free $I(0)$ & best fit & 4, 6, 8, 11 & 0.046 & -- & 0 & -- & -- \\
-\quad saturated incidence & best fit & 4, 8, 11 & 0.006 & 12.4 & 0 & -- & -- \\
-Stage in bed & best fit & 4, 8, 11 & 0.016 & -- & 1 & 212 & -- \\
-\quad free $i_0$ & best fit & 4, 8, 11 & 0.016 & 8.9 & 1 & 89 & -- \\
-SIR & min $\beta$, $b=40$ & 4, 11 & 0.308 & -- & 0 & -- & 13.6 \\
-SIR & max $\beta$, $b=40$ & 3, 8 & 0.472 & -- & 0 & -- & 15.9 \\
-SIR & min $\gamma$, $b=40$ & 3, 6 & 0.174 & -- & 0 & -- & 11.2 \\
-SIR & max $\gamma$, $b=40$ & 4, 8 & 0.298 & -- & 0 & -- & 7.8 \\
-\quad free $I(0)$ & min $\beta$, $b=40$ & 3, 5, 11 & 0.253 & -- & 0 & -- & 0.59 \\
-\quad free $I(0)$ & max $\beta$, $b=40$ & 5, 8 & 0.371 & 5.7 & 0 & -- & 1.0 \\
-Stage in bed & min $\beta$, $b=30$ & 4, 5, 11 & 0.130 & -- & 0 & -- & 14.3 \\
-Stage in bed & max $\beta$, $b=30$ & 3, 8, 11 & 0.028 & -- & 0 & -- & 1.2 \\
-SIR & min $\beta$, $10+30\%$ & 4, 13 & 0.415 & -- & 0 & -- & 11.6 \\
-SIR & max $\beta$, $10+30\%$ & 3, 8 & 0.297 & -- & 0 & -- & 11.3 \\
-SIR & min $\gamma$, $10+30\%$ & 3, 13 & 0.259 & -- & 0 & -- & 6.1 \\
-SIR & max $\gamma$, $10+30\%$ & 4, 8 & 0.343 & -- & 0 & -- & 3.3 \\
-SIR & best factor, $10+20\%$ & 4, 8, 13 & 0.003 & -- & 0 & -- & -- \\
-Theophylline & min $k_a$ & 0.58, 2.02, 9 & 0.115 & -- & 0 & -- & 8.3 \\
-Theophylline & max $k_a$ & 0.27, 3.62, 24.17 & 0.219 & -- & 0 & -- & 6.5 \\
+\caption{Best fits, and ends of parameter ranges, for the influenza data and for theophylline at $\pm0.4$\,mg/L (last two rows; there the times are in hours). Days: active data. $\lambda$: smallest multiplier of a datum, the $\lambda_l$ having sum one. $\pi$: multiplier of an active face of the box. Next: least eigenvalue of the weighted Hessian on $W$ and on the space $Z$ of Table~1 of the article, in coordinates scaled by the box; where the latter is not positive, constant weights have no proven bound. In the last row it is zero: the concentration is proportional to $G_0$, so at a stationary point the row of the Hessian for $G_0$ vanishes on $Z$. Slope, for ranges: the largest $\zeta$ such that some direction $d$ into the box with $|d_k|\le1$ has $\nabla f_l\cdot d\le-\zeta$ for all active data and $n_k\cdot d\le-\zeta$ for the active faces; it is positive, as Theorem~9 (ii) requires}\label{tab:conditions}
+\begin{tabular}{@{}lllrrrrrr@{}}\toprule
+Model & Point & Days & $\lambda$ & $\pi$ & $\dim W$ & on $W$ & on $Z$ & slope \\ \midrule
+SIR & best fit & 4, 8, 11 & 0.006 & -- & 0 & -- & $221$ & -- \\
+\quad free $I(0)$ & best fit & 4, 6, 8, 11 & 0.046 & -- & 0 & -- & $-608$ & -- \\
+\quad saturated incidence & best fit & 4, 8, 11 & 0.006 & 12.4 & 0 & -- & $221$ & -- \\
+Stage in bed & best fit & 4, 8, 11 & 0.016 & -- & 1 & 212 & $195$ & -- \\
+\quad free $i_0$ & best fit & 4, 8, 11 & 0.016 & 8.9 & 1 & 89 & $87$ & -- \\
+SIR & min $\beta$, $b=40$ & 4, 11 & 0.308 & -- & 0 & -- & $15.2$ & 13.6 \\
+SIR & max $\beta$, $b=40$ & 3, 8 & 0.472 & -- & 0 & -- & $-8.0$ & 15.9 \\
+SIR & min $\gamma$, $b=40$ & 3, 6 & 0.174 & -- & 0 & -- & $-112$ & 11.2 \\
+SIR & max $\gamma$, $b=40$ & 4, 8 & 0.298 & -- & 0 & -- & $-24$ & 7.8 \\
+\quad free $I(0)$ & min $\beta$, $b=40$ & 3, 5, 11 & 0.253 & -- & 0 & -- & $0.7$ & 0.59 \\
+\quad free $I(0)$ & max $\beta$, $b=40$ & 5, 8 & 0.371 & 5.7 & 0 & -- & $-16.6$ & 1.0 \\
+Stage in bed & min $\beta$, $b=30$ & 4, 5, 11 & 0.130 & -- & 0 & -- & $50$ & 14.3 \\
+Stage in bed & max $\beta$, $b=30$ & 3, 8, 11 & 0.028 & -- & 0 & -- & $2.7$ & 1.2 \\
+SIR & min $\beta$, $10+30\%$ & 4, 13 & 0.415 & -- & 0 & -- & $10.2$ & 11.6 \\
+SIR & max $\beta$, $10+30\%$ & 3, 8 & 0.297 & -- & 0 & -- & $-5.0$ & 11.3 \\
+SIR & min $\gamma$, $10+30\%$ & 3, 13 & 0.259 & -- & 0 & -- & $78$ & 6.1 \\
+SIR & max $\gamma$, $10+30\%$ & 4, 8 & 0.343 & -- & 0 & -- & $-12.2$ & 3.3 \\
+SIR & best factor, $10+20\%$ & 4, 8, 13 & 0.003 & -- & 0 & -- & $7.0$ & -- \\
+Theophylline & min $k_a$ & 0.58, 2.02, 9 & 0.115 & -- & 0 & -- & $-1804$ & 8.3 \\
+Theophylline & max $k_a$ & 0.27, 3.62, 24.17 & 0.219 & -- & 0 & -- & $0.0$ & 6.5 \\
 \bottomrule\end{tabular}\end{table}
 
 \begin{table}[!ht]
