@@ -22,6 +22,10 @@ from order_search import pave
 import twindex.search_limit as search
 from twindex.ode import ODEProblem
 
+# No side is halved below 1/200 of the longest; degree 14 would lose digits to rounding.
+OPTIONS = {"meshes": (4, 8, 16, 32), "guard": 200, "reserve": 1e-12,
+           "fits": ((5, 24), (8, 40), (6, 60), (8, 60))}
+
 
 def at_level(name, level, box):
     p = flu_models.problem(name, 1)
@@ -55,9 +59,7 @@ def main():
         share, gap = map(float, sys.argv[3:5])
         make, args, keep = at_level, fit(name, share, gap), None
         row = {"model": name, "local": share, "s": gap}
-    options = {"meshes": (4, 8, 16, 32), "guard": 200, "reserve": 1e-12,
-               "fits": ((5, 24), (8, 40), (6, 60), (8, 60))}   # degree 14 loses digits to rounding
-    out = pave(make, args, 2, options, 2, keep,
+    out = pave(make, args, 2, OPTIONS, 2, keep,
                limit=float(os.environ.get("LIMIT", 1800)), cap=60_000)
     print(json.dumps({**row, "boxes": len(out["candidates"]), "open": out["open"],
                       "proved": not out["open"], "seconds": round(out["seconds"])}), flush=True)

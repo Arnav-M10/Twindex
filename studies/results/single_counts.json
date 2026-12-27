@@ -288,5 +288,57 @@
   "open": 1190,
   "proved": false,
   "seconds": null
+ },
+ {
+  "model": "sir_i0",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.40186,
+   2.04249
+  ],
+  "boxes": 846,
+  "open": 0,
+  "proved": true,
+  "seconds": null
+ },
+ {
+  "model": "sibr",
+  "bound": "30",
+  "target": 0,
+  "range": [
+   2.68251,
+   3.6165
+  ],
+  "boxes": 3288,
+  "open": 0,
+  "proved": true,
+  "seconds": null
+ },
+ {
+  "model": "sir_i0",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.40218199,
+   2.04216186
+  ],
+  "boxes": 1157,
+  "open": 0,
+  "proved": true,
+  "seconds": null
+ },
+ {
+  "model": "sibr",
+  "bound": "30",
+  "target": 0,
+  "range": [
+   2.6829847,
+   3.6160336
+  ],
+  "boxes": 5150,
+  "open": 328,
+  "proved": false,
+  "seconds": null
  }
 ]

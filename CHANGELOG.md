@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
 - `studies/single_counts.py`: boxes and time when one measurement must refute each box. For the ranges compared in the
   article it is faster than weights, even to six digits; weights are faster near the best fit of the larger models.
 
+- `studies/mixed_counts.py`: one measurement first on each box, weights only where that fails. It proved all 32 claims
+  tried, ranges with 20 to 66 boxes and best fits with 23 to 134. For the best fit with a stage in bed affine weights
+  alone need fewer. Not timed yet.
+
 ### Fixed
 
 - `studies/order_search.py` could not prove claims sharper than about 0.1% of the bound: a fixed safety margin, a badly
