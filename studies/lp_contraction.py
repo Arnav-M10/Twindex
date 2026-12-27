@@ -12,7 +12,9 @@ so a paving in the format of this package would need ``boxes`` + ``slabs`` leave
     PYTHONPATH=.:studies python studies/lp_contraction.py MODEL SHARE GAP [MAX_BOXES] [SECONDS]
 
 Arguments as in box_counts.py; SHIFT=0..3 in the environment places the box, see
-one_datum_floor.py. All rows: results/lp_contraction.json.
+one_datum_floor.py. With START=1 the first box is, as in the certified search, the largest of a list
+of boxes around the best fit that can be excluded, and the rest is cut along its faces (box
+centred, SHIFT=0). All rows: results/lp_contraction.json.
 """
 import json
 import math
@@ -132,21 +134,50 @@ def volume(box):
     return math.prod(hi - lo for lo, hi in box)
 
 
-def count(problem, limit, seconds):
+def shrink(model, box, programs):
+    """Contraction repeated as long as it pays: (box or None if excluded, slabs, rounds)."""
+    rounds = slabs = 0
+    while True:
+        rounds += 1
+        new = contract(model, box, programs)
+        if new is None:
+            return None, slabs, rounds
+        slabs += cuts(box, new)
+        small, box = volume(new) > .8 * volume(box), new
+        if small:
+            return box, slabs, rounds
+
+
+def around(model, whole, near, programs):
+    """The first box of the certified search (search_limit._centred) for these programs."""
+    rounds = 0
+    for k in range(2, 13):
+        box = [(max(a, x - (b - a) / 2 ** k), min(b, x + (b - a) / 2 ** k))
+               for x, (a, b) in zip(near, whole, strict=True)]
+        new, slabs, more = shrink(model, box, programs)
+        rounds += more
+        if new is None:
+            rest, outside = list(whole), []
+            for j, (lo, hi) in enumerate(box):
+                a, b = rest[j]
+                outside += [[side if i == j else ab for i, ab in enumerate(rest)]
+                            for side in ((a, lo), (hi, b)) if side[1] > side[0]]
+                rest[j] = (lo, hi)
+            return outside, slabs, rounds
+    return None, 0, rounds
+
+
+def count(problem, limit, seconds, near=None):
     model, begin, programs = search.FloatModel(problem), time.time(), [0]
     whole = [(float(a), float(b)) for a, b in problem.box]
     todo, excluded, rounds, slabs = [whole], 0, 0, 0
+    if near is not None:
+        outside, slabs, rounds = around(model, whole, near, programs)
+        if outside is not None:
+            todo, excluded = outside, 1
     while todo and excluded + len(todo) <= limit and time.time() - begin < seconds:
-        box = todo.pop()
-        while True:
-            rounds += 1
-            new = contract(model, box, programs)
-            if new is None:
-                break
-            slabs += cuts(box, new)
-            small, box = volume(new) > .8 * volume(box), new
-            if small:
-                break
+        new, cut, more = shrink(model, todo.pop(), programs)
+        slabs, rounds = slabs + cut, rounds + more
         if new is None:
             excluded += 1
             continue
@@ -175,8 +206,10 @@ def main():
         p = ODEProblem(p.model, p.measurements, p.epsilon, box, 0)
         best, at = search.numerical_best_fit(p, samples=40, starts=4, guess=[at])
     level = F(round(best * (1 - gap) * 10 ** 12), 10 ** 12)
-    row = count(search._at_level(p, level), limit, seconds)
-    print(json.dumps({"model": name, "local": share, "shift": shift * (share > 0), "s": gap,
+    start = os.environ.get("START") == "1"
+    row = count(search._at_level(p, level), limit, seconds, at if start else None)
+    print(json.dumps({"model": name, "local": share, "shift": shift * (share > 0),
+                      "first box at the best fit": start, "s": gap,
                       **row}), flush=True)
 
 

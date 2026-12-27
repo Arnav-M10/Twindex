@@ -7,6 +7,7 @@ the width of a box around the best fit, as a share of the whole; the bound is (1
 best possible one; TEST is one (a single datum for each box), constant or affine. The search, the
 candidates and the order of the plans are the same for the three tests. It stops after 4,000 boxes
 or 40 minutes. Results of all runs: results/box_counts.json.
+The search is built for weights; for one datum per box single_counts.py is much better.
 """
 import json
 import math

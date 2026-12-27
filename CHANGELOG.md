@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `studies/single_counts.py`: boxes and time when one measurement must refute each box. For the ranges compared in the
+  article it is faster than weights, even to six digits; weights are faster near the best fit of the larger models.
+
+### Fixed
+
+- `studies/order_search.py` could not prove claims sharper than about 0.1% of the bound: a fixed safety margin, a badly
+  conditioned fit of degree 14, and an error bound that left no room for rounding. No released proof is affected.
+
 ## [0.18.1] - 2026-12-25
 
 The library is unchanged. This release adds the proofs and scripts that the article cites.

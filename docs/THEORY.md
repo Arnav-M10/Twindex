@@ -984,7 +984,7 @@ and at one of each some direction `d` into `Θ` has `d·∇f_i < 0` for all `i` 
 of at most `2^(−m)` at each end, and a pair has a gap that is at most `2^(−m)` too small. The number of leaves is bounded, the certificates have `O(m²)` bits, and the
 rules without limits on size check them in time polynomial in `m`.
 
-The proof is in the supplement of the article (Theorem S6 in `paper/jamc/ESM_1.tex`): polynomials of degree `O(m)` in time on a mesh that does not depend on `m`, and
+The proof is in the supplement of the article (Section S14 of `paper/jamc/ESM_1.tex`): polynomials of degree `O(m)` in time on a mesh that does not depend on `m`, and
 bars `2^(−3m) U_k (1 + K h v)` and `r³ U_k (1 + K h v)`. The theorem is about the existence of short proofs, not about the time to find
 them. If denominators depend on parameters alone, the programs recast the model and refuse graded envelopes; writing `1 + a` as
 `1 + a (1 + u − u)` avoids this, here and in Theorems 18 and 20. `studies/short_proofs.py` replays an example up to `m = 200`.
@@ -1007,7 +1007,7 @@ with rates `d² − 4n² + n` and `d² − 4n² − n`. Both are measured at `t 
 Theorem 6 of the article is about boxes parallel to the axes. In the coordinates `n`, `d` two pieces with one datum
 each suffice here. For the example of `studies/short_proofs.py`, whose residuals are `1 + 2(n − d²) − 8n²` and
 `1 − 2(n − 4d²) − 8n²`, no change of coordinates helps: convex pieces of any shape that use one datum each number at
-least `m/14 − 1` at the bound `1 − 2^(−m)` (Proposition S8 of the supplement), and one box with affine weights is enough.
+least `m/14 − 1` at the bound `1 − 2^(−m)` (Proposition S5 of the supplement), and one box with affine weights is enough.
 
 If the active data pin the optimum down to first order (the subspace `W` is zero), one datum for each piece needs only
 `O(log(1/s))` axis-parallel boxes, or a bounded number of convex polytopes (Proposition 10 of the article). So affine

@@ -16,6 +16,7 @@ from scipy.optimize import linprog
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import flu_models as fm  # noqa: E402
+from count_bounds import problem as count_problem  # noqa: E402
 
 from twindex.ode import ODEModel, ODEProblem  # noqa: E402
 from twindex.search_limit import FloatModel, _misfit, numerical_best_fit, powers  # noqa: E402
@@ -135,6 +136,17 @@ def main():
                 rows.append(dict(model=name, kind=f"{'max' if side else 'min'} "
                                  f"{p.model.params[target]} at {b}",
                                  **conditions(p, x, target, 1 if side else -1)))
+    for target, name in enumerate(("beta", "gamma")):
+        p = count_problem(F(3, 10), target)
+        _, best = numerical_best_fit(p, samples=60, starts=4)
+        for side in (0, 1):
+            at, x = _edge(p, side, best, 0)
+            rows.append(dict(model="sir", kind=f"{'max' if side else 'min'} {name} at 10 + 30%",
+                             **conditions(p, x, target, 1 if side else -1)))
+    p = count_problem(F(1, 5))
+    _, x = numerical_best_fit(p, samples=80, starts=6)
+    rows.append(dict(model="sir", kind="best factor for 10 + 20%",
+                     **conditions(p, sharpen(p, x))))
     raw = json.loads((OUT.parent / "real_data_runs/theophylline/certificate.json").read_text())
     raw, m = raw["problem"], raw["problem"]["model"]
     p = ODEProblem(ODEModel(m["states"], m["params"], m["rhs"], m["initial"], m["observables"]),

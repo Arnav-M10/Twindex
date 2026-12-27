@@ -22,7 +22,8 @@
 \newcommand{\StabTumours}{S8}
 \newcommand{\StabGauss}{S9}
 \newcommand{\StabRegular}{S10}
-\newcommand{\StabData}{S12}
+\newcommand{\StabIdeal}{S11}
+\newcommand{\StabData}{S13}
 \DeclareMathOperator{\diam}{diam}
 
 % The journal asks for a text body of 120 mm x 195 mm.
@@ -43,8 +44,8 @@
 proof of how well the data determine the parameters, or that any parameter fits. If errors are known only to be bounded, both questions concern the feasible set: the
 parameters whose solutions meet every bound. We give certificates that prove the answers in
 exact rational arithmetic. For rational models they can exclude every parameter that a measurement strictly refutes. Refuting each box by one measurement can take ever more boxes near the limits of feasibility. We combine
-the measurements with weights that vary over the box. Under second-order conditions, checked numerically in our examples, the number of boxes then stays bounded, and $m$ binary digits of the best possible fit or, under a constraint qualification, of the range
-of a parameter have a proof of $O(m^2)$ bits. In our examples most of the gain comes from combining the data; varying the weights helps mainly near the limit. For a school influenza outbreak and errors of at most 40 pupils, 54 boxes enclose the range of the infection rate of the SIR model to 0.2\% of its width, or to 0.0002\%; with a free initial number of infectious pupils, 525 and 530 do. Neither the SIR model nor four extensions of it fit within 20 pupils in stated parameter boxes.
+the measurements with weights that vary over the box. Under second-order conditions, checked numerically in our examples, proofs with a bounded number of boxes then exist, and $m$ binary digits of the best possible fit or, under a constraint qualification, of the range
+of a parameter have a proof of $O(m^2)$ bits. Near the best fit weights save many boxes in our examples; for ranges one measurement per box is often faster. For a school influenza outbreak and errors of at most 40 pupils, an illustrative bound, 54 boxes enclose the range of the infection rate of the SIR model to 0.2\% of its width, and 54 to 0.0002\%; with a free initial number of infectious pupils, 525 and 530 boxes. Neither the SIR model nor four extensions of it fit within 20 pupils in stated parameter boxes.
 Two checkers, separately written by the author, accept
 every certificate, and a Taylor-model integrator confirms the parameter vectors that show ambiguity.}
 
@@ -66,7 +67,7 @@ of replicates, the natural object is the \emph{feasible set}
   \Cy = \bigl\{\theta\in\Theta : |h_i(u_\theta(t_i)) - y_i| \le b_i \text{ for every measurement } i\bigr\},
 \]
 where $\Theta$ is a box of admissible parameters, $h_i$ an observable and
-$y_i$ the datum. This is the setting of set-membership
+$y_i$ the datum. This is set-membership
 estimation~\citep{milanese1982estimation,walter1990estimation,milanese1991optimal,jaulin1993set,jaulin2001applied}.
 We call the extent $\diam_j\Cy$ of $\Cy$ in coordinate $j$ the
 \emph{ambiguity} in $\theta_j$; half of it is the smallest worst-case error any
@@ -89,15 +90,14 @@ checker proves that the exact solutions exist, stay close to the candidates
 and fit every measurement; hence $\diam_j\Cy\ge|\theta_j-\theta'_j|$. A
 \emph{paving certificate} covers $\Theta$ by boxes, each proved disjoint from
 $\Cy$ or left unresolved. It bounds $\diam_j\Cy$ from above, and if no box is
-left unresolved it proves $\Cy=\emptyset$: the model, on this box, cannot
-explain the data within the bounds.
+left unresolved it proves $\Cy=\emptyset$.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item \emph{Few boxes and short proofs at any precision} (\cref{sec:count}). Close to a limit, the simplest proof, which refutes each box by one datum, can
-        need a number of axis-parallel boxes that grows like a power of the inverse distance (\cref{thm:boxes}), and in an example no bounded number of convex pieces of any shape suffices. This can happen where the data leave a direction free to first order; if they leave none, the number need not grow faster than the logarithm (\cref{prop:log}).  In guaranteed parameter estimation such an accumulation has been reported along the whole boundary of $\Cy$, where strategies against it were called
-        ``clearly warranted''~\citep{paulen2016guaranteed}. That problem remains open; we treat single numbers. We combine the data with weights that vary over the box. Under second-order conditions, which we
-        check numerically in our examples, the number of boxes then stays bounded, both for the best possible fit and for the range of a parameter (\cref{thm:affine}). Moreover, $m$ binary digits need only $O(m^2)$ bits of proof, for ranges under a constraint qualification (\cref{thm:short}). In our examples combining the data at all brings most of the gain; varying the weights helps mainly at a precision beyond practical need, and only constructed examples have a free direction where nothing else helps. The nearest existing method, linear programs with contraction of boxes~\citep{paulen2016guaranteed}, is also very effective on our enclosures, but comes without a bound or a certificate (\cref{sec:tests}).
+  \item \emph{Few boxes and short proofs at any precision} (\cref{sec:count}). Close to a limit, refuting each box by one datum can
+        need a number of axis-parallel boxes that grows like a power of the inverse distance (\cref{thm:boxes}), and in an example no bounded number of convex pieces of any shape suffices. This can happen where the data leave a direction free to first order; if the data with positive multipliers leave none, it need not grow faster than the logarithm (\cref{prop:log}). Along the whole boundary of $\Cy$, where strategies against such an accumulation were called
+        ``clearly warranted''~\citep{paulen2016guaranteed}, the problem remains open; we treat single numbers. We combine the data with weights that vary over the box. Under second-order conditions, which we
+        check numerically in our examples, proofs with a bounded number of boxes then exist, both for the best possible fit and for the range of a parameter (\cref{thm:affine}). Moreover, $m$ binary digits need only $O(m^2)$ bits of proof, for ranges under a constraint qualification (\cref{thm:short}). The gain is a guarantee, and fewer boxes near the best fit, more than speed: one datum per box proves all ranges that we compared in less time, even to six digits (\cref{sec:tests}). Constant weights often do nearly as well as affine ones, and only constructed examples have a free direction where neither one datum nor constant weights suffice. The nearest existing method, linear programs with contraction of boxes~\citep{paulen2016guaranteed}, is also very effective in our implementation, but comes without a bound or a certificate (\cref{sec:tests}).
   \item \emph{An exact certificate format} (\cref{sec:certificates,sec:tubes}). A certificate stores a candidate solution, of any order in the parameters, with a bound on
         its error; finitely many inequalities between rationals prove the claim. The format is sound, and complete for rational models
         in exact arithmetic (\cref{thm:soundness,thm:complete}). No simplification can hide a singularity of the model as written.
@@ -105,7 +105,7 @@ explain the data within the bounds.
         from both sides, and that neither the SIR model nor four extensions fit within 20 pupils in stated boxes. Two growth laws on 20 tumours and eight further datasets test the format. Two separately written checkers, by the same author, accept every certificate, and a Taylor-model integrator~\citep{taylormodelsjl} confirms the parameter vectors that show ambiguity.
 \end{enumerate}
 The estimates are classical~\citep{hairer1993solving,walter1970differential}, and checked enclosures of ODE
-solutions are not new either (\cref{sec:related}). To our knowledge, two-sided statements about the feasible set of a nonlinear ODE \emph{inverse} problem have not before been issued as exact files that a separate checker verifies. The stored envelope makes this possible: it solves the comparison problem, so the checker need not integrate and the candidate may come from any solver. On published data most checks take seconds to minutes; the largest takes 3.8 and 28 hours with the two checkers.
+solutions are not new either (\cref{sec:related}). To our knowledge, two-sided statements about the feasible set of a nonlinear ODE \emph{inverse} problem have not before been issued as exact files that a separate checker verifies. The stored envelope makes this possible: it solves the comparison problem, so the checker need not integrate and the candidate may come from any solver.
 
 \section{Related work}\label{sec:related}
 
@@ -114,40 +114,34 @@ Worst-case estimation defines the uncertainty intervals and the radius of
 information behind
 \cref{prop:radius}~\citep{milanese1982estimation,milanese1991optimal,micchelli1977survey}.
 Set inversion~\citep{jaulin1993set,jaulin2001applied} and its extensions to ODE
-models through validated
-integration~\citep{jaulin2002nonlinear,raissi2004interval,lin2006deterministic,lin2007guaranteed,johnson2008rigorous,kieffer2011guaranteed,paulen2016guaranteed,su2019interval}
-compute inner and outer approximations of $\Cy$. Guaranteed, data-based
+models, cited above, compute inner and outer approximations of $\Cy$. Guaranteed, data-based
 identifiability was advocated by \citet{braems2001guaranteed}, set-membership
 identifiability by~\citet{jauberthie2011set}. Barrier
 certificates~\citep{prajna2006barrier} and semidefinite infeasibility
 certificates~\citep{anderson2009validation,rumschinski2010set,streif2012admit}
-prove models or parameter regions inconsistent with data, also whole regions~\citep{kuepfer2007efficient,hasenauer2010parameter}. Occupation measures give converging inner and outer approximations by numerical semidefinite programming~\citep{streif2013estimation}. Data Collaboration~\citep{frenklach2004collaborative,feeley2004consistency,seiler2006numerical} asks our questions, whether all data can be met and how far a quantity can vary, for kinetic models replaced by polynomial surrogates. Its consistency measure is in essence our smallest feasible bound; the semidefinite duals that bound it combine all data, in principle with multipliers polynomial in the parameters. \citet{singer2006global} find guaranteed best fits of kinetic ODE models by global optimisation and so prove that a model is inconsistent with its data. Satisfiability solvers for ODEs decide such questions up to a tolerance $\delta$, and prove infeasibility outright~\citep{gao2013satisfiability}; BioPSy~\citep{madsen2015biopsy} uses them to sort parameter boxes, the task of our pavings. For nonlinear constraints without ODEs such a solver can export proofs of infeasibility that are checked separately~\citep{gao2014proof}; for ODEs, dReach announces partial proofs~\citep{kong2015dreach}. Structural identifiability is decided symbolically~\citep{hong2019sian}, and certified polynomial solvers recover parameters from interpolated data~\citep{demin2025parameter};
+prove models or parameter regions inconsistent with data, also whole regions~\citep{kuepfer2007efficient,hasenauer2010parameter}. Occupation measures give converging inner and outer approximations by numerical semidefinite programming~\citep{streif2013estimation}. Data Collaboration~\citep{frenklach2004collaborative,feeley2004consistency,seiler2006numerical} asks our questions, whether all data can be met and how far a quantity can vary, for kinetic models replaced by polynomial surrogates. Its consistency measure is in essence our smallest feasible bound; its semidefinite duals combine all data. \citet{singer2006global} find guaranteed best fits of kinetic ODE models by global optimisation and so prove that a model is inconsistent with its data. Satisfiability solvers for ODEs decide such questions up to a tolerance $\delta$, and prove infeasibility outright~\citep{gao2013satisfiability}; BioPSy~\citep{madsen2015biopsy} uses them to sort parameter boxes, the task of our pavings. For nonlinear constraints without ODEs such a solver can export proofs of infeasibility that are checked separately~\citep{gao2014proof}; for ODEs, dReach announces partial proofs~\citep{kong2015dreach}. Structural identifiability is decided symbolically~\citep{hong2019sian}, and certified polynomial solvers recover parameters from interpolated data~\citep{demin2025parameter};
 practical identifiability is usually assessed by the profile
 likelihood~\citep{raue2009structural,simpson2023profile}.
 
 \paragraph{Validated integration.}
-Interval Taylor methods~\citep{lohner1987enclosing,nedialkov1999validated,nedialkov2006vnodelp,kapela2021capd}
-and Taylor models~\citep{berz1998verified,neher2007taylor,taylormodelsjl} propagate
-higher-order enclosures.
 Enclosures that depend on the parameters~\citep{lin2007validated,sahlodin2011convex}
 serve global optimisation and set inversion. Their convergence as the parameter
 box shrinks is well understood~\citep{villanueva2015unified,houska2015stable}, also for bounds from differential inequalities~\citep{schaber2019convergence}, and in guaranteed
 parameter estimation a higher order in the parameters reduces the number of
 boxes~\citep{paulen2016guaranteed}; \cref{thm:envelope} attains the same order, and we claim no
-improvement. The same authors shrink boxes by linear programs that impose all measurements at once on relaxed Taylor models; in their example this cuts 70{,}000 boxes to 11{,}250. By duality, an infeasible program of this kind is a combination of the data with \emph{constant} weights. They also suggest, without pursuing it, to tighten the programs by reformulation--linearisation, that is, by products of constraints with bound factors, which is close to weights that are affine in the parameters. So neither combining the data nor multipliers that depend on the parameters are new. New are weights of fixed sign on a box that work with validated error bounds for the ODE itself, their effect on the number of boxes and the length of proofs, and exact files. Componentwise differential inequalities bound reachable sets~\citep{scott2013bounds}; a posteriori error bounds for an approximate solution are also classical~\citep{kedem1981posteriori,neumaier1994global,rauh2006valencia}.
+improvement. The same authors shrink boxes by linear programs that impose all measurements at once on relaxed Taylor models; in their example this cuts 70{,}000 boxes to 11{,}250. By duality, an infeasible program of this kind is a combination of the data with \emph{constant} weights. They also suggest, without pursuing it, to tighten the programs by reformulation--linearisation, that is, by products of constraints with bound factors, which is close to weights that are affine in the parameters, and plan to add affine cuts. So neither combining the data nor multipliers that depend on the parameters are new. New are weights of fixed sign on a box that work with validated error bounds for the ODE itself, their effect on the number of boxes and the length of proofs, and exact files. Componentwise differential inequalities~\citep{scott2013bounds} and a posteriori error bounds are classical~\citep{kedem1981posteriori,neumaier1994global,rauh2006valencia}.
 
 \paragraph{Accumulation of boxes.}
-In global optimisation, branch and bound accumulates boxes near a minimiser: the cluster problem~\citep{du1994cluster,neumaier2004complete}. Second-order
+In global optimisation, branch and bound accumulates boxes near a minimiser: the cluster problem~\citep{du1994cluster,neumaier2004complete}. What is known is how to avoid it for explicit functions; what we add is a version for worst-case misfits and parameter ranges, with one finite exact test for each box, for functions that are known only through error bounds on the solutions of an ODE. Second-order
 information can remove it, if its constant is good enough~\citep{wechsung2014cluster}. For one function without constraints, the quadratic bounder of \citet{makino2005range} avoids it by testing whether the quadratic part of a Taylor model is positive definite, as our test does for a weighted sum. \citet{neumaier1996second} proves optimality on a box of fixed size with multipliers that vary with the constraints and terms for active box faces;
-\citet{kannan2017cluster} bound the number of boxes in constrained problems independently of the tolerance, for bounds that converge fast enough, and analyse Lagrangian duals~\citep{kannan2018convergence}, the counterpart of constant weights; explicit
+\citet{kannan2017cluster} bound the number of boxes in constrained problems independently of the tolerance, for bounds that converge fast enough; under certain conditions first order is enough. Lagrangian duals on the boxes of a partition~\citep{duer1997lagrange,kannan2018convergence} are the counterpart of constant weights, and rejection tests based on first-order optimality conditions also reduce the cluster effect~\citep{goldsztejn2014first}; explicit
 exclusion regions~\citep{schichl2014exclusion} and aggregated constraints~\citep{domes2016aggregation} serve the same end, and for polynomials semidefinite hierarchies are exact
-under similar conditions~\citep{nie2014optimality}. Interval branch and bound uses linear relaxations of all constraints~\citep{araya2012contractor}; products of constraints with bound factors, as in our test, are the basis of reformulation--linearisation~\citep{sherali1992global}. \citet{fendl2017certificates} exclude boxes by one combination of all constraints with constant multipliers. For parameter estimation, \citet{kieffer2011verified} avoid the cluster effect with higher-order methods if the output is explicit; for an ODE they had only first-order tests, and the effect remained. \Cref{thm:affine} rests on Neumaier's idea. What we add is a version for worst-case misfits and parameter ranges with one finite exact test for each box, for functions that are
-known only through error bounds on the solutions of an ODE.
+under similar conditions~\citep{nie2014optimality}, and multipliers that are polynomials in the variables tighten them~\citep{nie2019tight}. Interval branch and bound uses linear relaxations of all constraints~\citep{araya2012contractor}; products of constraints with bound factors, as in our test, are the basis of reformulation--linearisation~\citep{sherali1992global}. \citet{fendl2017certificates} exclude boxes by one combination of all constraints with constant multipliers. For parameter estimation, \citet{kieffer2011verified} avoid the cluster effect with higher-order methods if the output is explicit; for an ODE they had only first-order tests, and the effect remained.
 
 \paragraph{Checkable results.}
 Certifying algorithms~\citep{mcconnell2011certifying} return a witness that a
 simple checker verifies; VIPR~\citep{cheung2017verifying} does this for
-mixed-integer programs with exact rational files, and numerical sums of squares can be turned into rational ones~\citep{peyrl2008computing}. That a search returns a tree of boxes which is then checked is also known: \citet{solovyev2013formal} do this in HOL Light for inequalities between explicit functions, and \citet{munoz2013formalization} verify branch and bound with Bernstein polynomials in PVS. Our leaves concern solutions of an ODE and may combine data. For ODEs there are certificates for linear equations~\citep{brehard2018validated,brehard2019certificate} and a
+mixed-integer programs with exact rational files, and numerical sums of squares can be turned into rational ones~\citep{peyrl2008computing}. Trees of boxes have been checked in HOL Light for inequalities between explicit functions~\citep{solovyev2013formal} and in PVS with Bernstein polynomials~\citep{munoz2013formalization}. Our leaves concern solutions of an ODE and may combine data. For ODEs there are certificates for linear equations~\citep{brehard2018validated,brehard2019certificate} and a
 formally verified solver~\citep{immler2018verified}. For polynomial initial value problems, \citet{platzer2025axiomatization} prove that open safety, liveness and existence properties that hold have proofs in differential dynamic logic. Closest to our work, and concurrent with it, is
 that of \citet{qian2026proof}. They check Taylor-model enclosures of polynomial ODEs from existing reachability
 tools in KeYmaera~X or in a Lean~4 checker proved correct, also preconditioned ones, which suit
@@ -170,7 +164,7 @@ solution of the model \emph{as written} does not exist on $[0,H]$ (it blows up,
 or a denominator of $F$ vanishes along it) explains no data and is not in
 $\Cy$; otherwise $u_\theta$ is the unique solution. We write
 $\diam_j\Cy=\sup\{|\theta_j-\theta'_j|:\theta,\theta'\in\Cy\}$ for
-$\Cy\neq\emptyset$. Some letters ($s$, $\delta$, $c$, $w$, $j$ among them) have a second meaning in a model or a proof, fixed by the context; Online Resource~1 lists the main ones.
+$\Cy\neq\emptyset$. Online Resource~1 has a list of symbols.
 
 \paragraph{Certificates.}
 A \emph{candidate} consists of breaks $0=a_0<\dots<a_K$, $a_K\ge H$, a
@@ -215,12 +209,8 @@ the midpoint of the hull of a VALID paving has worst-case error at most half
 the hull's extent in coordinate $j$.
 \end{proposition}
 \begin{proof}
-Let $\ell$ and $L$ be the infimum and supremum of $\vartheta_j$ over $\Cy$. For any $z$,
-$\sup_{\vartheta}|z-\vartheta_j|=\max(z-\ell,L-z)\ge(L-\ell)/2$,
-with equality at $z=(\ell+L)/2$. If the hull of a paving has extent
-$[\ell',L']\supseteq[\ell,L]$ in coordinate $j$, its midpoint is
-within $(L'-\ell')/2$ of every point of $[\ell,L]$. The rest
-follows from \cref{thm:soundness}.
+If $\vartheta_j$ has the infimum $\ell$ and the supremum $L$ over $\Cy$, then
+$\sup_{\vartheta}|z-\vartheta_j|=\max(z-\ell,L-z)\ge(L-\ell)/2$, with equality at the midpoint. The rest follows in the same way from \cref{thm:soundness}.
 \end{proof}
 
 This is the classical radius of
@@ -234,7 +224,7 @@ would be at most $0.045$, but it is never below $0.046$. \Cref{sec:count} shows 
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.9\linewidth]{Fig1.pdf}
+\includegraphics[width=0.84\linewidth]{Fig1.pdf}
 \caption{The worked example. Misses of the two data as functions of $\theta$ (the other two signs do not matter here). \textbf{a} Bound 0.06 (line), feasible set (shaded) and twins (dots). \textbf{b} Bound 0.045, near the best fit: at every $\theta$ one datum
 is missed by more, and one weighted sum shows it for all $\theta$}\label{fig:example}
 \end{figure}
@@ -338,8 +328,7 @@ $h_i(p^\theta(t_i))-h_i(p(t_i))=\sum_{|\alpha|\ge1}(\theta-c)^\alpha\,\nu_i\cdot
 and the triangle inequality gives $|h_i(u_\theta(t_i))-y_i|>b_i$.
 \end{proof}
 
-
-The proof is the comparison argument for differential inequalities (M\"uller's theorem~\citep{walter1970differential}), on which interval methods for reachable sets are also built~\citep{scott2013bounds}. Those methods integrate the comparison system; here its solution is part of the certificate. A rational right-hand side needs neither a quotient rule nor a division:
+The proof is the comparison argument for differential inequalities (M\"uller's theorem~\citep{walter1970differential}), on which interval methods for reachable sets are also built~\citep{scott2013bounds}. There the comparison system is integrated; here its solution is part of the certificate. A rational right-hand side needs neither a quotient rule nor a division:
 multiplying by $D_m$ makes \cref{eq:envelope} polynomial again, and because
 no denominator is ever cancelled, its sign test covers all
 singularities of the model as written.
@@ -353,29 +342,16 @@ components of the recast solution, which are $u_\theta$ (Theorem~S1 in Online Re
 intervals as initial values. VALID requires $\theta\in\Theta$ and $|h_i(p(t_i))-y_i|+d_i\le b_i$
 for every $i$; INVALID requires $|h_i(p(t_i))-y_i|-d_i>b_i$ for some $i$,
 which excludes $\theta$ because $u_\theta$ is unique. (2) follows from (1) and
-an exact comparison. (3) The exclusion test, \cref{eq:exclude}, $|h_i(p(t_i))-y_i|-B(t_i)\sum_m|\nu_{i,m}|w_m>b_i$ with the constants of \cref{thm:tube} valid for all $\theta$ of the leaf, or the test of \cref{thm:weights}, holds for every parameter of the leaf, and the
-checker recomputes coverage and hull from the tree; it never reads them from
-the certificate.
+an exact comparison. (3) The exclusion test (\cref{eq:exclude}, the same with the constants of \cref{thm:tube}, or \cref{eq:weights}) holds for every parameter of the leaf, and the
+checker recomputes coverage and hull from the tree.
 \end{proof}
 
-The dependence on $\theta$ up to order $Q$ is represented exactly by the
-$q_\alpha$; only the remainder is bounded by the envelope. On a fixed horizon, let $F$ be smooth, let $u_0$ have
-degree at most $Q$ in $\theta$, and let $\delta$ bound the errors of the $q_\alpha$ and of their time derivatives as
-approximations of the Taylor coefficients, and the sum of the jumps at the breaks. Then $G_m(t,p^\theta)=O(|r|^{Q+1}+\delta)$, and for small
-$|r|$ and $\delta$ \cref{eq:envelope} is linear in $\varepsilon$ to leading order and has solutions
-$\varepsilon=O(|r|^{Q+1}+\delta)$ (a heuristic argument; the proof of \cref{thm:short} constructs such envelopes): the order known for Taylor models of
-order $Q$ in the parameters~\citep{villanueva2015unified}.
+Only the terms above order $Q$ in $\theta$ have to be covered by the envelope. For smooth $F$ and accurate $q_\alpha$ it can therefore be of order $|r|^{Q+1}$ (the proof of \cref{thm:short} constructs such envelopes), the order known for Taylor models~\citep{villanueva2015unified}.
 
 \paragraph{Computing the bounds.}
 For polynomial $F$ the defect is a polynomial in the local time
 $s/\tau_k\in[0,1]$, bounded by its exact Bernstein coefficients with de
-Casteljau subdivision~\citep{farouki2012bernstein}. For
-the logarithmic norm we substitute $v=p_k(a_k+s)+\eta\,w\circ\xi$ with
-$|\xi_m|\le1$ and expand each Jacobian entry as $\sum_\alpha
-g_\alpha(s)\xi^\alpha$; on the tube a diagonal entry is at most $\sup
-g_0+\sum_{\alpha\ne0}\sup|g_\alpha|$, with a signed bound for $g_0$ so that
-dissipative systems keep $\mu_k<0$, and an off-diagonal entry at most
-$\sup|g_0|+\sum_{\alpha\ne0}\sup|g_\alpha|$ in absolute value. For \cref{thm:envelope} we substitute
+Casteljau subdivision~\citep{farouki2012bernstein}. The logarithmic norm is bounded similarly (Online Resource~1). For \cref{thm:envelope} we substitute
 $\theta=c+r\circ\zeta$ and $v=p_k^\theta+\varepsilon_k\circ\xi$ with
 $|\zeta_j|,|\xi_m|\le1$ and expand $G_m$, its derivatives and $D_m$ in $(\zeta,\xi)$, so that
 the terms up to order $Q$ cancel symbolically before any bound is taken. If
@@ -388,22 +364,19 @@ exact; with \cref{thm:tube} the checker rounds its bounds in the safe direction 
 \paragraph{Rational and elementary right-hand sides.}
 The checker builds the quotients $N_m/D_m$ from the model strings, bottom-up and without ever cancelling
 (rules in Online Resource~1): $1/(1/y)$ becomes
-$y^2/y$, not $y$, and $(1/y)^0$ becomes $y/y$, not $1$; cancelling either
-would hide the singularity of the model at $y=0$. Every denominator of a subexpression and every
-divisor divides $D_m$, and $D_m$ vanishes only where one of them does. So $D_m\ne0$ exactly where the
+$y^2/y$, not $y$, which would hide the singularity at $y=0$. So $D_m\ne0$ exactly where the
 expression as written is defined.
 If the sign of $D_m$ is not proved, the verdict is INCONCLUSIVE (for a witness, the main checker returns
 INVALID if $D_m$ is exactly zero at $t=0$). Atoms $\exp(g)$, $\sin(g)$ and
 $\cos(g)$ become auxiliary polynomial states~\citep{hemery2021polynomialization}, with
 initial values such as $\exp(g(0))$ enclosed in rational intervals (Theorem~S1 in Online Resource~1).
-Recasting $1/D$ in the same way can fail when $D$ is small (example in Online Resource~1).
 
 \paragraph{Completeness.} \Cref{thm:soundness} says that accepted claims are true. Conversely, are true
 claims certifiable? Say that a datum $i$ \emph{refutes} $\theta\in\Theta$ if $u_\theta$ exists up to $t_i$, with every
 $D_m\ne0$ along it, and $|h_i(u_\theta(t_i))-y_i|>b_i$, and let $Z\supseteq\Cy$ be the set of
 parameters in $\Theta$ that no datum refutes. It differs from $\Cy$ only by parameters whose
-solution blows up, or meets a zero denominator, before any datum refutes them;
-for the epidemic models of \cref{sec:sir}, $Z=\Cy$: their solutions stay nonnegative and bounded, and $1+\omega I\ge1$.
+solution ceases to exist before any datum refutes them;
+for the epidemic models of \cref{sec:sir}, $Z=\Cy$.
 
 \begin{theorem}[completeness]\label{thm:complete}
 Let $F$ be a rational function, and let the check of \cref{thm:envelope} be carried out as in Algorithm~1, with segments that may be refined, in exact arithmetic without limits on size.
@@ -466,7 +439,7 @@ Let $\lambda_i\ne0$ and $\hat\lambda_i\in\mathbb R^P$ with $|\lambda_i|\ge\sum_k
 with $\varepsilon_m$, $g_m$ at $t_i$, then $\Lambda\cap\Cy=\emptyset$.
 \end{theorem}
 \begin{proof}
-Fix $\theta=c+r\circ x$ and put $\eta=|x|^{Q+1}\le1$. Every monomial of order above $Q$ is at most $\eta$ in absolute value. So the conditions for $\varepsilon$ plus $\eta$ times those for $g$ give the conditions of \cref{thm:envelope} for the envelope $\varepsilon+\eta g$, whose tube lies in $T$; this proves the first claim. If some $\theta\in\Lambda$ were feasible, then $\sigma_i(h_i(p^\theta(t_i))-y_i)\le b_i+\sum_m|\nu_{i,m}|(\varepsilon_m+\eta g_m)$. Multiply by $|\lambda_i+\mu_i\cdot x|\le\bar\lambda_i$, whose sign without the bars is $\sigma_i$ or zero, sum over $i$ and use $\eta\le|x|^2\le\sum_kx_k^2$: this contradicts \cref{eq:weights}.
+Fix $\theta=c+r\circ x$ and put $\eta=|x|^{Q+1}\le1$. Every monomial of order above $Q$ is at most $\eta$ in absolute value. So the conditions for $\varepsilon$ plus $\eta$ times those for $g$ give the conditions of \cref{thm:envelope} for the envelope $\varepsilon+\eta g$, whose tube lies in $T$; this proves the first claim. If some $\theta\in\Lambda$ were feasible, then $\sigma_i(h_i(p^\theta(t_i))-y_i)\le b_i+\sum_m|\nu_{i,m}|(\varepsilon_m+\eta g_m)$. Multiply by $|\lambda_i+\hat\lambda_i\cdot x|\le\bar\lambda_i$, whose sign without the bars is $\sigma_i$ or zero, sum over $i$ and use $\eta\le|x|^2\le\sum_kx_k^2$: this contradicts \cref{eq:weights}.
 \end{proof}
 
 To check \cref{eq:weights}, terms $\chi_k(x_k-\underline x_k)(\overline x_k-x_k)\ge0$ are subtracted, where $x_k$ runs over $[\underline x_k,\overline x_k]$ on $\Lambda$, and
@@ -492,7 +465,9 @@ Let $F$ be rational, let $\Theta$ have nonempty interior, and let $u_\theta$ exi
 \end{enumerate}
 Every excluded leaf passes the test of \cref{thm:envelope} or of \cref{thm:weights}, in exact arithmetic without limits on size. Neither $N$, which depends on the data, nor $\delta_0$ is explicit.
 \end{theorem}
-The theorem says that short pavings exist, not that our search finds them.
+The theorem says that short pavings exist, not that our search finds them. For given data its conditions are assumptions, which we check in floating point; each certificate is exact without them.
+
+\emph{What is new here.} The varying multipliers and the Hessian below are those of \citet{neumaier1996second}, and the count of \citet{kannan2017cluster} would apply if lower bounds of the required quality were given. For the solution of an ODE they have to be constructed. New are the graded envelope, whose error of third order is charged against the quadratic form in one finite test; families centred on a face or beyond the end of a range, where the violation is only of order $\delta$; and the bound on the length of the proofs. If $W=\{0\}$, as at all optima in \cref{sec:results} that we checked except the best fits with a stage in bed, second-order information is not essential: one datum per box needs $O(\log(1/\delta))$ boxes (\cref{prop:log}), and first-order tests, whose multipliers follow an enclosure of the gradients of the $f_l$, are a natural alternative that we have not tried. If $W\ne\{0\}$, the gradients alone do not show that $\theta^*$ is optimal, and second-order information is needed.
 
 \begin{proof}[Proof of (i) if all minimisers lie inside $\Theta$.]
 Let $\theta^*$ be a minimiser, $\sum\lambda_l=1$, $a_l=\nabla f_l(\theta^*)$, $\lambda_l(\theta)=\lambda_l(1+L\,a_l\cdot(\theta-\theta^*))$, a form of the augmented Lagrangian, and $\Phi(\theta)=\sum_l\lambda_l(\theta)(f_l(\theta)-b^*+\delta)$. Then $\Phi(\theta^*)=\delta$, $\nabla\Phi(\theta^*)=(1+\delta L)\sum_l\lambda_la_l=0$ and
@@ -511,7 +486,7 @@ where $\Phi(c)\ge\delta$, $\nabla\Phi(c)=O(\epsilon)$ and the last two terms are
 \end{proof}
 If $\sum\lambda_l\nabla^2f_l$ is positive definite on all of $\mathbb R^P$, $L=0$ will do: constant weights suffice.
 
-Faces and ranges are treated in Theorem~S5 in Online Resource~1. For a range, let $\Lambda'$ be a cube with $c$ near $\theta^*$, $c_j=\tau+\delta$, and $c_k=\theta^*_k$ on the faces $k\in A$; the leaf is its part in $\Theta$ with $\theta_j\ge\tau+\delta$. Now $\nabla\Phi$ is close to $\pi_0e_j-\sum\pi_kn_k$, so on the leaf the linear terms $\pi_0rx_j$ and $\pi_kr|x_k|$ are nonnegative. Subtracting $\pi_0rx_j(1-x_j)\ge0$ turns the first into the square $\pi_0rx_j^2$, and likewise for the faces. For small $r$ these squares dominate in the directions $j$ and $A$; in the others the Hessian is positive definite as before.
+Faces and ranges are treated in Theorem~S3 in Online Resource~1. For a range, let $\Lambda'$ be a cube with $c$ near $\theta^*$, $c_j=\tau+\delta$, and $c_k=\theta^*_k$ on the faces $k\in A$; the leaf is its part in $\Theta$ with $\theta_j\ge\tau+\delta$. Now $\nabla\Phi$ is close to $\pi_0e_j-\sum\pi_kn_k$, so on the leaf the linear terms $\pi_0rx_j$ and $\pi_kr|x_k|$ are nonnegative. Subtracting $\pi_0rx_j(1-x_j)\ge0$ turns the first into the square $\pi_0rx_j^2$, and likewise for the faces. For small $r$ these squares dominate in the directions $j$ and $A$; in the others the Hessian is positive definite as before.
 
 Few boxes would be of little use if each needed a long proof. It does not:
 
@@ -537,18 +512,18 @@ In \cref{thm:affine}, let $W=\{0\}$ at every minimiser or maximiser. Then for sm
 \end{proposition}
 \begin{proof}
 (i) Let $T$ be the closed cone of the directions from $\theta^*$ into $\Theta$ and $a_l=\nabla f_l(\theta^*)$. If $d\in T$ and $a_l\cdot d\le0$ for all $l\in J$, then $0\ge\sum\lambda_la_l\cdot d=-\sum\pi_kn_k\cdot d\ge0$; so all terms vanish and $d\in W=\{0\}$. By compactness $T$ is a finite union of polyhedral cones on each of which one $l$ has $a_l\cdot d\ge2\kappa|d|$, with $\kappa>0$. Hence $f_l(\theta^*+d)\ge b^*+\kappa|d|$ there for small $|d|$, and a bounded number of polytopes covers the part of $\Theta$ in a small cube about $\theta^*$.
-In this cube $M(\theta)\ge b^*+\kappa|\theta-\theta^*|$. Let $L$ be a Lipschitz constant of all $f_l$. If $f_l(\theta)=M(\theta)$, then $f_l>b^*-\delta$ on every box that contains $\theta$ and has a diameter of at most $(\delta+\kappa|\theta-\theta^*|)/(2L)$. So the cube $|d|\le\delta$ and each shell $2^i\delta\le|d|\le2^{i+1}\delta$ need a bounded number of boxes, and there are $O(\log(1/\delta))$ shells. Minimisers are isolated, and away from them $M-b^*$ has a positive minimum, so a bounded number of boxes covers the rest. (ii) For directions with $d\cdot e\ge0$ we have $\sum\lambda_la_l\cdot d=\pi_0\,d\cdot e-\sum\pi_kn_k\cdot d\ge0$, and as before $M\ge1+\kappa|d|$ near $\theta^*$. On $\theta_j\ge\tau+\delta$ we have $|d|\ge\delta$. There boxes of diameter at most $\kappa|d|/(2L)$ suffice, boundedly many for each shell, since $f_l>1$ on them.
+In this cube $M(\theta)\ge b^*+\kappa|\theta-\theta^*|$. Let $L$ be a Lipschitz constant of all $f_l$. If $f_l(\theta)=M(\theta)$, then $f_l>b^*-\delta$ on every box that contains $\theta$ and has a diameter of at most $(\delta+\kappa|\theta-\theta^*|)/(2L)$. So the cube $|d|\le\delta$ and each shell $2^i\delta\le|d|\le2^{i+1}\delta$ need a bounded number of boxes, and there are $O(\log(1/\delta))$ shells. Minimisers are isolated, and away from them $M-b^*$ has a positive minimum, so a bounded number of boxes covers the rest. (ii) For directions with $d\cdot e\ge0$ we have $\sum\lambda_la_l\cdot d=\pi_0\,d\cdot e-\sum\pi_kn_k\cdot d\ge0$, and as before $M\ge1+\kappa|d|$ near $\theta^*$. On $\theta_j\ge\tau+\delta$ we have $|d|\ge\delta$, and there boxes of diameter at most $\kappa|d|/(2L)$ suffice, boundedly many for each shell, since $f_l>1$ on them.
 \end{proof}
 
-The set $J$ need not be unique; one with $W=\{0\}$ is enough here. Now let $\theta^*$ be an interior minimiser and let $J$ hold \emph{all} active data. If then $W\ne\{0\}$ is oblique to the axes in the sense of (iii), \cref{thm:boxes} shows that axis-parallel boxes number at least $c\,\delta^{-d/2}$; if $W$ is parallel to an axis, long thin boxes can do with far fewer. Rotated boxes may do much better too, but no convex shape makes the number bounded in general: let $n=\theta_1+\theta_2$, $d=\theta_1-\theta_2$ and
+The set $J$ need not be unique; one with $W=\{0\}$ is enough here. Now let $\theta^*$ be an interior minimiser and let $J$ hold \emph{all} active data. If then $W\ne\{0\}$ is oblique to the axes in the sense of (iii), \cref{thm:boxes} shows that axis-parallel boxes number at least $c\,\delta^{-d/2}$; if $W$ is parallel to an axis, long thin boxes can do with far fewer. If only data with multiplier zero fix a direction, neither result applies, and such growth can remain on the side where these data refute nothing. Rotated boxes may do much better too, but no convex shape makes the number bounded in general: let $n=\theta_1+\theta_2$, $d=\theta_1-\theta_2$ and
 \begin{equation}\label{eq:example}
   u'=\frac u{2-t},\quad v'=\frac v{2-t},\qquad u(0)=1+n-d^2-4n^2,\quad v(0)=1-n+4d^2-4n^2,
 \end{equation}
 with $|\theta_1|,|\theta_2|\le\frac1{32}$ and both states measured as $1$ at $t=1$. The residuals $1+2(n-d^2)-8n^2$ and $1-2(n-4d^2)-8n^2$ give $b^*=1$, met only at $\theta=0$. Consider proofs that exclude the bound $1-2^{-m}$, whatever encloses the solutions.
-If every piece is refuted by one datum, axis-parallel boxes number at least $c\,2^{m/2}$, and \emph{convex pieces of any shape and orientation at least $m/14-1$} (Proposition~S8 in Online Resource~1; a number of order $m$ also suffices). With the affine weights $(1\pm5n)/2$ one box suffices for every $m$: for $m=200$ the two files have 294~kB, and each checker accepts them in 0.2~s.
+If every piece is refuted by one datum, axis-parallel boxes number at least $c\,2^{m/2}$, and \emph{convex pieces of any shape and orientation at least $m/14-1$} (Proposition~S5 in Online Resource~1; a number of order $m$ also suffices). With the affine weights $(1\pm5n)/2$ one box suffices for every $m$: for $m=200$ the two files have 294~kB, and each checker accepts them in 0.2~s.
 
-Active data with multiplier zero may be left out if \cref{eq:regular} still holds on the larger $W$. The conditions can fail, and then this test may need more and more boxes. For best fits they hold for almost all data if the observations satisfy a rank condition, which is strong and which we did not check for our models (Online Resource~1).
-\Cref{sec:sir} checks them for our models and counts the boxes.
+Active data with multiplier zero may be left out if \cref{eq:regular} still holds on the larger $W$. The conditions can fail, and then we expect more and more boxes. For best fits they hold for almost all data if the observations satisfy a rank condition, which is strong and which we did not check for our models (Online Resource~1).
+\Cref{sec:tests} checks them for our models.
 
 \section{Checkers and search}\label{sec:checking}
 
@@ -584,18 +559,16 @@ A second checker of about 2{,}000 lines, written separately from the theory and
 importing nothing from the first, uses different methods where it can: its own
 parser, centred Taylor-shift forms or interval evaluation on time cells instead of Bernstein
 coefficients, interval evaluation of the Jacobian over the tube, and its own
-series enclosures for $\exp$, $\sin$, $\cos$. On every certificate in this paper the two never contradict each other. They are not fully independent: one author is responsible for both, and both once shared two errors in the quotient rules, since fixed without changing any verdict (Online Resource~1). \Cref{sec:external} therefore re-verifies the claims by other means.
+series enclosures for $\exp$, $\sin$, $\cos$. On every certificate in this paper the two never contradict each other. They are not fully independent: one author wrote both, and both once shared two errors in the quotient rules, since fixed without changing any verdict (Online Resource~1). So \cref{sec:external} uses other means.
 
 \paragraph{Untrusted search.} Twins are found by minimising the worst
 normalised misfit $\max_i|h_i(u_\theta(t_i))-y_i|/b_i$ and then optimising $\pm\theta_j$ subject
 to every misfit staying within its bound. Pavings bisect $\Theta$, but not in
 a narrow range around the twins. Candidates
 come from integrating the ODE and the equations for its Taylor
-coefficients in $\theta$, fitted by polynomials on each segment and converted to
-rationals; envelopes from integrating the comparison system and inflating the result
-by a few per cent.
+coefficients in $\theta$, fitted by polynomials on each segment; envelopes from integrating the comparison system with a margin of a few per cent.
 
-\paragraph{Search for affine weights.} For a box the program integrates the Taylor coefficients in $\theta$ about the centre, of order two and if necessary three, in floating point. For fixed coefficients, the matrix of the test of \cref{eq:weights} is linear in the unknowns $\lambda_i$, $\hat\lambda_i$ and $\chi_k$. Its smallest eigenvalue is maximised over them, with $\sum|\lambda_i|=1$, by linear programs with one cutting plane for each negative eigenvector found so far. If it is positive without error bounds, the program integrates the graded envelope, solves again with it, rounds to rationals and calls the exact check. Otherwise, or if the check fails on all of five meshes, the box is halved across the side that promises the largest gain. The first box is centred at the numerical best fit, or at the end of the range; its size is the largest tried that passes.
+\paragraph{Search for affine weights.} For a box the program integrates the Taylor coefficients in $\theta$ about the centre, of order two or three, in floating point. For fixed coefficients, the matrix of the test of \cref{eq:weights} is linear in the unknowns $\lambda_i$, $\hat\lambda_i$ and $\chi_k$. Its smallest eigenvalue is maximised over them, with $\sum|\lambda_i|=1$, by linear programs with one cutting plane for each negative eigenvector found so far. If it is positive without error bounds, the program integrates the graded envelope, solves again with it, rounds to rationals and calls the exact check. If this fails on five meshes, the box is halved. The first box is centred at the numerical best fit, or at the end of the range; its size is the largest tried that passes.
 
 \section{Results on published data}\label{sec:results}
 
@@ -610,12 +583,12 @@ system
   S'=-\beta SI,\qquad I'=\beta SI-\gamma I,\qquad (S,I)(0)=(760,3)/763,
 \]
 with $I$ compared to the data, $(\beta,\gamma)\in[1,4]\times[0.1,1]$ per day,
-and the same bound of $\pm b$ pupils every day. No error model is published, so our
-values of $b$ only illustrate the method; we also use bounds that grow with the count.
+and the same bound of $\pm b$ pupils every day. No error model is published. We chose our
+values of $b$ after seeing the data, and they only illustrate the method; we also use bounds that grow with the count.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.84\linewidth]{Fig2.pdf}
+\includegraphics[width=0.8\linewidth]{Fig2.pdf}
 \caption{SIR model of the 1978 school influenza data, bound $\pm40$ pupils.
 \textbf{a} Data with bounds and the two certified twins (trajectories from a
 floating-point simulation, for display). \textbf{b} The certified paving with affine weights (54 excluded boxes):
@@ -624,14 +597,13 @@ set (dark, floating-point grid, for display) spans it. Large boxes reach its ext
 the twins, enlarged in the inset. The count on day~0 is the initial value. Data:~\citep{outbreaks}}\label{fig:sir}
 \end{figure}
 
-\emph{No parameter fits within $\pm20$ pupils.} A paving of 73 boxes proves $\Cy=\emptyset$, while at $\pm25$ a certified pair
-exists; the largest count is 298.
-
-\emph{The range of a parameter.} \Cref{tab:sharp} lists the ranges that we proved. Margins that are a thousand times smaller (a hundred times for the best fit of SIR) need at most 3\% more boxes. With bounds of ten pupils plus a share of the count nothing changes: for 30\% three digits take the 74 and 68 boxes of six, and for 20\% no parameter fits, as all bounds would have to be 1.124 times as wide (92 boxes, 100 for six digits). These digits test the method; they say little about influenza, because they assume that exactly 3 pupils were infectious on day~0. If this number may be anything from 1 to 10, the range of $\beta$ is 3.7 times as wide. With a stage in bed even the range at the tighter bound $\pm30$ is disjoint from that of SIR at $\pm40$: the value of $\beta$ depends on the model.
+A paving of 73 boxes proves that no parameter fits within $\pm20$ pupils, while at $\pm25$ a certified pair
+exists; the largest count is 298. \Cref{tab:sharp} lists the ranges that we proved. Margins that are a thousand times smaller (a hundred times for the best fit of SIR) need at most 3\% more boxes in this table. For bounds of ten pupils plus 30\% of the count, three digits take the same 74 and 68 boxes as six. For 20\% no parameter fits, as all bounds would have to be 1.124 times as wide (92 boxes for three digits, 100 for six). These digits test the method; they say little about influenza, because they assume that exactly 3 pupils were infectious on day~0. If this number may be anything from 1 to 10, the range of $\beta$ is 3.7 times as wide. With a stage in bed even the range at the tighter bound $\pm30$ is disjoint from that of SIR at $\pm40$: the value of $\beta$ depends on the model.
 
 \begin{table}[t]
 \centering\footnotesize
 \caption{Ranges of parameters and best possible fits for the influenza data, proved from both sides. Every feasible parameter lies in the enclosure, and the twins are feasible; for $b_{\min}$ a witness proves the upper end. $10+30\%$: ten pupils plus 30\% of the count. Boxes: excluded boxes of the paving}\label{tab:sharp}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lllllr@{}}
 \toprule
 Model & Quantity & Bound & Proved enclosure & Twins & boxes \\
@@ -660,9 +632,9 @@ stage in bed & $\beta$ & $\pm30$ & $[2.68251,3.61650]$ & $2.68346$, $3.61556$ & 
 (\cref{tab:flu}): a free number of pupils in bed on day~0; saturated incidence
 $\beta SI/(1+\omega I)$, a rational right-hand side; and a stage $C'=\gamma I-\delta C$ for the
 pupils confined to bed, who are then no longer the infectious ones. There $(I,C)(0)=(i_0,3)/763$ and
-$S(0)=1-I(0)-C(0)$, with $i_0=1$ or $i_0$ free; in the other models $S(0)=1-I(0)$. None fits within $\pm20$ pupils, for any parameters in its box. In floating point the
+$S(0)=1-I(0)-C(0)$, with $i_0=1$ or $i_0$ free; in the other models $S(0)=1-I(0)$. None fits within $\pm20$ pupils, for any parameters in its box. Numerically the
 extensions lower the smallest possible misfit by at most one pupil in these boxes (to 22.66 in all much wider boxes that we tried), so $\pm20$ is not
-far from the sharp threshold. This speaks against the deterministic models with bounded errors only: 34\% of simulated random SIR epidemics stray further from every deterministic curve (Online Resource~1, also on other models of this outbreak).
+far from the sharp threshold. This speaks against the deterministic models with bounded errors only: 34\% of simulated random SIR epidemics stray further from every deterministic curve. A stronger objection to SIR is that our twins infect 732 to 749 boys, while 512 fell ill; models with delays and several stages do better~\citep{avilov2024boarding} (see Online Resource~1).
 
 \begin{table}[t]
 \centering\footnotesize
@@ -672,7 +644,7 @@ point; last row: on the face $i_0=1$ of a narrower box). Rates per day; candidat
 Data:~\citep{outbreaks}}\label{tab:flu}
 \begin{tabular}{@{}lclcr@{}}
 \toprule
-Model & $P$ & Box & $b_{\min}$ & boxes \\
+Model & $P$ & Box & $b_{\min}$ (num.) & boxes \\
 \midrule
 SIR & 2 & $\beta\in[1,4]$, $\gamma\in[0.1,1]$ & 24.85 & 73 \\
 \quad free $I(0)$ & 3 & the same, and $763\,I(0)\in[1,10]$ & 24.17 & 1{,}080 \\
@@ -683,55 +655,66 @@ With a stage in bed & 3 & $\beta\in[1,6]$, $\gamma\in[0.2,3]$, $\delta\in[0.1,2]
 \end{tabular}
 \end{table}
 
-\emph{The best possible fits} of SIR and of the model with a stage in bed differ in $b_{\min}$ by between 0.983 and 0.984 pupils. This is not the effect of the stage alone, as they start with 3 and with 1 infectious pupils (Online Resource~1).
-
 \subsection{Which test needs how many boxes?}\label{sec:tests}
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Boxes needed to prove that no parameter fits within $(1-s)\,b_{\min}$. SIR: the whole box of \cref{tab:flu}; the other models: a box with a tenth of the width in each parameter, so compare within a model only (whole boxes: \cref{tab:sharp}). The best fit lies off the centre in the upper and middle parts; the certified search puts its first box at it. Upper part: what each test could do with exact solutions, from samples; along gradients: boxes with edges along the gradients of the active data. Middle: linear programs, in floating point; in brackets the slabs that contraction cuts off. Lower part: excluded boxes of certified proofs; with one datum the choice of cuts and the enclosures differ too, so only the upper part isolates the test; a dash: stopped after 30 minutes, or not started for that reason}\label{tab:count}
+\caption{Boxes needed to prove that no parameter fits within $(1-s)\,b_{\min}$. SIR: the whole box of \cref{tab:flu}; the other models: a box with a tenth of the width in each parameter, so compare within a model only (whole boxes: \cref{tab:sharp}). All searches put their first box at the best fit. Upper part: linear programs, in floating point; in brackets the slabs that contraction cuts off. Lower part: excluded boxes of certified proofs. A dash: no proof within 30 minutes (stage model, one datum: two hours at low priority), or not run}\label{tab:count}
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
 Model & Test & $s=10^{-1}$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-6}$ & $10^{-8}$ \\
 \midrule
-\multicolumn{8}{@{}l}{\emph{Exact solutions, no proofs}}\\
-SIR & one datum & 19 & 54 & 153 & 312 & 681 & 1{,}054 \\
- & \quad along gradients & 11 & 16 & 19 & 24 & 58 & 79 \\
- & constant weights & 1 & 1 & 1 & 1 & 1 & 1 \\
-free $I(0)$ & one datum & 55 & 301 & 868 & 1{,}485 & 2{,}834 & 4{,}161 \\
- & \quad along gradients & 14 & 222 & 282 & 299 & 299 & 299 \\
- & constant weights & 1 & 2 & 9 & 14 & 25 & 36 \\
-stage in bed & one datum & 32 & 398 & 1{,}993 & 7{,}246 & 75{,}691 & $>10^5$ \\
- & \quad along gradients & 6 & 14 & 28 & 36 & 36 & 36 \\
- & constant weights & 1 & 1 & 1 & 1 & 1 & 1 \\
-all three & affine weights & 1 & 1 & 1 & 1 & 1 & 1 \\
-\midrule
 \multicolumn{8}{@{}l}{\emph{Linear programs with contraction on our enclosures, no proofs}}\\
-SIR & by duality, & 173 (16) & 173 (19) & 173 (23) & 173 (31) & 173 (35) & 173 (39) \\
-free $I(0)$ & constant weights & 4 (31) & 6 (45) & 6 (64) & 6 (76) & 6 (82) & 6 (94) \\
-stage in bed & & 14 (42) & 17 (73) & 19 (123) & 19 (164) & 19 (188) & 19 (229) \\
+SIR & all data at once & 166 (11) & 166 (14) & 166 (22) & 166 (34) & 166 (38) & 166 (42) \\
+free $I(0)$ & all data at once & 7 (31) & 7 (46) & 9 (68) & 9 (84) & 9 (90) & 9 (102) \\
+stage in bed & all data at once & 13 (40) & 16 (104) & 22 (135) & 22 (150) & 22 (195) & 22 (237) \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Certified proofs}}\\
-SIR & one datum & 172 & 486 & -- & -- & -- & -- \\
+SIR & one datum & 77 & 114 & 224 & 400 & 793 & -- \\
  & constant weights & 64 & 80 & 82 & 96 & 96 & 96 \\
  & affine weights & 54 & 57 & 52 & 54 & 54 & 54 \\
-free $I(0)$ & one datum & -- & -- & -- & -- & -- & -- \\
+free $I(0)$ & one datum & 86 & 401 & 1{,}066 & 1{,}813 & -- & -- \\
  & constant weights & 32 & 42 & 58 & 69 & 110 & 332 \\
  & affine weights & 20 & 30 & 37 & 38 & 38 & 38 \\
-stage in bed & one datum & 154 & -- & -- & -- & -- & -- \\
+stage in bed & one datum & 142 & 1{,}529 & -- & -- & -- & -- \\
  & constant weights & 50 & 85 & 110 & 160 & 167 & 167 \\
  & affine weights & 36 & 67 & 90 & 108 & 117 & 119 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\emph{One datum per box.} \Cref{tab:count} compares the tests. Even with exact solutions one datum needs ever more axis-parallel boxes. For the stage model, where $W$ has dimension one and is oblique to the axes, the count grows by a factor of 10.4 from $s=10^{-4}$ to $10^{-6}$, close to the $\sqrt{100}$ of \cref{thm:boxes}; for the others $W=\{0\}$ and it grows like $\log(1/s)$, as \cref{prop:log} allows. The dashes belong to our search: TaylorModels.jl proves the SIR claims for $s\approx5\cdot10^{-4}$ and $5\cdot10^{-6}$ with 1{,}399 and 3{,}947 boxes.
+\emph{One datum per box.} \Cref{tab:count} compares the tests. With one datum the certified counts grow with the precision for every model. That search also has other cuts and enclosures. So we repeated the counts with exact solutions, on samples (Table~\StabIdeal{} in Online Resource~1); the boxes still multiply. For the stage model, where $W$ has dimension one and is oblique to the axes, the count grows by a factor of 10.4 from $s=10^{-4}$ to $10^{-6}$, close to the $\sqrt{100}$ of \cref{thm:boxes}; for the others $W=\{0\}$ and it grows like $\log(1/s)$, as \cref{prop:log} allows.
 
-\emph{Constant and affine weights.} With affine weights the certified counts level off or nearly so, as \cref{thm:affine} predicts. Constant weights suffice for two of the models, where the Hessian of the weighted sum is positive definite; there affine ones save 29 to 44\% of the boxes at $s=10^{-8}$, but only 6 to 25\% of the time. For free $I(0)$ that Hessian is indefinite and constant weights need more and more boxes, also with exact solutions; on the reduced box affine ones need 38 instead of 332, in 5 minutes instead of 17, and on the whole box the two best fits of \cref{tab:sharp} took 17 and 18 minutes with six processes.
-For the ranges the picture is the same: at three digits constant weights need 68 and 77 boxes for the SIR model, at six digits 78 for $\beta$ but 493 for $\gamma$; affine weights need at most 56. With exact solutions one box would do, so the 38 to 119 boxes measure the error of our enclosures. Far from the limit there is little to gain: at $\pm20$ another search that may combine the data needs 1{,}345 instead of 1{,}598 leaves for the stage model.
+\emph{Constant and affine weights.} With affine weights the certified counts level off or nearly so. Constant weights suffice for two of the models, where the Hessian of the weighted sum is positive definite; there affine ones save 29 to 44\% of the boxes at $s=10^{-8}$, but only 6 to 25\% of the time. For free $I(0)$ that Hessian is indefinite, and on the reduced box affine weights need 38 boxes instead of 332, in 5 minutes instead of 17. Part of this gain is due to our enclosures: with exact solutions constant weights need 5 boxes if bisection starts at the best fit, but 36 to 39 at $s=10^{-8}$, and still growing, from three other positions.
+Numerically, one box would do with exact solutions, so the 38 to 119 boxes measure the error of our enclosures.
 
-\emph{Linear programs.} The nearest existing method~\citep{paulen2016guaranteed} imposes all data on a polyhedral relaxation of the solution and shrinks a box repeatedly before halving it. We ran it on our own enclosures of order two and three, in floating point and without a certificate. The number of boxes is small for two models and levels off for all three, but repeated shrinking takes over the work of halving. Each slab that it cuts off is, by duality, an exclusion with constant weights, so a certificate in our format would need the slabs as further leaves, and their number still grows with the precision for all three models. We know of no bound for either number. At $s=10^{-8}$ boxes and slabs add up to 212, 100 and 248, against 54, 38 and 119 boxes. The programs took at most 155, 17 and 82\,s on one core, our searches 101, 289 and 546\,s on two, exact check included. So for the last two models what our test adds is a certificate and a bound, not speed. Contraction before our test is an obvious combination that we have not tried.
+\emph{Which test to use.} \Cref{tab:practical} compares the tests on ranges. One datum per box is the fastest wherever we timed them, even at six digits, although it needs more boxes for SIR and BOD (for theophylline fewer): a box costs less, and for SIR and theophylline $W=\{0\}$ at the ends, so that the number grows slowly. Near the best fit the order changes: weights are faster from $s=10^{-2}$ for the stage model and from $10^{-3}$ for free $I(0)$ (Table~S12 in Online Resource~1). So we advise to begin with one datum per box, a special case of the weighted test, and to turn to weights when boxes accumulate; only weights come with a bound on their number.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Excluded boxes needed to prove the range of a parameter with margins of about $10^{-1}$ to $10^{-6}$ of its width, in brackets the seconds of search with two processes, exact check included. The searches with weights also find the range and two vectors near its ends, a quarter of their time or more; the one with one datum is given the range. Counts without seconds were not timed. Bounds for BOD and theophylline in mg/L}\label{tab:practical}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Data, bound, parameter & Test & $10^{-1}$ & $10^{-2}$ & $10^{-3}$ & $10^{-6}$ \\
+\midrule
+BOD, $\pm3.2$, $\theta_2$ & one datum & 126 (4) & 179 (5) & 223 & 417 \\
+ & constant weights & 31 (18) & 38 (18) & 40 & 48 \\
+ & affine weights & 107 (20) & 116 (23) & 116 & 116 \\
+\addlinespace
+SIR, $\pm40$, $\beta$ & one datum & 82 (22) & 90 (25) & 103 (30) & 144 (44) \\
+ & constant weights & 65 (156) & 66 (152) & 68 (168) & 78 (205) \\
+ & affine weights & 56 (134) & 54 (145) & 54 (149) & 54 (169) \\
+\addlinespace
+Theophylline, $\pm0.4$, $k_{\mathrm a}$ & one datum & 142 (14) & 222 (22) & 303 (29) & 609 (75) \\
+ & constant weights & 799 (263) & 1{,}052 (284) & 1{,}125 (325) & 1{,}147 (361) \\
+ & affine weights & 749 (271) & 818 (283) & 827 (291) & 827 (304) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Linear programs.} The nearest existing method~\citep{paulen2016guaranteed} imposes all data on a polyhedral relaxation of the solution and shrinks a box repeatedly before halving it. We ran it on our own enclosures of order two and three, in floating point and without a certificate. The number of boxes levels off for all three models and is smaller than ours for two, but repeated shrinking takes over the work of halving. Each slab that it cuts off is, by duality, an exclusion with constant weights, up to products of bounds in different coordinates that our test does not use; so a certificate in our format would need the slabs as further leaves, and their number still grows with the precision for all three models. We know of no bound for either number. The programs took at most 135, 9 and 60\,s on one core, our searches 101, 289 and 546\,s on two, exact check included. So our test adds a certificate and a bound, not speed; for the two larger models the programs are much faster.
 
 \emph{The conditions of \cref{thm:affine}} hold, in floating point, at the best fit of all five models of \cref{tab:flu} and at every range end of \cref{tab:sharp} and of theophylline below: all multipliers are positive (the smallest is 0.006, for SIR), also those of the faces
 $\omega=0$ and $i_0=1$, on which two best fits lie (Table~\StabRegular{} in Online Resource~1). The condition on $d$ in \cref{thm:short} holds at all range ends. Only for the two best fits with a stage in bed is $W\ne\{0\}$, and for the one that we tested constant weights suffice; an example with $W\ne\{0\}$ where only affine weights do is constructed (Online Resource~1).
@@ -740,22 +723,20 @@ $\omega=0$ and $i_0=1$, on which two best fits lie (Table~\StabRegular{} in Onli
 
 \citet{benzekry2014classical} fitted growth models to the volumes of
 subcutaneous Lewis lung tumours in 20 mice, 6 to 12 measurements
-each~\citep{benzekry2019data}. We take two of their models with $V(0)=1$\,mm$^3$, the Gompertz law $V'=a\,e^{-\beta t}V$ and the logistic law $V'=aV(1-\kappa V)$. Their closed-form solutions allow a test of the certificates.
-The bounds are $b_i=z_n\sigma(y_i)$ with the error model of the authors, chosen so that $n$ independent Gaussian errors with standard deviations
-$\sigma(y_i)$ would all respect bounds with $\sigma$ at the true volumes with probability 95\%; as $\sigma$ is taken at the data, a true parameter violates one with probability 9--13\% (Online Resource~1).
+each~\citep{benzekry2019data}. We take two of their models with $V(0)=1$\,mm$^3$, the Gompertz law $V'=a\,e^{-\beta t}V$ and the logistic law $V'=aV(1-\kappa V)$.
+The bounds are about 95\% simultaneous Gaussian bounds from the error model of the authors; a coverage study and a comparison with Gaussian intervals are in Online Resource~1.
 
 Pavings prove $\Cy=\emptyset$ for three animals under
 the Gompertz law and for six under the logistic law, two of them under
-both. Numerically, if $V(0)$ may vary in $[0.1,10]$\,mm$^3$, only one animal remains infeasible for each law. A $\chi^2$ test with the same $\sigma$ rejects more, nine and twelve animals. In the other 31 cases twins and paving bracket the extent
-of $\Cy$ in the target within a factor of 1.05, and so the smallest worst-case error of any estimator (\cref{prop:radius}). As the solutions are monotone in each parameter, $V$ takes its range over a box at two corners;
-evaluating these with 60-digit decimals confirms all 30{,}122 excluded leaves of the 40 pavings and of one paving below, without our theorems or either checker.
+both. In the other 31 cases twins and paving bracket the extent
+of $\Cy$ in the target within a factor of 1.05, and so the smallest worst-case error of any estimator (\cref{prop:radius}). The closed-form solutions confirm all excluded leaves without our theorems.
 
 Table~\StabData{} in Online Resource~1 covers biochemical oxygen demand
 (BOD~\citep{marske1967biochemical,bates1988nonlinear}), theophylline~\citep{boeckmann1994nonmem}, lynx and hares~\citep{maclulich1937fluctuations}, and five
 data sets from the PEtab collection~\citep{hass2019benchmark,petabcollection}: HIV-1~\citep{perelson1996hiv}, COVID-19 in California and
 New York~\citep{bertozzi2020challenges},
 carotenoids~\citep{bruno2016carotenoid} and
-sphingolipids~\citep{armistead2024sphingolipid}. Only BOD and theophylline have informative results from both sides; the others show ambiguity only, partly because the twins reach the ends of the box.
+sphingolipids~\citep{armistead2024sphingolipid}. Only BOD and theophylline have informative results from both sides; the others show ambiguity only.
 For theophylline at $\pm0.4$\,mg/L, weights prove $k_{\mathrm a}\in[2.0821649,2.8095240]$ with twins at $2.0821657$ and $2.8095231$, from 827 boxes for three digits as for six. This holds in the box $G_0\le16$\,mg/L, which excludes the mirror image that every fit has with $k_{\mathrm a}$ and $k_{\mathrm e}$ exchanged (the flip-flop~\citep{yanez2011flip}; Online Resource~1).
 
 \section{Independent confirmation and cost}\label{sec:external}
@@ -763,50 +744,46 @@ For theophylline at $\pm0.4$\,mg/L, weights prove $k_{\mathrm a}\in[2.0821649,2.
 \paragraph{Taylor models.} Both checkers rest on the same theorems. So we
 re-verified the parameter vectors with the validated integrator of
 TaylorModels.jl~\citep{taylormodelsjl} (version 0.13.1, routine
-\texttt{validated\_integ3} with two repairs, see Online Resource~1), which shares no code or candidate with them. A separate translator reads only the model, data
-and parameters, and a vector is accepted only if every enclosure at a measurement time lies
+\texttt{validated\_integ3} with two repairs, see Online Resource~1), which shares no code or candidate with them. A vector is accepted only if every enclosure at a measurement time lies
 inside the data interval. All 130 parameter vectors are confirmed: the twins of
-Table~\StabTumours{}, Table~\StabData{} and \cref{sec:sir}, the eight vectors that prove best fits, and three pairs of Goldbeter's oscillator~\citep{goldbeter1991minimal} on simulated data (Online Resource 1). As negative controls, each vector's target (or, where the data barely constrain it, another parameter) was pushed outward until a floating-point simulation
-missed some datum by 1.2 bounds. TaylorModels.jl proves all 124 controls
-infeasible and our checker returns INVALID on each.
+Table~\StabTumours{}, Table~\StabData{} and \cref{sec:sir}, the eight vectors that prove best fits, and three pairs of Goldbeter's oscillator~\citep{goldbeter1991minimal} on simulated data (Online Resource 1). TaylorModels.jl also proves infeasible, and our checker rejects, all 124 negative controls, vectors moved until they miss a datum by 1.2 bounds.
 
 The certified claims were also tested otherwise. At 50
-parameters in each excluded box of the pavings behind \cref{tab:flu}, the best fits and the ranges, theophylline included, a floating-point simulation finds none within the bounds (1{,}305{,}050 samples). TaylorModels.jl proves the six sharp SIR claims with uniform bounds on its own, with one datum per box and 371 to 3{,}947 boxes, where the certificates have 54 to 56.
+parameters in each excluded box of the pavings behind \cref{tab:flu}, the best fits and the ranges, theophylline included, a floating-point simulation finds none within the bounds (1{,}305{,}050 samples). TaylorModels.jl proves the six sharp SIR claims with uniform bounds on its own, with one datum per box and 371 to 3{,}947 boxes, where the certificates have 54 to 56, and the claims at $\pm20$ for SIR and the model with a stage in bed. The other pavings rest on the two checkers and these samples.
 
-\paragraph{Cost.} On a laptop (Apple M5 Pro, Python 3.11, core time) the main checker needs at most about one second for a pair, except 8--14\,s for the Goldbeter pairs, against 0.5--50\,s per
-vector in TaylorModels.jl on most problems. A proof of 54 to 56 weighted boxes has 1 to 1.3\,MB compressed and takes 70 to 99\,s, the second checker 80 to 109\,s; the largest proof, 10{,}399 boxes and 0.4\,GB, takes 3.8 and 28\,h (the latter with failed attempts on coarser grids). The boxes can be checked in parallel (all certificates: Online Resource~1).
+\paragraph{Cost.} On a laptop (Apple M5 Pro, Python 3.11, core time) the main checker needs at most about one second for a pair on most problems. A proof of 54 to 56 weighted boxes has 1 to 1.3\,MB compressed and takes 70 to 99\,s, the second checker 80 to 109\,s; those with three parameters in \cref{tab:sharp} take 38 to 71\,min and 1.5 to 4.1\,h; the largest proof, 10{,}399 boxes and 0.4\,GB, takes 3.8 and 28\,h. The boxes can be checked in parallel (all certificates: Online Resource~1).
 
-\paragraph{What does a proof add?}\label{sec:likelihood} Often not different numbers: a standard local optimiser (SLSQP), started at the best fit, reproduces the six ends of the three $\beta$ ranges of \cref{tab:sharp}. But a single run cannot tell when it fails: for the upper end with a stage in bed, 44 of 100 random starts stop at a second local maximum and 51 reach the end (Online Resource~1). A certificate adds that nothing was missed, in particular for claims that no parameter fits, which no search can establish, and that a reader can check this without trusting our programs. A pair is cheap for any number of parameters; pavings were affordable here up to three or four.
+\paragraph{What does a proof add?}\label{sec:likelihood} Often not different numbers: a standard local optimiser (SLSQP), started at the best fit, reproduces the six ends of the three $\beta$ ranges of \cref{tab:sharp}. But a single run cannot tell when it fails: for one end, 44 of 100 random starts stop at a second local maximum (Online Resource~1). Repeated starts find it easily; a certificate adds that nothing was missed, which no search can establish, and that a reader can check this without trusting our programs.
 
 $\Cy$ is not a confidence set: it admits errors that line up, such as bias or drift.
-In simulations with a calibrated bound $\Cy$ is 1.8 to 2.3 times as wide as the joint likelihood region. We suggest $\Cy$ where a bound on each error is credible and its distribution is not, such as rounding or a calibration tolerance~\citep[see also][]{peric2018set}.
+We suggest $\Cy$ where a bound on each error is credible and its distribution is not, such as rounding or a calibration tolerance~\citep[see also][]{peric2018set}.
 
 \section{Limitations}\label{sec:limitations}
 
 \begin{itemize}
   \item \emph{Long horizons.} The comparison system of \cref{thm:envelope} ignores
         cancellation between states, so for oscillators its bound still grows from cycle to
-        cycle, by more than $10^5$ over the 20 lynx--hare years; the software's frames for longer horizons are not used here.
+        cycle, by more than $10^5$ over the 20 lynx--hare years.
   \item \emph{Dimension.} \Cref{thm:affine} concerns the best fit and the ends of ranges; an accurate cover of the whole boundary of $\Cy$ still needs many boxes. The number of boxes grows quickly with the number of
-        parameters, from 73 with two to 10{,}399 with four in \cref{tab:flu}, and \cref{thm:affine} gives no bound in advance; its conditions were checked in floating point only. Our two-sided
+        parameters, from 73 with two to 10{,}399 with four in \cref{tab:flu}, and \cref{thm:affine} gives no bound in advance. Our two-sided
         enclosures have two or three parameters and our proofs of infeasibility up to four; for the
         models with more we give lower bounds only.
   \item \emph{Model class.} Observables must be affine in the state and
         independent of $\theta$; events, delays and non-integer powers are not
-        supported. For affine weights the checkers need a rational model to be rewritten if a denominator depends on parameters alone.
+        supported.
   \item \emph{The bound is an assumption.} Every claim is conditional on the
         model being exact and the bounds holding, and several bounds and boxes were chosen by us after seeing the data; none of our data sets comes with a documented hard bound. Variants that
         tolerate outliers~\citep{pietlahanier1987omne} are not implemented.
-  \item \emph{Assurance.} The checkers are tested adversarially, cross-checked
-        and confirmed by an independent integrator, not formally verified.
+  \item \emph{Assurance.} The checkers are cross-checked
+        and partly confirmed by an independent integrator (\cref{sec:external}), not formally verified.
 \end{itemize}
 
 \section{Conclusion}\label{sec:conclusion}
 
 Claims about the feasible set of a nonlinear ODE inverse problem can be written
 as files and verified in exact arithmetic by a separate checker that trusts no
-optimiser and no floating-point integrator. For rational models every parameter that a datum strictly refutes can be excluded by such a file, and under second-order conditions, which we checked in floating point only, sharper claims about the best fit or about the range of a
-parameter need, asymptotically, sharper boxes and not more of them (we have no explicit number). In practice the main gain is the combination of the data and a file that others can check. For the SIR model on the 1978 influenza counts 54 boxes prove the range of the infection rate to three and to six digits, and with a free initial number of infectious pupils 525 and 530. Natural next steps are certified statistical regions and a formally verified checker.
+optimiser and no floating-point integrator. Under second-order conditions, which we checked in floating point only, sharper claims about the best fit or the range of a
+parameter have, asymptotically, proofs with no more boxes (we have no explicit number, and no bound for our search). In practice the main gain is a file that others can check; for ranges with two or three parameters one datum per box is the faster test in our examples, for sharp best fits of the models with three parameters weights are. Natural next steps are certified statistical regions and a formally verified checker.
 
 \bmhead{Supplementary information} Online Resource 1 contains the remaining proofs, the tests for several data, further tables and studies, costs, parameter boxes and a list of symbols.
 

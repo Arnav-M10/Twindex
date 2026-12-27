@@ -166,5 +166,229 @@
    2.80952392
   ],
   "seconds": 361
+ },
+ {
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "digits": 1,
+  "test": "affine",
+  "boxes": 107,
+  "proved": true,
+  "range": [
+   0.473,
+   0.69
+  ],
+  "seconds": 20
+ },
+ {
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "digits": 1,
+  "test": "constant",
+  "boxes": 31,
+  "proved": true,
+  "range": [
+   0.473,
+   0.69
+  ],
+  "seconds": 18
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "digits": 1,
+  "test": "affine",
+  "boxes": 56,
+  "proved": true,
+  "range": [
+   1.592,
+   1.784
+  ],
+  "seconds": 134
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "digits": 1,
+  "test": "constant",
+  "boxes": 65,
+  "proved": true,
+  "range": [
+   1.592,
+   1.784
+  ],
+  "seconds": 156
+ },
+ {
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "digits": 1,
+  "test": "affine",
+  "boxes": 749,
+  "proved": true,
+  "range": [
+   2.045,
+   2.846
+  ],
+  "seconds": 271
+ },
+ {
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "digits": 1,
+  "test": "constant",
+  "boxes": 799,
+  "proved": true,
+  "range": [
+   2.045,
+   2.846
+  ],
+  "seconds": 263
+ },
+ {
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "digits": 2,
+  "test": "affine",
+  "boxes": 116,
+  "proved": true,
+  "range": [
+   0.4823,
+   0.681
+  ],
+  "seconds": 23
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "digits": 2,
+  "test": "affine",
+  "boxes": 54,
+  "proved": true,
+  "range": [
+   1.5999,
+   1.7754
+  ],
+  "seconds": 145
+ },
+ {
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "digits": 2,
+  "test": "affine",
+  "boxes": 818,
+  "proved": true,
+  "range": [
+   2.0785,
+   2.8132
+  ],
+  "seconds": 283
+ },
+ {
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "digits": 2,
+  "test": "constant",
+  "boxes": 38,
+  "proved": true,
+  "range": [
+   0.4823,
+   0.681
+  ],
+  "seconds": 18
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "digits": 2,
+  "test": "constant",
+  "boxes": 66,
+  "proved": true,
+  "range": [
+   1.5999,
+   1.7754
+  ],
+  "seconds": 152
+ },
+ {
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "digits": 2,
+  "test": "constant",
+  "boxes": 1052,
+  "proved": true,
+  "range": [
+   2.0785,
+   2.8132
+  ],
+  "seconds": 284
+ },
+ {
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "digits": 3,
+  "test": "constant",
+  "boxes": 40,
+  "proved": true,
+  "range": [
+   0.48327,
+   0.68005
+  ],
+  "seconds": null
+ },
+ {
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "digits": 3,
+  "test": "affine",
+  "boxes": 116,
+  "proved": true,
+  "range": [
+   0.48327,
+   0.68005
+  ],
+  "seconds": null
+ },
+ {
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "digits": 6,
+  "test": "constant",
+  "boxes": 48,
+  "proved": true,
+  "range": [
+   0.48337672,
+   0.67994831
+  ],
+  "seconds": null
+ },
+ {
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "digits": 6,
+  "test": "affine",
+  "boxes": 116,
+  "proved": true,
+  "range": [
+   0.48337672,
+   0.67994831
+  ],
+  "seconds": null
  }
 ]

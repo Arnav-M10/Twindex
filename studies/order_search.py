@@ -32,7 +32,7 @@ from twindex.poly import Poly
 SUB = 4                                                # preview points per segment
 # Degree, bits and expected defect of the stored coefficients: cheap first.
 FITS = ((5, 24), (8, 40), (14, 60))                      # degree in time, bits
-MAX_DEPTH = 60
+MAX_DEPTH = 100
 SLACK = (.08, .25)                                     # inflation of the float envelope
 
 
@@ -178,11 +178,12 @@ def mesh(times, per_unit):
     return breaks
 
 
-def envelope(model, sol, centre, half, order, gap, per_unit, fit, slack):
+def envelope(model, sol, centre, half, order, gap, per_unit, fit, slack, reserve=.001):
     """Float solution of the comparison system of the error, inflated by slack.
 
     Returns (segments needed, values at SUB + 1 points of each segment and state), or None if
-    no datum with a positive gap excludes the box before the bound blows up.
+    no datum with a positive gap excludes the box before the bound blows up. The gap must also
+    exceed the share reserve of the bound, so sharper claims need a smaller one.
     """
     n = model.n
     b = np.array([float(x) for x in mesh(model.times, per_unit)])
@@ -193,7 +194,10 @@ def envelope(model, sol, centre, half, order, gap, per_unit, fit, slack):
     errors = fit_error(model, sol, centre, half, order, b, *fit)
     cut += np.repeat(errors, SUB, 1)[:, np.minimum(np.arange(len(t)), len(t) - 2)]
     cut[:, SUB:-1:SUB] = np.maximum(cut[:, SUB:-1:SUB], cut[:, SUB - 1:-2:SUB])
-    noise = 2. ** (4 - fit[1]) * (np.abs(y).sum(1).max(1) + 1e-9)
+    # Neither the bound nor its slope may fall below the rounding of the float solution.
+    sizes = np.abs(y).sum(1).max(1) + 1e-9
+    noise = max(2. ** (4 - fit[1]), 1e-14) * sizes
+    cut += 4e-12 * slack * sizes[:, None]
     speed = [model.rate(i, states, centre, half, order) if d else None
              for i, d in enumerate(model.den)]
     mid, far = y[:, 0], np.abs(y[:, 1:]).sum(1)
@@ -239,7 +243,7 @@ def envelope(model, sol, centre, half, order, gap, per_unit, fit, slack):
             return None
         values.append(e)
         for i in due.get(k + 1, []):
-            if gap[i] > 1.03 * (np.abs(model.obs[i]) @ e) + .001 * model.b[i]:
+            if gap[i] > 1.03 * (np.abs(model.obs[i]) @ e) + reserve * model.b[i]:
                 segments = k // SUB + 1
                 grid = np.array(values)
                 return segments, np.array([grid[s * SUB:(s + 1) * SUB + 1]
@@ -320,7 +324,11 @@ def candidate(model, sol, centre, half, order, per_unit, segments, bars, degree,
                 entry = tubes[-1][s](1) + sum(
                     (e * abs(out[k][s](0) - out[k - 1][s](1))
                      for e, out in zip(exact, pieces, strict=True)), Fraction(0))
-                lift = max(Fraction(0), entry - bar(0))
+            else:                                      # rounding of the initial values
+                entry = Fraction(len(monos), 2 ** bits) + Fraction(
+                    1e-15 * float(np.abs(y[s, :, 0]).sum()))
+            lift = max(Fraction(0), entry - bar(0))
+            if lift:
                 bar = bar + Fraction(math.ceil(lift * 2 ** 60), 2 ** 60)
             row.append(bar)
         tubes.append(tuple(row))
@@ -378,25 +386,30 @@ def settle(args):
     if options.get('widest'):                          # plain rule, for comparisons only
         share = [float((hi - lo) / (top - low)) for (lo, hi), (low, top)
                  in zip(box, model.problem.box, strict=True)]
+    if options.get('guard'):                           # no slivers: they would never be settled
+        wide = [float((hi - lo) / (top - low)) for (lo, hi), (low, top)
+                in zip(box, model.problem.box, strict=True)]
+        share = [s if w >= max(wide) / options['guard'] else -math.inf
+                 for s, w in zip(share, wide, strict=True)]
     return found, int(np.argmax(share))
 
 
 def exclude(model, problem, box, order, options, centre, half, sol, gap):
     if not (gap > 0).any():
         return None
-    failed = None
-    for degree, bits in FITS:
+    failed, reserve = None, options.get('reserve', .001)
+    for degree, bits in options.get('fits', FITS):
         # Cheapest mesh first, by the number of segments that the exact checker must bound.
         plans = [(found[0], per_unit, found[1]) for per_unit in options['meshes']
                  if (found := envelope(model, sol, centre, half, order, gap, per_unit,
-                                       (degree, bits), SLACK[0]))]
+                                       (degree, bits), SLACK[0], reserve))]
         if plans and options.get('preview'):
             return True
         for segments, per_unit, bars in sorted(plans, key=lambda x: x[0])[:4]:
             for slack in SLACK:
                 if slack != SLACK[0]:
                     again = envelope(model, sol, centre, half, order, gap, per_unit,
-                                     (degree, bits), slack)
+                                     (degree, bits), slack, reserve)
                     if again is None:
                         break
                     segments, bars = again
@@ -414,11 +427,11 @@ def pave(make, args, order, options, workers, keep=None, limit=1e9, cap=10 ** 6)
     The problem is make(*args); make must be importable by the worker processes.
     """
     problem = make(*args)
-    start, tree, target = time.time(), {'status': 'unresolved'}, problem.target
+    start, tree, target = time.monotonic(), {'status': 'unresolved'}, problem.target
     level, cands, kept, missed, count, depth = (
         [(tree, problem.box)], [], [], 0, 0, 0)
     with ProcessPoolExecutor(workers) as pool:
-        while level and time.time() - start < limit and count + len(level) < cap:
+        while level and time.monotonic() - start < limit and count + len(level) < cap:
             depth += 1
             if depth > MAX_DEPTH:
                 stuck = [[float(v) for v in ab] for ab in level[0][1]]
@@ -431,8 +444,12 @@ def pave(make, args, order, options, workers, keep=None, limit=1e9, cap=10 ** 6)
                     todo.append((node, box))
             level = []
             jobs = pool.map(settle, [((make, args), order, box, options) for _, box in todo],
-                            chunksize=1 + len(todo) // (8 * workers))
-            for (node, box), (cand, axis) in zip(todo, jobs, strict=True):
+                            chunksize=min(8, 1 + len(todo) // (8 * workers)))
+            for i, ((node, box), (cand, axis)) in enumerate(zip(todo, jobs, strict=True)):
+                if time.monotonic() - start > limit:
+                    level += todo[i:]
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    break
                 if cand is True or isinstance(cand, dict):
                     node.update(status='outside', candidate=count)
                     count += 1
@@ -449,10 +466,10 @@ def pave(make, args, order, options, workers, keep=None, limit=1e9, cap=10 ** 6)
                                      strict=True):
                     level.append((kid, tuple(side if j == axis else ab
                                              for j, ab in enumerate(box))))
-            print(f'  {time.time() - start:.0f} s: {count} excluded, {len(level)} open',
+            print(f'  {time.monotonic() - start:.0f} s: {count} excluded, {len(level)} open',
                   file=sys.stderr, flush=True)
     return {'tree': tree, 'candidates': cands, 'kept': kept, 'missed': missed,
-            'open': len(level), 'seconds': time.time() - start}
+            'open': len(level), 'seconds': time.monotonic() - start}
 
 
 def save(problem, out, path):
