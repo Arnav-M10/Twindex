@@ -12,7 +12,8 @@ All notable changes to this project are documented here. The format follows
   article it is faster than weights, even to six digits; weights are faster near the best fit of the larger models.
 - `studies/mixed_counts.py`: one measurement first on each box, weights only where that fails. It proved all 32 claims
   tried, ranges with 20 to 66 boxes and best fits with 23 to 134. For the best fit with a stage in bed affine weights
-  alone need fewer. Not timed yet. On the whole boxes of the influenza models with
+  alone need fewer. It is slower than one measurement per box on
+  ranges and faster near best fits (`studies/results/low_priority_times.json`). On the whole boxes of the influenza models with
   three parameters it needs 470, 488 and 748 boxes, against 525, 530 and 1,375 with affine weights alone.
 
 - `studies/optimality_conditions.py` also reports the curvature that decides whether constant weights have a proven bound.

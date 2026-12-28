@@ -586,36 +586,6 @@
   "seconds": null
  },
  {
-  "model": "sir",
-  "local": 1.0,
-  "s": 0.01,
-  "boxes": 83,
-  "open": 0,
-  "proved": true,
-  "first_only": true,
-  "seconds": null
- },
- {
-  "model": "sir",
-  "local": 1.0,
-  "s": 0.0001,
-  "boxes": 124,
-  "open": 0,
-  "proved": true,
-  "first_only": true,
-  "seconds": null
- },
- {
-  "model": "sir",
-  "local": 1.0,
-  "s": 1e-06,
-  "boxes": 124,
-  "open": 0,
-  "proved": true,
-  "first_only": true,
-  "seconds": null
- },
- {
   "model": "sir_i0",
   "local": 0.1,
   "s": 0.01,
@@ -672,6 +642,36 @@
   "boxes": 1553,
   "open": 1303,
   "proved": false,
+  "first_only": true,
+  "seconds": null
+ },
+ {
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.01,
+  "boxes": 79,
+  "open": 0,
+  "proved": true,
+  "first_only": true,
+  "seconds": null
+ },
+ {
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.0001,
+  "boxes": 120,
+  "open": 0,
+  "proved": true,
+  "first_only": true,
+  "seconds": null
+ },
+ {
+  "model": "sir",
+  "local": 0.0,
+  "s": 1e-06,
+  "boxes": 121,
+  "open": 0,
+  "proved": true,
   "first_only": true,
   "seconds": null
  }
