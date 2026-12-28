@@ -1,0 +1,6 @@
+[
+ {"model": "sir_i0", "local": 0.1, "s": 0.1, "test": "affine", "programs": 132, "planned": 35, "halved": 9, "boxes": 44, "open": 0, "seconds of programs": 8.6, "seconds": 650.9, "verdict": "VALID", "check": 1046.0, "kib": 2507},
+ {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "affine", "programs": 252, "planned": 62, "halved": 8, "boxes": 70, "open": 0, "seconds of programs": 19.1, "seconds": 933.1, "verdict": "VALID", "check": 1614.4, "kib": 4049},
+ {"model": "sir_i0", "local": 0.1, "s": 0.0001, "test": "affine", "programs": 404, "planned": 103, "halved": 6, "boxes": 109, "open": 0, "seconds of programs": 31.6, "seconds": 1076.1, "verdict": "VALID", "check": 1846.3, "kib": 4769},
+ {"model": "sir", "local": 0.0, "s": 0.0001, "test": "affine", "programs": 112, "planned": 197, "halved": 5, "boxes": 202, "open": 0, "seconds of programs": 439.3, "seconds": 676.5, "verdict": "VALID", "check": 383.4, "kib": 1769}
+]

@@ -1,0 +1,17 @@
+[
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 3, "test": "one", "boxes": 223, "kib": 272, "verdict": "VALID", "check": 6.2, "search": 15.1},
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 3, "test": "affine", "boxes": 116, "kib": 237, "verdict": "VALID", "check": 7.5, "search": 74.6},
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 3, "test": "mixed", "boxes": 27, "kib": 91, "verdict": "VALID", "check": 2.2, "search": 69.9},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 3, "test": "one", "boxes": 103, "kib": 701, "verdict": "VALID", "check": 74.3, "search": 121.7},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 3, "test": "affine", "boxes": 54, "kib": 1084, "verdict": "VALID", "check": 226.1, "search": 498.0},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 3, "test": "mixed", "boxes": 50, "kib": 937, "verdict": "VALID", "check": 169.3, "search": 459.4},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 3, "test": "one", "boxes": 303, "kib": 881, "verdict": "VALID", "check": 30.8, "search": 124.4},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 3, "test": "affine", "boxes": 827, "kib": 6284, "verdict": "VALID", "check": 253.5, "search": 992.5},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 3, "test": "mixed", "boxes": 66, "kib": 836, "verdict": "VALID", "check": 28.4, "search": 519.5},
+ {"model": "sir", "local": 0.0, "s": 0.0001, "test": "one", "boxes": 400, "kib": 4637, "verdict": "VALID", "check": 517.7, "search": 559.2},
+ {"model": "sir", "local": 0.0, "s": 0.0001, "test": "affine", "boxes": 54, "kib": 985, "verdict": "VALID", "check": 229.9, "search": 234.1},
+ {"model": "sir", "local": 0.0, "s": 0.0001, "test": "mixed", "boxes": 52, "kib": 999, "verdict": "VALID", "check": 217.1, "search": 260.6},
+ {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "one", "boxes": 401, "kib": 8086, "verdict": "VALID", "check": 1263.1, "search": 956.6},
+ {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "affine", "boxes": 30, "kib": 2479, "verdict": "VALID", "check": 1001.5, "search": 711.5},
+ {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "mixed", "boxes": 31, "kib": 2055, "verdict": "VALID", "check": 807.9, "search": 633.4}
+]

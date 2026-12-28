@@ -512,9 +512,9 @@ length tends to zero, the Bernstein coefficients of each of the finitely many po
 converge uniformly to its values there, so on short enough segments their signs prove the strict inequalities. This
 proves the first claim, with $U$ the $\varrho$-neighbourhood of $\theta_0$.
 
-By Theorem~4, all parameters in $U\cap\Theta$ are refuted, so $Z$ is compact. The open $\delta$-neighbourhood of $Z$ and the sets $U$
+By Theorem~4, all parameters in $U\cap\Theta$ are refuted, so $\mathcal N$ is compact. The open $\delta$-neighbourhood of $\mathcal N$ and the sets $U$
 cover the compact box $\Theta$; bisect until every leaf is smaller than a Lebesgue number of this cover.
-Each leaf then lies within $\delta$ of $Z$ and may stay unresolved, or lies in some $U$ and is excluded.
+Each leaf then lies within $\delta$ of $\mathcal N$ and may stay unresolved, or lies in some $U$ and is excluded.
 
 (ii) Apply the same construction with $\Lambda=\{\theta\}$, $\theta\in\Theta$, and $T=H$; for small $\eta$ the
 strict inequalities at the data survive the error bound.
@@ -598,6 +598,19 @@ This section contains the finite test of Theorem~7 of the article, the part of t
 \paragraph{The finite test.} To prove condition (5) of Theorem~7 on the leaf $\Lambda=\{\underline x_l\le x_l\le\overline x_l\}$, subtract $\sum_l\chi_l(x_l-\underline x_l)(\overline x_l-x_l)$, which is nonnegative there, with stored $\chi_l\ge0$, and bound monomials of order three or more by
 $|x^\alpha|\le\frac12(x_a^2+x_b^2)$ for two of their factors. A quadratic form in $(1,x)$ remains, and it is enough that its rational
 matrix is positive definite. One checker uses exact elimination, the other leading principal minors.
+
+\paragraph{Two estimates for Theorems 8 and S3.} Let $F$, $\Theta$ and $u_\theta$ be as in Theorem~8 of the article, let $Q=2$, and let the mesh be fixed. Solutions exist, with $D_m\ne0$, for all $\theta$ in a compact neighbourhood of $\Theta$; the centres $c$ below lie in it. Let $q_\alpha$, $|\alpha|\le2$, be rational polynomials on each segment within $\omega$, in $C^1$, of the Taylor coefficients of $u_\theta$ at $c$.
+
+\emph{(a) The graded envelope.} There are $K$, $C$, $r_0$, $\omega_0>0$ such that for all $c$, all $r\le r_0$ and all $\omega\le\omega_0$ the functions $\varepsilon_m=C\omega e^{Kt}$ and $g_m=Cr^3e^{Kt}$, the same for all $m$, satisfy the conditions of Theorem~7, and so do rational polynomials close enough to them.
+Indeed, let $A$ bound the norms of the rows of $\partial_uG$ on the tubes of radius one about the solutions, and let $|D_m|\ge d_0>0$ on tubes of some radius $\rho_0\le1$. With the exact Taylor coefficients all terms of order at most two in $x$ of $G_m(t,p^\theta)$ vanish. So with the $q_\alpha$ the low part is at most $C_0\omega$, and the high part, whose terms have factors $r^\alpha$ with $|\alpha|\ge3$, has size at most $C_0r^3$; the same holds for the initial error, and the jumps are at most $C_0\omega$. On $k$ segments put $C=(k+1)C_0$; the jumps are added to $\varepsilon$ one by one, that is, $\varepsilon_m=(i+1)C_0\omega e^{Kt}$ on segment $i=0,\dots,k-1$, which is at most $C\omega e^{Kt}$. As $|\ell_m(\varepsilon)|\le A\max_l\varepsilon_l$, both inequalities~(4) follow from $d_0K>A+1$, strictly and with a margin that is a fixed fraction of the right-hand sides. Last, choose $r_0$ and $\omega_0$ so small that the tubes have a radius of at most $\rho_0$.
+
+\emph{(b) The quadratic form.} Let the $\lambda_l(\theta)$ be affine and positive on the cube, let $\Phi=\sum_l\lambda_l(\theta)(f_l(\theta)-\beta)$ with a level $\beta$, and use the weights $\pm\lambda_l(\theta)/b_l$ in~(5). Then the left-hand side of~(5) minus the right-hand side, at the bounds $\beta b_i$, is at least
+\[
+  \Phi(c)+r\,\nabla\Phi(c)\cdot x+\tfrac12r^2x^{T}\nabla^2\Phi(c)x-C'(r^3|x|_2^2+\omega),
+\]
+with $C'$ independent of $c$, $r$ and $\omega$. Indeed, the residual of a datum at $p^\theta$ is a quadratic polynomial in $x$ within $O(\omega)$ of the Taylor polynomial of $f_l-\beta$ of order two. Its product with $\lambda_l(\theta)=\lambda_l(c)+r\nabla\lambda_l\cdot x$ has the terms of order at most two of the Taylor polynomial of $\Phi$ and terms of order three, whose coefficients are $O(r\cdot r^2)$ and which are at most $O(r^3)|x|_2^2$, as $|x|\le1$. The terms with $\varepsilon_m$ are $O(\omega)$ and those with $g_m$ are $O(r^3)|x|_2^2$ by (a).
+
+\emph{Order of the choices.} First $L$, so that the Hessian of $\Phi$ is definite where it has to be; then $r$, so that $C'r^3$ is absorbed by the quadratic terms and the weights keep their signs; then, for given $\delta$, the centre $c$ with $|c-\theta^*|\le\epsilon=O(\sqrt\delta)$; then $\omega$, small against $\delta$; and last rational weights and multipliers. Only $\epsilon$ and $\omega$ depend on $\delta$.
 
 \paragraph{Theorem S3 (ranges, and optima on faces).} \itshape
 Let $F$, $\Theta$ and $u_\theta$ be as in Theorem~8 of the article, and $M(\theta)=\max_i|h_i(u_\theta(t_i))-y_i|/b_i$. Let $\Cy=\{M\le1\}\ne\emptyset$ and
@@ -859,6 +872,25 @@ Stage in bed & best fit, $s=10^{-2}$ & 2{,}998, 2{,}962 (1{,}529) & 801, 816 (67
 \bottomrule
 \end{tabular}
 \end{table}
+
+Table~\ref{tab:sizes} compares the proofs themselves (\texttt{studies/proof\_sizes.py}). In the runs with 605 and 609 boxes for theophylline the range was rounded to different numbers of digits.
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{Excluded boxes / size of the compressed proof in KiB / seconds of processor time of the main checker, at low priority. All 15 proofs are VALID}\label{tab:sizes}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Problem & Claim & one datum & affine weights & one datum, then affine \\
+\midrule
+BOD, $\theta_2$, $\pm3.2$ & range, $10^{-3}$ & 223 / 272 / 6.2 & 116 / 237 / 7.5 & 27 / 91 / 2.2 \\
+SIR, $\beta$, $\pm40$ & range, $10^{-3}$ & 103 / 701 / 74 & 54 / 1{,}084 / 226 & 50 / 937 / 169 \\
+Theophylline, $k_a$, $\pm0.4$ & range, $10^{-3}$ & 303 / 881 / 31 & 827 / 6{,}284 / 254 & 66 / 836 / 28 \\
+SIR & best fit, $s=10^{-4}$ & 400 / 4{,}637 / 518 & 54 / 985 / 230 & 52 / 999 / 217 \\
+\quad free $I(0)$ & best fit, $s=10^{-2}$ & 401 / 8{,}086 / 1{,}263 & 30 / 2{,}479 / 1{,}002 & 31 / 2{,}055 / 808 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Proofs from the linear programs.} \texttt{studies/lp\_certificate.py} takes every box that the programs exclude and every slab that they cut off (if thicker than 2\% of the box) as a leaf, and has the exact test with affine weights prove it; a leaf that fails is halved. For free $I(0)$ and $s=10^{-1},10^{-2},10^{-4}$ the programs proposed 35, 62 and 103 leaves, 9, 8 and 6 were halved, and the VALID proofs have 44, 70 and 109. For SIR and $s=10^{-4}$ they proposed 197, 5 were halved, and the proof has 202. At low priority the programs took 9, 19, 32 and 439\,s, and everything before the final check 651, 933, 1{,}076 and 677\,s. The proof for free $I(0)$ at $s=10^{-2}$ has 4{,}049\,KiB and that for SIR 1{,}769\,KiB, against 2{,}479 and 985 with affine weights in Table~\ref{tab:sizes}. We did not tune this combination.
 
 \section{Eight further datasets}
 One HIV-1 bound is refuted by the fixed initial value alone, and the COVID-19 twins span almost the whole box. The carotenoid case uses one of six experimental conditions, in effect a scalar decay, and the sphingolipid case the wild type only; ambiguity on a part of a problem does not imply ambiguity on the whole.
