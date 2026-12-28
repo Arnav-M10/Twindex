@@ -24,6 +24,7 @@ import twindex.search_limit as search
 from twindex.search_range import parameter_range
 
 TEST = os.environ.get("TEST", "one")
+LIMIT = float(os.environ.get("LIMIT", 5400))
 os.environ["BOX_TEST"] = "affine"
 if TEST == "mixed":
     import mixed_counts  # noqa: F401  (replaces the test, also in the worker processes)
@@ -40,17 +41,18 @@ def prove(kind, name, *rest):
         make, args, keep = at_level, fit(name, share, gap), None
         label = {"local": share, "s": gap}
     if TEST == "one":
-        out = order_search.pave(make, args, 2, OPTIONS, 2, keep, limit=5400, cap=60_000)
+        out = order_search.pave(make, args, 2, OPTIONS, 2, keep, limit=LIMIT, cap=60_000)
         assert not out["open"]
         ends = out["kept"]
         width = max(b for _, b in ends) - min(a for a, _ in ends) if ends else 0
         base = order_search.make_certificate_bounds_ode(make(*args), [], out["tree"], width)
         return {**base, "candidates": out["candidates"]}, label
     if kind == "range":
-        return parameter_range(make(*args), digits=digits, workers=2, max_seconds=5400).outer, label
+        found = parameter_range(make(*args), digits=digits, workers=2, max_seconds=LIMIT)
+        return found.outer, label
     p = at_level(*args)
     near = search.numerical_best_fit(p, samples=40, starts=4)[1]
-    return search.refute(p, workers=2, max_seconds=5400, near=near).certificate, label
+    return search.refute(p, workers=2, max_seconds=LIMIT, near=near).certificate, label
 
 
 def main():

@@ -18,8 +18,12 @@ All notable changes to this project are documented here. The format follows
 
 - `studies/optimality_conditions.py` also reports the curvature that decides whether constant weights have a proven bound.
   At 9 of the 20 best fits and range ends in the article they do not, and affine weights do.
-- `studies/proof_sizes.py`: size and checking time of 15 proofs. One measurement first, then weights, gave the smallest or
-  nearly the smallest file in four of five claims; for the range of the SIR model one measurement per box did.
+- `studies/proof_sizes.py`: size and checking time of 24 proofs. One measurement first, then weights, gave the smallest or
+  nearly the smallest file for all claims but the two ranges of the SIR model, where one measurement per box did.
+- `studies/same_start.py`: a control. One measurement per box needs as many boxes if its search begins with the same cuts as
+  the search with weights.
+- `studies/first_order_floor.py`: how few boxes might suffice if boxes without an optimum could be dropped as well. On
+  samples, without proof, far fewer than with one measurement per box, but still more for sharper claims.
 - `studies/lp_certificate.py` turns the boxes and slabs of linear programs with contraction into exact proofs. All four
   cases passed the checker; the proofs are larger than those of the package's own search.
 

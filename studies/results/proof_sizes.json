@@ -13,5 +13,14 @@
  {"model": "sir", "local": 0.0, "s": 0.0001, "test": "mixed", "boxes": 52, "kib": 999, "verdict": "VALID", "check": 217.1, "search": 260.6},
  {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "one", "boxes": 401, "kib": 8086, "verdict": "VALID", "check": 1263.1, "search": 956.6},
  {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "affine", "boxes": 30, "kib": 2479, "verdict": "VALID", "check": 1001.5, "search": 711.5},
- {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "mixed", "boxes": 31, "kib": 2055, "verdict": "VALID", "check": 807.9, "search": 633.4}
+ {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "mixed", "boxes": 31, "kib": 2055, "verdict": "VALID", "check": 807.9, "search": 633.4},
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 6, "test": "one", "boxes": 417, "kib": 466, "verdict": "VALID", "check": 12.8, "search": 47.9},
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 6, "test": "affine", "boxes": 116, "kib": 240, "verdict": "VALID", "check": 7.7, "search": 85.9},
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 6, "test": "mixed", "boxes": 27, "kib": 94, "verdict": "VALID", "check": 2.3, "search": 79.6},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 6, "test": "one", "boxes": 144, "kib": 958, "verdict": "VALID", "check": 116.1, "search": 171.8},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 6, "test": "affine", "boxes": 54, "kib": 1262, "verdict": "VALID", "check": 257.8, "search": 514.2},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 6, "test": "mixed", "boxes": 50, "kib": 1115, "verdict": "VALID", "check": 199.9, "search": 495.8},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "one", "boxes": 609, "kib": 1650, "verdict": "VALID", "check": 68.7, "search": 304.8},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "affine", "boxes": 827, "kib": 6493, "verdict": "VALID", "check": 265.4, "search": 1023.8},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "mixed", "boxes": 66, "kib": 1070, "verdict": "VALID", "check": 36.1, "search": 548.0}
 ]

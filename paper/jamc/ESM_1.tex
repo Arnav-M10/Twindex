@@ -273,17 +273,17 @@ Logistic, 14 animals & 28/28 & 0.5--0.8$^*$ & $7.1\times10^{-11}$ & 28/28 \\
 \emph{The sharp SIR claims.} \texttt{studies/external/sir\_claims.jl} proves the six SIR claims of Table~2 of the article again, from the data and the stated numbers only (Table~\ref{tab:tmclaims}). The parameters are extra variables of order~3, a box is excluded when the enclosure at one measurement time misses its data interval, and other boxes are halved along the relatively longer side. An integration that stops early excludes nothing by itself. The runs took between 12 and 75\,min each; the load of the machine was not controlled, so these times should not be compared with ours.
 \begin{table}[!ht]
 \centering\footnotesize
-\caption{TaylorModels.jl proves the sharp SIR claims. Boxes: excluded boxes; for a range, those below and above it. Certificate: excluded boxes of our certificate for the same claim}\label{tab:tmclaims}
-\begin{tabular}{@{}lrr@{}}
+\caption{TaylorModels.jl proves the sharp SIR claims. Boxes: excluded boxes; for a range, those below and above it. One datum: excluded boxes of our own search with one datum per box (\texttt{studies/single\_counts.py}, \texttt{same\_start.py}). Certificate: excluded boxes of our certificate for the same claim, with affine weights}\label{tab:tmclaims}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-Claim & boxes & certificate \\
+Claim & boxes & one datum & certificate \\
 \midrule
-No parameter fits within $\pm24.835$ & 1{,}399 & 54 \\
-No parameter fits within $\pm24.84804$ & 3{,}947 & 54 \\
-At $\pm40$: $\beta\in[1.60068,1.77459]$ & 170 + 201 & 54 \\
-At $\pm40$: $\beta\in[1.60077213,1.77449732]$ & 320 + 278 & 54 \\
-At $\pm40$: $\gamma\in[0.409222,0.493138]$ & 452 + 270 & 55 \\
-At $\pm40$: $\gamma\in[0.409264488,0.493096107]$ & 752 + 430 & 56 \\
+No parameter fits within $\pm24.835$ & 1{,}399 & 273 & 54 \\
+No parameter fits within $\pm24.84804$ & 3{,}947 & 647 & 54 \\
+At $\pm40$: $\beta\in[1.60068,1.77459]$ & 170 + 201 & 103 & 54 \\
+At $\pm40$: $\beta\in[1.60077213,1.77449732]$ & 320 + 278 & 144 & 54 \\
+At $\pm40$: $\gamma\in[0.409222,0.493138]$ & 452 + 270 & 112 & 55 \\
+At $\pm40$: $\gamma\in[0.409264488,0.493096107]$ & 752 + 430 & 153 & 56 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -668,7 +668,7 @@ Entry and jump conditions hold. On the tube $D_m$ differs in norm from its value
 $2A\eta U_k+C_0\eta$ that (ii) asks for, and likewise for $g_k$ with $r^3$.
 
 \emph{Paving.} In the proofs of Theorem~8 (i) and Theorem~S3 take $\epsilon=\eta$, weights and $\chi_k$ rounded to accuracy $\eta$, and this family. The losses that vanish with the family are now $O(\eta)$, and $\delta\ge2^{-m-1}$, so the matrix is positive definite for a fixed $r$ and large $m$. The number of these leaves is fixed; each has
-a bounded number of polynomials with $O(m)$ coefficients of $O(m)$ bits. Every other leaf lies in a neighbourhood of one of finitely many points, where one fixed candidate excludes every subbox for all large $m$ (the inequalities in the proof of Theorem~5 are strict on a neighbourhood, so one time mesh serves all its subboxes); only the ends of the leaves, with $O(m)$ bits, change. For a range the slab between the cuts is kept.
+a bounded number of polynomials with $O(m)$ coefficients of $O(m)$ bits. Every other leaf lies in a neighbourhood of one of finitely many points, where one fixed candidate excludes every subbox for all large $m$ (the inequalities in the proof of Theorem~5 are strict on a neighbourhood, so one time mesh serves all its subboxes); only the ends of the leaves, with $O(m)$ bits, change. For a range take a rational level $\tau+\delta$ with $2^{-m-1}\le\delta\le2^{-m}$ and $O(m)$ bits; the slab between the cuts is kept.
 For the finitely many small $m$, use the witnesses of a larger $m$, which satisfy the weaker claims as well, and a paving for a larger $m$ in case (ii); in case (i) $M\ge b^*\ge\ell_-+2^{-m-1}$ on $\Theta$, so by compactness one paving with finitely many leaves as in Theorem~4, at a rational bound between $b^*-2^{-m-1}$ and $b^*$, serves every admissible $\ell_-$.
 
 \emph{Witnesses.} At a fixed parameter the same construction with $r=0$ gives an error bound $O(\eta)$. For (i), a rational point of $\Theta$ within $2^{-2m}$ of a minimiser has $M\le b^*+O(2^{-2m})<\ell_+$. For (ii), $d$ may be taken rational, with $d_k=0$ on the faces that it does not leave. Let $\theta^*$ be the
@@ -802,18 +802,21 @@ Theophylline & max $k_a$ & 0.27, 3.62, 24.17 & 0.219 & -- & 0 & -- & $0.0$ & 6.5
 
 \begin{table}[!ht]
 \centering\footnotesize
-\caption{What each test could do with exact solutions: boxes needed so that no parameter fits within $(1-s)\,b_{\min}$, from samples and without proof. Boxes of parameters as in Table~4 of the article; the best fit lies off their centre. Along gradients: boxes with edges along the gradients of the active data}\label{tab:ideal}
+\caption{What each test could do with exact solutions: boxes needed so that no parameter fits within $(1-s)\,b_{\min}$, from samples and without proof. Boxes of parameters as in Table~4 of the article; the best fit lies off their centre. First-order conditions: a box may also be dropped if they show that it holds no minimiser. Along gradients: boxes with edges along the gradients of the active data. A dash: not finished}\label{tab:ideal}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
 Model & Test & $s=10^{-1}$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-6}$ & $10^{-8}$ \\
 \midrule
 SIR & one datum & 19 & 54 & 153 & 312 & 681 & 1{,}054 \\
+ & \quad and first-order conditions & 19 & 37 & 46 & 54 & 75 & 98 \\
  & \quad along gradients & 11 & 16 & 19 & 24 & 58 & 79 \\
  & constant weights & 1 & 1 & 1 & 1 & 1 & 1 \\
 free $I(0)$ & one datum & 55 & 301 & 868 & 1{,}485 & 2{,}834 & 4{,}161 \\
+ & \quad and first-order conditions & 43 & 94 & 169 & 237 & 402 & 547 \\
  & \quad along gradients & 14 & 222 & 282 & 299 & 299 & 299 \\
  & constant weights & 1 & 2 & 9 & 14 & 25 & 36 \\
 stage in bed & one datum & 32 & 398 & 1{,}993 & 7{,}246 & 75{,}691 & $>10^5$ \\
+ & \quad and first-order conditions & 31 & 174 & 400 & 575 & 1{,}072 & -- \\
  & \quad along gradients & 6 & 14 & 28 & 36 & 36 & 36 \\
  & constant weights & 1 & 1 & 1 & 1 & 1 & 1 \\
 all three & affine weights & 1 & 1 & 1 & 1 & 1 & 1 \\
@@ -822,6 +825,7 @@ all three & affine weights & 1 & 1 & 1 & 1 & 1 & 1 \\
 \end{table}
 
 \paragraph{The idealised counts} are in Table~\ref{tab:ideal}. For one datum per box (\texttt{studies/one\_datum\_floor.py}) the residuals are evaluated on a grid in the box, $9^2$ points for two parameters and $5^3$ for three. A box counts as refuted if one datum misses its bound on the same side at all of them, and is otherwise halved across the side whose two halves have the largest sum of best margins; sides shorter than $1/200$ of the longest, relative to the starting box, are not halved. Always halving the relatively longest side needs more boxes: 23 to 1{,}161 for SIR, 65 to 6{,}187 for free $I(0)$, and 180, 2{,}864, 19{,}449 and 68{,}452 for the stage model down to $s=10^{-4}$. For boxes along the gradients, the edges are the dual basis of as many independent gradients of active data as there are, completed by $W$; the starting box has the volume of the box of the other tests, so it is not the same region; for SIR it is as large as the whole parameter box.
+With first-order conditions (\texttt{studies/first\_order\_floor.py}) a box that no datum refutes is dropped if one direction, inward at the faces of the parameter box, lowers every residual that can be the largest somewhere in it, at all samples: those whose largest value in the box reaches the smallest worst misfit there. Then the box holds no minimiser of the worst misfit, and as the minimum lies in another box, all boxes together still prove the claim, though this box is not shown to be infeasible by itself. Such boxes are up to 39\% of the total. One direction serves the whole box here; a test that allows several could need fewer.
 For weights (\texttt{studies/ideal\_weights.py}) a linear program looks for constant weights, or for affine ones that keep their sign, with a positive weighted residual at all points of a grid of $21^2$ or $9^3$ points and of three finer grids around the best fit. All of this is floating point on samples and proves nothing; it shows what the tests could do with exact enclosures. With the longest side halved and exact ranges, the claims at $\pm20$ would need 15, 179 and 304 boxes for SIR, free $I(0)$ and the stage model, against 73, 1{,}080 and 1{,}598 in the certificates.
 
 \emph{Position of the box.} If the box is centred at the best fit, bisection puts that point on the cuts and in corners of the parts, which is not typical and favours some tests. So in Table~\ref{tab:ideal} the centre of the local boxes, and of those along the gradients, is moved from the best fit by $(0.31,-0.23,0.17)$ half-widths. The certified searches begin with a box around the best fit in any case. For free $I(0)$ constant weights need, from $s=10^{-1}$ to $10^{-8}$, 1, 3, 5, 5, 5 and 5 boxes in the centred position, 1, 2, 9, 14, 25 and 36 in this one, and 1, 5, 10, 17, 31, 39 and 1, 3, 8, 21, 31, 38 in two others.
@@ -833,7 +837,7 @@ For weights (\texttt{studies/ideal\_weights.py}) a linear program looks for cons
 \paragraph{Time against precision.} Table~\ref{tab:times} gives the time of search and exact check for the runs behind Table~4 of the article, and for one datum per box (\texttt{studies/single\_counts.py}). The latter uses the search of \texttt{studies/order\_search.py}, of order two, with its own enclosures and choice of cuts; no side is halved that is 200 times shorter, relative to the parameter box, than another. One datum first, then affine weights (\texttt{studies/mixed\_counts.py}), is the search with weights, with the same first box; on every other box it tries the test with one datum first, and it halves the side which that test proposes. For $\gamma$ of the SIR model it needs 56 boxes for three and for six digits. With weights on the first box only (\texttt{FIRST\_ONLY=1}), the counts for $s=10^{-2},10^{-4},10^{-6}$ are 79, 120, 121 for SIR and 345, 714, 727 for free $I(0)$; for the stage model at least 1{,}404 boxes were excluded and some remained open after 40 minutes at low priority.
 \begin{table}[!ht]
 \centering\footnotesize
-\caption{Wall time in seconds with two processes (excluded boxes in brackets) to prove that no parameter fits within $(1-s)b_{\min}$; boxes as in Table~4 of the article. A dash: not run; $>1{,}800$: stopped without a proof; only a number in brackets: not timed}\label{tab:times}
+\caption{Wall time in seconds with two processes (excluded boxes in brackets) to prove that no parameter fits within $(1-s)b_{\min}$; boxes as in Table~4 of the article. A dash: not run; only a number in brackets: not timed; $>$: stopped without a proof}\label{tab:times}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
@@ -845,12 +849,16 @@ SIR & one datum & 21 (77) & 37 (114) & 87 (224) & (400) & (793) & -- \\
 free $I(0)$ & one datum & 57 (86) & 239 (401) & 646 (1{,}066) & (1{,}813) & -- & -- \\
  & constant weights & 229 (32) & 332 (42) & 319 (58) & 391 (69) & 562 (110) & 1{,}010 (332) \\
  & affine weights & 200 (20) & 270 (30) & 278 (37) & 268 (38) & 289 (38) & 289 (38) \\
-stage in bed & one datum & 80 (142) & 767 (1{,}529) & -- & -- & -- & -- \\
+stage in bed & one datum & 80 (142) & 767 (1{,}529) & ($>6{,}825$) & -- & -- & -- \\
  & constant weights & 222 (50) & 344 (85) & 408 (110) & 633 (160) & 607 (167) & 580 (167) \\
  & affine weights & 200 (36) & 327 (67) & 391 (90) & 546 (108) & 544 (117) & 546 (119) \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\emph{The same first cuts.} The searches with weights first exclude a box around the best fit and cut the rest along its faces, whereas the one with one datum bisects from the start. As a control, we made the same first cuts (\texttt{studies/same\_start.py}) and then used one datum per box throughout, also inside that box. This needs 80, 112 and 392 boxes for SIR at $s=10^{-1},10^{-2},10^{-4}$ and 83 and 406 for free $I(0)$ at $s=10^{-1},10^{-2}$, against 77, 114, 400, 86 and 401 in Table~4 of the article. So the first cuts do not explain the difference between the tests.
+
+\emph{Weights on the first boxes only.} For ranges with margins of $10^{-1},10^{-2},10^{-3},10^{-6}$ such searches need 46, 68, 68 and 68 boxes for BOD, 75, 78, 79 and 79 for SIR and 181, 207, 209 and 209 for theophylline (problems of Table~5 of the article), 1.5 to 3.2 times as many as one datum first.
 
 Table~\ref{tab:quiet} compares the three searches on one computer in one state: one after the other, two processes at low priority, everything twice (\texttt{studies/results/low\_priority\_times.json}). Only the ratios matter. Low priority slows the search with one datum more than the others: at normal priority (Table~\ref{tab:times} and Table~5 of the article) it is faster than affine weights for free $I(0)$ at $s=10^{-2}$, 239 against 270\,s, and its lead on the ranges is larger for SIR and theophylline.
 \begin{table}[!ht]
@@ -876,14 +884,17 @@ Stage in bed & best fit, $s=10^{-2}$ & 2{,}998, 2{,}962 (1{,}529) & 801, 816 (67
 Table~\ref{tab:sizes} compares the proofs themselves (\texttt{studies/proof\_sizes.py}). In the runs with 605 and 609 boxes for theophylline the range was rounded to different numbers of digits.
 \begin{table}[!ht]
 \centering\footnotesize
-\caption{Excluded boxes / size of the compressed proof in KiB / seconds of processor time of the main checker, at low priority. All 15 proofs are VALID}\label{tab:sizes}
+\caption{Excluded boxes / size of the compressed proof in KiB / seconds of processor time of the main checker, at low priority. All 24 proofs are VALID}\label{tab:sizes}
 \begin{tabular}{@{}llrrr@{}}
 \toprule
 Problem & Claim & one datum & affine weights & one datum, then affine \\
 \midrule
 BOD, $\theta_2$, $\pm3.2$ & range, $10^{-3}$ & 223 / 272 / 6.2 & 116 / 237 / 7.5 & 27 / 91 / 2.2 \\
+ & range, $10^{-6}$ & 417 / 466 / 12.8 & 116 / 240 / 7.7 & 27 / 94 / 2.3 \\
 SIR, $\beta$, $\pm40$ & range, $10^{-3}$ & 103 / 701 / 74 & 54 / 1{,}084 / 226 & 50 / 937 / 169 \\
+ & range, $10^{-6}$ & 144 / 958 / 116 & 54 / 1{,}262 / 258 & 50 / 1{,}115 / 200 \\
 Theophylline, $k_a$, $\pm0.4$ & range, $10^{-3}$ & 303 / 881 / 31 & 827 / 6{,}284 / 254 & 66 / 836 / 28 \\
+ & range, $10^{-6}$ & 609 / 1{,}650 / 69 & 827 / 6{,}493 / 265 & 66 / 1{,}070 / 36 \\
 SIR & best fit, $s=10^{-4}$ & 400 / 4{,}637 / 518 & 54 / 985 / 230 & 52 / 999 / 217 \\
 \quad free $I(0)$ & best fit, $s=10^{-2}$ & 401 / 8{,}086 / 1{,}263 & 30 / 2{,}479 / 1{,}002 & 31 / 2{,}055 / 808 \\
 \bottomrule
@@ -944,7 +955,7 @@ pessimistic, but small enough. With
 320 segments the stored error of each population stays below 0.03 thousand pelts, against a
 bound of 10 thousand, and the pair takes one second to check.
 
-\emph{Influenza: random epidemics and first cases.} Of 1{,}000 simulated random SIR epidemics with the rates of the best fit and at least 100 pupils in bed, 34\% are more than 20 pupils away from every deterministic curve of the box on some day, and 19\% more than 24.85, the distance of the real outbreak. So a misfit above 20 pupils does not speak against the SIR mechanism as such. A stronger objection is that the SIR twins of the article infect 732 to 749 boys by the last day, while 512 fell ill; models with delays and several stages do better [S4], and a stochastic SIR model has been defended [S5]. The best fits of the SIR model and of the model with a stage in bed differ by 0.98 pupils, but the first starts with 3 and the second with 1 infectious pupil. Numerically, the stage model with 3 has $b_{\min}=27.75$, worse than SIR; with a free number in both, the stage lowers $b_{\min}$ by 0.3 pupils in the boxes of the article (from 24.17 to 23.86) and by 1.5 (to 22.66) in the wider boxes $\gamma\le3$, $\delta\in[0.1,2]$, $i_0\in[0.1,10]$ and $\beta\in[0.1,20]$, $\gamma,\delta\in[0.01,10]$, $i_0\in[0.01,60]$. In boxes as wide as the last one $b_{\min}$ stays 24.85 for SIR and 24.17 for free $I(0)$, so numerically the refusals at $\pm20$ do not depend on our boxes.
+\emph{Influenza: random epidemics and first cases.} The counts from day 1 to day 13 are 8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14 and 4, after 3 on day 0. Of 1{,}000 simulated random SIR epidemics with the rates of the best fit and at least 100 pupils in bed, 34\% are more than 20 pupils away from every deterministic curve of the box on some day, and 19\% more than 24.85, the distance of the real outbreak. So a misfit above 20 pupils does not speak against the SIR mechanism as such. A stronger objection is that the SIR twins at $\pm40$ of the article infect 732 to 749 boys by the last day, while 512 fell ill; models with delays and several stages do better [S4], and a stochastic SIR model has been defended [S5]. The best fits of the SIR model and of the model with a stage in bed differ by 0.98 pupils, but the first starts with 3 and the second with 1 infectious pupil. Numerically, the stage model with 3 has $b_{\min}=27.75$, worse than SIR; with a free number in both, the stage lowers $b_{\min}$ by 0.3 pupils in the boxes of the article (from 24.17 to 23.86) and by 1.5 (to 22.66) in the wider boxes $\gamma\le3$, $\delta\in[0.1,2]$, $i_0\in[0.1,10]$ and $\beta\in[0.1,20]$, $\gamma,\delta\in[0.01,10]$, $i_0\in[0.01,60]$. In boxes as wide as the last one $b_{\min}$ stays 24.85 for SIR and 24.17 for free $I(0)$, so numerically the refusals at $\pm20$ do not depend on our boxes.
 
 \emph{Influenza: the other parameters.} In floating point (\texttt{studies/other\_ranges.py}) the ranges that the article does not prove are, for free $I(0)$ at $\pm40$: $\gamma\in[0.3930,0.5006]$, $763\,I(0)\in[1,8.341]$, from the end of the box; with a stage in bed at $\pm30$: $\gamma\in[0.5397,1.9428]$, $\delta\in[0.3452,0.4854]$.
 

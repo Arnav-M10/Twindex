@@ -1,0 +1,45 @@
+{
+ "best": 23.864659897916933,
+ "at": [
+  2.8355729454532015,
+  0.9918132350540284,
+  0.44600529546457257
+ ],
+ "rows": [
+  {
+   "model": "sibr",
+   "s": 0.1,
+   "refuted by one datum": 30,
+   "without an optimum": 1,
+   "finished": true
+  },
+  {
+   "model": "sibr",
+   "s": 0.01,
+   "refuted by one datum": 132,
+   "without an optimum": 42,
+   "finished": true
+  },
+  {
+   "model": "sibr",
+   "s": 0.001,
+   "refuted by one datum": 267,
+   "without an optimum": 133,
+   "finished": true
+  },
+  {
+   "model": "sibr",
+   "s": 0.0001,
+   "refuted by one datum": 359,
+   "without an optimum": 216,
+   "finished": true
+  },
+  {
+   "model": "sibr",
+   "s": 1e-06,
+   "refuted by one datum": 662,
+   "without an optimum": 410,
+   "finished": true
+  }
+ ]
+}

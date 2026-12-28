@@ -1,0 +1,51 @@
+{
+ "best": 24.84816896543551,
+ "at": [
+  1.6812667514718191,
+  0.4524248637706806
+ ],
+ "rows": [
+  {
+   "model": "sir",
+   "s": 0.1,
+   "refuted by one datum": 19,
+   "without an optimum": 0,
+   "finished": true
+  },
+  {
+   "model": "sir",
+   "s": 0.01,
+   "refuted by one datum": 33,
+   "without an optimum": 4,
+   "finished": true
+  },
+  {
+   "model": "sir",
+   "s": 0.001,
+   "refuted by one datum": 36,
+   "without an optimum": 10,
+   "finished": true
+  },
+  {
+   "model": "sir",
+   "s": 0.0001,
+   "refuted by one datum": 38,
+   "without an optimum": 16,
+   "finished": true
+  },
+  {
+   "model": "sir",
+   "s": 1e-06,
+   "refuted by one datum": 54,
+   "without an optimum": 21,
+   "finished": true
+  },
+  {
+   "model": "sir",
+   "s": 1e-08,
+   "refuted by one datum": 73,
+   "without an optimum": 25,
+   "finished": true
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+[
+ {"model": "sir", "level": "24.835", "one datum": 273},
+ {"model": "sir", "local": 0.0, "s": 0.01, "one datum": 112, "in the first box": 34},
+ {"model": "sir", "level": "24.84804", "one datum": 647},
+ {"model": "sir", "local": 0.0, "s": 0.0001, "one datum": 392, "in the first box": 273},
+ {"model": "sir_i0", "local": 0.1, "s": 0.01, "one datum": 406, "in the first box": 62},
+ {"model": "sir", "local": 0.0, "s": 0.1, "one datum": 80, "in the first box": 6},
+ {"model": "sir_i0", "local": 0.1, "s": 0.1, "one datum": 83, "in the first box": 10}
+]
