@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `studies/results/{box,range}_counts.json`: all counts with constant and affine weights again, with the cuts of 0.18.2
+  (field `cuts`). Affine weights now need the fewest boxes for every range compared.
+
 ## [0.18.2] - 2026-12-28
 
 ### Changed

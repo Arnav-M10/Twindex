@@ -1,746 +1,82 @@
 [
- {
-  "pass": 1,
-  "test": "one datum",
-  "model": "bod",
-  "bound": "3.2",
-  "target": 1,
-  "range": [
-   0.48327,
-   0.68005
-  ],
-  "boxes": 223,
-  "open": 0,
-  "proved": true,
-  "seconds": 24
- },
- {
-  "pass": 1,
-  "test": "affine weights",
-  "model": "bod",
-  "bound": "16/5",
-  "target": 1,
-  "digits": 3,
-  "boxes": 116,
-  "proved": true,
-  "range": [
-   0.48327,
-   0.68005
-  ],
-  "seconds": 85
- },
- {
-  "pass": 1,
-  "test": "one datum, then affine",
-  "model": "bod",
-  "bound": "16/5",
-  "target": 1,
-  "digits": 3,
-  "boxes": 27,
-  "proved": true,
-  "range": [
-   0.48327,
-   0.68005
-  ],
-  "seconds": 78
- },
- {
-  "pass": 1,
-  "test": "one datum",
-  "model": "bod",
-  "bound": "3.2",
-  "target": 1,
-  "range": [
-   0.48337672,
-   0.67994831
-  ],
-  "boxes": 417,
-  "open": 0,
-  "proved": true,
-  "seconds": 47
- },
- {
-  "pass": 1,
-  "test": "affine weights",
-  "model": "bod",
-  "bound": "16/5",
-  "target": 1,
-  "digits": 6,
-  "boxes": 116,
-  "proved": true,
-  "range": [
-   0.48337672,
-   0.67994831
-  ],
-  "seconds": 84
- },
- {
-  "pass": 1,
-  "test": "one datum, then affine",
-  "model": "bod",
-  "bound": "16/5",
-  "target": 1,
-  "digits": 6,
-  "boxes": 27,
-  "proved": true,
-  "range": [
-   0.48337672,
-   0.67994831
-  ],
-  "seconds": 76
- },
- {
-  "pass": 1,
-  "test": "one datum",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "range": [
-   1.60068,
-   1.77459
-  ],
-  "boxes": 103,
-  "open": 0,
-  "proved": true,
-  "seconds": 136
- },
- {
-  "pass": 1,
-  "test": "affine weights",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "digits": 3,
-  "boxes": 54,
-  "proved": true,
-  "range": [
-   1.60068,
-   1.77459
-  ],
-  "seconds": 466
- },
- {
-  "pass": 1,
-  "test": "one datum, then affine",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "digits": 3,
-  "boxes": 50,
-  "proved": true,
-  "range": [
-   1.60068,
-   1.77459
-  ],
-  "seconds": 435
- },
- {
-  "pass": 1,
-  "test": "one datum",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "range": [
-   1.60077213,
-   1.77449732
-  ],
-  "boxes": 144,
-  "open": 0,
-  "proved": true,
-  "seconds": 172
- },
- {
-  "pass": 1,
-  "test": "affine weights",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "digits": 6,
-  "boxes": 54,
-  "proved": true,
-  "range": [
-   1.60077213,
-   1.77449732
-  ],
-  "seconds": 523
- },
- {
-  "pass": 1,
-  "test": "one datum, then affine",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "digits": 6,
-  "boxes": 50,
-  "proved": true,
-  "range": [
-   1.60077213,
-   1.77449732
-  ],
-  "seconds": 548
- },
- {
-  "pass": 1,
-  "test": "one datum",
-  "model": "theophylline",
-  "bound": "0.4",
-  "target": 0,
-  "range": [
-   2.0818,
-   2.80989
-  ],
-  "boxes": 303,
-  "open": 0,
-  "proved": true,
-  "seconds": 116
- },
- {
-  "pass": 1,
-  "test": "affine weights",
-  "model": "theophylline",
-  "bound": "2/5",
-  "target": 0,
-  "digits": 3,
-  "boxes": 827,
-  "proved": true,
-  "range": [
-   2.0818,
-   2.80989
-  ],
-  "seconds": 991
- },
- {
-  "pass": 1,
-  "test": "one datum, then affine",
-  "model": "theophylline",
-  "bound": "2/5",
-  "target": 0,
-  "digits": 3,
-  "boxes": 66,
-  "proved": true,
-  "range": [
-   2.0818,
-   2.80989
-  ],
-  "seconds": 509
- },
- {
-  "pass": 1,
-  "test": "one datum",
-  "model": "theophylline",
-  "bound": "0.4",
-  "target": 0,
-  "range": [
-   2.0821649,
-   2.809524
-  ],
-  "boxes": 605,
-  "open": 0,
-  "proved": true,
-  "seconds": 316
- },
- {
-  "pass": 1,
-  "test": "affine weights",
-  "model": "theophylline",
-  "bound": "2/5",
-  "target": 0,
-  "digits": 6,
-  "boxes": 827,
-  "proved": true,
-  "range": [
-   2.08216494,
-   2.80952392
-  ],
-  "seconds": 960
- },
- {
-  "pass": 1,
-  "test": "one datum, then affine",
-  "model": "theophylline",
-  "bound": "2/5",
-  "target": 0,
-  "digits": 6,
-  "boxes": 66,
-  "proved": true,
-  "range": [
-   2.08216494,
-   2.80952392
-  ],
-  "seconds": 510
- },
- {
-  "pass": 1,
-  "test": "one datum",
-  "model": "sir_i0",
-  "local": 0.1,
-  "s": 0.01,
-  "boxes": 401,
-  "open": 0,
-  "proved": true,
-  "seconds": 856
- },
- {
-  "pass": 1,
-  "test": "affine weights",
-  "model": "sir_i0",
-  "local": 0.1,
-  "s": 0.01,
-  "best": 24.165221564314265,
-  "boxes": 30,
-  "open": 0,
-  "proved": true,
-  "seconds": 558
- },
- {
-  "pass": 1,
-  "test": "one datum, then affine",
-  "model": "sir_i0",
-  "local": 0.1,
-  "s": 0.01,
-  "boxes": 31,
-  "open": 0,
-  "proved": true,
-  "seconds": 609
- },
- {
-  "pass": 1,
-  "test": "one datum",
-  "model": "sibr",
-  "local": 0.1,
-  "s": 0.01,
-  "boxes": 1529,
-  "open": 0,
-  "proved": true,
-  "seconds": 2998
- },
- {
-  "pass": 1,
-  "test": "affine weights",
-  "model": "sibr",
-  "local": 0.1,
-  "s": 0.01,
-  "best": 23.864659938617674,
-  "boxes": 67,
-  "open": 0,
-  "proved": true,
-  "seconds": 801
- },
- {
-  "pass": 1,
-  "test": "one datum, then affine",
-  "model": "sibr",
-  "local": 0.1,
-  "s": 0.01,
-  "boxes": 87,
-  "open": 0,
-  "proved": true,
-  "seconds": 975
- },
- {
-  "pass": 2,
-  "test": "one datum",
-  "model": "bod",
-  "bound": "3.2",
-  "target": 1,
-  "range": [
-   0.48327,
-   0.68005
-  ],
-  "boxes": 223,
-  "open": 0,
-  "proved": true,
-  "seconds": 24
- },
- {
-  "pass": 2,
-  "test": "affine weights",
-  "model": "bod",
-  "bound": "16/5",
-  "target": 1,
-  "digits": 3,
-  "boxes": 116,
-  "proved": true,
-  "range": [
-   0.48327,
-   0.68005
-  ],
-  "seconds": 87
- },
- {
-  "pass": 2,
-  "test": "one datum, then affine",
-  "model": "bod",
-  "bound": "16/5",
-  "target": 1,
-  "digits": 3,
-  "boxes": 27,
-  "proved": true,
-  "range": [
-   0.48327,
-   0.68005
-  ],
-  "seconds": 78
- },
- {
-  "pass": 2,
-  "test": "one datum",
-  "model": "bod",
-  "bound": "3.2",
-  "target": 1,
-  "range": [
-   0.48337672,
-   0.67994831
-  ],
-  "boxes": 417,
-  "open": 0,
-  "proved": true,
-  "seconds": 49
- },
- {
-  "pass": 2,
-  "test": "affine weights",
-  "model": "bod",
-  "bound": "16/5",
-  "target": 1,
-  "digits": 6,
-  "boxes": 116,
-  "proved": true,
-  "range": [
-   0.48337672,
-   0.67994831
-  ],
-  "seconds": 86
- },
- {
-  "pass": 2,
-  "test": "one datum, then affine",
-  "model": "bod",
-  "bound": "16/5",
-  "target": 1,
-  "digits": 6,
-  "boxes": 27,
-  "proved": true,
-  "range": [
-   0.48337672,
-   0.67994831
-  ],
-  "seconds": 80
- },
- {
-  "pass": 2,
-  "test": "one datum",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "range": [
-   1.60068,
-   1.77459
-  ],
-  "boxes": 103,
-  "open": 0,
-  "proved": true,
-  "seconds": 124
- },
- {
-  "pass": 2,
-  "test": "affine weights",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "digits": 3,
-  "boxes": 54,
-  "proved": true,
-  "range": [
-   1.60068,
-   1.77459
-  ],
-  "seconds": 417
- },
- {
-  "pass": 2,
-  "test": "one datum, then affine",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "digits": 3,
-  "boxes": 50,
-  "proved": true,
-  "range": [
-   1.60068,
-   1.77459
-  ],
-  "seconds": 432
- },
- {
-  "pass": 2,
-  "test": "one datum",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "range": [
-   1.60077213,
-   1.77449732
-  ],
-  "boxes": 144,
-  "open": 0,
-  "proved": true,
-  "seconds": 171
- },
- {
-  "pass": 2,
-  "test": "affine weights",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "digits": 6,
-  "boxes": 54,
-  "proved": true,
-  "range": [
-   1.60077213,
-   1.77449732
-  ],
-  "seconds": 533
- },
- {
-  "pass": 2,
-  "test": "one datum, then affine",
-  "model": "sir",
-  "bound": "40",
-  "target": 0,
-  "digits": 6,
-  "boxes": 50,
-  "proved": true,
-  "range": [
-   1.60077213,
-   1.77449732
-  ],
-  "seconds": 498
- },
- {
-  "pass": 2,
-  "test": "one datum",
-  "model": "theophylline",
-  "bound": "0.4",
-  "target": 0,
-  "range": [
-   2.0818,
-   2.80989
-  ],
-  "boxes": 303,
-  "open": 0,
-  "proved": true,
-  "seconds": 123
- },
- {
-  "pass": 2,
-  "test": "affine weights",
-  "model": "theophylline",
-  "bound": "2/5",
-  "target": 0,
-  "digits": 3,
-  "boxes": 827,
-  "proved": true,
-  "range": [
-   2.0818,
-   2.80989
-  ],
-  "seconds": 982
- },
- {
-  "pass": 2,
-  "test": "one datum, then affine",
-  "model": "theophylline",
-  "bound": "2/5",
-  "target": 0,
-  "digits": 3,
-  "boxes": 66,
-  "proved": true,
-  "range": [
-   2.0818,
-   2.80989
-  ],
-  "seconds": 517
- },
- {
-  "pass": 2,
-  "test": "one datum",
-  "model": "theophylline",
-  "bound": "0.4",
-  "target": 0,
-  "range": [
-   2.0821649,
-   2.809524
-  ],
-  "boxes": 605,
-  "open": 0,
-  "proved": true,
-  "seconds": 303
- },
- {
-  "pass": 2,
-  "test": "affine weights",
-  "model": "theophylline",
-  "bound": "2/5",
-  "target": 0,
-  "digits": 6,
-  "boxes": 827,
-  "proved": true,
-  "range": [
-   2.08216494,
-   2.80952392
-  ],
-  "seconds": 999
- },
- {
-  "pass": 2,
-  "test": "one datum, then affine",
-  "model": "theophylline",
-  "bound": "2/5",
-  "target": 0,
-  "digits": 6,
-  "boxes": 66,
-  "proved": true,
-  "range": [
-   2.08216494,
-   2.80952392
-  ],
-  "seconds": 524
- },
- {
-  "pass": 2,
-  "test": "one datum",
-  "model": "sir_i0",
-  "local": 0.1,
-  "s": 0.01,
-  "boxes": 401,
-  "open": 0,
-  "proved": true,
-  "seconds": 913
- },
- {
-  "pass": 2,
-  "test": "affine weights",
-  "model": "sir_i0",
-  "local": 0.1,
-  "s": 0.01,
-  "best": 24.165221564314265,
-  "boxes": 30,
-  "open": 0,
-  "proved": true,
-  "seconds": 691
- },
- {
-  "pass": 2,
-  "test": "one datum, then affine",
-  "model": "sir_i0",
-  "local": 0.1,
-  "s": 0.01,
-  "boxes": 31,
-  "open": 0,
-  "proved": true,
-  "seconds": 603
- },
- {
-  "pass": 2,
-  "test": "one datum",
-  "model": "sibr",
-  "local": 0.1,
-  "s": 0.01,
-  "boxes": 1529,
-  "open": 0,
-  "proved": true,
-  "seconds": 2962
- },
- {
-  "pass": 2,
-  "test": "affine weights",
-  "model": "sibr",
-  "local": 0.1,
-  "s": 0.01,
-  "best": 23.864659938617674,
-  "boxes": 67,
-  "open": 0,
-  "proved": true,
-  "seconds": 816
- },
- {
-  "pass": 2,
-  "test": "one datum, then affine",
-  "model": "sibr",
-  "local": 0.1,
-  "s": 0.01,
-  "boxes": 87,
-  "open": 0,
-  "proved": true,
-  "seconds": 944
- },
- {
-  "pass": 1,
-  "test": "one datum",
-  "model": "sir",
-  "local": 0.0,
-  "s": 0.0001,
-  "boxes": 400,
-  "open": 0,
-  "proved": true,
-  "seconds": 546
- },
- {
-  "pass": 1,
-  "test": "affine weights",
-  "model": "sir",
-  "local": 0.0,
-  "s": 0.0001,
-  "best": 24.84816897560412,
-  "boxes": 54,
-  "open": 0,
-  "proved": true,
-  "seconds": 337
- },
- {
-  "pass": 1,
-  "test": "one datum, then affine",
-  "model": "sir",
-  "local": 0.0,
-  "s": 0.0001,
-  "boxes": 52,
-  "open": 0,
-  "proved": true,
-  "seconds": 249
- },
- {
-  "pass": 2,
-  "test": "one datum",
-  "model": "sir",
-  "local": 0.0,
-  "s": 0.0001,
-  "boxes": 400,
-  "open": 0,
-  "proved": true,
-  "seconds": 551
- },
- {
-  "pass": 2,
-  "test": "affine weights",
-  "model": "sir",
-  "local": 0.0,
-  "s": 0.0001,
-  "best": 24.84816897560412,
-  "boxes": 54,
-  "open": 0,
-  "proved": true,
-  "seconds": 450
- },
- {
-  "pass": 2,
-  "test": "one datum, then affine",
-  "model": "sir",
-  "local": 0.0,
-  "s": 0.0001,
-  "boxes": 52,
-  "open": 0,
-  "proved": true,
-  "seconds": 251
- }
+ {"pass": 1, "test": "one datum", "model": "bod", "bound": "3.2", "target": 1, "range": [0.48327, 0.68005], "boxes": 223, "open": 0, "proved": true, "seconds": 24},
+ {"pass": 1, "test": "affine weights", "model": "bod", "bound": "16/5", "target": 1, "digits": 3, "boxes": 116, "proved": true, "range": [0.48327, 0.68005], "seconds": 85},
+ {"pass": 1, "test": "one datum, then affine", "model": "bod", "bound": "16/5", "target": 1, "digits": 3, "boxes": 27, "proved": true, "range": [0.48327, 0.68005], "seconds": 78},
+ {"pass": 1, "test": "one datum", "model": "bod", "bound": "3.2", "target": 1, "range": [0.48337672, 0.67994831], "boxes": 417, "open": 0, "proved": true, "seconds": 47},
+ {"pass": 1, "test": "affine weights", "model": "bod", "bound": "16/5", "target": 1, "digits": 6, "boxes": 116, "proved": true, "range": [0.48337672, 0.67994831], "seconds": 84},
+ {"pass": 1, "test": "one datum, then affine", "model": "bod", "bound": "16/5", "target": 1, "digits": 6, "boxes": 27, "proved": true, "range": [0.48337672, 0.67994831], "seconds": 76},
+ {"pass": 1, "test": "one datum", "model": "sir", "bound": "40", "target": 0, "range": [1.60068, 1.77459], "boxes": 103, "open": 0, "proved": true, "seconds": 136},
+ {"pass": 1, "test": "affine weights", "model": "sir", "bound": "40", "target": 0, "digits": 3, "boxes": 54, "proved": true, "range": [1.60068, 1.77459], "seconds": 466},
+ {"pass": 1, "test": "one datum, then affine", "model": "sir", "bound": "40", "target": 0, "digits": 3, "boxes": 50, "proved": true, "range": [1.60068, 1.77459], "seconds": 435},
+ {"pass": 1, "test": "one datum", "model": "sir", "bound": "40", "target": 0, "range": [1.60077213, 1.77449732], "boxes": 144, "open": 0, "proved": true, "seconds": 172},
+ {"pass": 1, "test": "affine weights", "model": "sir", "bound": "40", "target": 0, "digits": 6, "boxes": 54, "proved": true, "range": [1.60077213, 1.77449732], "seconds": 523},
+ {"pass": 1, "test": "one datum, then affine", "model": "sir", "bound": "40", "target": 0, "digits": 6, "boxes": 50, "proved": true, "range": [1.60077213, 1.77449732], "seconds": 548},
+ {"pass": 1, "test": "one datum", "model": "theophylline", "bound": "0.4", "target": 0, "range": [2.0818, 2.80989], "boxes": 303, "open": 0, "proved": true, "seconds": 116},
+ {"pass": 1, "test": "affine weights", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 3, "boxes": 827, "proved": true, "range": [2.0818, 2.80989], "seconds": 991},
+ {"pass": 1, "test": "one datum, then affine", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 3, "boxes": 66, "proved": true, "range": [2.0818, 2.80989], "seconds": 509},
+ {"pass": 1, "test": "one datum", "model": "theophylline", "bound": "0.4", "target": 0, "range": [2.0821649, 2.809524], "boxes": 605, "open": 0, "proved": true, "seconds": 316},
+ {"pass": 1, "test": "affine weights", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 6, "boxes": 827, "proved": true, "range": [2.08216494, 2.80952392], "seconds": 960},
+ {"pass": 1, "test": "one datum, then affine", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 6, "boxes": 66, "proved": true, "range": [2.08216494, 2.80952392], "seconds": 510},
+ {"pass": 1, "test": "one datum", "model": "sir_i0", "local": 0.1, "s": 0.01, "boxes": 401, "open": 0, "proved": true, "seconds": 856},
+ {"pass": 1, "test": "affine weights", "model": "sir_i0", "local": 0.1, "s": 0.01, "best": 24.165221564314265, "boxes": 30, "open": 0, "proved": true, "seconds": 558},
+ {"pass": 1, "test": "one datum, then affine", "model": "sir_i0", "local": 0.1, "s": 0.01, "boxes": 31, "open": 0, "proved": true, "seconds": 609},
+ {"pass": 1, "test": "one datum", "model": "sibr", "local": 0.1, "s": 0.01, "boxes": 1529, "open": 0, "proved": true, "seconds": 2998},
+ {"pass": 1, "test": "affine weights", "model": "sibr", "local": 0.1, "s": 0.01, "best": 23.864659938617674, "boxes": 67, "open": 0, "proved": true, "seconds": 801},
+ {"pass": 1, "test": "one datum, then affine", "model": "sibr", "local": 0.1, "s": 0.01, "boxes": 87, "open": 0, "proved": true, "seconds": 975},
+ {"pass": 2, "test": "one datum", "model": "bod", "bound": "3.2", "target": 1, "range": [0.48327, 0.68005], "boxes": 223, "open": 0, "proved": true, "seconds": 24},
+ {"pass": 2, "test": "affine weights", "model": "bod", "bound": "16/5", "target": 1, "digits": 3, "boxes": 116, "proved": true, "range": [0.48327, 0.68005], "seconds": 87},
+ {"pass": 2, "test": "one datum, then affine", "model": "bod", "bound": "16/5", "target": 1, "digits": 3, "boxes": 27, "proved": true, "range": [0.48327, 0.68005], "seconds": 78},
+ {"pass": 2, "test": "one datum", "model": "bod", "bound": "3.2", "target": 1, "range": [0.48337672, 0.67994831], "boxes": 417, "open": 0, "proved": true, "seconds": 49},
+ {"pass": 2, "test": "affine weights", "model": "bod", "bound": "16/5", "target": 1, "digits": 6, "boxes": 116, "proved": true, "range": [0.48337672, 0.67994831], "seconds": 86},
+ {"pass": 2, "test": "one datum, then affine", "model": "bod", "bound": "16/5", "target": 1, "digits": 6, "boxes": 27, "proved": true, "range": [0.48337672, 0.67994831], "seconds": 80},
+ {"pass": 2, "test": "one datum", "model": "sir", "bound": "40", "target": 0, "range": [1.60068, 1.77459], "boxes": 103, "open": 0, "proved": true, "seconds": 124},
+ {"pass": 2, "test": "affine weights", "model": "sir", "bound": "40", "target": 0, "digits": 3, "boxes": 54, "proved": true, "range": [1.60068, 1.77459], "seconds": 417},
+ {"pass": 2, "test": "one datum, then affine", "model": "sir", "bound": "40", "target": 0, "digits": 3, "boxes": 50, "proved": true, "range": [1.60068, 1.77459], "seconds": 432},
+ {"pass": 2, "test": "one datum", "model": "sir", "bound": "40", "target": 0, "range": [1.60077213, 1.77449732], "boxes": 144, "open": 0, "proved": true, "seconds": 171},
+ {"pass": 2, "test": "affine weights", "model": "sir", "bound": "40", "target": 0, "digits": 6, "boxes": 54, "proved": true, "range": [1.60077213, 1.77449732], "seconds": 533},
+ {"pass": 2, "test": "one datum, then affine", "model": "sir", "bound": "40", "target": 0, "digits": 6, "boxes": 50, "proved": true, "range": [1.60077213, 1.77449732], "seconds": 498},
+ {"pass": 2, "test": "one datum", "model": "theophylline", "bound": "0.4", "target": 0, "range": [2.0818, 2.80989], "boxes": 303, "open": 0, "proved": true, "seconds": 123},
+ {"pass": 2, "test": "affine weights", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 3, "boxes": 827, "proved": true, "range": [2.0818, 2.80989], "seconds": 982},
+ {"pass": 2, "test": "one datum, then affine", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 3, "boxes": 66, "proved": true, "range": [2.0818, 2.80989], "seconds": 517},
+ {"pass": 2, "test": "one datum", "model": "theophylline", "bound": "0.4", "target": 0, "range": [2.0821649, 2.809524], "boxes": 605, "open": 0, "proved": true, "seconds": 303},
+ {"pass": 2, "test": "affine weights", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 6, "boxes": 827, "proved": true, "range": [2.08216494, 2.80952392], "seconds": 999},
+ {"pass": 2, "test": "one datum, then affine", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 6, "boxes": 66, "proved": true, "range": [2.08216494, 2.80952392], "seconds": 524},
+ {"pass": 2, "test": "one datum", "model": "sir_i0", "local": 0.1, "s": 0.01, "boxes": 401, "open": 0, "proved": true, "seconds": 913},
+ {"pass": 2, "test": "affine weights", "model": "sir_i0", "local": 0.1, "s": 0.01, "best": 24.165221564314265, "boxes": 30, "open": 0, "proved": true, "seconds": 691},
+ {"pass": 2, "test": "one datum, then affine", "model": "sir_i0", "local": 0.1, "s": 0.01, "boxes": 31, "open": 0, "proved": true, "seconds": 603},
+ {"pass": 2, "test": "one datum", "model": "sibr", "local": 0.1, "s": 0.01, "boxes": 1529, "open": 0, "proved": true, "seconds": 2962},
+ {"pass": 2, "test": "affine weights", "model": "sibr", "local": 0.1, "s": 0.01, "best": 23.864659938617674, "boxes": 67, "open": 0, "proved": true, "seconds": 816},
+ {"pass": 2, "test": "one datum, then affine", "model": "sibr", "local": 0.1, "s": 0.01, "boxes": 87, "open": 0, "proved": true, "seconds": 944},
+ {"pass": 1, "test": "one datum", "model": "sir", "local": 0.0, "s": 0.0001, "boxes": 400, "open": 0, "proved": true, "seconds": 546},
+ {"pass": 1, "test": "affine weights", "model": "sir", "local": 0.0, "s": 0.0001, "best": 24.84816897560412, "boxes": 54, "open": 0, "proved": true, "seconds": 337},
+ {"pass": 1, "test": "one datum, then affine", "model": "sir", "local": 0.0, "s": 0.0001, "boxes": 52, "open": 0, "proved": true, "seconds": 249},
+ {"pass": 2, "test": "one datum", "model": "sir", "local": 0.0, "s": 0.0001, "boxes": 400, "open": 0, "proved": true, "seconds": 551},
+ {"pass": 2, "test": "affine weights", "model": "sir", "local": 0.0, "s": 0.0001, "best": 24.84816897560412, "boxes": 54, "open": 0, "proved": true, "seconds": 450},
+ {"pass": 2, "test": "one datum, then affine", "model": "sir", "local": 0.0, "s": 0.0001, "boxes": 52, "open": 0, "proved": true, "seconds": 251},
+ {"pass": 1, "test": "affine weights", "model": "bod", "bound": "16/5", "target": 1, "digits": 3, "boxes": 32, "proved": true, "range": [0.48327, 0.68005], "seconds": 78, "cuts": "0.18.2"},
+ {"pass": 1, "test": "affine weights", "model": "bod", "bound": "16/5", "target": 1, "digits": 6, "boxes": 32, "proved": true, "range": [0.48337672, 0.67994831], "seconds": 80, "cuts": "0.18.2"},
+ {"pass": 1, "test": "affine weights", "model": "sir", "bound": "40", "target": 0, "digits": 3, "boxes": 50, "proved": true, "range": [1.60068, 1.77459], "seconds": 473, "cuts": "0.18.2"},
+ {"pass": 1, "test": "affine weights", "model": "sir", "bound": "40", "target": 0, "digits": 6, "boxes": 50, "proved": true, "range": [1.60077213, 1.77449732], "seconds": 516, "cuts": "0.18.2"},
+ {"pass": 1, "test": "affine weights", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 3, "boxes": 72, "proved": true, "range": [2.0818, 2.80989], "seconds": 526, "cuts": "0.18.2"},
+ {"pass": 1, "test": "affine weights", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 6, "boxes": 72, "proved": true, "range": [2.08216494, 2.80952392], "seconds": 540, "cuts": "0.18.2"},
+ {"pass": 1, "test": "affine weights", "model": "sir", "local": 0.0, "s": 0.0001, "best": 24.84816897560412, "boxes": 52, "open": 0, "proved": true, "seconds": 223, "cuts": "0.18.2"},
+ {"pass": 1, "test": "affine weights", "model": "sir_i0", "local": 0.1, "s": 0.01, "best": 24.165221564314265, "boxes": 30, "open": 0, "proved": true, "seconds": 620, "cuts": "0.18.2"},
+ {"pass": 1, "test": "affine weights", "model": "sibr", "local": 0.1, "s": 0.01, "best": 23.864659938617674, "boxes": 91, "open": 0, "proved": true, "seconds": 1102, "cuts": "0.18.2"},
+ {"pass": 1, "test": "one datum, then affine", "model": "sir", "bound": "40", "target": 0, "digits": 3, "boxes": 50, "proved": true, "range": [1.60068, 1.77459], "seconds": 440, "cuts": "0.18.2"},
+ {"pass": 1, "test": "one datum, then affine", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 6, "boxes": 66, "proved": true, "range": [2.08216494, 2.80952392], "seconds": 540, "cuts": "0.18.2"},
+ {"pass": 1, "test": "one datum, then affine", "model": "sir", "local": 0.0, "s": 0.0001, "boxes": 52, "open": 0, "proved": true, "seconds": 262, "cuts": "0.18.2"},
+ {"pass": 1, "test": "one datum, then affine", "model": "sir_i0", "local": 0.1, "s": 0.01, "boxes": 31, "open": 0, "proved": true, "seconds": 624, "cuts": "0.18.2"},
+ {"pass": 2, "test": "affine weights", "model": "bod", "bound": "16/5", "target": 1, "digits": 3, "boxes": 32, "proved": true, "range": [0.48327, 0.68005], "seconds": 75, "cuts": "0.18.2"},
+ {"pass": 2, "test": "affine weights", "model": "bod", "bound": "16/5", "target": 1, "digits": 6, "boxes": 32, "proved": true, "range": [0.48337672, 0.67994831], "seconds": 81, "cuts": "0.18.2"},
+ {"pass": 2, "test": "affine weights", "model": "sir", "bound": "40", "target": 0, "digits": 3, "boxes": 50, "proved": true, "range": [1.60068, 1.77459], "seconds": 470, "cuts": "0.18.2"},
+ {"pass": 2, "test": "affine weights", "model": "sir", "bound": "40", "target": 0, "digits": 6, "boxes": 50, "proved": true, "range": [1.60077213, 1.77449732], "seconds": 534, "cuts": "0.18.2"},
+ {"pass": 2, "test": "affine weights", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 3, "boxes": 72, "proved": true, "range": [2.0818, 2.80989], "seconds": 513, "cuts": "0.18.2"},
+ {"pass": 2, "test": "affine weights", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 6, "boxes": 72, "proved": true, "range": [2.08216494, 2.80952392], "seconds": 489, "cuts": "0.18.2"},
+ {"pass": 2, "test": "affine weights", "model": "sir", "local": 0.0, "s": 0.0001, "best": 24.84816897560412, "boxes": 52, "open": 0, "proved": true, "seconds": 214, "cuts": "0.18.2"},
+ {"pass": 2, "test": "affine weights", "model": "sir_i0", "local": 0.1, "s": 0.01, "best": 24.165221564314265, "boxes": 30, "open": 0, "proved": true, "seconds": 605, "cuts": "0.18.2"},
+ {"pass": 2, "test": "affine weights", "model": "sibr", "local": 0.1, "s": 0.01, "best": 23.864659938617674, "boxes": 91, "open": 0, "proved": true, "seconds": 1121, "cuts": "0.18.2"},
+ {"pass": 2, "test": "one datum, then affine", "model": "sir", "bound": "40", "target": 0, "digits": 3, "boxes": 50, "proved": true, "range": [1.60068, 1.77459], "seconds": 472, "cuts": "0.18.2"},
+ {"pass": 2, "test": "one datum, then affine", "model": "theophylline", "bound": "2/5", "target": 0, "digits": 6, "boxes": 66, "proved": true, "range": [2.08216494, 2.80952392], "seconds": 542, "cuts": "0.18.2"},
+ {"pass": 2, "test": "one datum, then affine", "model": "sir", "local": 0.0, "s": 0.0001, "boxes": 52, "open": 0, "proved": true, "seconds": 258, "cuts": "0.18.2"},
+ {"pass": 2, "test": "one datum, then affine", "model": "sir_i0", "local": 0.1, "s": 0.01, "boxes": 31, "open": 0, "proved": true, "seconds": 571, "cuts": "0.18.2"}
 ]

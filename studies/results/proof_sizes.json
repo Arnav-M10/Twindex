@@ -25,5 +25,14 @@
  {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "mixed", "boxes": 66, "kib": 1070, "verdict": "VALID", "check": 36.1, "search": 548.0},
  {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "one", "boxes": 846, "kib": 12304, "verdict": "VALID", "check": 1548.4, "search": 1660.1},
  {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "affine", "boxes": 525, "kib": 23364, "verdict": "VALID", "check": 7821.3, "search": 13474.5},
- {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "mixed", "boxes": 470, "kib": 16038, "verdict": "VALID", "check": 4030.6, "search": 8344.7}
+ {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "mixed", "boxes": 470, "kib": 16038, "verdict": "VALID", "check": 4030.6, "search": 8344.7},
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 3, "test": "affine", "boxes": 32, "kib": 139, "verdict": "VALID", "check": 2.5, "search": 77.8, "cuts": "0.18.2"},
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 6, "test": "affine", "boxes": 32, "kib": 142, "verdict": "VALID", "check": 2.3, "search": 81.8, "cuts": "0.18.2"},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 3, "test": "affine", "boxes": 72, "kib": 1078, "verdict": "VALID", "check": 28.6, "search": 530.8, "cuts": "0.18.2"},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "affine", "boxes": 72, "kib": 1311, "verdict": "VALID", "check": 43.1, "search": 559.7, "cuts": "0.18.2"},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 3, "test": "affine", "boxes": 50, "kib": 1057, "verdict": "VALID", "check": 199.6, "search": 507.7, "cuts": "0.18.2"},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 6, "test": "affine", "boxes": 50, "kib": 1233, "verdict": "VALID", "check": 238.3, "search": 568.3, "cuts": "0.18.2"},
+ {"model": "sir", "local": 0.0, "s": 0.0001, "test": "affine", "boxes": 52, "kib": 1001, "verdict": "VALID", "check": 233.0, "search": 246.0, "cuts": "0.18.2"},
+ {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "affine", "boxes": 30, "kib": 2131, "verdict": "VALID", "check": 870.6, "search": 737.7, "cuts": "0.18.2"},
+ {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "affine", "boxes": 506, "kib": 22834, "verdict": "VALID", "check": 6990.6, "search": 10658.7, "cuts": "0.18.2"}
 ]
