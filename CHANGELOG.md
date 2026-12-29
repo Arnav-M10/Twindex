@@ -6,8 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-28
+
+### Changed
+
+- **`range`, `best-fit` and `refute` choose better cuts.** When a box cannot be refuted, the search now halves the parameter
+  that moves some measurement most, in units of its error bound. To six digits the range of the theophylline absorption rate
+  needs 72 boxes instead of 827; a range of the oxygen-demand data needs 32 instead of 116 at three digits. Most other claims
+  tried change little; near the best fit of the influenza model with a stage in bed the new rule needs 18 to 53% more.
+  Certificates, their format and both checkers are unchanged.
+
 ### Added
 
+- `studies/ablation.py`: does the test or the choice of cuts save boxes? With the same cuts, weights on every box and one
+  measurement first need almost the same number (`studies/results/ablation.json`).
 - `studies/single_counts.py`: boxes and time when one measurement must refute each box. For the ranges compared in the
   article it is faster than weights, even to six digits; weights are faster near the best fit of the larger models.
 - `studies/mixed_counts.py`: one measurement first on each box, weights only where that fails. It proved all 32 claims
@@ -18,8 +30,9 @@ All notable changes to this project are documented here. The format follows
 
 - `studies/optimality_conditions.py` also reports the curvature that decides whether constant weights have a proven bound.
   At 9 of the 20 best fits and range ends in the article they do not, and affine weights do.
-- `studies/proof_sizes.py`: size and checking time of 24 proofs. One measurement first, then weights, gave the smallest or
-  nearly the smallest file for all claims but the two ranges of the SIR model, where one measurement per box did.
+- `studies/proof_sizes.py`: size and checking time of 27 proofs, made before the change of the cuts. One measurement first, then
+  weights, gave the smallest or nearly the smallest file for all claims but the ranges of the influenza models, where one
+  measurement per box did.
 - `studies/same_start.py`: a control. One measurement per box needs as many boxes if its search begins with the same cuts as
   the search with weights.
 - `studies/first_order_floor.py`: how few boxes might suffice if boxes without an optimum could be dropped as well. On

@@ -610,13 +610,14 @@ def _exclude(model: FloatModel, box: Any, plans: Any = PLANS, depth: int = 3,
             return low, ({int(keep[i]): w for i, w in got[0].items()}, got[1])
         full = np.ones(model.npar)
         low = solve(full, zero, zero)[0]
-        if low <= 0 or axis is None:              # which halving helps the most?
-            here = _margin(value, v[1:])
+        if low <= 0 or axis is None:              # where to halve
+            # The parameter that moves some datum most, in units of its bound. Data up to the first
+            # one that the centre misses clearly count; later ones only follow from it.
+            off, moves = np.abs(value), np.abs(v)
+            last = int(np.argmax(off > 1.5)) if (off > 1.5).any() else len(off) - 1
             fat = max(r / w for r, w in zip(wide, whole, strict=True)) / 200
-            share = [_margin(value, v[1:] * np.array([.5 ** a[j] for a in monos[1:]])[:, None])
-                     - here + 1e-3 * abs(here) * wide[j] / whole[j]
-                     if wide[j] / whole[j] >= fat else -math.inf
-                     for j in range(model.npar)]
+            share = [float(moves[[m for m, a in enumerate(monos) if a[j]], :last + 1].sum(0).max())
+                     if wide[j] / whole[j] >= fat else -math.inf for j in range(model.npar)]
             axis = int(np.argmax(share))
         if low <= 0:
             if order < 3 and low > -.02 or _coarse(model, centre, value):
@@ -637,7 +638,7 @@ def _exclude(model: FloatModel, box: Any, plans: Any = PLANS, depth: int = 3,
                 terms[:len(d)] += d.sum(1)[:len(top)]
             first_cut = [sum(terms[m] for m, a in enumerate(top) if sum(a) == order + 1 and a[j])
                          for j in range(model.npar)]
-            if max(first_cut) > 0:
+            if max(first_cut) > 0 and (np.abs(value) - np.abs(v[1:]).sum(0) > 1).any():
                 axis = int(np.argmax(first_cut))
         if errors is None:
             continue

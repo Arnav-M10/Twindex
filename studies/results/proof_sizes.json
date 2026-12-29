@@ -22,5 +22,8 @@
  {"model": "sir", "bound": "40", "target": 0, "digits": 6, "test": "mixed", "boxes": 50, "kib": 1115, "verdict": "VALID", "check": 199.9, "search": 495.8},
  {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "one", "boxes": 609, "kib": 1650, "verdict": "VALID", "check": 68.7, "search": 304.8},
  {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "affine", "boxes": 827, "kib": 6493, "verdict": "VALID", "check": 265.4, "search": 1023.8},
- {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "mixed", "boxes": 66, "kib": 1070, "verdict": "VALID", "check": 36.1, "search": 548.0}
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "mixed", "boxes": 66, "kib": 1070, "verdict": "VALID", "check": 36.1, "search": 548.0},
+ {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "one", "boxes": 846, "kib": 12304, "verdict": "VALID", "check": 1548.4, "search": 1660.1},
+ {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "affine", "boxes": 525, "kib": 23364, "verdict": "VALID", "check": 7821.3, "search": 13474.5},
+ {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "mixed", "boxes": 470, "kib": 16038, "verdict": "VALID", "check": 4030.6, "search": 8344.7}
 ]
