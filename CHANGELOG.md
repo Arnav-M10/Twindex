@@ -6,10 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.3] - 2026-12-29
+
+The library itself is unchanged. This release attaches 16 proofs that the article cites and improves the second checker.
+
+### Added
+
+- `table5_proofs.zip`, attached to the release: the proofs behind Table 5 of the article (six-digit ranges for the
+  oxygen-demand, influenza and theophylline data, two sharp bounds on best fits), each found by up to four searches.
+  Both checkers accept all 16: `studies/results/table5_replay.json`.
+
 ### Changed
 
 - `studies/results/{box,range}_counts.json`: all counts with constant and affine weights again, with the cuts of 0.18.2
   (field `cuts`). Affine weights now need the fewest boxes for every range compared.
+- The second checker halves its time cells further where an error envelope is nearly tight (24 times instead of 6). It had
+  left three six-digit ranges undecided that the main checker accepts; it now accepts them too.
 
 ## [0.18.2] - 2026-12-28
 

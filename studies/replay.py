@@ -27,7 +27,7 @@ def main():
             row.update(verdict=rep.verdict.value, empty=rep.details.get('empty'),
                        hull=rep.details.get('hull'))
         else:
-            for cells in (c for c in (2, 4, 8, 16, 32) if c >= int(first or 4)):
+            for cells in (c for c in (2, 4, 8, 16, 32, 64, 128) if c >= int(first or 4)):
                 row.update(verdict=ref_check(cert, cells)['verdict'], cells=cells)
                 if row['verdict'] == 'VALID':
                     break

@@ -1556,7 +1556,7 @@ def upper_solution(jac, defects, ps, moves, env, intervals, b0, h, cells, below=
     """True if env' > a_ii env_i + sum_l |a_il| env_l + |defect_i| on the whole segment.
 
     Interval evaluation of the Jacobian over the tube |v_i - p_i| <= env_i around the family,
-    on time cells that are halved, up to six times, where the test fails.
+    on time cells that are halved, up to 24 times, where the test fails.
     With ``below`` = (denominators, their Jacobian) the rates are N/D and the test is
     D env' > (N - p' D)_i env_i + ..., after a change of sign where D < 0; D may not vanish.
     ``tube`` is the radius of the tube if it is larger than env.
@@ -1609,7 +1609,7 @@ def upper_solution(jac, defects, ps, moves, env, intervals, b0, h, cells, below=
                 return False
         return True
 
-    todo = [(Q(j, cells), Q(j + 1, cells), 6) for j in range(cells)]
+    todo = [(Q(j, cells), Q(j + 1, cells), 24) for j in range(cells)]
     while todo:
         a, b, left = todo.pop()
         if not holds(a, b):

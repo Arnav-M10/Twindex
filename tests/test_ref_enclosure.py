@@ -3,7 +3,7 @@ import random
 from fractions import Fraction
 from math import comb
 
-from twindex_ref.ode import enclose
+from twindex_ref.ode import enclose, upper_solution
 
 
 def centred_form(p, a, b):
@@ -33,3 +33,16 @@ def test_enclosure_contains_the_values():
     for k in range(21):
         x = a + (b - a) * Fraction(k, 20)
         assert lo <= sum(c * x ** i for i, c in enumerate(p)) <= hi
+
+
+def test_upper_solution_refines_until_a_tight_envelope_is_proved():
+    """env' = t + slack against a defect t: cells must be shorter than the slack."""
+    def holds(slack):
+        env = [[Fraction(1), slack, Fraction(1, 2)]]
+        defect = [{(): [Fraction(0), Fraction(1)]}]
+        return upper_solution([[{}]], defect, [[Fraction(0)]], [], env, [], Fraction(0),
+                              Fraction(1), 8)
+
+    assert holds(Fraction(1, 2000))
+    assert not holds(Fraction(0))
+    assert not holds(Fraction(-1, 2000))

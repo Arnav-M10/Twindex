@@ -1,0 +1,274 @@
+[
+ {
+  "file": "table5/bod-range-affine.json.gz",
+  "checker": "main",
+  "leaves": 32,
+  "kib": 142,
+  "verdict": "VALID",
+  "seconds": 3.4
+ },
+ {
+  "file": "table5/bod-range-affine.json.gz",
+  "checker": "second",
+  "leaves": 32,
+  "kib": 142,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 12.7
+ },
+ {
+  "file": "table5/bod-range-mixed.json.gz",
+  "checker": "main",
+  "leaves": 27,
+  "kib": 94,
+  "verdict": "VALID",
+  "seconds": 2.3
+ },
+ {
+  "file": "table5/bod-range-mixed.json.gz",
+  "checker": "second",
+  "leaves": 27,
+  "kib": 94,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 7.3
+ },
+ {
+  "file": "table5/bod-range-one.json.gz",
+  "checker": "main",
+  "leaves": 417,
+  "kib": 466,
+  "verdict": "VALID",
+  "seconds": 16.1
+ },
+ {
+  "file": "table5/bod-range-one.json.gz",
+  "checker": "second",
+  "leaves": 417,
+  "kib": 466,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 35.7
+ },
+ {
+  "file": "table5/sir-best-fit-affine.json.gz",
+  "checker": "main",
+  "leaves": 52,
+  "kib": 1001,
+  "verdict": "VALID",
+  "seconds": 242.2
+ },
+ {
+  "file": "table5/sir-best-fit-affine.json.gz",
+  "checker": "second",
+  "leaves": 52,
+  "kib": 1001,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 374.9
+ },
+ {
+  "file": "table5/sir-best-fit-constant.json.gz",
+  "checker": "main",
+  "leaves": 71,
+  "kib": 1262,
+  "verdict": "VALID",
+  "seconds": 249.7
+ },
+ {
+  "file": "table5/sir-best-fit-constant.json.gz",
+  "checker": "second",
+  "leaves": 71,
+  "kib": 1262,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 460.9
+ },
+ {
+  "file": "table5/sir-best-fit-mixed.json.gz",
+  "checker": "main",
+  "leaves": 52,
+  "kib": 999,
+  "verdict": "VALID",
+  "seconds": 221.8
+ },
+ {
+  "file": "table5/sir-best-fit-mixed.json.gz",
+  "checker": "second",
+  "leaves": 52,
+  "kib": 999,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 306.9
+ },
+ {
+  "file": "table5/sir-best-fit-one.json.gz",
+  "checker": "main",
+  "leaves": 400,
+  "kib": 4637,
+  "verdict": "VALID",
+  "seconds": 454.6
+ },
+ {
+  "file": "table5/sir-best-fit-one.json.gz",
+  "checker": "second",
+  "leaves": 400,
+  "kib": 4637,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 943.0
+ },
+ {
+  "file": "table5/sir-free-i0-best-fit-affine.json.gz",
+  "checker": "main",
+  "leaves": 30,
+  "kib": 2131,
+  "verdict": "VALID",
+  "seconds": 813.0
+ },
+ {
+  "file": "table5/sir-free-i0-best-fit-affine.json.gz",
+  "checker": "second",
+  "leaves": 30,
+  "kib": 2131,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 1095.6
+ },
+ {
+  "file": "table5/sir-free-i0-best-fit-mixed.json.gz",
+  "checker": "main",
+  "leaves": 31,
+  "kib": 2055,
+  "verdict": "VALID",
+  "seconds": 793.7
+ },
+ {
+  "file": "table5/sir-free-i0-best-fit-mixed.json.gz",
+  "checker": "second",
+  "leaves": 31,
+  "kib": 2055,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 984.0
+ },
+ {
+  "file": "table5/sir-free-i0-best-fit-one.json.gz",
+  "checker": "main",
+  "leaves": 401,
+  "kib": 8086,
+  "verdict": "VALID",
+  "seconds": 1285.8
+ },
+ {
+  "file": "table5/sir-free-i0-best-fit-one.json.gz",
+  "checker": "second",
+  "leaves": 401,
+  "kib": 8086,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 2602.7
+ },
+ {
+  "file": "table5/sir-range-affine.json.gz",
+  "checker": "main",
+  "leaves": 50,
+  "kib": 1233,
+  "verdict": "VALID",
+  "seconds": 266.8
+ },
+ {
+  "file": "table5/sir-range-affine.json.gz",
+  "checker": "second",
+  "leaves": 50,
+  "kib": 1233,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 350.4
+ },
+ {
+  "file": "table5/sir-range-mixed.json.gz",
+  "checker": "main",
+  "leaves": 50,
+  "kib": 1114,
+  "verdict": "VALID",
+  "seconds": 208.3
+ },
+ {
+  "file": "table5/sir-range-mixed.json.gz",
+  "checker": "second",
+  "leaves": 50,
+  "kib": 1114,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 330.3
+ },
+ {
+  "file": "table5/sir-range-one.json.gz",
+  "checker": "main",
+  "leaves": 144,
+  "kib": 958,
+  "verdict": "VALID",
+  "seconds": 119.3
+ },
+ {
+  "file": "table5/sir-range-one.json.gz",
+  "checker": "second",
+  "leaves": 144,
+  "kib": 958,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 185.2
+ },
+ {
+  "file": "table5/theophylline-range-affine.json.gz",
+  "checker": "main",
+  "leaves": 72,
+  "kib": 1311,
+  "verdict": "VALID",
+  "seconds": 39.6
+ },
+ {
+  "file": "table5/theophylline-range-affine.json.gz",
+  "checker": "second",
+  "leaves": 72,
+  "kib": 1311,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 128.7
+ },
+ {
+  "file": "table5/theophylline-range-mixed.json.gz",
+  "checker": "main",
+  "leaves": 66,
+  "kib": 1069,
+  "verdict": "VALID",
+  "seconds": 37.9
+ },
+ {
+  "file": "table5/theophylline-range-mixed.json.gz",
+  "checker": "second",
+  "leaves": 66,
+  "kib": 1069,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 96.3
+ },
+ {
+  "file": "table5/theophylline-range-one.json.gz",
+  "checker": "main",
+  "leaves": 605,
+  "kib": 1621,
+  "verdict": "VALID",
+  "seconds": 64.9
+ },
+ {
+  "file": "table5/theophylline-range-one.json.gz",
+  "checker": "second",
+  "leaves": 605,
+  "kib": 1621,
+  "verdict": "VALID",
+  "cells": 8,
+  "seconds": 183.1
+ }
+]

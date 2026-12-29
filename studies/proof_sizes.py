@@ -4,9 +4,9 @@
     python studies/proof_sizes.py range MODEL BOUND TARGET DIGITS LO HI
     python studies/proof_sizes.py fit MODEL SHARE GAP
 
-TEST is one (one datum per box), affine (weights) or mixed (one datum, then weights); LO and HI
-are the range, which one datum per box needs. Two processes search, one checks. Prints one row;
-all rows: results/proof_sizes.json.
+TEST is one (one datum per box), constant or affine (weights) or mixed (one datum, then weights);
+LO and HI are the range, which one datum per box needs. Two processes search, one checks. Prints
+one row; all rows: results/proof_sizes.json. With OUT=FILE in the environment the proof is saved.
 """
 import gzip
 import json
@@ -25,7 +25,7 @@ from twindex.search_range import parameter_range
 
 TEST = os.environ.get("TEST", "one")
 LIMIT = float(os.environ.get("LIMIT", 5400))
-os.environ["BOX_TEST"] = "affine"
+os.environ["BOX_TEST"] = "constant" if TEST == "constant" else "affine"
 if TEST == "mixed":
     import mixed_counts  # noqa: F401  (replaces the test, also in the worker processes)
 
@@ -60,6 +60,9 @@ def main():
     certificate, label = prove(*sys.argv[1:])
     searched = time.monotonic() - begin
     raw = json.dumps(certificate, separators=(",", ":")).encode()
+    if os.environ.get("OUT"):
+        with open(os.environ["OUT"], "wb") as f:
+            f.write(gzip.compress(raw, 9, mtime=0))
     begin = time.process_time()
     report = twindex.check(certificate)
     row = {"model": sys.argv[2], **label, "test": TEST, "boxes": len(certificate["candidates"]),
