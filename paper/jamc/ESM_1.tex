@@ -19,7 +19,7 @@ ArnavMittal@my.unt.edu
 \medskip
 \noindent\textbf{Caption.} Quotient rules and the recasting theorem; coverage study of bounded-error sets and Gaussian intervals; certified
 twins for a range of error bounds; the paving for oxygen-demand data; details of the confirmation
-with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; the models with their parameter boxes; the proofs of Theorems~3, 5, 6, 8 and~9; the tests that refute a box by several data; tables for the tumours and for the comparison with Gaussian intervals; the second-order conditions, further counts, times and sizes, and the release and script behind each table; eight further datasets; and the two errors that both checkers once shared.
+with TaylorModels.jl; details of the comparison of rational right-hand sides with recasting; the cost of checking every certificate of the article; the models with their parameter boxes; the proofs of Theorems~3, 5, 6, 8 and~9 and of Proposition~10; the tests that refute a box by several data; tables for the tumours and for the comparison with Gaussian intervals; the second-order conditions, further counts, times and sizes, and the release and script behind each table; eight further datasets; and the two errors that both checkers once shared.
 Notation is that of the article. BOD: biochemical oxygen demand.
 
 \paragraph{Symbols.} Several letters of the article have more than one meaning, decided by the context; this list gives the main ones (letters that also name a state or a rate of one model, such as $a$, $b$, $d$, $C$, $L$, $N$, $T$, $\alpha$ and $\lambda$, are not all listed). $j$: target coordinate; index of the functions $f_j$ of Theorem~6. $s$: local time on a segment (Theorem~3); a sign in the proof of Theorem~4; relative gap to feasibility (Theorem~6); noise scale of the sphingolipid problem. $w$: weights of the norm of Theorem~3; a vector of the subspace $W$. $\delta$: a tolerance or radius in statements and proofs; a rate of the epidemic and HIV-1 models. $c$: centre of a box; the constant of Theorem~6; the clearance rate of HIV-1; the lynx death rate. $\gamma$: the constant of Theorem~6; a rate of the epidemic models. $b$, $b_i$: error bounds; $b_{\min}$: smallest common bound that some parameter of the box meets. $d$: dimension of $W$; $d_i$: bound on the error of an observable. $\rho_k$: defect bound of Theorem~3; $\varrho$: radius of the neighbourhood of Theorem~6. $T_k$: tube on segment $k$; $T$: a length in proofs. $I$: set of initial values (Theorem~4); infected fraction. $H$: horizon; hares. $\mu$, $\mu_k$: logarithmic norm and its bounds; $\chi_k$: multipliers of the finite test of Theorem~7. $\pi_k$: multipliers of faces, $\pi_0$: multiplier of the target; $e$: zero or $\pm e_j$. $N$, $P$, $n$: numbers of states, parameters and measurements; $K$: number of segments; $L$: slope of the weights in the proofs of Theorems~8 and~S3 (an index set in the proof of Theorem~6); $m$: number of binary digits (Theorem~9); an index of a state.
@@ -527,8 +527,8 @@ leaves within $\delta$ of $\Cy$ has extent at most $\diam_j\Cy+2\delta$. \hfill$
 \paragraph{Exponentials, sines and cosines.} The same argument, which we only sketch, covers $\exp$, $\sin$ and $\cos$: while $u_\theta$ exists and no denominator vanishes, the atoms evaluated along $u_\theta$ solve the recast
 system, which is rational, and their initial values over a small box can be enclosed as tightly as needed.
 
-\section{Proof of the lower bound on the number of boxes}
-We prove Theorem~6 of the article. Here $f_j$ stands for the $f_l-1$ of the article, so that a datum refutes a point where some $f_j$ is positive. Constants $C_1,C_2,\dots$ do not depend on $s$; $|\cdot|$ is here the Euclidean norm, but any norm gives the same statement. Boxes are intersected with $\Theta$. As in the theorem, the $f_j$ with $j\in J$ are twice continuously differentiable on $\mathcal B$, which is convex (in particular the solutions exist up to the data there), with every second partial derivative at most $C$ in absolute value and $C$, $\gamma$ independent of $s$.
+\section{One datum per box: Theorem 6 and Proposition 10}
+We first prove Theorem~6 of the article. Here $f_j$ stands for the $f_l-1$ of the article, so that a datum refutes a point where some $f_j$ is positive. Constants $C_1,C_2,\dots$ do not depend on $s$; $|\cdot|$ is here the Euclidean norm, but any norm gives the same statement. Boxes are intersected with $\Theta$. As in the theorem, the $f_j$ with $j\in J$ are twice continuously differentiable on $\mathcal B$, which is convex (in particular the solutions exist up to the data there), with every second partial derivative at most $C$ in absolute value and $C$, $\gamma$ independent of $s$.
 
 \emph{One function per box.} If datum $i$ refutes a box, then $|h_i(u_\theta(t_i))-y_i|>b_i$ on all of it. The box is
 connected, so the sign is constant and one $f_j$ is positive on the whole box. If the box meets $\mathcal B$, assumption (ii) gives $j\in J$.
@@ -559,6 +559,19 @@ their number is at least
 For $s_1<s\le s_0$ at least one box is needed, which gives the claim with a smaller $c$. \hfill$\square$
 
 \emph{Range ends.} Let $\theta^*$ be a maximiser of $\theta_j$ on $\Cy$, regular for $e_j$ and on no face but those of $A$, let $J$ hold all active data, and let (iii) hold for $W\ne\{0\}$. Then boxes that cover the part $\theta_j\ge\tau+\delta$ of $\Theta$, each refuted by one datum, number at least $c\,\delta^{-d/2}$. By~(6) of the article $\pi_0w_j=\sum_l\lambda_l\nabla f_l(\theta^*)\cdot w+\sum_{k\in A}\pi_kn_k\cdot w=0$ for $w\in W$, so $z_0+W$ with $z_0=\theta^*+\delta e_j$ lies in $\theta_j=\tau+\delta$ and has to be covered near $z_0$. Data outside $J$ refute nothing near $\theta^*$. For $l\in J$ and $x\in z_0+W$ with $|x-z_0|=\rho$, Taylor's formula at $\theta^*$ gives $f_l(x)-1\le C_5(\delta+\rho^2)$ and $|\nabla f_l(x)-\nabla f_l(\theta^*)|\le C_5(\delta+\rho)$. So the proof above applies with $z_0$ for $\theta^*$, $C_5\delta$ for $s$ and a further term $C_5\delta T$, which is absorbed in $\frac12\gamma T$ for small $\delta$. \hfill$\square$
+
+\paragraph{Proof of Proposition 10.} \emph{Upper bound.} For a best fit, let $|\cdot|$ be the maximum norm, $T$ the closed cone of the directions from $\theta^*$ into $\Theta$ and $a_l=\nabla f_l(\theta^*)$. If $d\in T$ and $a_l\cdot d\le0$ for all $l\in J$, then $0\ge\sum\lambda_la_l\cdot d=-\sum\pi_kn_k\cdot d\ge0$; so all terms vanish and $d\in W=\{0\}$. By compactness $T$ is a finite union of polyhedral cones on each of which one $l$ has $a_l\cdot d\ge2\kappa|d|$, with $\kappa>0$. Hence $f_l(\theta^*+d)\ge b^*+\kappa|d|$ there for small $|d|$, and a bounded number of polytopes covers the part of $\Theta$ in a small cube about $\theta^*$.
+In this cube $M(\theta)\ge b^*+\kappa|\theta-\theta^*|$. Let $L$ be a Lipschitz constant of all $f_l$. If $f_l(\theta)=M(\theta)$, then $f_l>b^*-\delta$ on every box that contains $\theta$ and has a diameter of at most $(\delta+\kappa|\theta-\theta^*|)/(2L)$. So the cube $|d|\le\delta$ and each shell $2^i\delta\le|d|\le2^{i+1}\delta$ need a bounded number of boxes, and there are $O(\log(1/\delta))$ shells. Minimisers are isolated, and away from them $M-b^*$ has a positive minimum, so a bounded number of boxes covers the rest. For a range and directions with $d\cdot e\ge0$ we have $\sum\lambda_la_l\cdot d=\pi_0\,d\cdot e-\sum\pi_kn_k\cdot d\ge0$, and as before $M\ge1+\kappa|d|$ near $\theta^*$. On $\theta_j\ge\tau+\delta$ we have $|d|\ge\delta$, and there boxes of diameter at most $\kappa|d|/(2L)$ suffice, boundedly many for each shell, since $f_l>1$ on them. In both cases the margin on a box of half-width $r$ is at least a multiple of $r$ if the boxes are a constant factor smaller, while the envelope for $Q\ge1$ can be $O(r^2)$; so small boxes pass the test, and the others by Theorem~5.
+
+This proves part (i) of the proposition, and that a bounded number of convex polytopes, each refuted by one datum, suffices for exact solutions. For (ii) and (iii) write $g_{lk}=\partial_kf_l(\theta^*)$, with $f_l$ as in the article, let $b^*=1$ for ranges, and put $z_0=\theta^*$ for a best fit and $z_0=\theta^*+\delta e_j$ for a maximum of $\theta_j$; the minimum is analogous.
+
+(ii) For small $t_0$ the points $z_0+t\sigma$, $0\le t\le t_0$, lie in the set to be covered, and near $\theta^*$ only data in $J$ refute anything. Let $n>0$ be the smallest of the sums $\sum_k\max(0,-\sigma_kg_{lk})$, $l\in J$, and let $p$ be the largest of the sums $\sum_k|g_{lk}|$. Let a box that datum $l$ refutes contain the points with $t$ and $T\ge t$, where $\delta\le t\le T\le t_0$. It contains $z$ with $z_k=z_{0,k}+T\sigma_k$ if $\sigma_kg_{lk}<0$ and $z_k=z_{0,k}+t\sigma_k$ otherwise. By Taylor's formula
+\[
+  -\delta\le f_l(z)-b^*\le p\,\delta-nT+p\,t+C_6(\delta+T)^2 .
+\]
+As $\delta\le T\le t_0$, the last term is at most $\frac12nT$ if $t_0$ is small. So $T\le\frac2n(1+2p)\,t$, and each box covers a part of $\{\delta\le t\le t_0\}$ whose ends have a ratio of at most $K=\max(2,\frac2n(1+2p))$. Therefore at least $\log(t_0/\delta)/\log K$ boxes are needed. This does not use $W=\{0\}$.
+
+(iii) For $\sigma\in\Sigma$ let $l$ be the datum of the assumption and $m_\sigma=\min_k\sigma_kg_{lk}>0$. On the box of all $\theta^*+x$ with $0\le\sigma_kx_k\le r$ for all $k$ we have $f_l-b^*\ge m_\sigma\sum_k|x_k|-C_7\bigl(\sum_k|x_k|\bigr)^2\ge0$ if $r$ is small, with equality only at $x=0$. So this box is refuted at the level $b^*-\delta$ of a best fit, and its part with $x_j\ge\delta$ is refuted for a range. These at most $2^P$ boxes cover the part of the set near $\theta^*$. The rest is covered by a bounded number of small boxes as in (i). For exact solutions only: an envelope of fixed size over such a box has an error that does not vanish with $\delta$. \hfill$\square$
 
 \section{Refuting a box by several data}\label{sec:weighted}
 This section treats constant weights; the next one treats weights that vary over the box. Among the certificates of the article only those of the best possible
@@ -780,29 +793,30 @@ likelihood region ($\sigma=b/2$). $^{\mathrm b}$ The interval reaches the box. N
 \section{The second-order conditions}
 Table~\ref{tab:conditions} lists the quantities in the conditions of Theorems~8 and~9 of the article, computed in floating point (\texttt{studies/optimality\_conditions.py}). Parameters are divided by the widths of their boxes; residuals are in pupils for best fits with a uniform bound and in multiples of the bound otherwise.
 \begin{table}[!ht]\centering\footnotesize
-\caption{Best fits, and ends of parameter ranges, for the influenza data and for theophylline at $\pm0.4$\,mg/L (last two rows; there the times are in hours). Days: active data. $\lambda$: smallest multiplier of a datum, the $\lambda_l$ having sum one. $\pi$: multiplier of an active face of the box. Next: least eigenvalue of the weighted Hessian on $W$ and on the space $Z$ of Table~1 of the article, in coordinates scaled by the box; where the latter is not positive, constant weights have no proven bound. In the last row it is zero: the concentration is proportional to $G_0$, so at a stationary point the row of the Hessian for $G_0$ vanishes on $Z$. Slope, for ranges: the largest $\zeta$ such that some direction $d$ into the box with $|d_k|\le1$ has $\nabla f_l\cdot d\le-\zeta$ for all active data and $n_k\cdot d\le-\zeta$ for the active faces; it is positive, as Theorem~9 (ii) requires}\label{tab:conditions}
-\begin{tabular}{@{}lllrrrrrr@{}}\toprule
-Model & Point & Days & $\lambda$ & $\pi$ & $\dim W$ & on $W$ & on $Z$ & slope \\ \midrule
-SIR & best fit & 4, 8, 11 & 0.006 & -- & 0 & -- & $221$ & -- \\
-\quad free $I(0)$ & best fit & 4, 6, 8, 11 & 0.046 & -- & 0 & -- & $-608$ & -- \\
-\quad saturated incidence & best fit & 4, 8, 11 & 0.006 & 12.4 & 0 & -- & $221$ & -- \\
-Stage in bed & best fit & 4, 8, 11 & 0.016 & -- & 1 & 212 & $195$ & -- \\
-\quad free $i_0$ & best fit & 4, 8, 11 & 0.016 & 8.9 & 1 & 89 & $87$ & -- \\
-SIR & min $\beta$, $b=40$ & 4, 11 & 0.308 & -- & 0 & -- & $15.2$ & 13.6 \\
-SIR & max $\beta$, $b=40$ & 3, 8 & 0.472 & -- & 0 & -- & $-8.0$ & 15.9 \\
-SIR & min $\gamma$, $b=40$ & 3, 6 & 0.174 & -- & 0 & -- & $-112$ & 11.2 \\
-SIR & max $\gamma$, $b=40$ & 4, 8 & 0.298 & -- & 0 & -- & $-24$ & 7.8 \\
-\quad free $I(0)$ & min $\beta$, $b=40$ & 3, 5, 11 & 0.253 & -- & 0 & -- & $0.7$ & 0.59 \\
-\quad free $I(0)$ & max $\beta$, $b=40$ & 5, 8 & 0.371 & 5.7 & 0 & -- & $-16.6$ & 1.0 \\
-Stage in bed & min $\beta$, $b=30$ & 4, 5, 11 & 0.130 & -- & 0 & -- & $50$ & 14.3 \\
-Stage in bed & max $\beta$, $b=30$ & 3, 8, 11 & 0.028 & -- & 0 & -- & $2.7$ & 1.2 \\
-SIR & min $\beta$, $10+30\%$ & 4, 13 & 0.415 & -- & 0 & -- & $10.2$ & 11.6 \\
-SIR & max $\beta$, $10+30\%$ & 3, 8 & 0.297 & -- & 0 & -- & $-5.0$ & 11.3 \\
-SIR & min $\gamma$, $10+30\%$ & 3, 13 & 0.259 & -- & 0 & -- & $78$ & 6.1 \\
-SIR & max $\gamma$, $10+30\%$ & 4, 8 & 0.343 & -- & 0 & -- & $-12.2$ & 3.3 \\
-SIR & best factor, $10+20\%$ & 4, 8, 13 & 0.003 & -- & 0 & -- & $7.0$ & -- \\
-Theophylline & min $k_a$ & 0.58, 2.02, 9 & 0.115 & -- & 0 & -- & $-1804$ & 8.3 \\
-Theophylline & max $k_a$ & 0.27, 3.62, 24.17 & 0.219 & -- & 0 & -- & $0.0$ & 6.5 \\
+\caption{Best fits, and ends of parameter ranges, for the influenza data and for theophylline at $\pm0.4$\,mg/L (last two rows; there the times are in hours). Days: active data. $\lambda$: smallest multiplier of a datum, the $\lambda_l$ having sum one. $\pi$: multiplier of an active face of the box. Next: least eigenvalue of the weighted Hessian on $W$ and on the space $Z$ of Table~1 of the article, in coordinates scaled by the box; where the latter is not positive, constant weights have no proven bound. In the last row it is zero: the concentration is proportional to $G_0$, so at a stationary point the row of the Hessian for $G_0$ vanishes on $Z$. Slope, for ranges: the largest $\zeta$ such that some direction $d$ into the box with $|d_k|\le1$ has $\nabla f_l\cdot d\le-\zeta$ for all active data and $n_k\cdot d\le-\zeta$ for the active faces; it is positive, as Theorem~9 (ii) requires. Last column: the part of Proposition~10 whose condition on the signs holds. Residuals in pupils for best fits with a uniform bound, else in multiples of the bound}\label{tab:conditions}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllrrrrrrl@{}}\toprule
+Model & Point & Days & $\lambda$ & $\pi$ & $\dim W$ & on $W$ & on $Z$ & slope & Prop.~10 \\ \midrule
+SIR & best fit & 4, 8, 11 & 0.006 & -- & 0 & -- & $221$ & -- & (ii) \\
+\quad free $I(0)$ & best fit & 4, 6, 8, 11 & 0.046 & -- & 0 & -- & $-608$ & -- & (ii) \\
+\quad saturated incidence & best fit & 4, 8, 11 & 0.006 & 12.4 & 0 & -- & $221$ & -- & (ii) \\
+Stage in bed & best fit & 4, 8, 11 & 0.016 & -- & 1 & 212 & $195$ & -- & (ii) \\
+\quad free $i_0$ & best fit & 4, 8, 11 & 0.016 & 8.9 & 1 & 89 & $87$ & -- & (ii) \\
+SIR & min $\beta$, $b=40$ & 4, 11 & 0.308 & -- & 0 & -- & $15.2$ & 13.6 & (iii) \\
+SIR & max $\beta$, $b=40$ & 3, 8 & 0.472 & -- & 0 & -- & $-8.0$ & 15.9 & (iii) \\
+SIR & min $\gamma$, $b=40$ & 3, 6 & 0.174 & -- & 0 & -- & $-112$ & 11.2 & (iii) \\
+SIR & max $\gamma$, $b=40$ & 4, 8 & 0.298 & -- & 0 & -- & $-24$ & 7.8 & (iii) \\
+\quad free $I(0)$ & min $\beta$, $b=40$ & 3, 5, 11 & 0.253 & -- & 0 & -- & $0.7$ & 0.59 & (ii) \\
+\quad free $I(0)$ & max $\beta$, $b=40$ & 5, 8 & 0.371 & 5.7 & 0 & -- & $-16.6$ & 1.0 & (iii) \\
+Stage in bed & min $\beta$, $b=30$ & 4, 5, 11 & 0.130 & -- & 0 & -- & $50$ & 14.3 & (ii) \\
+Stage in bed & max $\beta$, $b=30$ & 3, 8, 11 & 0.028 & -- & 0 & -- & $2.7$ & 1.2 & (ii) \\
+SIR & min $\beta$, $10+30\%$ & 4, 13 & 0.415 & -- & 0 & -- & $10.2$ & 11.6 & (iii) \\
+SIR & max $\beta$, $10+30\%$ & 3, 8 & 0.297 & -- & 0 & -- & $-5.0$ & 11.3 & (iii) \\
+SIR & min $\gamma$, $10+30\%$ & 3, 13 & 0.259 & -- & 0 & -- & $78$ & 6.1 & (iii) \\
+SIR & max $\gamma$, $10+30\%$ & 4, 8 & 0.343 & -- & 0 & -- & $-12.2$ & 3.3 & (iii) \\
+SIR & best factor, $10+20\%$ & 4, 8, 13 & 0.003 & -- & 0 & -- & $7.0$ & -- & (ii) \\
+Theophylline & min $k_a$ & 0.58, 2.02, 9 & 0.115 & -- & 0 & -- & $-1804$ & 8.3 & (ii) \\
+Theophylline & max $k_a$ & 0.27, 3.62, 24.17 & 0.219 & -- & 0 & -- & $0.0$ & 6.5 & (ii) \\
 \bottomrule\end{tabular}\end{table}
 
 \begin{table}[!ht]
@@ -910,7 +924,7 @@ Stage in bed & best fit, $s=10^{-2}$ & 2{,}998, 2{,}962 (1{,}529) & 1{,}102, 1{,
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:sizes} compares the proofs themselves (\texttt{studies/proof\_sizes.py}). In the runs with 605 and 609 boxes for theophylline the range was rounded to different numbers of digits. In the last row, a range far from the best fit, weights save boxes but not space or time: the searches took 1{,}660, 10{,}659 and 8{,}345\,s of wall time (the first was given the range, the others also found it), and the proof with one datum per box is the smallest and the fastest to check.
+Table~\ref{tab:sizes} compares the proofs themselves (\texttt{studies/proof\_sizes.py}). In the runs with 605 and 609 boxes for theophylline the range was rounded to different numbers of digits. In the last row, a range far from the best fit, weights save boxes but not space or time: the searches took 1{,}660, 10{,}659 and 8{,}345\,s of wall time (the first was given the range, the others also found it; given it too, they took 5{,}511 and 4{,}192\,s, one run each), and the proof with one datum per box is the smallest and the fastest to check.
 \begin{table}[!ht]
 \centering\footnotesize
 \caption{Excluded boxes / size of the compressed proof in KiB / seconds of processor time of the main checker, at low priority. Affine weights use the cuts of release 0.18.2. All 27 proofs are VALID}\label{tab:sizes}

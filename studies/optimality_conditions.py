@@ -6,6 +6,7 @@ faces, the multipliers, the dimension of the critical subspace W, and the smalle
 of the Hessian of the Lagrangian in coordinates scaled by the box. Results go to
 studies/results/optimality_conditions.json.
 """
+import itertools
 import json
 import sys
 from fractions import Fraction as F
@@ -111,13 +112,19 @@ def conditions(problem, x, goal=None, sign=1):
     # condition (iii) of the lower bound on axis-parallel boxes, for a line W
     oblique = (float(min(np.abs(g) @ np.abs(kernel[:, 0]) for g in grad)) if kernel.shape[1] == 1
                else None)
+    # corner condition: a sign vector into the region to be covered such that every active side
+    # falls along some coordinate; then one datum per axis-parallel box needs c log(1/delta) boxes
+    fixed = {k: -side for k, side in faces} | ({} if goal is None else {goal: sign})
+    corners = [s for s in itertools.product((-1, 1), repeat=n)
+               if all(s[k] == v for k, v in fixed.items())]
+    corner = max(min(float(np.maximum(0, -g * s).sum()) for g in grad) for s in corners)
     return dict(theta=[float(t) for t in x], level=float(level),
                 days=[round(float(model.at[i]), 2) for i in act],
                 faces=[[problem.model.params[k], side] for k, side in faces],
                 multipliers=[float(w) for w in lam], face_multipliers=[float(w) for w in nu],
                 mu=None if goal is None else float(least.x[m]),
                 common_descent=float(slope.x[n]), dimension_W=int(kernel.shape[1]),
-                obliqueness_of_W=oblique,
+                obliqueness_of_W=oblique, corner=corner,
                 least_eigenvalue_on_W=low, least_eigenvalue_on_Z=on_z,
                 least_eigenvalue=float(np.linalg.eigvalsh(whole)[0]),
                 holds=bool(min([*lam, *nu]) > 1e-6 and (low is None or low > 1e-6)

@@ -28,5 +28,7 @@
  {"pass": 2, "priority": "low", "cuts": "0.18.2", "model": "theophylline", "bound": "2/5", "target": 0, "range": [2.0821649, 2.809524], "test": "mixed", "boxes": 66, "proved": true, "seconds": 316},
  {"pass": 2, "priority": "low", "cuts": "0.18.2", "model": "bod", "bound": "16/5", "target": 1, "range": [0.48337672, 0.67994831], "boxes": 417, "proved": true, "seconds": 51, "test": "one datum"},
  {"pass": 2, "priority": "low", "cuts": "0.18.2", "model": "sir", "bound": "40", "target": 0, "range": [1.60077213, 1.77449732], "boxes": 144, "proved": true, "seconds": 187, "test": "one datum"},
- {"pass": 2, "priority": "low", "cuts": "0.18.2", "model": "theophylline", "bound": "2/5", "target": 0, "range": [2.0821649, 2.809524], "boxes": 605, "proved": true, "seconds": 319, "test": "one datum"}
+ {"pass": 2, "priority": "low", "cuts": "0.18.2", "model": "theophylline", "bound": "2/5", "target": 0, "range": [2.0821649, 2.809524], "boxes": 605, "proved": true, "seconds": 319, "test": "one datum"},
+ {"pass": 1, "priority": "low", "cuts": "0.18.2", "model": "sir_i0", "bound": "40", "target": 0, "range": [1.40186, 2.04249], "test": "affine", "boxes": 506, "proved": true, "seconds": 5511},
+ {"pass": 1, "priority": "low", "cuts": "0.18.2", "model": "sir_i0", "bound": "40", "target": 0, "range": [1.40186, 2.04249], "test": "mixed", "boxes": 470, "proved": true, "seconds": 4192}
 ]
