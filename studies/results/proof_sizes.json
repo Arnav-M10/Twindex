@@ -43,5 +43,7 @@
  {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "one", "boxes": 189, "kib": 858, "verdict": "VALID", "check": 37.7, "slab": 0.1},
  {"model": "sir", "local": 0.0, "s": 0.0001, "test": "one", "boxes": 229, "kib": 2634, "verdict": "VALID", "check": 367.7, "slab": 0.1},
  {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "one", "boxes": 248, "kib": 5515, "verdict": "VALID", "check": 894.8, "slab": 0.1},
- {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "one", "boxes": 781, "kib": 11603, "verdict": "VALID", "check": 1355.5, "slab": 0.1}
+ {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "one", "boxes": 781, "kib": 11603, "verdict": "VALID", "check": 1355.5, "slab": 0.1},
+ {"model": "sibr", "local": 0.1, "s": 0.01, "test": "affine", "boxes": 91, "kib": 6223, "verdict": "VALID", "check": 948.2, "search": 1648.0},
+ {"model": "sibr", "local": 0.1, "s": 0.01, "test": "mixed", "boxes": 87, "kib": 5114, "verdict": "VALID", "check": 709.6, "search": 1316.5}
 ]

@@ -6,7 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.5] - 2026-12-31
+
+The library and both checkers are unchanged. This release completes the archive of proofs behind the article.
+
 ### Added
+
+- `figure3_and_table4_proofs.zip`, attached to the release: for each curve of Fig. 3 of the article the proof at the
+  finest precision reached, the proofs with weights that were missing for Table 4, and the ranges from rounded counts.
+  Both checkers accept them: `studies/results/table5_replay.json`.
+- `studies/free_cuts_floor.py`: the idealised counts for one measurement per box, and with a first-order test, with the
+  same free cuts as the certified search. The counts reported before used halving only and were up to 1.7 times as high.
+- `studies/neighbourhood_size.py`: how large a neighbourhood of a best fit one box with affine weights covers.
 
 - `studies/first_order_examples.py`: counts for Proposition 11 of the article. If boxes without an optimum may be dropped
   by a first-order test, one measurement per box needs only logarithmically many boxes, whatever the dimension of `W`.

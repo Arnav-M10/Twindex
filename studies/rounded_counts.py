@@ -6,9 +6,11 @@ whatever its distribution. Prints the certified range of each parameter to three
 verdicts of both checkers.
 
 Run: PYTHONPATH=.:studies python studies/rounded_counts.py [UNIT ...]
-Writes studies/results/rounded_counts.json.
+Writes studies/results/rounded_counts.json; with OUT=DIRECTORY in the environment also the proofs.
 """
+import gzip
 import json
+import os
 import sys
 import time
 from fractions import Fraction as F
@@ -50,6 +52,11 @@ def main():
             seconds = round(time.monotonic() - begin)
             verdicts = [(twindex.check(c).verdict.name, second(json.loads(json.dumps(c)), 8)[
                 "verdict"]) for c in (got.outer, got.inner)]
+            if os.environ.get("OUT"):
+                for kind, proof in (("range", got.outer), ("twins", got.inner)):
+                    raw = json.dumps(proof, separators=(",", ":")).encode()
+                    (Path(os.environ["OUT"]) / f"rounded-{unit}-{name}-{kind}.json.gz").write_bytes(
+                        gzip.compress(raw, 9, mtime=0))
             low, high = float(got.lower), float(got.upper)
             assert low <= float(TRUTH[target]) <= high
             rows.append({"unit": unit, "counts": data, "parameter": name,
