@@ -1,0 +1,90 @@
+[
+ {
+  "example": "example (3)",
+  "dim W": 1,
+  "delta": 0.0001,
+  "refuted by one datum": 37,
+  "without an optimum": 22,
+  "boxes": 59
+ },
+ {
+  "example": "example (3)",
+  "dim W": 1,
+  "delta": 1e-06,
+  "refuted by one datum": 64,
+  "without an optimum": 53,
+  "boxes": 117
+ },
+ {
+  "example": "example (3)",
+  "dim W": 1,
+  "delta": 1e-08,
+  "refuted by one datum": 86,
+  "without an optimum": 79,
+  "boxes": 165
+ },
+ {
+  "example": "example (3)",
+  "dim W": 1,
+  "delta": 1e-10,
+  "refuted by one datum": 108,
+  "without an optimum": 105,
+  "boxes": 213
+ },
+ {
+  "example": "example (3)",
+  "dim W": 1,
+  "delta": 1e-12,
+  "refuted by one datum": 125,
+  "without an optimum": 120,
+  "boxes": 245
+ },
+ {
+  "example": "example (3)",
+  "dim W": 1,
+  "delta": 1e-14,
+  "refuted by one datum": 154,
+  "without an optimum": 155,
+  "boxes": 309
+ },
+ {
+  "example": "three parameters",
+  "dim W": 2,
+  "delta": 0.001,
+  "refuted by one datum": 67,
+  "without an optimum": 59,
+  "boxes": 126
+ },
+ {
+  "example": "three parameters",
+  "dim W": 2,
+  "delta": 0.0001,
+  "refuted by one datum": 101,
+  "without an optimum": 116,
+  "boxes": 217
+ },
+ {
+  "example": "three parameters",
+  "dim W": 2,
+  "delta": 1e-05,
+  "refuted by one datum": 130,
+  "without an optimum": 169,
+  "boxes": 299
+ },
+ {
+  "example": "three parameters",
+  "dim W": 2,
+  "delta": 1e-06,
+  "refuted by one datum": 159,
+  "without an optimum": 222,
+  "boxes": 381
+ },
+ {
+  "example": "three parameters",
+  "dim W": 2,
+  "delta": 1e-07,
+  "refuted by one datum": 199,
+  "without an optimum": 277,
+  "boxes": 476
+ }
+]

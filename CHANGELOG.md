@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `studies/first_order_examples.py`: counts for Proposition 11 of the article. If boxes without an optimum may be dropped
+  by a first-order test, one measurement per box needs only logarithmically many boxes, whatever the dimension of `W`.
+- `studies/rounded_counts.py`: ranges from simulated counts that were rounded, an example whose error bound is known.
+- `studies/lp_contraction.py`, option `RULE=B`: the linear-programming comparison with the cutting rule of the certified
+  searches.
+
 ## [0.18.4] - 2026-12-30
 
 The library and both checkers are unchanged. This release strengthens the baseline that the article compares weights with.

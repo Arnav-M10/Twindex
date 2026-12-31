@@ -1013,6 +1013,12 @@ If the active data pin the optimum down to first order (the subspace `W` is zero
 `O(log(1/s))` axis-parallel boxes, or a bounded number of convex polytopes (Proposition 10 of the article). So affine
 weights matter for the number of pieces only where some direction is left free to first order.
 
+If boxes that hold no optimum may be dropped by a first-order test (one direction lowers every residual that can be the
+largest in the box), `O(log(1/s))` boxes suffice for every dimension of `W`, provided that the multipliers are unique
+(Proposition 11 of the article, for exact solutions; `studies/first_order_examples.py`). The power law is therefore a
+property of the plain test with one datum; against first-order tests affine weights turn a logarithm into a constant.
+The checkers do not implement a first-order test.
+
 `tests/test_affine_weights.py` replays the last case at `s = 10⁻³` and `10⁻⁸` with both checkers.
 
 **Certified best fit.** A paving at the level `lower` and a witness at the level `upper` enclose

@@ -880,5 +880,23 @@
   "enclosures": 333,
   "programs": 21,
   "seconds": 135
- }
+ },
+ {"model": "sibr", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 0.1, "cuts": "B", "boxes": 17, "slabs": 54, "open": 0, "enclosures": 46, "programs": 174, "seconds": 137},
+ {"model": "sibr", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 0.01, "cuts": "B", "boxes": 20, "slabs": 92, "open": 0, "enclosures": 65, "programs": 400, "seconds": 184},
+ {"model": "sibr", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 0.001, "cuts": "B", "boxes": 28, "slabs": 114, "open": 0, "enclosures": 86, "programs": 582, "seconds": 259},
+ {"model": "sibr", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 0.0001, "cuts": "B", "boxes": 28, "slabs": 135, "open": 0, "enclosures": 91, "programs": 654, "seconds": 261},
+ {"model": "sibr", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 1e-06, "cuts": "B", "boxes": 28, "slabs": 181, "open": 0, "enclosures": 99, "programs": 786, "seconds": 352},
+ {"model": "sibr", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 1e-08, "cuts": "B", "boxes": 28, "slabs": 223, "open": 0, "enclosures": 106, "programs": 930, "seconds": 334},
+ {"model": "sir", "local": 0.0, "shift": 0, "first box at the best fit": true, "s": 0.1, "cuts": "B", "boxes": 135, "slabs": 8, "open": 0, "enclosures": 270, "programs": 19, "seconds": 565},
+ {"model": "sir", "local": 0.0, "shift": 0, "first box at the best fit": true, "s": 0.01, "cuts": "B", "boxes": 135, "slabs": 14, "open": 0, "enclosures": 272, "programs": 31, "seconds": 500},
+ {"model": "sir", "local": 0.0, "shift": 0, "first box at the best fit": true, "s": 0.001, "cuts": "B", "boxes": 135, "slabs": 22, "open": 0, "enclosures": 274, "programs": 43, "seconds": 587},
+ {"model": "sir", "local": 0.0, "shift": 0, "first box at the best fit": true, "s": 0.0001, "cuts": "B", "boxes": 135, "slabs": 34, "open": 0, "enclosures": 277, "programs": 59, "seconds": 462},
+ {"model": "sir", "local": 0.0, "shift": 0, "first box at the best fit": true, "s": 1e-06, "cuts": "B", "boxes": 135, "slabs": 38, "open": 0, "enclosures": 278, "programs": 71, "seconds": 339},
+ {"model": "sir", "local": 0.0, "shift": 0, "first box at the best fit": true, "s": 1e-08, "cuts": "B", "boxes": 135, "slabs": 42, "open": 0, "enclosures": 279, "programs": 79, "seconds": 385},
+ {"model": "sir_i0", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 0.1, "cuts": "B", "boxes": 7, "slabs": 31, "open": 0, "enclosures": 15, "programs": 95, "seconds": 11},
+ {"model": "sir_i0", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 0.01, "cuts": "B", "boxes": 7, "slabs": 46, "open": 0, "enclosures": 20, "programs": 168, "seconds": 25},
+ {"model": "sir_i0", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 0.001, "cuts": "B", "boxes": 9, "slabs": 66, "open": 0, "enclosures": 29, "programs": 258, "seconds": 38},
+ {"model": "sir_i0", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 0.0001, "cuts": "B", "boxes": 9, "slabs": 82, "open": 0, "enclosures": 32, "programs": 289, "seconds": 38},
+ {"model": "sir_i0", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 1e-06, "cuts": "B", "boxes": 9, "slabs": 88, "open": 0, "enclosures": 33, "programs": 313, "seconds": 45},
+ {"model": "sir_i0", "local": 0.1, "shift": 0, "first box at the best fit": true, "s": 1e-08, "cuts": "B", "boxes": 9, "slabs": 100, "open": 0, "enclosures": 35, "programs": 331, "seconds": 62}
 ]

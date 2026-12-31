@@ -14,7 +14,9 @@ so a paving in the format of this package would need ``boxes`` + ``slabs`` leave
 Arguments as in box_counts.py; SHIFT=0..3 in the environment places the box, see
 one_datum_floor.py. With START=1 the first box is, as in the certified search, the largest of a list
 of boxes around the best fit that can be excluded, and the rest is cut along its faces (box
-centred, SHIFT=0). All rows: results/lp_contraction.json.
+centred, SHIFT=0). With RULE=B a box is halved as in the certified searches (search_limit.py): the
+side whose parameter moves some datum most, among the data up to the first that the centre misses
+clearly; otherwise the relatively longest side. All rows: results/lp_contraction.json.
 """
 import json
 import math
@@ -32,6 +34,7 @@ import twindex.search_limit as search
 from twindex.ode import ODEProblem
 
 TOLERANCE = {"primal_feasibility_tolerance": 1e-10, "dual_feasibility_tolerance": 1e-10}
+RULE = os.environ.get("RULE", "longest")
 TANGENTS = (-1., -.5, 0., .5, 1.)
 
 
@@ -125,6 +128,30 @@ def contract(model, box, programs):
     return best
 
 
+def side(model, box, whole):
+    """The side to halve."""
+    share = [(b - a) / (d - c) for (a, b), (c, d) in zip(box, whole, strict=True)]
+    if RULE == "B":                      # as in search_limit._exclude
+        order, per_unit, degree, _ = search.PLANS[0]
+        breaks = search._mesh(model.times, per_unit)
+        flow = model.flow([(a + b) / 2 for a, b in box], [(b - a) / 2 for a, b in box], order,
+                          breaks, degree)
+        if flow is not None:
+            v = []
+            for i, t in enumerate(model.at):
+                k = next(k for k in range(len(flow)) if float(breaks[k + 1]) >= t - 1e-12)
+                x = (t - float(breaks[k])) / float(breaks[k + 1] - breaks[k])
+                v.append(np.einsum("s,smd,d->m", model.obs[i], flow[k][:, :, :-1],
+                                   x ** np.arange(degree + 1)) / model.b[i])
+            v = np.array(v)
+            off = np.abs(v[:, 0] + (model.shift - model.y) / model.b)
+            last = int(np.argmax(off > 1.5)) if (off > 1.5).any() else len(off) - 1
+            monos, fat = search.powers(len(box), order), max(share) / 200
+            share = [np.abs(v[:last + 1][:, [m for m, a in enumerate(monos) if a[j]]]).sum(1).max()
+                     if share[j] >= fat else -1. for j in range(len(box))]
+    return int(np.argmax(share))
+
+
 def cuts(box, new):
     return sum((c - a > 1e-6 * (b - a)) + (b - d > 1e-6 * (b - a))
                for (a, b), (c, d) in zip(box, new, strict=True))
@@ -181,10 +208,10 @@ def count(problem, limit, seconds, near=None):
         if new is None:
             excluded += 1
             continue
-        j = int(np.argmax([(b - a) / (d - c) for (a, b), (c, d) in zip(new, whole, strict=True)]))
+        j = side(model, new, whole)
         mid = sum(new[j]) / 2
-        for side in ((new[j][0], mid), (mid, new[j][1])):
-            todo.append([side if i == j else ab for i, ab in enumerate(new)])
+        for half in ((new[j][0], mid), (mid, new[j][1])):
+            todo.append([half if i == j else ab for i, ab in enumerate(new)])
     return {"boxes": excluded, "slabs": slabs, "open": len(todo), "enclosures": rounds,
             "programs": programs[0], "seconds": round(time.time() - begin)}
 
@@ -210,7 +237,7 @@ def main():
     row = count(search._at_level(p, level), limit, seconds, at if start else None)
     print(json.dumps({"model": name, "local": share, "shift": shift * (share > 0),
                       "first box at the best fit": start, "s": gap,
-                      **row}), flush=True)
+                      **({"cuts": RULE} if RULE != "longest" else {}), **row}), flush=True)
 
 
 if __name__ == "__main__":
