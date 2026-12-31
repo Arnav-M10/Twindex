@@ -270,5 +270,110 @@
   "verdict": "VALID",
   "cells": 8,
   "seconds": 183.1
+ },
+ {
+  "file": "table5_one_measurement/bod-range-one.json.gz",
+  "checker": "main",
+  "leaves": 195,
+  "kib": 284,
+  "verdict": "VALID"
+ },
+ {
+  "file": "table5_one_measurement/bod-range-one.json.gz",
+  "checker": "second",
+  "leaves": 195,
+  "kib": 284,
+  "verdict": "VALID",
+  "cells": 8
+ },
+ {
+  "file": "table5_one_measurement/sir-range-one.json.gz",
+  "checker": "main",
+  "leaves": 97,
+  "kib": 790,
+  "verdict": "VALID"
+ },
+ {
+  "file": "table5_one_measurement/sir-range-one.json.gz",
+  "checker": "second",
+  "leaves": 97,
+  "kib": 790,
+  "verdict": "VALID",
+  "cells": 8
+ },
+ {
+  "file": "table5_one_measurement/theophylline-range-one.json.gz",
+  "checker": "main",
+  "leaves": 189,
+  "kib": 858,
+  "verdict": "VALID"
+ },
+ {
+  "file": "table5_one_measurement/theophylline-range-one.json.gz",
+  "checker": "second",
+  "leaves": 189,
+  "kib": 858,
+  "verdict": "VALID",
+  "cells": 8
+ },
+ {
+  "file": "table5_one_measurement/sir-fit-one.json.gz",
+  "checker": "main",
+  "leaves": 229,
+  "kib": 2634,
+  "verdict": "VALID"
+ },
+ {
+  "file": "table5_one_measurement/sir-fit-one.json.gz",
+  "checker": "second",
+  "leaves": 229,
+  "kib": 2634,
+  "verdict": "VALID",
+  "cells": 8
+ },
+ {
+  "file": "table5_one_measurement/sir-i0-fit-one.json.gz",
+  "checker": "main",
+  "leaves": 248,
+  "kib": 5515,
+  "verdict": "VALID"
+ },
+ {
+  "file": "table5_one_measurement/sir-i0-fit-one.json.gz",
+  "checker": "second",
+  "leaves": 248,
+  "kib": 5515,
+  "verdict": "VALID",
+  "cells": 8
+ },
+ {
+  "file": "table5_one_measurement/sir-i0-range-one.json.gz",
+  "checker": "main",
+  "leaves": 782,
+  "kib": 11630,
+  "verdict": "VALID"
+ },
+ {
+  "file": "table5_one_measurement/sir-i0-range-one.json.gz",
+  "checker": "second",
+  "leaves": 782,
+  "kib": 11630,
+  "verdict": "VALID",
+  "cells": 8
+ },
+ {
+  "file": "table5_one_measurement/sibr-fit-one.json.gz",
+  "checker": "main",
+  "leaves": 572,
+  "kib": 21081,
+  "verdict": "VALID"
+ },
+ {
+  "file": "table5_one_measurement/sibr-fit-one.json.gz",
+  "checker": "second",
+  "leaves": 572,
+  "kib": 21081,
+  "verdict": "VALID",
+  "cells": 8
  }
 ]

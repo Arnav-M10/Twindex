@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.4] - 2026-12-30
+
+The library and both checkers are unchanged. This release strengthens the baseline that the article compares weights with.
+
+### Added
+
+- `studies/single_counts.py`, option `SLAB=0.1` (free cuts): with one measurement per box, the search now cuts off the
+  widest slab that one measurement refutes, instead of always halving. It saves up to 69% of the boxes: 229 instead of 400
+  for the influenza best fit at 0.01%. Combined measurements still need the fewest (52).
+- `table5_one_measurement.zip`, attached to the release: the seven proofs of Table 5 found this way. Both checkers accept
+  them.
+- `studies/repair.py`: proves again the boxes that the second checker leaves undecided.
+- `studies/results/normal_times.json`: the three searches timed at normal priority.
+- `studies/tumour_empty_rate.py`: how often random errors alone leave no parameter for the tumour data.
+
+
 ## [0.18.3] - 2026-12-29
 
 The library itself is unchanged. This release attaches 16 proofs that the article cites and improves the second checker.

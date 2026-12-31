@@ -1,8 +1,8 @@
 """Figure: boxes needed near a best fit, for one datum, constant weights and affine weights.
 
 Run: PYTHONPATH=.:studies python studies/figure_counts.py
-Reads results/single_counts.json and box_counts.json (cuts of release 0.18.2); writes
-studies/results/figure_counts.pdf and .png.
+Reads results/single_counts.json (rows with free cuts, "slab") and box_counts.json (cuts of
+release 0.18.2); writes studies/results/figure_counts.pdf and .png.
 """
 import json
 from pathlib import Path
@@ -21,7 +21,7 @@ def counts():
     """{(model, test): [(s, boxes)]} of the finished proofs."""
     out = {}
     for r in json.loads((RESULTS / "single_counts.json").read_text()):
-        if "s" in r and r["proved"]:
+        if "s" in r and r["proved"] and "slab" in r:
             out.setdefault((r["model"], "one datum"), {})[r["s"]] = r["boxes"]
     for r in json.loads((RESULTS / "box_counts.json").read_text()):
         if r.get("cuts") == "0.18.2" and r["proved"]:

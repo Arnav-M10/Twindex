@@ -1,0 +1,964 @@
+[
+ {
+  "pass": 1,
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "range": [
+   "0.48327",
+   "0.68005"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 27,
+  "proved": true,
+  "seconds": 7,
+  "wall": 7
+ },
+ {
+  "pass": 2,
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "range": [
+   "0.48327",
+   "0.68005"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 27,
+  "proved": true,
+  "seconds": 7,
+  "wall": 7
+ },
+ {
+  "pass": 1,
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "range": [
+   "0.48327",
+   "0.68005"
+  ],
+  "test": "affine weights",
+  "boxes": 32,
+  "proved": true,
+  "seconds": 7,
+  "wall": 7
+ },
+ {
+  "pass": 2,
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "range": [
+   "0.48327",
+   "0.68005"
+  ],
+  "test": "affine weights",
+  "boxes": 32,
+  "proved": true,
+  "seconds": 7,
+  "wall": 8
+ },
+ {
+  "pass": 1,
+  "model": "bod",
+  "bound": "3.2",
+  "target": 1,
+  "range": [
+   0.48327,
+   0.68005
+  ],
+  "boxes": 125,
+  "open": 0,
+  "proved": true,
+  "seconds": 6,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 7
+ },
+ {
+  "pass": 2,
+  "model": "bod",
+  "bound": "3.2",
+  "target": 1,
+  "range": [
+   0.48327,
+   0.68005
+  ],
+  "boxes": 125,
+  "open": 0,
+  "proved": true,
+  "seconds": 6,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 7
+ },
+ {
+  "pass": 1,
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "range": [
+   "0.48337672",
+   "0.67994831"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 27,
+  "proved": true,
+  "seconds": 7,
+  "wall": 7
+ },
+ {
+  "pass": 2,
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "range": [
+   "0.48337672",
+   "0.67994831"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 27,
+  "proved": true,
+  "seconds": 7,
+  "wall": 8
+ },
+ {
+  "pass": 1,
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "range": [
+   "0.48337672",
+   "0.67994831"
+  ],
+  "test": "affine weights",
+  "boxes": 32,
+  "proved": true,
+  "seconds": 7,
+  "wall": 8
+ },
+ {
+  "pass": 2,
+  "model": "bod",
+  "bound": "16/5",
+  "target": 1,
+  "range": [
+   "0.48337672",
+   "0.67994831"
+  ],
+  "test": "affine weights",
+  "boxes": 32,
+  "proved": true,
+  "seconds": 8,
+  "wall": 8
+ },
+ {
+  "pass": 1,
+  "model": "bod",
+  "bound": "3.2",
+  "target": 1,
+  "range": [
+   0.48337672,
+   0.67994831
+  ],
+  "boxes": 195,
+  "open": 0,
+  "proved": true,
+  "seconds": 10,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 10
+ },
+ {
+  "pass": 2,
+  "model": "bod",
+  "bound": "3.2",
+  "target": 1,
+  "range": [
+   0.48337672,
+   0.67994831
+  ],
+  "boxes": 195,
+  "open": 0,
+  "proved": true,
+  "seconds": 10,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 10
+ },
+ {
+  "pass": 1,
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.1,
+  "boxes": 23,
+  "open": 0,
+  "proved": true,
+  "first_only": false,
+  "seconds": 128,
+  "test": "one datum, then affine",
+  "wall": 136
+ },
+ {
+  "pass": 1,
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.1,
+  "test": "affine weights",
+  "best": 24.165221564314265,
+  "boxes": 23,
+  "open": 0,
+  "proved": true,
+  "seconds": 134,
+  "wall": 139
+ },
+ {
+  "pass": 1,
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.1,
+  "boxes": 72,
+  "open": 0,
+  "proved": true,
+  "seconds": 63,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 69
+ },
+ {
+  "pass": 1,
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.01,
+  "boxes": 31,
+  "open": 0,
+  "proved": true,
+  "first_only": false,
+  "seconds": 169,
+  "test": "one datum, then affine",
+  "wall": 178
+ },
+ {
+  "pass": 2,
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.01,
+  "boxes": 31,
+  "open": 0,
+  "proved": true,
+  "first_only": false,
+  "seconds": 164,
+  "test": "one datum, then affine",
+  "wall": 172
+ },
+ {
+  "pass": 1,
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.01,
+  "test": "affine weights",
+  "best": 24.165221564314265,
+  "boxes": 30,
+  "open": 0,
+  "proved": true,
+  "seconds": 182,
+  "wall": 187
+ },
+ {
+  "pass": 2,
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.01,
+  "test": "affine weights",
+  "best": 24.165221564314265,
+  "boxes": 30,
+  "open": 0,
+  "proved": true,
+  "seconds": 168,
+  "wall": 174
+ },
+ {
+  "pass": 1,
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.01,
+  "boxes": 248,
+  "open": 0,
+  "proved": true,
+  "seconds": 221,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 226
+ },
+ {
+  "pass": 2,
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.01,
+  "boxes": 248,
+  "open": 0,
+  "proved": true,
+  "seconds": 211,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 216
+ },
+ {
+  "pass": 1,
+  "model": "sir_i0",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   "1.40186",
+   "2.04249"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 470,
+  "proved": true,
+  "seconds": 1077,
+  "wall": 1078
+ },
+ {
+  "pass": 1,
+  "model": "sir_i0",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   "1.40186",
+   "2.04249"
+  ],
+  "test": "affine weights",
+  "boxes": 506,
+  "proved": true,
+  "seconds": 1489,
+  "wall": 1489
+ },
+ {
+  "pass": 1,
+  "model": "sir_i0",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.40186,
+   2.04249
+  ],
+  "boxes": 781,
+  "open": 0,
+  "proved": true,
+  "seconds": 408,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 409
+ },
+ {
+  "pass": 1,
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.1,
+  "boxes": 55,
+  "open": 0,
+  "proved": true,
+  "first_only": false,
+  "seconds": 155,
+  "test": "one datum, then affine",
+  "wall": 177
+ },
+ {
+  "pass": 1,
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.1,
+  "test": "affine weights",
+  "best": 23.864659938617674,
+  "boxes": 55,
+  "open": 0,
+  "proved": true,
+  "seconds": 175,
+  "wall": 191
+ },
+ {
+  "pass": 1,
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.1,
+  "boxes": 125,
+  "open": 0,
+  "proved": true,
+  "seconds": 103,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 119
+ },
+ {
+  "pass": 1,
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.01,
+  "boxes": 87,
+  "open": 0,
+  "proved": true,
+  "first_only": false,
+  "seconds": 247,
+  "test": "one datum, then affine",
+  "wall": 270
+ },
+ {
+  "pass": 2,
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.01,
+  "boxes": 87,
+  "open": 0,
+  "proved": true,
+  "first_only": false,
+  "seconds": 253,
+  "test": "one datum, then affine",
+  "wall": 275
+ },
+ {
+  "pass": 1,
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.01,
+  "test": "affine weights",
+  "best": 23.864659938617674,
+  "boxes": 91,
+  "open": 0,
+  "proved": true,
+  "seconds": 293,
+  "wall": 309
+ },
+ {
+  "pass": 2,
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.01,
+  "test": "affine weights",
+  "best": 23.864659938617674,
+  "boxes": 91,
+  "open": 0,
+  "proved": true,
+  "seconds": 289,
+  "wall": 305
+ },
+ {
+  "pass": 1,
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.01,
+  "boxes": 569,
+  "open": 0,
+  "proved": true,
+  "seconds": 446,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 461
+ },
+ {
+  "pass": 2,
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.01,
+  "boxes": 569,
+  "open": 0,
+  "proved": true,
+  "seconds": 447,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 462
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.1,
+  "boxes": 49,
+  "open": 0,
+  "proved": true,
+  "first_only": false,
+  "seconds": 60,
+  "test": "one datum, then affine",
+  "wall": 64
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.1,
+  "test": "affine weights",
+  "best": 24.84816897560412,
+  "boxes": 49,
+  "open": 0,
+  "proved": true,
+  "seconds": 55,
+  "wall": 57
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.1,
+  "boxes": 77,
+  "open": 0,
+  "proved": true,
+  "seconds": 27,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 28
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   "1.60068",
+   "1.77459"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 50,
+  "proved": true,
+  "seconds": 64,
+  "wall": 64
+ },
+ {
+  "pass": 2,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   "1.60068",
+   "1.77459"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 50,
+  "proved": true,
+  "seconds": 65,
+  "wall": 66
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   "1.60068",
+   "1.77459"
+  ],
+  "test": "affine weights",
+  "boxes": 50,
+  "proved": true,
+  "seconds": 64,
+  "wall": 64
+ },
+ {
+  "pass": 2,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   "1.60068",
+   "1.77459"
+  ],
+  "test": "affine weights",
+  "boxes": 50,
+  "proved": true,
+  "seconds": 64,
+  "wall": 65
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.60068,
+   1.77459
+  ],
+  "boxes": 87,
+  "open": 0,
+  "proved": true,
+  "seconds": 31,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 31
+ },
+ {
+  "pass": 2,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.60068,
+   1.77459
+  ],
+  "boxes": 87,
+  "open": 0,
+  "proved": true,
+  "seconds": 31,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 31
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.0001,
+  "boxes": 52,
+  "open": 0,
+  "proved": true,
+  "first_only": false,
+  "seconds": 63,
+  "test": "one datum, then affine",
+  "wall": 67
+ },
+ {
+  "pass": 2,
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.0001,
+  "boxes": 52,
+  "open": 0,
+  "proved": true,
+  "first_only": false,
+  "seconds": 66,
+  "test": "one datum, then affine",
+  "wall": 70
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.0001,
+  "test": "affine weights",
+  "best": 24.84816897560412,
+  "boxes": 52,
+  "open": 0,
+  "proved": true,
+  "seconds": 57,
+  "wall": 58
+ },
+ {
+  "pass": 2,
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.0001,
+  "test": "affine weights",
+  "best": 24.84816897560412,
+  "boxes": 52,
+  "open": 0,
+  "proved": true,
+  "seconds": 59,
+  "wall": 60
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.0001,
+  "boxes": 229,
+  "open": 0,
+  "proved": true,
+  "seconds": 118,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 119
+ },
+ {
+  "pass": 2,
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.0001,
+  "boxes": 229,
+  "open": 0,
+  "proved": true,
+  "seconds": 122,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 124
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   "1.60077213",
+   "1.77449732"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 50,
+  "proved": true,
+  "seconds": 74,
+  "wall": 75
+ },
+ {
+  "pass": 2,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   "1.60077213",
+   "1.77449732"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 50,
+  "proved": true,
+  "seconds": 73,
+  "wall": 74
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   "1.60077213",
+   "1.77449732"
+  ],
+  "test": "affine weights",
+  "boxes": 50,
+  "proved": true,
+  "seconds": 75,
+  "wall": 75
+ },
+ {
+  "pass": 2,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   "1.60077213",
+   "1.77449732"
+  ],
+  "test": "affine weights",
+  "boxes": 50,
+  "proved": true,
+  "seconds": 76,
+  "wall": 76
+ },
+ {
+  "pass": 1,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.60077213,
+   1.77449732
+  ],
+  "boxes": 97,
+  "open": 0,
+  "proved": true,
+  "seconds": 41,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 42
+ },
+ {
+  "pass": 2,
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.60077213,
+   1.77449732
+  ],
+  "boxes": 97,
+  "open": 0,
+  "proved": true,
+  "seconds": 40,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 40
+ },
+ {
+  "pass": 1,
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "range": [
+   "2.0818",
+   "2.80989"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 66,
+  "proved": true,
+  "seconds": 67,
+  "wall": 67
+ },
+ {
+  "pass": 2,
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "range": [
+   "2.0818",
+   "2.80989"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 66,
+  "proved": true,
+  "seconds": 70,
+  "wall": 70
+ },
+ {
+  "pass": 1,
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "range": [
+   "2.0818",
+   "2.80989"
+  ],
+  "test": "affine weights",
+  "boxes": 72,
+  "proved": true,
+  "seconds": 71,
+  "wall": 72
+ },
+ {
+  "pass": 2,
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "range": [
+   "2.0818",
+   "2.80989"
+  ],
+  "test": "affine weights",
+  "boxes": 72,
+  "proved": true,
+  "seconds": 71,
+  "wall": 72
+ },
+ {
+  "pass": 1,
+  "model": "theophylline",
+  "bound": "0.4",
+  "target": 0,
+  "range": [
+   2.0818,
+   2.80989
+  ],
+  "boxes": 134,
+  "open": 0,
+  "proved": true,
+  "seconds": 26,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 27
+ },
+ {
+  "pass": 2,
+  "model": "theophylline",
+  "bound": "0.4",
+  "target": 0,
+  "range": [
+   2.0818,
+   2.80989
+  ],
+  "boxes": 134,
+  "open": 0,
+  "proved": true,
+  "seconds": 26,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 26
+ },
+ {
+  "pass": 1,
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "range": [
+   "2.0821649",
+   "2.809524"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 66,
+  "proved": true,
+  "seconds": 75,
+  "wall": 75
+ },
+ {
+  "pass": 2,
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "range": [
+   "2.0821649",
+   "2.809524"
+  ],
+  "test": "one datum, then affine",
+  "boxes": 66,
+  "proved": true,
+  "seconds": 75,
+  "wall": 75
+ },
+ {
+  "pass": 1,
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "range": [
+   "2.0821649",
+   "2.809524"
+  ],
+  "test": "affine weights",
+  "boxes": 72,
+  "proved": true,
+  "seconds": 77,
+  "wall": 77
+ },
+ {
+  "pass": 2,
+  "model": "theophylline",
+  "bound": "2/5",
+  "target": 0,
+  "range": [
+   "2.0821649",
+   "2.809524"
+  ],
+  "test": "affine weights",
+  "boxes": 72,
+  "proved": true,
+  "seconds": 76,
+  "wall": 77
+ },
+ {
+  "pass": 1,
+  "model": "theophylline",
+  "bound": "0.4",
+  "target": 0,
+  "range": [
+   2.0821649,
+   2.809524
+  ],
+  "boxes": 189,
+  "open": 0,
+  "proved": true,
+  "seconds": 43,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 44
+ },
+ {
+  "pass": 2,
+  "model": "theophylline",
+  "bound": "0.4",
+  "target": 0,
+  "range": [
+   2.0821649,
+   2.809524
+  ],
+  "boxes": 189,
+  "open": 0,
+  "proved": true,
+  "seconds": 40,
+  "slab": 0.1,
+  "test": "one datum",
+  "wall": 40
+ }
+]

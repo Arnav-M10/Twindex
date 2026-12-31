@@ -1,0 +1,246 @@
+{
+ "gompertz": [
+  {
+   "animal": 1,
+   "trials": 2000,
+   "missed": 205,
+   "empty": 5
+  },
+  {
+   "animal": 2,
+   "trials": 2000,
+   "missed": 206,
+   "empty": 6
+  },
+  {
+   "animal": 3,
+   "trials": 2000,
+   "missed": 188,
+   "empty": 3
+  },
+  {
+   "animal": 4,
+   "trials": 2000,
+   "missed": 266,
+   "empty": 6
+  },
+  {
+   "animal": 5,
+   "trials": 2000,
+   "missed": 238,
+   "empty": 2
+  },
+  {
+   "animal": 6,
+   "trials": 2000,
+   "missed": 196,
+   "empty": 0
+  },
+  {
+   "animal": 7,
+   "trials": 2000,
+   "missed": 218,
+   "empty": 2
+  },
+  {
+   "animal": 8,
+   "trials": 2000,
+   "missed": 243,
+   "empty": 1
+  },
+  {
+   "animal": 9,
+   "trials": 2000,
+   "missed": 240,
+   "empty": 2
+  },
+  {
+   "animal": 10,
+   "trials": 2000,
+   "missed": 253,
+   "empty": 2
+  },
+  {
+   "animal": 11,
+   "trials": 2000,
+   "missed": 210,
+   "empty": 0
+  },
+  {
+   "animal": 12,
+   "trials": 2000,
+   "missed": 224,
+   "empty": 1
+  },
+  {
+   "animal": 13,
+   "trials": 2000,
+   "missed": 214,
+   "empty": 1
+  },
+  {
+   "animal": 14,
+   "trials": 2000,
+   "missed": 205,
+   "empty": 5
+  },
+  {
+   "animal": 15,
+   "trials": 2000,
+   "missed": 217,
+   "empty": 3
+  },
+  {
+   "animal": 16,
+   "trials": 2000,
+   "missed": 205,
+   "empty": 2
+  },
+  {
+   "animal": 17,
+   "trials": 2000,
+   "missed": 210,
+   "empty": 3
+  },
+  {
+   "animal": 18,
+   "trials": 2000,
+   "missed": 225,
+   "empty": 2
+  },
+  {
+   "animal": 19,
+   "trials": 2000,
+   "missed": 240,
+   "empty": 4
+  },
+  {
+   "animal": 20,
+   "trials": 2000,
+   "missed": 255,
+   "empty": 1
+  }
+ ],
+ "logistic": [
+  {
+   "animal": 1,
+   "trials": 2000,
+   "missed": 240,
+   "empty": 4
+  },
+  {
+   "animal": 2,
+   "trials": 2000,
+   "missed": 198,
+   "empty": 5
+  },
+  {
+   "animal": 3,
+   "trials": 2000,
+   "missed": 189,
+   "empty": 2
+  },
+  {
+   "animal": 4,
+   "trials": 2000,
+   "missed": 238,
+   "empty": 11
+  },
+  {
+   "animal": 5,
+   "trials": 2000,
+   "missed": 202,
+   "empty": 4
+  },
+  {
+   "animal": 6,
+   "trials": 2000,
+   "missed": 190,
+   "empty": 8
+  },
+  {
+   "animal": 7,
+   "trials": 2000,
+   "missed": 180,
+   "empty": 1
+  },
+  {
+   "animal": 8,
+   "trials": 2000,
+   "missed": 218,
+   "empty": 0
+  },
+  {
+   "animal": 9,
+   "trials": 2000,
+   "missed": 202,
+   "empty": 8
+  },
+  {
+   "animal": 10,
+   "trials": 2000,
+   "missed": 244,
+   "empty": 6
+  },
+  {
+   "animal": 11,
+   "trials": 2000,
+   "missed": 188,
+   "empty": 2
+  },
+  {
+   "animal": 12,
+   "trials": 2000,
+   "missed": 208,
+   "empty": 4
+  },
+  {
+   "animal": 13,
+   "trials": 2000,
+   "missed": 186,
+   "empty": 2
+  },
+  {
+   "animal": 14,
+   "trials": 2000,
+   "missed": 209,
+   "empty": 4
+  },
+  {
+   "animal": 15,
+   "trials": 2000,
+   "missed": 213,
+   "empty": 4
+  },
+  {
+   "animal": 16,
+   "trials": 2000,
+   "missed": 226,
+   "empty": 3
+  },
+  {
+   "animal": 17,
+   "trials": 2000,
+   "missed": 232,
+   "empty": 3
+  },
+  {
+   "animal": 18,
+   "trials": 2000,
+   "missed": 182,
+   "empty": 0
+  },
+  {
+   "animal": 19,
+   "trials": 2000,
+   "missed": 220,
+   "empty": 1
+  },
+  {
+   "animal": 20,
+   "trials": 2000,
+   "missed": 223,
+   "empty": 0
+  }
+ ]
+}

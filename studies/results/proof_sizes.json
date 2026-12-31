@@ -34,5 +34,14 @@
  {"model": "sir", "bound": "40", "target": 0, "digits": 6, "test": "affine", "boxes": 50, "kib": 1233, "verdict": "VALID", "check": 238.3, "search": 568.3, "cuts": "0.18.2"},
  {"model": "sir", "local": 0.0, "s": 0.0001, "test": "affine", "boxes": 52, "kib": 1001, "verdict": "VALID", "check": 233.0, "search": 246.0, "cuts": "0.18.2"},
  {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "affine", "boxes": 30, "kib": 2131, "verdict": "VALID", "check": 870.6, "search": 737.7, "cuts": "0.18.2"},
- {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "affine", "boxes": 506, "kib": 22834, "verdict": "VALID", "check": 6990.6, "search": 10658.7, "cuts": "0.18.2"}
+ {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "affine", "boxes": 506, "kib": 22834, "verdict": "VALID", "check": 6990.6, "search": 10658.7, "cuts": "0.18.2"},
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 3, "test": "one", "boxes": 125, "kib": 183, "verdict": "VALID", "check": 4.1, "slab": 0.1},
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 6, "test": "one", "boxes": 195, "kib": 284, "verdict": "VALID", "check": 7.1, "slab": 0.1},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 3, "test": "one", "boxes": 87, "kib": 694, "verdict": "VALID", "check": 71.7, "slab": 0.1},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 6, "test": "one", "boxes": 97, "kib": 790, "verdict": "VALID", "check": 97.7, "slab": 0.1},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 3, "test": "one", "boxes": 134, "kib": 590, "verdict": "VALID", "check": 19.1, "slab": 0.1},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "one", "boxes": 189, "kib": 858, "verdict": "VALID", "check": 37.7, "slab": 0.1},
+ {"model": "sir", "local": 0.0, "s": 0.0001, "test": "one", "boxes": 229, "kib": 2634, "verdict": "VALID", "check": 367.7, "slab": 0.1},
+ {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "one", "boxes": 248, "kib": 5515, "verdict": "VALID", "check": 894.8, "slab": 0.1},
+ {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "one", "boxes": 781, "kib": 11603, "verdict": "VALID", "check": 1355.5, "slab": 0.1}
 ]

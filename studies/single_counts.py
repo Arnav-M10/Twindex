@@ -8,16 +8,18 @@ that refute each box by one datum. It is better at this than box_counts.py and r
 TEST=one, whose search is built for weights. Arguments as in these two; LO and HI are the ends of
 the range to prove. No side is halved that is 200 times shorter, relative to the parameter box, than
 another one. Stops after LIMIT seconds (environment, default 1800). All rows:
-results/single_counts.json.
+results/single_counts.json. With SLAB=0.1 it also cuts at other points:
+see order_search.slab. OUT=FILE.json.gz stores the proof.
 """
 import json
 import os
 import sys
 from fractions import Fraction as F
+from pathlib import Path
 
 import flu_models
 import range_counts
-from order_search import pave
+from order_search import pave, save
 
 import twindex.search_limit as search
 from twindex.ode import ODEProblem
@@ -25,6 +27,12 @@ from twindex.ode import ODEProblem
 # No side is halved below 1/200 of the longest; degree 14 would lose digits to rounding.
 OPTIONS = {"meshes": (4, 8, 16, 32), "guard": 200, "reserve": 1e-12,
            "fits": ((5, 24), (8, 40), (6, 60), (8, 60))}
+# SLAB=share: cut off the widest slab that one datum refutes, if at least this share of the box.
+if os.environ.get("SLAB"):
+    OPTIONS["slab"] = float(os.environ["SLAB"])
+    OPTIONS["tries"] = int(os.environ.get("TRIES", 5))
+    if OPTIONS["tries"] > 5:
+        OPTIONS["slab_meshes"] = OPTIONS["meshes"]
 
 
 def at_level(name, level, box):
@@ -61,8 +69,11 @@ def main():
         row = {"model": name, "local": share, "s": gap}
     out = pave(make, args, 2, OPTIONS, 2, keep,
                limit=float(os.environ.get("LIMIT", 1800)), cap=60_000)
+    if os.environ.get("OUT") and not out["open"]:      # OUT=FILE.json.gz: keep the proof
+        save(make(*args), out, Path(os.environ["OUT"]))
     print(json.dumps({**row, "boxes": len(out["candidates"]), "open": out["open"],
-                      "proved": not out["open"], "seconds": round(out["seconds"])}), flush=True)
+                      "proved": not out["open"], "seconds": round(out["seconds"]),
+                      **({"slab": OPTIONS["slab"]} if "slab" in OPTIONS else {})}), flush=True)
 
 
 if __name__ == "__main__":

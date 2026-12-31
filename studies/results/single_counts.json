@@ -340,5 +340,297 @@
   "open": 328,
   "proved": false,
   "seconds": null
+ },
+ {
+  "model": "bod",
+  "bound": "3.2",
+  "target": 1,
+  "range": [
+   0.473,
+   0.69
+  ],
+  "boxes": 78,
+  "open": 0,
+  "proved": true,
+  "seconds": 17,
+  "slab": 0.1
+ },
+ {
+  "model": "bod",
+  "bound": "3.2",
+  "target": 1,
+  "range": [
+   0.48327,
+   0.68005
+  ],
+  "boxes": 125,
+  "open": 0,
+  "proved": true,
+  "seconds": 25,
+  "slab": 0.1
+ },
+ {
+  "model": "bod",
+  "bound": "3.2",
+  "target": 1,
+  "range": [
+   0.48337672,
+   0.67994831
+  ],
+  "boxes": 195,
+  "open": 0,
+  "proved": true,
+  "seconds": 34,
+  "slab": 0.1
+ },
+ {
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.1,
+  "boxes": 125,
+  "open": 0,
+  "proved": true,
+  "seconds": 388,
+  "slab": 0.1
+ },
+ {
+  "model": "sibr",
+  "local": 0.1,
+  "s": 0.01,
+  "boxes": 569,
+  "open": 0,
+  "proved": true,
+  "seconds": 1519,
+  "slab": 0.1
+ },
+ {
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.1,
+  "boxes": 77,
+  "open": 0,
+  "proved": true,
+  "seconds": 109,
+  "slab": 0.1
+ },
+ {
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.01,
+  "boxes": 100,
+  "open": 0,
+  "proved": true,
+  "seconds": 166,
+  "slab": 0.1
+ },
+ {
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.001,
+  "boxes": 154,
+  "open": 0,
+  "proved": true,
+  "seconds": 280,
+  "slab": 0.1
+ },
+ {
+  "model": "sir",
+  "local": 0.0,
+  "s": 0.0001,
+  "boxes": 229,
+  "open": 0,
+  "proved": true,
+  "seconds": 473,
+  "slab": 0.1
+ },
+ {
+  "model": "sir",
+  "local": 0.0,
+  "s": 1e-06,
+  "boxes": 420,
+  "open": 0,
+  "proved": true,
+  "seconds": 1327,
+  "slab": 0.1
+ },
+ {
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.1,
+  "boxes": 72,
+  "open": 0,
+  "proved": true,
+  "seconds": 219,
+  "slab": 0.1
+ },
+ {
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.01,
+  "boxes": 248,
+  "open": 0,
+  "proved": true,
+  "seconds": 796,
+  "slab": 0.1
+ },
+ {
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.001,
+  "boxes": 529,
+  "open": 0,
+  "proved": true,
+  "seconds": 1573,
+  "slab": 0.1
+ },
+ {
+  "model": "sir_i0",
+  "local": 0.1,
+  "s": 0.0001,
+  "boxes": 858,
+  "open": 0,
+  "proved": true,
+  "seconds": null,
+  "slab": 0.1
+ },
+ {
+  "model": "sir_i0",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.40186,
+   2.04249
+  ],
+  "boxes": 781,
+  "open": 0,
+  "proved": true,
+  "seconds": 1518,
+  "slab": 0.1
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.60068,
+   1.77459
+  ],
+  "boxes": 87,
+  "open": 0,
+  "proved": true,
+  "seconds": 116,
+  "slab": 0.1
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.60077213,
+   1.77449732
+  ],
+  "boxes": 97,
+  "open": 0,
+  "proved": true,
+  "seconds": 162,
+  "slab": 0.1
+ },
+ {
+  "model": "theophylline",
+  "bound": "0.4",
+  "target": 0,
+  "range": [
+   2.0818,
+   2.80989
+  ],
+  "boxes": 134,
+  "open": 0,
+  "proved": true,
+  "seconds": 100,
+  "slab": 0.1
+ },
+ {
+  "model": "theophylline",
+  "bound": "0.4",
+  "target": 0,
+  "range": [
+   2.0821649,
+   2.809524
+  ],
+  "boxes": 189,
+  "open": 0,
+  "proved": true,
+  "seconds": 164,
+  "slab": 0.1
+ },
+ {
+  "model": "bod",
+  "bound": "3.2",
+  "target": 1,
+  "range": [
+   0.4823,
+   0.681
+  ],
+  "boxes": 98,
+  "open": 0,
+  "proved": true,
+  "seconds": 25,
+  "slab": 0.1
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.592,
+   1.784
+  ],
+  "boxes": 79,
+  "open": 0,
+  "proved": true,
+  "seconds": 103,
+  "slab": 0.1
+ },
+ {
+  "model": "sir",
+  "bound": "40",
+  "target": 0,
+  "range": [
+   1.5999,
+   1.7754
+  ],
+  "boxes": 83,
+  "open": 0,
+  "proved": true,
+  "seconds": 110,
+  "slab": 0.1
+ },
+ {
+  "model": "theophylline",
+  "bound": "0.4",
+  "target": 0,
+  "range": [
+   2.045,
+   2.846
+  ],
+  "boxes": 78,
+  "open": 0,
+  "proved": true,
+  "seconds": 52,
+  "slab": 0.1
+ },
+ {
+  "model": "theophylline",
+  "bound": "0.4",
+  "target": 0,
+  "range": [
+   2.0785,
+   2.8132
+  ],
+  "boxes": 111,
+  "open": 0,
+  "proved": true,
+  "seconds": 82,
+  "slab": 0.1
  }
 ]

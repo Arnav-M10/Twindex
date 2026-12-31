@@ -121,7 +121,7 @@ Drift from zero $\pm0.5b$ + noise & 100 & 91.5 & 95.0 & 99.3 & 100 & 0.22 & 0.69
 Drift from zero $\pm0.7b$ + noise & 100 & \textbf{88.4} & 93.9 & 99.1 & 100 & 0.22 & 0.69 & 1.08 & 1.05 \\
 AR(1), $\phi=0.8$ & 94.8 & \textbf{69.5} & \textbf{89.7} & 94.7 & 100 & 0.30 & 0.68 & 1.37 & 1.02 \\
 \midrule
-\multicolumn{10}{@{}l}{\emph{BOD model, 12 points, $b=3.2$~\textup{mg/L}, target $\theta_2=0.531$ (\textup{1/day})}} \\
+\multicolumn{10}{@{}l}{\emph{BOD model, 12 equally spaced times from 1 to 7 days, $b=3.2$~\textup{mg/L}, target $\theta_2=0.531$ (\textup{1/day})}} \\
 Gaussian, $\sigma=b/2$, truncated & 97.6 & 94.8 & 96.0 & 100 & 100 & 0.37 & 0.48 & 1.80 & 0.59 \\
 Gaussian, $\sigma=b/2$, untruncated$^*$ & 95.1 & 95.4 & 95.9 & 100 & \textbf{82.2} & 0.42 & 0.48 & 2.11 & 0.51 \\
 Gaussian, $\sigma$ calibrated$^*$ & 95.2 & 94.8 & 95.6 & 100 & 99.7 & 0.28 & 0.33 & 1.35 & 0.74 \\
@@ -560,10 +560,24 @@ For $s_1<s\le s_0$ at least one box is needed, which gives the claim with a smal
 
 \emph{Range ends.} Let $\theta^*$ be a maximiser of $\theta_j$ on $\Cy$, regular for $e_j$ and on no face but those of $A$, let $J$ hold all active data, and let (iii) hold for $W\ne\{0\}$. Then boxes that cover the part $\theta_j\ge\tau+\delta$ of $\Theta$, each refuted by one datum, number at least $c\,\delta^{-d/2}$. By~(6) of the article $\pi_0w_j=\sum_l\lambda_l\nabla f_l(\theta^*)\cdot w+\sum_{k\in A}\pi_kn_k\cdot w=0$ for $w\in W$, so $z_0+W$ with $z_0=\theta^*+\delta e_j$ lies in $\theta_j=\tau+\delta$ and has to be covered near $z_0$. Data outside $J$ refute nothing near $\theta^*$. For $l\in J$ and $x\in z_0+W$ with $|x-z_0|=\rho$, Taylor's formula at $\theta^*$ gives $f_l(x)-1\le C_5(\delta+\rho^2)$ and $|\nabla f_l(x)-\nabla f_l(\theta^*)|\le C_5(\delta+\rho)$. So the proof above applies with $z_0$ for $\theta^*$, $C_5\delta$ for $s$ and a further term $C_5\delta T$, which is absorbed in $\frac12\gamma T$ for small $\delta$. \hfill$\square$
 
-\paragraph{Proof of Proposition 10.} \emph{Upper bound.} For a best fit, let $|\cdot|$ be the maximum norm, $T$ the closed cone of the directions from $\theta^*$ into $\Theta$ and $a_l=\nabla f_l(\theta^*)$. If $d\in T$ and $a_l\cdot d\le0$ for all $l\in J$, then $0\ge\sum\lambda_la_l\cdot d=-\sum\pi_kn_k\cdot d\ge0$; so all terms vanish and $d\in W=\{0\}$. By compactness $T$ is a finite union of polyhedral cones on each of which one $l$ has $a_l\cdot d\ge2\kappa|d|$, with $\kappa>0$. Hence $f_l(\theta^*+d)\ge b^*+\kappa|d|$ there for small $|d|$, and a bounded number of polytopes covers the part of $\Theta$ in a small cube about $\theta^*$.
-In this cube $M(\theta)\ge b^*+\kappa|\theta-\theta^*|$. Let $L$ be a Lipschitz constant of all $f_l$. If $f_l(\theta)=M(\theta)$, then $f_l>b^*-\delta$ on every box that contains $\theta$ and has a diameter of at most $(\delta+\kappa|\theta-\theta^*|)/(2L)$. So the cube $|d|\le\delta$ and each shell $2^i\delta\le|d|\le2^{i+1}\delta$ need a bounded number of boxes, and there are $O(\log(1/\delta))$ shells. Minimisers are isolated, and away from them $M-b^*$ has a positive minimum, so a bounded number of boxes covers the rest. For a range and directions with $d\cdot e\ge0$ we have $\sum\lambda_la_l\cdot d=\pi_0\,d\cdot e-\sum\pi_kn_k\cdot d\ge0$, and as before $M\ge1+\kappa|d|$ near $\theta^*$. On $\theta_j\ge\tau+\delta$ we have $|d|\ge\delta$, and there boxes of diameter at most $\kappa|d|/(2L)$ suffice, boundedly many for each shell, since $f_l>1$ on them. In both cases the margin on a box of half-width $r$ is at least a multiple of $r$ if the boxes are a constant factor smaller, while the envelope for $Q\ge1$ can be $O(r^2)$; so small boxes pass the test, and the others by Theorem~5.
+\paragraph{Proof of Proposition 10.} \emph{Upper bound.} Let $|\cdot|$ be the maximum norm, $a_l=\nabla f_l(\theta^*)$, $b^*=1$ for ranges, and let $T$ be the closed cone of the directions $x$ with $n_k\cdot x\le0$ for $k\in A$ and, for ranges, $x\cdot e\ge0$; it contains all directions from $\theta^*$ into the set to be covered. By~(6) of the article
+\begin{equation}\label{eq:sumcone}\tag{$*$}
+  \textstyle\sum_l\lambda_la_l\cdot x=\pi_0\,x\cdot e-\sum_{k\in A}\pi_kn_k\cdot x\ge0\qquad(x\in T).
+\end{equation}
+Let $\mu(x)=\max_{l\in J}a_l\cdot x$. If $x\in T$ and $\mu(x)\le0$, all terms in \eqref{eq:sumcone} vanish, so $x\in W$. Thus $\mu\ge0$ on $T$, with equality on $W$ only. Neither $\mu$ nor $T$ changes if an element of $W$ is added, because $w\cdot e=0$ and $n_k\cdot w=0$ for $w\in W$. Write $x=y+z$ with $z\in W$, $y\perp W$. By compactness $\mu(x)\ge3\kappa|y|$ on $T$ for some $\kappa>0$, and by Taylor's formula, with $\theta=\theta^*+x$ and a constant $C$,
+$M(\theta)-b^*\ge3\kappa|y|-C|x|^2$. If $\kappa|y|\ge C|x|^2$, the right-hand side is at least $\kappa|y|+C|x|^2$. Otherwise $|y|<\frac C\kappa|x|^2$, and \eqref{eq:sumcone} gives
+\[
+  M(\theta)-b^*\ge\sum_l\lambda_l(f_l(\theta)-b^*)\ge\tfrac12z^T\Bigl(\sum_l\lambda_l\nabla^2f_l(\theta^*)\Bigr)z-O(|x|^3)\ge\kappa_1|x|^2
+\]
+for small $|x|$ (if $\sum\lambda_l=1$), since the matrix is positive definite on $W$. So in both cases, with some $\kappa_0>0$,
+\begin{equation}\label{eq:anisotropic}\tag{$**$}
+  M(\theta^*+x)-b^*\ge\kappa_0(|y|+|z|^2)\qquad\text{for small }x\in T.
+\end{equation}
+Let $L$ be a Lipschitz constant of all $f_l$ and put $\rho=\max(\delta,|y|,|z|^2)$. For a best fit some $f_l$ exceeds $b^*-\delta$ at $\theta^*+x$ by at least $\delta+\kappa_0(|y|+|z|^2)$, and for a range some $f_l$ exceeds $1$ by at least $\kappa_0(|y|+|z|^2)$, where $|y|_2\ge|x\cdot e|\ge\delta$. In both cases the excess is at least $\kappa_2\rho$, so datum $l$ refutes every box that contains the point and has a diameter of at most $\kappa_2\rho/(2L)$, with half of the excess to spare. For $h=2^i\delta$, $i=0,1,\dots$, take a grid of cubes with diameter $\kappa_2h/(2L)$, cut off at the boundary of the set to be covered. The points with $h\le\rho\le2h$ have $|y|\le2h$ and $|z|\le(2h)^{1/2}$, and so meet at most $C'h^{P-d_W}h^{d_W/2}/h^P=C'h^{-d_W/2}$ of these cubes, where $d_W=\dim W$. The sum over $i$, up to a fixed size of $h$, is $O(\delta^{-d_W/2})$ if $d_W\ge1$, and $O(\log(1/\delta))$ if $d_W=0$. By \eqref{eq:anisotropic} the optima are isolated, and away from them $M-b^*$ has a positive minimum on the set, so a bounded number of boxes covers the rest. Finally, the spare excess is at least a multiple of the half-width $r$ of the box, uniformly if the boxes are made smaller by a constant factor, while the envelope for $Q\ge1$ can be $O(r^2)$; so small boxes pass the test of Theorem~4, and the others by Theorem~5.
 
-This proves part (i) of the proposition, and that a bounded number of convex polytopes, each refuted by one datum, suffices for exact solutions. For (ii) and (iii) write $g_{lk}=\partial_kf_l(\theta^*)$, with $f_l$ as in the article, let $b^*=1$ for ranges, and put $z_0=\theta^*$ for a best fit and $z_0=\theta^*+\delta e_j$ for a maximum of $\theta_j$; the minimum is analogous.
+If $W=\{0\}$, then $\mu(x)\ge3\kappa|x|$ on $T$, which is a finite union of polyhedral cones on each of which one $a_l\cdot x$ is the largest. So a bounded number of convex polytopes, each refuted by one datum, covers the part near $\theta^*$.
+
+For (ii) and (iii) write $g_{lk}=\partial_kf_l(\theta^*)$, with $f_l$ as in the article, let $b^*=1$ for ranges, and put $z_0=\theta^*$ for a best fit and $z_0=\theta^*+\delta e_j$ for a maximum of $\theta_j$; the minimum is analogous.
 
 (ii) For small $t_0$ the points $z_0+t\sigma$, $0\le t\le t_0$, lie in the set to be covered, and near $\theta^*$ only data in $J$ refute anything. Let $n>0$ be the smallest of the sums $\sum_k\max(0,-\sigma_kg_{lk})$, $l\in J$, and let $p$ be the largest of the sums $\sum_k|g_{lk}|$. Let a box that datum $l$ refutes contain the points with $t$ and $T\ge t$, where $\delta\le t\le T\le t_0$. It contains $z$ with $z_k=z_{0,k}+T\sigma_k$ if $\sigma_kg_{lk}<0$ and $z_k=z_{0,k}+t\sigma_k$ otherwise. By Taylor's formula
 \[
@@ -698,7 +712,7 @@ maximiser. For small $t>0$ the point $\theta^*+td$ lies in $\Theta$ and has $M\l
 
 \emph{Checking.} The model is fixed, so the checker multiplies and adds a fixed number of polynomials with $O(m)$ terms; over a common denominator all numbers have a length polynomial in $m$, and so do the Bernstein coefficients, whose binomial denominators have $O(m)$ bits. The matrices have a fixed size. \hfill$\square$
 
-\emph{Proofs with one datum per box.} Let $W=\{0\}$ at every optimum. Then the claims of Theorem~9 also have proofs in which one datum refutes each leaf, with $O(m)$ leaves and $O(m^3)$ bits. Indeed, by the proof of Proposition~10 boundedly many boxes suffice in each shell of radius $\rho=2^{-i}$, $i\le m+O(1)$, around an optimum; there the datum misses its bound by at least $c\rho$ on boxes of half-width $r=c'\rho$, where $c'$ may be taken small. Use the construction above with $Q=1$: the envelope is $O(\eta+r^2)$, so in a small neighbourhood of the optimum an accuracy $\eta$ that is a small multiple of $\rho$ is enough. Then degrees and digits are $O(i)$, a leaf has $O(i^2)$ bits, and its ends $O(m)$. The sum over the shells is $O(m^3)$; the rest of $\Theta$ needs a fixed number of leaves as before.
+\emph{Proofs with one datum per box.} Let $W=\{0\}$ at every optimum. Then the claims of Theorem~9 also have proofs in which one datum refutes each leaf, with $O(m)$ leaves and $O(m^3)$ bits. Indeed, by the proof of Proposition~10 boundedly many boxes suffice at the points with $\rho$ between $2^{-i}$ and $2^{1-i}$, $i\le m+O(1)$, around an optimum; there the datum misses its bound by at least $c\rho$ on boxes of half-width $r=c'\rho$, where $c'$ may be taken small. Use the construction above with $Q=1$: the envelope is $O(\eta+r^2)$, so in a small neighbourhood of the optimum an accuracy $\eta$ that is a small multiple of $\rho$ is enough. Then degrees and digits are $O(i)$, a leaf has $O(i^2)$ bits, and its ends $O(m)$. The sum over the shells is $O(m^3)$; the rest of $\Theta$ needs a fixed number of leaves as before.
 
 The theorem concerns the tests as stated. The released programs limit the size of files (for example, degree 120 in time) and recast models whose denominators depend on parameters alone; for these they refuse graded envelopes unless a state is made to appear in the denominator, as in $1+\theta^4(1+u-u)$.
 
@@ -749,7 +763,7 @@ For the same example $W=\{n=0\}$, so Theorem~6 gives at least $c\,2^{m/2}$ axis-
 \paragraph{Tumours.} The parameter boxes are $(a,\beta)\in[0.1,3]\times[0.001,1]$ and $(a,\kappa)\in[0.1,1]\times[0,\frac1{250}]$, with time in days. From 133 pairs of repeated readings Benzekry et al.\ estimated
 $0.21\max(V,83)^{0.84}$\,mm$^3$ for the standard deviation of one reading minus the mean of two (their Fig.~1). If the two errors are independent, one reading has $\sqrt2$ times that, so we take
 $\sigma(V)=0.297\max(V,83)^{0.84}$. For an animal with $n$ measurements $b_i=z_n\sigma(y_i)$, rounded up to $0.01$\,mm$^3$, where $z_n=\Phi^{-1}((1+0.95^{1/n})/2)$ is the \v{S}id\'ak quantile (2.63 to 2.86).
-Because $\sigma$ is evaluated at the measured volume, a true parameter violates some bound with probability 9--13\% in simulations, not 5\%, so three empty sets among 20 animals are not evidence against the Gompertz law as such. The $\chi^2$ test with the same $\sigma$ (level 5\%) is a stronger test of fit: it
+Because $\sigma$ is evaluated at the measured volume, a true parameter violates some bound with probability 9--13\% in simulations, not 5\%. The feasible set is empty much more rarely, because two free parameters absorb most violations: with the best-fitting curve of each animal as the truth, in 51 of 40{,}000 trials for the Gompertz law and 72 of 40{,}000 for the logistic law (\texttt{studies/tumour\_empty\_rate.py}). So 0.03 and 0.04 empty sets among 20 animals would be expected, and the three and six that we prove are strong evidence against each law together with $V(0)=1$\,mm$^3$ and this error model. The fixed initial volume is a natural suspect (see below). The $\chi^2$ test with the same $\sigma$ (level 5\%) is a stronger test of fit: it
 rejects the Gompertz law for nine animals and the logistic law for twelve, including all the infeasible ones.
 
 The Gompertz pavings use $x=\ln V$, which solves $x'=a-\beta x$, $x(0)=0$; each data interval becomes $[\ln(y_i-b_i),\ln(y_i+b_i)]$ rounded outward, with lower
@@ -855,7 +869,7 @@ For weights (\texttt{studies/ideal\_weights.py}) a linear program looks for cons
 
 \emph{Position of the box.} If the box is centred at the best fit, bisection puts that point on the cuts and in corners of the parts, which is not typical and favours some tests. So in Table~\ref{tab:ideal} the centre of the local boxes, and of those along the gradients, is moved from the best fit by $(0.31,-0.23,0.17)$ half-widths. The certified searches begin with a box around the best fit in any case. For free $I(0)$ constant weights need, from $s=10^{-1}$ to $10^{-8}$, 1, 3, 5, 5, 5 and 5 boxes in the centred position, 1, 2, 9, 14, 25 and 36 in this one, and 1, 5, 10, 17, 31, 39 and 1, 3, 8, 21, 31, 38 in two others.
 
-\paragraph{The test or the cuts?} A search consists of a test and a rule that says which side of a box to halve if the test fails. Table~\ref{tab:cuts} separates the two (\texttt{studies/ablation.py}). Rule~A, that of releases up to 0.18.1, halves the side that brings the test with weights closest to success. Rule~B looks at single data: it halves the side whose parameter moves some datum most, in multiples of its bound, among the data up to the first one that the centre misses clearly. With the same rule, weights on every box and one datum first need almost the same number of boxes. On the ranges for BOD and theophylline rule~B needs 3.6 to 12 times fewer boxes than rule~A, near the best fit with a stage in bed, with affine weights, 14 to 36\% more (53\% at $s=10^{-1}$: 55 boxes instead of 36); for affine weights the two are close elsewhere. With constant weights rule~B often needs fewer, for free $I(0)$ and $s=10^{-8}$ 187 instead of 332 (Tables~\ref{tab:times} and~\ref{tab:counts}). We adopted it because the many boxes for theophylline came from the cuts. Release 0.18.2 uses rule~B, except that it never halves very thin sides, and needs 72 boxes instead of 75 for theophylline.
+\paragraph{The test or the cuts?} A search consists of a test and a rule that says which side of a box to halve if the test fails. Table~\ref{tab:cuts} separates the two (\texttt{studies/ablation.py}). Rule~A, that of releases up to 0.18.1, halves the side that brings the test with weights closest to success. Rule~B looks at single data: it halves the side whose parameter moves some datum most, in multiples of its bound, among the data up to the first one that the centre misses clearly. With the same rule, weights on every box and one datum first need almost the same number of boxes. On the ranges for BOD and theophylline rule~B needs 3.6 to 12 times fewer boxes than rule~A, near the best fit with a stage in bed, with affine weights, 14 to 36\% more (53\% at $s=10^{-1}$: 55 boxes instead of 36); for affine weights the two are close elsewhere. With constant weights rule~B often needs fewer, for free $I(0)$ and $s=10^{-8}$ 187 instead of 332 (Tables~\ref{tab:times} and~\ref{tab:counts}). We adopted it because the many boxes for theophylline came from the cuts: with rule~A its range took more boxes with weights, 827, than with one datum. The theophylline range quoted in Section~7.3 of the article was first proved with these 827 boxes. Release 0.18.2 uses rule~B, except that it never halves very thin sides, and needs 72 boxes instead of 75 for theophylline.
 \begin{table}[!ht]\centering\footnotesize
 \caption{Excluded boxes for each test and each rule for the cuts. All searches succeeded}\label{tab:cuts}
 \begin{tabular}{@{}lrrrrr@{}}\toprule
@@ -877,10 +891,11 @@ stage in bed, best fit, $s=10^{-4}$ & 108 & 127 & 108 & 125 & -- \\ \bottomrule
 
 \paragraph{An ordinary optimiser.} \texttt{studies/local\_search.py} minimises and maximises $\beta$ subject to all bounds with SLSQP (SciPy, default tolerance, difference gradients), from the best fit and from 100 random starts in the parameter box. From the best fit it reaches all six ends. From random starts it comes within 1\% of the width of the proved range in 69 and 69 runs for SIR (lower and upper end, $\pm40$), 80 and 73 for free $I(0)$ ($\pm40$), and 93 and 51 with a stage in bed ($\pm30$). Most other runs end without a feasible point, which is visible. But 2 runs for free $I(0)$ and 3 with a stage in bed at the lower end, and 44 with a stage in bed at the upper end, report success at a feasible point elsewhere. These 44 stop at $\beta$ between 2.893 and 2.901; with the tolerances $10^{-9}$ and $10^{-12}$ all 41 such runs stop at $2.89673$.
 
-\paragraph{Time against precision.} Table~\ref{tab:times} gives the time of search and exact check with rule~A, and for one datum per box (\texttt{studies/single\_counts.py}). The latter uses the search of \texttt{studies/order\_search.py}, of order two, with its own enclosures. Its cuts follow rule~B, except that, if a datum is missed on the whole box and only the envelope fails, it halves the side that contributes most to the defect. No side is halved that is 200 times shorter, relative to the parameter box, than another. One datum first, then affine weights (\texttt{studies/mixed\_counts.py}), is the search with weights, with the same first box; on every other box it tries the test with one datum first, and it halves the side which that test proposes. For $\gamma$ of the SIR model it needs 56 boxes for three and for six digits. With weights on the first box only (\texttt{FIRST\_ONLY=1}), the counts for $s=10^{-2},10^{-4},10^{-6}$ are 79, 120, 121 for SIR and 345, 714, 727 for free $I(0)$; for the stage model at least 1{,}404 boxes were excluded and some remained open after 40 minutes at low priority.
+\paragraph{Time against precision.} Table~\ref{tab:times} gives the time of search and exact check with rule~A, and for one datum per box (\texttt{studies/single\_counts.py}). The latter uses the search of \texttt{studies/order\_search.py}, of order two, with its own enclosures. Its cuts follow rule~B, except that, if a datum is missed on the whole box and only the envelope fails, it halves the side that contributes most to the defect. No side is halved that is 200 times shorter, relative to the parameter box, than another. With \emph{free cuts} (\texttt{SLAB=0.1}; since then used for all counts with one datum in the article) the search first looks, along each side of the box, for the widest slab at either end that one datum refutes at samples of the expansion; if the enclosure confirms it, the box is cut there instead of halved. At most five slabs are tried, with 0.7 of the width after a failure, and none that is thinner than a tenth of the box or 20 times thinner than its longest side. On the claims of Fig.~3 and Table~4 this saves up to 69\% of the boxes; Tables~\ref{tab:times} and~\ref{tab:tmclaims} use halving only. One datum first, then affine weights (\texttt{studies/mixed\_counts.py}), is the search with weights, with the same first box; on every other box it tries the test with one datum first, and it halves the side which that test proposes. For $\gamma$ of the SIR model it needs 56 boxes for three and for six digits. With weights on the first box only (\texttt{FIRST\_ONLY=1}), the counts for $s=10^{-2},10^{-4},10^{-6}$ are 79, 120, 121 for SIR and 345, 714, 727 for free $I(0)$; for the stage model at least 1{,}404 boxes were excluded and some remained open after 40 minutes at low priority.
+With these older rules one datum was 2.5 to 4.6 times faster than affine weights at $s=10^{-1}$; weights won from $s=10^{-2}$ with a stage in bed and from $10^{-3}$ for free $I(0)$, and for SIR the two were still level at $10^{-3}$.
 \begin{table}[!ht]
 \centering\footnotesize
-\caption{Wall time in seconds with two processes (excluded boxes in brackets) to prove that no parameter fits within $(1-s)b_{\min}$, at normal priority, with weights and rule~A for the cuts (Table~\ref{tab:cuts}); boxes of parameters as in Fig.~3 of the article. A dash: not run; only a number in brackets: not timed; $>$: stopped without a proof}\label{tab:times}
+\caption{Wall time in seconds with two processes (excluded boxes in brackets) to prove that no parameter fits within $(1-s)b_{\min}$, at normal priority, with halving only for one datum, and rule~A for weights (Table~\ref{tab:cuts}); boxes of parameters as in Fig.~3 of the article. A dash: not run; only a number in brackets: not timed; $>$: stopped without a proof}\label{tab:times}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
@@ -899,38 +914,36 @@ stage in bed & one datum & 80 (142) & 767 (1{,}529) & ($>6{,}825$) & -- & -- & -
 \end{tabular}
 \end{table}
 
-\emph{The same first cuts.} The searches with weights first exclude a box around the best fit and cut the rest along its faces, whereas the one with one datum bisects from the start. As a control, we made the same first cuts (\texttt{studies/same\_start.py}) and then used one datum per box throughout, also inside that box. This needs 80, 112 and 392 boxes for SIR at $s=10^{-1},10^{-2},10^{-4}$ and 83 and 406 for free $I(0)$ at $s=10^{-1},10^{-2}$, against 77, 114, 400, 86 and 401 in Table~\ref{tab:counts}. So the first cuts do not explain the difference between the tests.
+\emph{The same first cuts.} The searches with weights first exclude a box around the best fit and cut the rest along its faces, whereas the one with one datum bisects from the start. As a control, we made the same first cuts (\texttt{studies/same\_start.py}) and then used one datum per box throughout, also inside that box. This needs 80, 112 and 392 boxes for SIR at $s=10^{-1},10^{-2},10^{-4}$ and 83 and 406 for free $I(0)$ at $s=10^{-1},10^{-2}$, against 77, 114, 400, 86 and 401 with halving only in Table~\ref{tab:counts}. So the first cuts do not explain the difference between the tests.
 
 \emph{Weights on the first boxes only.} For ranges with margins of $10^{-1},10^{-2},10^{-3},10^{-6}$ such searches need 46, 68, 68 and 68 boxes for BOD, 75, 78, 79 and 79 for SIR and 181, 207, 209 and 209 for theophylline (problems of Table~4 of the article), 1.5 to 3.2 times as many as one datum first.
 
-Table~\ref{tab:quiet} compares the three searches on one computer: one after the other, two processes at low priority, everything twice (\texttt{studies/results/low\_priority\_times.json}). Affine weights use the cuts of release 0.18.2 and were timed in a second session. Four claims with one datum first, repeated there as a control, took means of 456, 541, 260 and 598\,s, against 434, 517, 250 and 606\,s in the first. Only the ratios matter. Low priority slows the search with one datum more than the others: at normal priority and with rule~A for the weights (Table~\ref{tab:times}) it is faster than affine weights for free $I(0)$ at $s=10^{-2}$, 239 against 270\,s.
+Table~\ref{tab:quiet} compares the three searches on one computer at normal priority: two processes each, one search after the other and nothing else running (\texttt{studies/results/normal\_times.json}). Here one datum per box uses free cuts, and weights the cuts of release 0.18.2. Every search is given the range that it proves. For rough claims about a best fit halving alone is faster than free cuts (Table~\ref{tab:times}), although it needs more boxes. Earlier runs at low priority, with halving only, are in \texttt{low\_priority\_times.json}.
 \begin{table}[!ht]
 \centering\footnotesize
-\caption{Wall time in seconds of two passes at low priority (excluded boxes in brackets). For ranges the two searches with weights also find the range, and the one with one datum is given it; in the rows ``given'' all are (a third session, \texttt{studies/given\_range.py}). Best fits: parameter boxes as in Fig.~3 of the article}\label{tab:quiet}
+\caption{Wall time in seconds, exact check of every box included, at normal priority (excluded boxes in brackets); two numbers are two passes. Best fits: parameter boxes as in Fig.~3 of the article}\label{tab:quiet}
 \begin{tabular}{@{}llrrr@{}}
 \toprule
 Problem & Claim & one datum & affine weights & one datum, then affine \\
 \midrule
-BOD, $\theta_2$, $\pm3.2$ & range, $10^{-3}$ & 24, 24 (223) & 78, 75 (32) & 78, 78 (27) \\
- & \quad given & -- & 30, 30 (32) & 20, 30 (27) \\
- & range, $10^{-6}$ & 47, 49 (417) & 80, 81 (32) & 76, 80 (27) \\
- & \quad given & 34, 51 (417) & 34, 32 (32) & 29, 32 (27) \\
-SIR, $\beta$, $\pm40$ & range, $10^{-3}$ & 136, 124 (103) & 473, 470 (50) & 435, 432 (50) \\
- & \quad given & -- & 237, 253 (50) & 258, 258 (50) \\
- & range, $10^{-6}$ & 172, 171 (144) & 516, 534 (50) & 548, 498 (50) \\
- & \quad given & 151, 187 (144) & 289, 287 (50) & 291, 292 (50) \\
-Theophylline, $k_a$, $\pm0.4$ & range, $10^{-3}$ & 116, 123 (303) & 526, 513 (72) & 509, 517 (66) \\
- & \quad given & -- & 295, 289 (72) & 277, 282 (66) \\
- & range, $10^{-6}$ & 316, 303 (605) & 540, 489 (72) & 510, 524 (66) \\
- & \quad given & 315, 319 (605) & 311, 319 (72) & 247, 316 (66) \\
-SIR & best fit, $s=10^{-4}$ & 546, 551 (400) & 223, 214 (52) & 249, 251 (52) \\
-\quad free $I(0)$ & best fit, $s=10^{-2}$ & 856, 913 (401) & 620, 605 (30) & 609, 603 (31) \\
-Stage in bed & best fit, $s=10^{-2}$ & 2{,}998, 2{,}962 (1{,}529) & 1{,}102, 1{,}121 (91) & 975, 944 (87) \\
+BOD, $\theta_2$, $\pm3.2$ & range, $10^{-3}$ & 7, 7 (125) & 7, 8 (32) & 7, 7 (27) \\
+ & range, $10^{-6}$ & 10, 10 (195) & 8, 8 (32) & 7, 8 (27) \\
+SIR, $\beta$, $\pm40$ & range, $10^{-3}$ & 31, 31 (87) & 64, 65 (50) & 64, 66 (50) \\
+ & range, $10^{-6}$ & 42, 40 (97) & 75, 76 (50) & 75, 74 (50) \\
+Theophylline, $k_a$, $\pm0.4$ & range, $10^{-3}$ & 27, 26 (134) & 72, 72 (72) & 67, 70 (66) \\
+ & range, $10^{-6}$ & 44, 40 (189) & 77, 77 (72) & 75, 75 (66) \\
+Free $I(0)$, $\beta$, $\pm40$ & range, $10^{-3}$ & 409 (781) & 1{,}489 (506) & 1{,}078 (470) \\
+SIR & best fit, $s=10^{-1}$ & 28 (77) & 57 (49) & 64 (49) \\
+ & best fit, $s=10^{-4}$ & 119, 124 (229) & 58, 60 (52) & 67, 70 (52) \\
+Free $I(0)$ & best fit, $s=10^{-1}$ & 69 (72) & 139 (23) & 136 (23) \\
+ & best fit, $s=10^{-2}$ & 226, 216 (248) & 187, 174 (30) & 178, 172 (31) \\
+Stage in bed & best fit, $s=10^{-1}$ & 119 (125) & 191 (55) & 177 (55) \\
+ & best fit, $s=10^{-2}$ & 461, 462 (569) & 309, 305 (91) & 270, 275 (87) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:sizes} compares the proofs themselves (\texttt{studies/proof\_sizes.py}). In the runs with 605 and 609 boxes for theophylline the range was rounded to different numbers of digits. In the last row, a range far from the best fit, weights save boxes but not space or time: the searches took 1{,}660, 10{,}659 and 8{,}345\,s of wall time (the first was given the range, the others also found it; given it too, they took 5{,}511 and 4{,}192\,s, one run each), and the proof with one datum per box is the smallest and the fastest to check.
+Table~\ref{tab:sizes} compares the proofs themselves (\texttt{studies/proof\_sizes.py}). One datum per box uses free cuts. In the last row, a range far from the best fit, weights save boxes but not space or time (Table~\ref{tab:quiet}), and the proof with one datum per box is the smallest and the fastest to check.
 \begin{table}[!ht]
 \centering\footnotesize
 \caption{Excluded boxes / size of the compressed proof in KiB / seconds of processor time of the main checker, at low priority. Affine weights use the cuts of release 0.18.2. All 27 proofs are VALID}\label{tab:sizes}
@@ -938,15 +951,15 @@ Table~\ref{tab:sizes} compares the proofs themselves (\texttt{studies/proof\_siz
 \toprule
 Problem & Claim & one datum & affine weights & one datum, then affine \\
 \midrule
-BOD, $\theta_2$, $\pm3.2$ & range, $10^{-3}$ & 223 / 272 / 6.2 & 32 / 139 / 2.5 & 27 / 91 / 2.2 \\
- & range, $10^{-6}$ & 417 / 466 / 12.8 & 32 / 142 / 2.3 & 27 / 94 / 2.3 \\
-SIR, $\beta$, $\pm40$ & range, $10^{-3}$ & 103 / 701 / 74 & 50 / 1{,}057 / 200 & 50 / 937 / 169 \\
- & range, $10^{-6}$ & 144 / 958 / 116 & 50 / 1{,}233 / 238 & 50 / 1{,}115 / 200 \\
-Theophylline, $k_a$, $\pm0.4$ & range, $10^{-3}$ & 303 / 881 / 31 & 72 / 1{,}078 / 29 & 66 / 836 / 28 \\
- & range, $10^{-6}$ & 609 / 1{,}650 / 69 & 72 / 1{,}311 / 43 & 66 / 1{,}070 / 36 \\
-SIR & best fit, $s=10^{-4}$ & 400 / 4{,}637 / 518 & 52 / 1{,}001 / 233 & 52 / 999 / 217 \\
-\quad free $I(0)$ & best fit, $s=10^{-2}$ & 401 / 8{,}086 / 1{,}263 & 30 / 2{,}131 / 871 & 31 / 2{,}055 / 808 \\
-\quad $\beta$, $\pm40$ & range, $10^{-3}$ & 846 / 12{,}304 / 1{,}548 & 506 / 22{,}834 / 6{,}991 & 470 / 16{,}038 / 4{,}031 \\
+BOD, $\theta_2$, $\pm3.2$ & range, $10^{-3}$ & 125 / 183 / 4.1 & 32 / 139 / 2.5 & 27 / 91 / 2.2 \\
+ & range, $10^{-6}$ & 195 / 284 / 7.1 & 32 / 142 / 2.3 & 27 / 94 / 2.3 \\
+SIR, $\beta$, $\pm40$ & range, $10^{-3}$ & 87 / 694 / 72 & 50 / 1{,}057 / 200 & 50 / 937 / 169 \\
+ & range, $10^{-6}$ & 97 / 790 / 98 & 50 / 1{,}233 / 238 & 50 / 1{,}115 / 200 \\
+Theophylline, $k_a$, $\pm0.4$ & range, $10^{-3}$ & 134 / 590 / 19 & 72 / 1{,}078 / 29 & 66 / 836 / 28 \\
+ & range, $10^{-6}$ & 189 / 858 / 38 & 72 / 1{,}311 / 43 & 66 / 1{,}070 / 36 \\
+SIR & best fit, $s=10^{-4}$ & 229 / 2{,}634 / 368 & 52 / 1{,}001 / 233 & 52 / 999 / 217 \\
+\quad free $I(0)$ & best fit, $s=10^{-2}$ & 248 / 5{,}515 / 895 & 30 / 2{,}131 / 871 & 31 / 2{,}055 / 808 \\
+\quad $\beta$, $\pm40$ & range, $10^{-3}$ & 781 / 11{,}603 / 1{,}356 & 506 / 22{,}834 / 6{,}991 & 470 / 16{,}038 / 4{,}031 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -967,20 +980,23 @@ free $I(0)$ & all data at once & 7 (31) & 7 (46) & 9 (68) & 9 (84) & 9 (90) & 9 
 stage in bed & all data at once & 13 (40) & 16 (104) & 22 (135) & 22 (150) & 22 (195) & 22 (237) \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Certified proofs}}\\
-SIR & one datum & 77 & 114 & 224 & 400 & 793 & -- \\
+SIR & one datum & 77 & 100 & 154 & 229 & 420 & -- \\
+ & \quad halving only & 77 & 114 & 224 & 400 & 793 & -- \\
  & constant weights & 54 & 59 & 62 & 71 & 71 & 71 \\
  & affine weights & 49 & 52 & 50 & 52 & 52 & 52 \\
-free $I(0)$ & one datum & 86 & 401 & 1{,}066 & 1{,}813 & -- & -- \\
+free $I(0)$ & one datum & 72 & 248 & 529 & 858 & -- & -- \\
+ & \quad halving only & 86 & 401 & 1{,}066 & 1{,}813 & -- & -- \\
  & constant weights & 34 & 42 & 53 & 62 & 97 & 187 \\
  & affine weights & 23 & 30 & 35 & 35 & 35 & 35 \\
-stage in bed & one datum & 142 & 1{,}529 & $>6{,}825$ & -- & -- & -- \\
+stage in bed & one datum & 125 & 569 & -- & -- & -- & -- \\
+ & \quad halving only & 142 & 1{,}529 & $>6{,}825$ & -- & -- & -- \\
  & constant weights & 69 & 101 & 126 & 151 & 157 & 157 \\
  & affine weights & 55 & 91 & 107 & 127 & 136 & 136 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Releases and scripts.} Every release reads the certificates of the earlier ones. Release 0.18.3 replays all archived certificates of the article. The largest pavings are attached to releases 0.14.0 (Table~3, some in parts), 0.16.0 (best fit with a stage in bed), 0.18.0 and 0.18.1 (the other three-parameter claims of Table~2). Attached to 0.18.3 are 16 proofs behind Table~5: the ranges to six digits for BOD, SIR and theophylline and the two best fits without a stage in bed, each with the three searches, and the one for SIR with constant weights. They were made again for this purpose, with the same numbers of boxes, except 605 instead of 609 for theophylline with one datum per box (the range is rounded differently). Both checkers accept all 16 (\texttt{studies/results/table5\_replay.json}). For three of them, ranges with weights for BOD and theophylline, the second checker had first been undecided, because it stopped refining its time cells too early where an envelope is nearly tight; since release 0.18.3 it refines further. The proofs behind the other counts were tested box by box in exact arithmetic during the search but not kept. The counts, times and sizes are in \texttt{studies/results} in the repository.
+\paragraph{Releases and scripts.} Every release reads the certificates of the earlier ones. Release 0.18.4 replays all archived certificates of the article. The largest pavings are attached to releases 0.14.0 (Table~3, some in parts), 0.16.0 (best fit with a stage in bed), 0.18.0 and 0.18.1 (the other three-parameter claims of Table~2). Attached to 0.18.3 are 16 proofs behind Table~5: the ranges to six digits for BOD, SIR and theophylline and the two best fits without a stage in bed, each with the three searches, and the one for SIR with constant weights. They were made again for this purpose, with the same numbers of boxes, except 605 instead of 609 for theophylline with one datum per box (the range is rounded differently). Both checkers accept all 16 (\texttt{studies/results/table5\_replay.json}). For three of them, ranges with weights for BOD and theophylline, the second checker had first been undecided, because it stopped refining its time cells too early where an envelope is nearly tight; since release 0.18.3 it refines further. The proofs with one datum per box among these 16 come from halving only; those with free cuts, for all seven claims of Table~5, are attached to 0.18.4, and both checkers accept them (\texttt{table5\_replay.json}). In two of them the second checker could at first not decide 1 of 781 and 21 of 569 boxes, all accepted by the main checker: its bounds on ranges are coarser. We proved these 22 boxes again with wider envelopes, and halved four of them (\texttt{studies/repair.py}), so the archived proofs have 782 and 572 boxes; the counts and times in the tables are those of the search. The proofs behind the other counts were tested box by box in exact arithmetic during the search but not kept. The counts, times and sizes are in \texttt{studies/results} in the repository.
 \begin{center}\footnotesize
 \setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lll@{}}
 \toprule

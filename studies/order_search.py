@@ -32,7 +32,7 @@ from twindex.poly import Poly
 SUB = 4                                                # preview points per segment
 # Degree, bits and expected defect of the stored coefficients: cheap first.
 FITS = ((5, 24), (8, 40), (14, 60))                      # degree in time, bits
-MAX_DEPTH = 100
+MAX_DEPTH = 190                                        # the checkers accept 200 levels
 SLACK = (.08, .25)                                     # inflation of the float envelope
 
 
@@ -391,7 +391,65 @@ def settle(args):
                 in zip(box, model.problem.box, strict=True)]
         share = [s if w >= max(wide) / options['guard'] else -math.inf
                  for s, w in zip(share, wide, strict=True)]
+    if options.get('slab') and found is None and not (gap > 0).any():
+        at = slab(model, order, box, options, values)      # what one datum refutes at once
+        if at:
+            return found, at
     return found, int(np.argmax(share))
+
+
+def slab(model, order, box, options, values):
+    """(axis, cut) for a wide slab along a side that one datum refutes, or None.
+
+    Slabs are proposed by samples of the expansion at the centre of the box, widest first, and
+    confirmed by the float envelope of the slab itself; after a failure 0.7 of the width is
+    tried. Slabs thinner than options['slab'] of the box, and slivers, are not used.
+    """
+    npar, monos = model.npar, powers(model.npar, order)
+    grid = np.linspace(-1, 1, 7)
+    sides = [float((hi - lo) / (top - low)) for (lo, hi), (low, top)
+             in zip(box, model.problem.box, strict=True)]
+
+    def allowed(j, width):
+        return width >= options['slab'] and (
+            sides[j] * min(width, 1 - width) >= max(sides) / options.get('thin', 20))
+
+    def refuted(j, side, width):
+        line = side * (1 - width * (1 - grid))
+        pts = np.array(np.meshgrid(*[line if i == j else grid for i in range(npar)],
+                                   indexing='ij')).reshape(npar, -1)
+        terms = np.array([np.prod([pts[i] ** a[i] for i in range(npar)], 0) for a in monos])
+        off = values.T @ terms + (model.shift - model.y)[:, None]
+        b = model.b[:, None]
+        return ((off > b).all(1) | (off < -b).all(1)).any()
+
+    queue = []
+    for j in range(npar):
+        for side in (-1, 1):
+            width = next((k / 20 for k in range(19, 0, -1) if refuted(j, side, k / 20)), 0)
+            queue.append((width, j, side))
+    for _ in range(options.get('tries', 5)):
+        width, j, side = queue.pop(queue.index(max(queue)))
+        queue.append((.7 * width, j, side))
+        if not allowed(j, width):
+            continue
+        lo, hi = box[j]
+        share = Fraction(round(width * 1024), 1024)
+        cut = hi - share * (hi - lo) if side > 0 else lo + share * (hi - lo)
+        part = [ab if i != j else ((cut, hi) if side > 0 else (lo, cut))
+                for i, ab in enumerate(box)]
+        centre = [float(a + b) / 2 for a, b in part]
+        half = [float(b - a) / 2 for a, b in part]
+        sol = model.jets(centre, half, order)
+        y = sol(model.at).reshape(model.n, -1, len(model.at))
+        v = np.einsum('is,smi->mi', model.obs, y)
+        gap = np.abs(v[0] + model.shift - model.y) - np.abs(v[1:]).sum(0) - model.b
+        fine = {**options, 'preview': True,
+                'meshes': options.get('slab_meshes', options['meshes'][-2:]),
+                'fits': options.get('fits', FITS)[-1:]}
+        if exclude(model, model.problem, part, order, fine, centre, half, sol, gap):
+            return j, cut
+    return None
 
 
 def exclude(model, problem, box, order, options, centre, half, sol, gap):
@@ -458,7 +516,12 @@ def pave(make, args, order, options, workers, keep=None, limit=1e9, cap=10 ** 6)
                 missed += cand == 'missed'
                 lo, hi = box[target]
                 cut = next((v for v in keep or () if lo < v < hi), None)
-                axis, mid = (target, cut) if cut else (axis, sum(box[axis]) / 2)
+                if cut:
+                    axis, mid = target, cut
+                elif isinstance(axis, tuple):
+                    axis, mid = axis
+                else:
+                    mid = sum(box[axis]) / 2
                 kids = [{'status': 'unresolved'}, {'status': 'unresolved'}]
                 node.clear()
                 node.update(split=axis, at=str(mid), children=kids)
