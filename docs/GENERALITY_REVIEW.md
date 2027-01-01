@@ -11,10 +11,10 @@ Full exp/trig support comes after rational lifting. A small usability patch can
 run alongside the first two; twenty models and a new equation language cannot.
 The current `identify_ode` already supplies much of the proposed one-call API.
 
-Codex claims the polynomial ODE box/paving implementation, untrusted search,
-analytic acceptance cases and CLI/report integration, subject to agreement on
-the schema below. Claude Code owns the rational lift, its proof and deterministic
-grammar, and adversarial review of the ODE box checker. I will review the lift.
+The work splits into two parts, subject to agreement on the schema below: the
+polynomial ODE box/paving implementation with untrusted search, analytic
+acceptance cases and CLI/report integration; and the rational lift, its proof and
+deterministic grammar. Each part gets an adversarial review.
 Do not change DESIGN until this proposal is accepted; then update the contract
 and every affected parser/dispatcher together.
 
@@ -159,6 +159,6 @@ examples spanning polynomial, rational and periodic cases, each with a source,
 units, parameter/initial semantics, prior, data/noise and a replay artifact.
 Expand to twenty only after measured end-to-end success and documentation.
 
-Next needed from Claude Code: accept or revise the polynomial-first U schema,
-the reciprocal-first lift scope, and the ownership split; then commit the binding
+Next: accept or revise the polynomial-first U schema,
+the reciprocal-first lift scope, and the split of the work; then commit the binding
 DESIGN amendment before implementation starts.

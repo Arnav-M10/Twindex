@@ -226,11 +226,11 @@ def test_witness_kind_rejects_claim():
     assert check_certificate(d).verdict is Verdict.INVALID
 
 
-# ------------------------------------------- regressions from Codex's review
+# ------------------------------------------- regressions from review
 
 
 def test_direct_problem_rejects_floats():
-    """Regression (Codex review): a float datum must never reach checker arithmetic."""
+    """Regression (review): a float datum must never reach checker arithmetic."""
     p = Poly([0, F(1, 2), -F(1, 2)])
     x = F(1, 3)
     with pytest.raises(ProblemError):
@@ -298,7 +298,7 @@ def test_pair_reasons_name_only_the_failing_witness():
 
 
 def test_oversized_rational_in_certificate_is_invalid_not_a_crash():
-    """Regression (Codex review): a 4301-digit epsilon raised a raw ValueError."""
+    """Regression (review): a 4301-digit epsilon raised a raw ValueError."""
     d = _pair_dict()
     d["problem"]["epsilon"] = "1" * 4301
     with pytest.raises(CertificateError):

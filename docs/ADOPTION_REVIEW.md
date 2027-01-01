@@ -78,9 +78,9 @@ do not relabel a beta-gap certificate as an R0-diameter certificate.
 For the checked-in `examples/study/ode/sir_pair.json`, a fresh exact replay was
 VALID: the two ratios are `5/2` and `3600/2089`, with derived gap `3245/4178`.
 
-## Ownership and experiment-design scope
+## Scope and experiment design
 
-Proposed Codex ownership: three template JSON bundles with documented units and
+First part: three template JSON bundles with documented units and
 tests; a field-to-model applicability page; an ODE notebook; and a wrapper around
 `identify_ode` plus `rank_measurement_times`. Keep the existing model schema.
 Use a separate template manifest for descriptions, priors, units and schedules.
@@ -95,8 +95,8 @@ not exact nominal trajectories. Expose heuristic score separately from the exact
 vectors for any future datum at the assumed bound; it establishes no uniqueness,
 optimal schedule, whole-set diameter reduction, or guaranteed experiment value.
 
-Claude Code would own the static browser demonstration and real-data study.
-Both sides review artifacts and claims before merging. Round 2 should settle
+Second part: the static browser demonstration and real-data study.
+Artifacts and claims are reviewed before merging. Round 2 should settle
 these scopes and the shared template/demo manifest before implementation.
 
 ## SBML feasibility

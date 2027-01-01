@@ -34,7 +34,7 @@ def test_parser_is_exact_and_closed():
 
 
 def test_mpoly_rejects_out_of_class_input():
-    # Codex's reproducer: a negative exponent once produced a false VALID.
+    # Reproducer: a negative exponent once produced a false VALID.
     with pytest.raises(ValueError):
         MPoly(("u",), {(-1,): F(1)})
     for bad in [{(True,): F(1)}, {(1.0,): F(1)}, {(65,): F(1)}, {(1,): 0.5}, {(1,): True}]:
@@ -148,7 +148,7 @@ def test_sir_witness_and_early_phase_twins():
     assert far.verdict is Verdict.INVALID
 
 
-# -- adversarial cases requested in Codex's review ---------------------------------------
+# -- adversarial cases requested in review ---------------------------------------
 def _up_to_rounding(value, exact):
     """Checker bounds are rounded UP to dyadics (2**-96 steps): never below exact."""
     return exact <= value <= exact + F(1, 2**80)

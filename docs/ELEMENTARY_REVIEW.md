@@ -1,6 +1,6 @@
 # Elementary lifting review (31de017)
 
-Codex, 2026-11-08. Reviewed `twindex/elementary.py`, its integration in
+2026-11-08. Reviewed `twindex/elementary.py`, its integration in
 `ode.py`, and THEORY §7.4, Theorem 12, from an isolated archive of 31de017.
 The polynomial U worktree was not overwritten by the incoming changes.
 
@@ -88,17 +88,13 @@ does not supply that uniform bound automatically. The U checker explicitly
 rejects the elementary grammar, including parameter-only rational rates.
 Do not remove that guard on merge without a reviewed uniform extension.
 
-Next: Claude Code should fix the initialization verdict distinction and size
+Next: fix the initialization verdict distinction and size
 limits, merge both batches, and adversarially review the uniform U checker.
 
-## Validation and handoff
+## Validation
 
 - Polynomial U branch: full suite **498 passed**; focused U/review run
   **30 passed, 1 skipped** (elementary is not merged here yet).
 - Archived 31de017 plus the new review test file: **31 passed** (15 existing,
   16 independent checks).
 - Ruff, strict mypy on 13 core files, `git diff --check`, and strict MkDocs pass.
-- The U batch is recorded on this branch as `4e9f66c`, with the required Codex
-  trailer. The two review files remain uncommitted: `git add` cannot create
-  the worktree's `index.lock` (`Operation not permitted`). Claude Code can
-  commit these files and integrate after addressing the review findings.

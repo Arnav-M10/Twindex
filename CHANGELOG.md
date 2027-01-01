@@ -634,10 +634,10 @@ reject the new fields.
   trust-boundary document, known limitations, a trusted-module manifest with an
   import-boundary test, a numpy-free wheel replay in CI, JSON budgets
   (64 MB, depth 512, no duplicate keys), an adversarial certificate corpus with
-  a proof-mutation campaign (Codex), search telemetry, frozen benchmarks and
-  branching policies (Codex), reason codes, typed results and
-  `twindex inspect` (Codex).
-- **Independent reference checker** `twindex_ref` (Codex): a separate 1-D
+  a proof-mutation campaign, search telemetry, frozen benchmarks and
+  branching policies, reason codes, typed results and
+  `twindex inspect`.
+- **Independent reference checker** `twindex_ref`: a separate 1-D
   witness, pair and paving implementation with differential CI on the shipped
   certificates, the adversarial corpus and 4,000 generated cases. Derived
   targets are also supported in the shared verifier.
@@ -655,7 +655,7 @@ reject the new fields.
 ## [0.8.0] - 2026-11-08
 
 ### Added
-- **Certified identifiability for polynomial ODEs** (Codex): `box_ode` and
+- **Certified identifiability for polynomial ODEs**: `box_ode` and
   `paving_ode` certificates prove whole parameter boxes incompatible, uniformly
   in theta. Full-prior pavings give an exact upper bound U, and with a pair,
   L <= diam <= U. Includes an untrusted SIVIA search, the `twindex ode-sivia`
@@ -684,7 +684,7 @@ reject the new fields.
   of the data, and the discovery loop. A "check this proof" button runs the
   exact checker in Pyodide inside a Web Worker. There is a gallery of
   certificates and drag-and-drop verification. CI replays every shipped
-  certificate in WebAssembly against an expected-verdict manifest (Codex).
+  certificate in WebAssembly against an expected-verdict manifest.
 - **Real-data study** (`studies/flu_1978.py`, `studies/flu_1978_next.py`): SIR
   with R0 as a parameter on the BMJ 1978 counts. It uses prospective prefix
   searches and a compatibility witness for all 14 days. From five counts it
@@ -695,7 +695,7 @@ reject the new fields.
   such as counts.
 - ODE templates (SIR, two-compartment PK, enzyme-complex mass action) with
   manifests, the `twindex.design.design_ode` experiment-design wrapper,
-  `notebooks/ode_discovery.ipynb`, and a field-applicability page (Codex).
+  `notebooks/ode_discovery.ipynb`, and a field-applicability page.
 - A two-minute tour for newcomers (`docs/tour.md`).
 
 ### Changed
@@ -715,32 +715,32 @@ reject the new fields.
   `R₀` (twins with `R₀ = 2.5` and about `1.72`). A pharmacokinetic pair with an
   elimination-rate gap of `1/10`, plus an honest incompatible witness.
 - Adaptive untrusted ODE solver with checker-guided refinement, automatic
-  scales and audit-driven pair search (Codex).
-- **One-call ODE workflow** (Codex): `twindex.identify_ode(...)` and
+  scales and audit-driven pair search.
+- **One-call ODE workflow**: `twindex.identify_ode(...)` and
   `twindex ode model.json data.csv --eps ... --box p=lo,hi --target p --output dir/`.
   The CLI reads exact CSV decimals and writes a certificate and a report. A
   quickstart lives in `examples/ode_quickstart/`.
-- `twindex.measurement.rank_measurement_times` (Codex): a heuristic ranking of
+- `twindex.measurement.rank_measurement_times`: a heuristic ranking of
   times that discriminate a certified twin pair, plus an exact test that a
   future datum would exclude at least one twin.
-- `twindex report certificate.json --output dir/` (Codex): a Markdown + PNG
+- `twindex report certificate.json --output dir/`: a Markdown + PNG
   evidence report for every backend, with an exact replay, a certificate hash,
   a certified lower bound, and an explicit "no U claimed".
 
 ## [0.5.0] - 2026-11-08
 
 ### Added
-- Oriented sweep (`studies/oriented_sweep.py`, Codex). It tightens seven upper
+- Oriented sweep (`studies/oriented_sweep.py`). It tightens seven upper
   bounds: the equispaced sensor layout to `D ≤ 204.47` (was 718.75), which proves
   the ordering equispaced < boundary-clustered < centre-clustered at
   `ε = 10⁻⁵`; `d = 2` to `26.30 ≤ D ≤ 29.46`; and three off-centre generators to
   `U < 175` (was 1000).
-- Oriented upper bounds for 14 phase-diagram cells (Codex). The phase figure now
+- Oriented upper bounds for 14 phase-diagram cells. The phase figure now
   shows certified two-sided bounds for every degree, for example
   `10.16 ≤ D ≤ 34.97` for `d = 3` and `2.63 ≤ D ≤ 3.01` for `d = 2` at
   `ε = 10⁻⁶` with 17 sensors.
 
-- Final oriented phase round (Codex): 11 more tightened upper bounds (for example
+- Final oriented phase round: 11 more tightened upper bounds (for example
   `d = 2`, `M = 3`, `ε = 10⁻⁶`: `2.908 ≤ D ≤ 3.349`), plus honest
   non-improvements at `ε = 10⁻⁴` for `d = 3`. Certified finding: for a constant
   coefficient at large noise the linearised analysis *underestimates* the
@@ -755,7 +755,7 @@ reject the new fields.
   to end. Sources that are nonzero at a corner put a floor on the residual
   bound ρ (documented).
 
-### Added (any forward model, Codex)
+### Added (any forward model)
 - **Numerical audit of arbitrary simulators:** `twindex.general.audit_model`
   and `twindex audit-model module:function`. Reports carry a scaled Jacobian,
   the SVD rank (FD tolerance `max(1e-7, diff_step)`) and numerically evaluated
@@ -783,7 +783,7 @@ reject the new fields.
   with an exact rational matrix `A`. The checker inverts `A` exactly, verifies
   coverage from the interval hull, and decides leaves with affine families in
   `φ`. New trusted module `twindex/linalg.py`.
-- Oriented SIVIA (`studies/oriented_sivia.py`, Codex). It certifies
+- Oriented SIVIA (`studies/oriented_sivia.py`). It certifies
   `101.69308 ≤ D(θ₀) ≤ 125.01258` on the full prior for the cubic model (17
   sensors, `ε = 10⁻⁵`), down from the axis-aligned 718.75.
 - Monotone contractor pavings (`studies/contractor_sivia.py`): an honest

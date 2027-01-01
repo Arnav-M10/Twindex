@@ -1,6 +1,6 @@
 """Independent exact checks for the incoming elementary lifting (31de017).
 
-Skipped on the polynomial-only branch; active once Claude's lifting is merged.
+Skipped on the polynomial-only branch; active once the lifting is merged.
 No scipy or float references are needed for these trusted-core checks.
 """
 from decimal import Decimal, localcontext

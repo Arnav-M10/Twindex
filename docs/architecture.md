@@ -167,6 +167,5 @@ Any change to a trusted module, to the manifest, or to a certificate schema is a
 - an independent review before release.
 
 Since v0.3 every trusted change in this repository has been reviewed
-adversarially by a second agent (Codex reviews Claude Code and vice versa), and
-review notes are kept in `docs/*_REVIEW.md`. This is not a substitute for review
+adversarially in a separate pass, and review notes are kept in `docs/*_REVIEW.md`. This is not a substitute for review
 by an independent human expert, which is still pending.

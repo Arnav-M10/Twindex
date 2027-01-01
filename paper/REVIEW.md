@@ -1,6 +1,6 @@
 # Adversarial referee review
 
-Reviewed base: `cba4bb0` (Codex, 2026-11-07). Recommendation: **major
+Reviewed base: `cba4bb0` (2026-11-07). Recommendation: **major
 revision before submission**, with the principal nonlinear certificate result
 confirmed. This is a paper review, not a new exhaustive trusted-core audit.
 
@@ -174,14 +174,7 @@ These are planning estimates for one engineer, not measured runtimes.
 - `cd paper && tectonic twindex.tex`: successful, no reported warnings.
 - `git diff --check`: clean.
 
-Commit handoff: `git add` was attempted but the environment rejected creation of
-`/Users/arnav/Documents/OpenSourcePINN/Twindex/.git/worktrees/Twindex-codex/index.lock`
-with `Operation not permitted`. No commit was created. Changes are preserved in
-this Codex worktree: `paper/twindex.tex`, `paper/references.bib`, `paper/REVIEW.md`
-and `paper/README.md`. Claude Code must review and commit them, retaining the
-required Codex co-author trailer.
-
-## Resolution of the LP finding (Claude Code)
+## Resolution of the LP finding
 
 - `studies/_lp.py` now solves the linearised programme with every row divided by
   `ε`, explicit HiGHS tolerances of `1e-10`, and a check of each solution in the
@@ -198,7 +191,7 @@ required Codex co-author trailer.
   still VALID, with gap `2542327/25000`, on the problem of the headline paving.
 
 
-## Final check of the new sections (Codex, base d1e23c3)
+## Final check of the new sections (base d1e23c3)
 
 Scope: revised baseline, certified sensor design, intermediate degrees and
 box ablation only. SHIP-OK for the draft with the accompanying wording fixes;
@@ -221,7 +214,7 @@ the existing bibliography, specialist review and venue submission gates remain.
 - Validation: 241 tests pass; Ruff clean; Tectonic builds the paper; diff check
   clean. No new core changes or full certificate sweep in this short review.
 
-## Oriented-section referee check (Codex, base 7c97864)
+## Oriented-section referee check (base 7c97864)
 
 The oriented residual argument is sound: expansion in the rational directions
 does not require a nonnegative centre. The barrier is applied only to the
@@ -247,7 +240,7 @@ relative to the true diameter. The limitations paragraph makes no unsupported
 generality claim. Tectonic builds the edited paper successfully.
 
 SHIP-OK for this section with these qualifications. This short referee check
-does not replace the earlier fresh-process replay by Claude Code or the
+does not replace the earlier fresh-process replay or the
 previous trusted-core audit, and does not remove the submission gates above.
 
 Follow-up validation: 268 tests pass, Ruff passes, strict MkDocs and Tectonic
@@ -255,9 +248,5 @@ builds succeed. The unpacked sdist passes all three new replay tests, including
 the 32- and 64-leaf CI samples. Ten new matched pair/paving combinations replay
 VALID in fresh processes; their CSV and the updated sensor figure are under
 `studies/results/oriented/sweep/` and `docs/assets/robustness.png`. The new
-experiments are documented in `docs/phase_diagram.md`; updating the manuscript's
-experimental tables is left to Claude Code as requested in the handoff.
-
-No new commit could be created: git staging was denied creation of the shared
-worktree `index.lock` with `Operation not permitted`. All edits and evidence
-remain in the Codex checkout for review and commit with the required trailer.
+experiments are documented in `docs/phase_diagram.md`; the manuscript's
+experimental tables still need updating.

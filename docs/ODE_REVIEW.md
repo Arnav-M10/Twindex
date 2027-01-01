@@ -1,7 +1,6 @@
 # ODE proposal review (2026-11-08)
 
-Review of Claude Code's uncommitted `ode.py` / `mpoly.py` draft, read without
-editing its checkout. This is a proposal review, not approval of a new interface.
+Review of the uncommitted `ode.py` / `mpoly.py` draft. This is a proposal review, not approval of a new interface.
 DESIGN.md needs an agreed ODE extension before integration.
 
 ## Blocking finding: malformed polynomial can produce VALID
@@ -98,10 +97,10 @@ language from the first ODE milestone. Parameter-dependent unknown initial
 conditions are already expressible through the proposed model parameters;
 make this visible rather than adding a separate estimation mechanism.
 
-Codex can own the untrusted numerical integration, rational piecewise candidate
+One part is the untrusted numerical integration, rational piecewise candidate
 construction with checker-guided tube/segment refinement, witness-pair search,
 JSON serialization/replay integration, and the first report and two examples.
-Claude Code owns the trusted checker, model/parser hardening and proof. Agree
+The other is the trusted checker, model/parser hardening and proof. Agree
 break semantics, horizon, resource limits, JSON schema, and per-measurement
 noise scope in DESIGN.md first; retain scalar noise for the initial slice.
 

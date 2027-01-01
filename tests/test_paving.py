@@ -160,7 +160,7 @@ def test_unresolved_leaf_rejects_explicit_null_candidate():
 
 
 def test_typed_paving_validates_candidate_references_and_limits():
-    """Regression (Codex review): a typed Paving with a dangling index crashed check_paving."""
+    """Regression (review): a typed Paving with a dangling index crashed check_paving."""
     from twindex.certificate import Paving, PavingLeaf, PavingSplit
 
     with pytest.raises(CertificateError, match="out of range"):

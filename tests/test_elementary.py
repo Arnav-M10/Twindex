@@ -89,7 +89,7 @@ def test_forcing_pins_the_phase():
     assert check_witness_ode(shifted, [F(1)], cand).verdict is Verdict.INVALID
 
 
-def test_codex_counterexample_irrational_initial_value_is_charged():
+def test_counterexample_irrational_initial_value_is_charged():
     # x' = exp(1), x(0) = 0. A candidate that pretends exp(1) = 5/2 must not certify
     # x(1) = 5/2: the checker charges |5/2 - e| to the initial error of the aux state.
     m = ODEModel(["x"], ["a"], ["a*exp(1)"], ["0"])
@@ -141,7 +141,7 @@ def test_lifted_certificates_replay_and_resist_tampering():
 
 
 def test_undecidable_initialization_is_inconclusive_not_invalid():
-    # Codex review: both IVPs are defined at t = 0, so the checker may not say INVALID.
+    # From review: both IVPs are defined at t = 0, so the checker may not say INVALID.
     big = ODEModel(["x"], ["a"], ["a*exp(65)"], ["0"])
     cand = ODECandidate((F(0), F(1)), ((Poly([0]), Poly([1])),), F(1, 10))
     rep = check_witness_ode(ODEProblem(big, ((F(1), "x", F(0)),), F(1), ((0, 2),)), [1], cand)
