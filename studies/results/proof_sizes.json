@@ -45,5 +45,11 @@
  {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "one", "boxes": 248, "kib": 5515, "verdict": "VALID", "check": 894.8, "slab": 0.1},
  {"model": "sir_i0", "bound": "40", "target": 0, "digits": 3, "test": "one", "boxes": 781, "kib": 11603, "verdict": "VALID", "check": 1355.5, "slab": 0.1},
  {"model": "sibr", "local": 0.1, "s": 0.01, "test": "affine", "boxes": 91, "kib": 6223, "verdict": "VALID", "check": 948.2, "search": 1648.0},
- {"model": "sibr", "local": 0.1, "s": 0.01, "test": "mixed", "boxes": 87, "kib": 5114, "verdict": "VALID", "check": 709.6, "search": 1316.5}
+ {"model": "sibr", "local": 0.1, "s": 0.01, "test": "mixed", "boxes": 87, "kib": 5114, "verdict": "VALID", "check": 709.6, "search": 1316.5},
+ {"model": "bod", "bound": "3.2", "target": 1, "digits": 6, "test": "constant", "boxes": 50, "kib": 211, "verdict": "VALID", "check": 5.4, "search": 158.5, "cuts": "0.18.2"},
+ {"model": "theophylline", "bound": "0.4", "target": 0, "digits": 6, "test": "constant", "boxes": 111, "kib": 1457, "verdict": "VALID", "check": 41.2, "search": 1087.8, "cuts": "0.18.2"},
+ {"model": "sir", "bound": "40", "target": 0, "digits": 6, "test": "constant", "boxes": 69, "kib": 1550, "verdict": "VALID", "check": 264.8, "search": 829.2, "cuts": "0.18.2"},
+ {"model": "sir", "local": 0.0, "s": 0.0001, "test": "constant", "boxes": 71, "kib": 1262, "verdict": "VALID", "check": 286.8, "search": 528.7, "cuts": "0.18.2"},
+ {"model": "sir_i0", "local": 0.1, "s": 0.01, "test": "constant", "boxes": 42, "kib": 2699, "verdict": "VALID", "check": 1064.4, "search": 1349.8, "cuts": "0.18.2"},
+ {"model": "sibr", "local": 0.1, "s": 0.01, "test": "constant", "boxes": 101, "kib": 7064, "verdict": "VALID", "check": 1126.6, "search": 1313.1, "cuts": "0.18.2"}
 ]

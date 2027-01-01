@@ -975,21 +975,22 @@ Stage in bed & best fit, $s=10^{-1}$ & 119 (125) & 191 (55) & 177 (55) \\
 Table~\ref{tab:sizes} compares the proofs themselves (\texttt{studies/proof\_sizes.py}). One datum per box uses free cuts. In the last row, a range far from the best fit, weights save boxes but not space or time (Table~\ref{tab:quiet}), and the proof with one datum per box is the smallest and the fastest to check.
 \begin{table}[!ht]
 \centering\footnotesize
-\caption{Excluded boxes / size of the compressed proof in KiB / seconds of processor time of the main checker, at low priority. Affine weights use the cuts of release 0.18.2. All 30 proofs are VALID. A dash: not timed in this way}\label{tab:sizes}
-\begin{tabular}{@{}llrrr@{}}
+\caption{Excluded boxes / size of the compressed proof in KiB / seconds of processor time of the main checker, at low priority. Weights use the cuts of release 0.18.2. All 36 proofs are VALID. A dash: not run, or not timed in this way}\label{tab:sizes}
+\scriptsize\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llrrrr@{}}
 \toprule
-Problem & Claim & one datum & affine weights & one datum, then affine \\
+Problem & Claim & one datum & constant weights & affine weights & one datum, then affine \\
 \midrule
-BOD, $\theta_2$, $\pm3.2$ & range, $10^{-3}$ & 125 / 183 / 4.1 & 32 / 139 / 2.5 & 27 / 91 / 2.2 \\
- & range, $10^{-6}$ & 195 / 284 / 7.1 & 32 / 142 / 2.3 & 27 / 94 / 2.3 \\
-SIR, $\beta$, $\pm40$ & range, $10^{-3}$ & 87 / 694 / 72 & 50 / 1{,}057 / 200 & 50 / 937 / 169 \\
- & range, $10^{-6}$ & 97 / 790 / 98 & 50 / 1{,}233 / 238 & 50 / 1{,}115 / 200 \\
-Theophylline, $k_a$, $\pm0.4$ & range, $10^{-3}$ & 134 / 590 / 19 & 72 / 1{,}078 / 29 & 66 / 836 / 28 \\
- & range, $10^{-6}$ & 189 / 858 / 38 & 72 / 1{,}311 / 43 & 66 / 1{,}070 / 36 \\
-SIR & best fit, $s=10^{-4}$ & 229 / 2{,}634 / 368 & 52 / 1{,}001 / 233 & 52 / 999 / 217 \\
-\quad free $I(0)$ & best fit, $s=10^{-2}$ & 248 / 5{,}515 / 895 & 30 / 2{,}131 / 871 & 31 / 2{,}055 / 808 \\
-Stage in bed & best fit, $s=10^{-2}$ & 569 / 20{,}684 / -- & 91 / 6{,}223 / 948 & 87 / 5{,}114 / 710 \\
-SIR, free $I(0)$, $\beta$, $\pm40$ & range, $10^{-3}$ & 781 / 11{,}603 / 1{,}356 & 506 / 22{,}834 / 6{,}991 & 470 / 16{,}038 / 4{,}031 \\
+BOD, $\theta_2$, $\pm3.2$ & range, $10^{-3}$ & 125 / 183 / 4.1 & -- & 32 / 139 / 2.5 & 27 / 91 / 2.2 \\
+ & range, $10^{-6}$ & 195 / 284 / 7.1 & 50 / 211 / 5.4 & 32 / 142 / 2.3 & 27 / 94 / 2.3 \\
+SIR, $\beta$, $\pm40$ & range, $10^{-3}$ & 87 / 694 / 72 & -- & 50 / 1{,}057 / 200 & 50 / 937 / 169 \\
+ & range, $10^{-6}$ & 97 / 790 / 98 & 69 / 1{,}550 / 265 & 50 / 1{,}233 / 238 & 50 / 1{,}115 / 200 \\
+Theophylline, $k_a$, $\pm0.4$ & range, $10^{-3}$ & 134 / 590 / 19 & -- & 72 / 1{,}078 / 29 & 66 / 836 / 28 \\
+ & range, $10^{-6}$ & 189 / 858 / 38 & 111 / 1{,}457 / 41 & 72 / 1{,}311 / 43 & 66 / 1{,}070 / 36 \\
+SIR & best fit, $s=10^{-4}$ & 229 / 2{,}634 / 368 & 71 / 1{,}262 / 287 & 52 / 1{,}001 / 233 & 52 / 999 / 217 \\
+\quad free $I(0)$ & best fit, $s=10^{-2}$ & 248 / 5{,}515 / 895 & 42 / 2{,}699 / 1{,}064 & 30 / 2{,}131 / 871 & 31 / 2{,}055 / 808 \\
+Stage in bed & best fit, $s=10^{-2}$ & 569 / 20{,}684 / -- & 101 / 7{,}064 / 1{,}127 & 91 / 6{,}223 / 948 & 87 / 5{,}114 / 710 \\
+Free $I(0)$, $\beta$, $\pm40$ & range, $10^{-3}$ & 781 / 11{,}603 / 1{,}356 & -- & 506 / 22{,}834 / 6{,}991 & 470 / 16{,}038 / 4{,}031 \\
 \bottomrule
 \end{tabular}
 \end{table}
