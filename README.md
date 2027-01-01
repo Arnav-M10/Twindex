@@ -570,12 +570,24 @@ replays in 3.8 core-hours in the main checker and 28 in the second. At ±40 pupi
 the SIR model does fit, and the same method pins its transmission rate from both
 sides: twins at 1.6009 and 1.7744, and every fit inside [1.5999, 1.7753].
 
-Weighting the measurements makes such proofs sharp without making them longer.
-`twindex range` proves that every fit lies in [1.60077213, 1.77449732], with two
-parameter sets that fit at 1.60077231 and 1.77449714, and it takes 54 boxes, the
-same as for three digits. TaylorModels.jl, which shares no code with Twindex and
-refutes each box by one measurement, proves the same range with 598 boxes and the
-three-digit range with 371 ([its results](studies/results/external_sir_claims.json)).
+**Weighting the measurements makes sharp proofs short.** A proof cuts the parameter ranges into boxes and
+refutes each box. Most methods refute a box by one measurement at a time; Twindex can also combine several,
+with weights that vary over the box. Here is the flu model with a free number of first cases, and a proof that,
+in a region around the best fit, no parameters keep every miss within 99.99% of the smallest possible one:
+
+| Each box is refuted by | Boxes in the proof |
+|---|---:|
+| one measurement | 858 |
+| several, with constant weights | 62 |
+| several, with weights that vary over the box | **35** |
+
+It still takes 35 boxes at a precision 10,000 times finer. Both checkers accept all three proofs. Few boxes matter most for
+sharp claims: for rough ones, one measurement per box is often faster.
+
+For the two-parameter model, `twindex range` proves that every fit lies in [1.60077213, 1.77449732], with two
+parameter sets that fit at 1.60077231 and 1.77449714, and it takes 50 boxes, the
+same as for three digits; with one measurement per box our own search needs 97.
+TaylorModels.jl, which shares no code with Twindex, confirms the same range ([its results](studies/results/external_sir_claims.json)).
 
 <p align="center">
   <img src="docs/assets/sir_paving.png" alt="Left: the 1978 influenza counts with bounds of 40 pupils and the two certified SIR twins. Right: the certified paving of the parameter box; every white box is proved infeasible and the shaded band is kept" width="85%"><br>

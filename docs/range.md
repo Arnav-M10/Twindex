@@ -20,12 +20,12 @@ PROVED: if the model explains these data, beta is at least 1.60068 and at most 1
 PROVED: the range cannot be narrower than 1.60086 to 1.77441 (rounded). Both of these fit:
   beta = 1.60086, gamma = 0.418241
   beta = 1.77441, gamma = 0.451771
-(54 boxes)
+(50 boxes)
 Re-check the proofs anywhere: twindex check flu/range/nothing-outside.json.gz flu/range/both-fit.json.gz
 ```
 
 The data are the numbers of pupils in bed in the 1978 school influenza outbreak, and 40 pupils is
-the assumed largest error on any day. It takes a few minutes. `--digits 6` gives 1.60077213 to 1.77449732, also with 54 boxes:
+the assumed largest error on any day. It takes a few minutes. `--digits 6` gives 1.60077213 to 1.77449732, also with 50 boxes:
 under conditions that hold in many problems, the number of boxes does not grow with
 the digits ([Theorem 20](THEORY.md)).
 

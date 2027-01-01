@@ -25,6 +25,10 @@ The library and both checkers are unchanged. This release completes the archive 
 - `studies/lp_contraction.py`, option `RULE=B`: the linear-programming comparison with the cutting rule of the certified
   searches.
 
+### Changed
+
+- README and PyPI page: the box counts for each way to refute a box, and a fairer comparison with one measurement per box.
+
 ## [0.18.4] - 2026-12-30
 
 The library and both checkers are unchanged. This release strengthens the baseline that the article compares weights with.

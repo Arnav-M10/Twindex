@@ -116,6 +116,22 @@ rejects all 124 control parameters.
 (±40 pupils). Right: every white box is proved to miss some count; only the
 shaded band of transmission rates survives.*
 
+## Short proofs of sharp claims
+
+**Weighting the measurements makes sharp proofs short.** A proof cuts the parameter ranges into boxes and
+refutes each box. Most methods refute a box by one measurement at a time; Twindex can also combine several,
+with weights that vary over the box. Here is the flu model with a free number of first cases, and a proof that,
+in a region around the best fit, no parameters keep every miss within 99.99% of the smallest possible one:
+
+| Each box is refuted by | Boxes in the proof |
+|---|---:|
+| one measurement | 858 |
+| several, with constant weights | 62 |
+| several, with weights that vary over the box | **35** |
+
+It still takes 35 boxes at a precision 10,000 times finer. Both checkers accept all three proofs. Few boxes matter most for
+sharp claims: for rough ones, one measurement per box is often faster.
+
 ## What it covers
 
 | Problem | Equation | Certificates |
