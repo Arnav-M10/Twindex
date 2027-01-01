@@ -673,19 +673,19 @@ With a stage in bed & 3 & $\beta\in[1,6]$, $\gamma\in[0.2,3]$, $\delta\in[0.1,2]
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Three searches compared: excluded boxes / seconds of search and check (mean of two runs, for the range with free $I(0)$ one run; two processes, nothing else running) / KiB of the compressed proof. Every search is given the range that it proves. The second checker needed repairs to two files, which now have 782 and 572 boxes (Sect.~S16). Constant weights: Table~\StabSizes{}. More: Tables~\StabQuiet{} and~\StabSizes{}}\label{tab:which}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrr@{}}
+\caption{Three searches compared: excluded boxes / seconds of search and check (mean of two runs, for the range with free $I(0)$ one run; two processes, nothing else running) / KiB of the compressed proof. Ranges to six digits, with free $I(0)$ to three; every search is given the range that it proves. The second checker needed repairs to two files, which now have 782 and 572 boxes (Sect.~S16). Constant weights: boxes only (the rest: Table~\StabSizes{}). More: Tables~\StabQuiet{} and~\StabSizes{}}\label{tab:which}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Claim & one datum & affine weights & one datum, then affine \\
+Claim & one datum & constant & affine weights & one, then affine \\
 \midrule
-BOD, range, 6 digits & 195 / 10 / 284 & 32 / 8 / 142 & 27 / 8 / 94 \\
-SIR, range, 6 digits & 97 / 41 / 790 & 50 / 76 / 1{,}233 & 50 / 75 / 1{,}115 \\
-Theophylline, range, 6 digits & 189 / 42 / 858 & 72 / 77 / 1{,}311 & 66 / 75 / 1{,}070 \\
-free $I(0)$, range, 3 digits & 781 / 409 / 11{,}603 & 506 / 1{,}489 / 22{,}834 & 470 / 1{,}078 / 16{,}038 \\
-SIR, best fit, $10^{-4}$ & 229 / 122 / 2{,}634 & 52 / 59 / 1{,}001 & 52 / 69 / 999 \\
-free $I(0)$, best fit, $10^{-2}$ & 248 / 221 / 5{,}515 & 30 / 181 / 2{,}131 & 31 / 175 / 2{,}055 \\
-stage in bed, best fit, $10^{-2}$ & 569 / 462 / 20{,}684 & 91 / 307 / 6{,}223 & 87 / 273 / 5{,}114 \\
+BOD, range & 195 / 10 / 284 & 50 & 32 / 8 / 142 & 27 / 8 / 94 \\
+SIR, range & 97 / 41 / 790 & 69 & 50 / 76 / 1{,}233 & 50 / 75 / 1{,}115 \\
+Theophylline, range & 189 / 42 / 858 & 111 & 72 / 77 / 1{,}311 & 66 / 75 / 1{,}070 \\
+free $I(0)$, range & 781 / 409 / 11{,}603 & 664 & 506 / 1{,}489 / 22{,}834 & 470 / 1{,}078 / 16{,}038 \\
+SIR, best fit, $10^{-4}$ & 229 / 122 / 2{,}634 & 71 & 52 / 59 / 1{,}001 & 52 / 69 / 999 \\
+free $I(0)$, best fit, $10^{-2}$ & 248 / 221 / 5{,}515 & 42 & 30 / 181 / 2{,}131 & 31 / 175 / 2{,}055 \\
+stage, best fit, $10^{-2}$ & 569 / 462 / 20{,}684 & 101 & 91 / 307 / 6{,}223 & 87 / 273 / 5{,}114 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -699,7 +699,7 @@ Every search halves the side whose parameter moves some datum most. With one dat
   \item \emph{One datum first, and weights where it fails:} a safe default, at 0.72 to 1.16 times the time of weights.
 \end{itemize}
 
-\emph{Certified counts.} For ranges affine weights need no more boxes for six digits than for three, and constant weights 38 to 56\% more (Table~\StabPractical{}). Near a best fit (\cref{fig:count}) the counts with one datum grow with the precision for every model. With affine weights they level off or nearly so, which no theorem promises for our search. With constant weights they do so unless the weighted Hessian is indefinite, as for free $I(0)$: 62 boxes at $s=10^{-4}$ and 187 at $10^{-8}$, against 35 with affine weights at both.
+\emph{Certified counts.} For ranges affine weights need no more boxes for six digits than for three, constant weights 38 to 56\% more than affine ones (Table~\StabPractical{}). Near a best fit (\cref{fig:count}) the counts with one datum grow with the precision for every model. With affine weights they level off or nearly so, which no theorem promises for our search. With constant weights they do so unless the weighted Hessian is indefinite, as for free $I(0)$: 62 boxes at $s=10^{-4}$ and 187 at $10^{-8}$, against 35 with affine weights at both.
 
 \emph{Counts on samples, not certified.} With exact solutions (Table~\StabIdeal{}), the tests can be compared free of the errors of enclosures. At $s=10^{-4}$ one datum, with the same cuts as in our search, needs 206 boxes for SIR, 954 for free $I(0)$ and 4{,}873 with a stage in bed; with a first-order test besides, 52, 263 and 632; constant weights 1, 14 and 1; affine weights one box each, at every precision. So most of the 35 to 136 boxes of our certificates in \cref{fig:count} are due to the width of the enclosures, not to the test; sharper enclosures would save more than a better test. From $s=10^{-4}$ to $10^{-6}$ the count with one datum grows for the stage model, with $W$ oblique and $d=1$, by a factor of 10.5, close to the $\sqrt{100}$ of \cref{thm:boxes}, and for the others like $\log(1/s)$.
 

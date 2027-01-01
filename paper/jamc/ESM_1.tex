@@ -977,7 +977,7 @@ Stage in bed & best fit, $s=10^{-1}$ & 119 (125) & 191 (55) & 177 (55) \\
 Table~\ref{tab:sizes} compares the proofs themselves (\texttt{studies/proof\_sizes.py}). One datum per box uses free cuts. In the last row, a range far from the best fit, weights save boxes but not space or time (Table~\ref{tab:quiet}), and the proof with one datum per box is the smallest and the fastest to check.
 \begin{table}[!ht]
 \centering\footnotesize
-\caption{Excluded boxes / size of the compressed proof in KiB / seconds of processor time of the main checker, at low priority. Weights use the cuts of release 0.18.2. All 36 proofs are VALID. A dash: not run, or not timed in this way}\label{tab:sizes}
+\caption{Excluded boxes / size of the compressed proof in KiB / seconds of processor time of the main checker, at low priority. Weights use the cuts of release 0.18.2. All 37 proofs are VALID. A dash: not run, or not timed in this way}\label{tab:sizes}
 \scriptsize\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
@@ -992,7 +992,7 @@ Theophylline, $k_a$, $\pm0.4$ & range, $10^{-3}$ & 134 / 590 / 19 & -- & 72 / 1{
 SIR & best fit, $s=10^{-4}$ & 229 / 2{,}634 / 368 & 71 / 1{,}262 / 287 & 52 / 1{,}001 / 233 & 52 / 999 / 217 \\
 \quad free $I(0)$ & best fit, $s=10^{-2}$ & 248 / 5{,}515 / 895 & 42 / 2{,}699 / 1{,}064 & 30 / 2{,}131 / 871 & 31 / 2{,}055 / 808 \\
 Stage in bed & best fit, $s=10^{-2}$ & 569 / 20{,}684 / -- & 101 / 7{,}064 / 1{,}127 & 91 / 6{,}223 / 948 & 87 / 5{,}114 / 710 \\
-Free $I(0)$, $\beta$, $\pm40$ & range, $10^{-3}$ & 781 / 11{,}603 / 1{,}356 & -- & 506 / 22{,}834 / 6{,}991 & 470 / 16{,}038 / 4{,}031 \\
+Free $I(0)$, $\beta$, $\pm40$ & range, $10^{-3}$ & 781 / 11{,}603 / 1{,}356 & 664 / 28{,}722 / 8{,}351 & 506 / 22{,}834 / 6{,}991 & 470 / 16{,}038 / 4{,}031 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1111,6 +1111,7 @@ Rounded counts (Sect.~9) & rule B, release 0.18.4 & \texttt{rounded\_counts.py} 
 \end{center}
 
 \section{Eight further datasets}
+For BOD the proofs of Table~\ref{tab:sizes} sharpen the enclosure of Table~\ref{tab:results}: $\theta_2$ lies between 0.48337672 and 0.67994831 for every fit.
 One HIV-1 bound is refuted by the fixed initial value alone, and the COVID-19 twins span almost the whole box. The carotenoid case uses one of six experimental conditions, in effect a scalar decay, and the sphingolipid case the wild type only; ambiguity on a part of a problem does not imply ambiguity on the whole.
 For the PEtab problems other than HIV-1 the bound is twice the problem's own noise standard deviation for each datum, not jointly; the other bounds were chosen after seeing the data. For theophylline, subject~3, $k_a=1.37$ and $4.37$ per hour both fit within $\pm1$\,mg/L, a loose bound there, more than three times $b_{\min}$. The box $G_0\le16$\,mg/L excludes the mirror image of every fit with $k_a$ and $k_e$ exchanged, the ``flip-flop'' (J.~A.~Y\'a\~nez et al., Ther. Deliv. 2, 643--672 (2011), doi:10.4155/tde.11.19). The subject is a favourable one: $b_{\min}$ runs from 0.30 to 2.07\,mg/L over the 12 subjects, and five of them cannot be fitted within $\pm1$ (floating point, same parameter box).
 \begin{table}[!ht]
