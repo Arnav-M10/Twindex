@@ -12,9 +12,10 @@ The library and both checkers are unchanged. This release completes the archive 
 
 ### Added
 
-- `figure3_and_table4_proofs.zip`, attached to the release: for each curve of Fig. 3 of the article the proof at the
-  finest precision reached, the proofs with weights that were missing for Table 4, and the ranges from rounded counts.
-  Both checkers accept them: `studies/results/table5_replay.json`.
+- `figure3_and_table4_proofs.zip`, attached to the release: 28 proofs. For each curve of Fig. 3 of the article, except
+  halving only, the proof at the finest precision reached; the proofs with weights that were missing for Table 4, also
+  with constant weights; and the ranges from rounded counts. Both checkers accept all 28:
+  `studies/results/table5_replay.json`.
 - `studies/free_cuts_floor.py`: the idealised counts for one measurement per box, and with a first-order test, with the
   same free cuts as the certified search. The counts reported before used halving only and were up to 1.7 times as high.
 - `studies/neighbourhood_size.py`: how large a neighbourhood of a best fit one box with affine weights covers.
