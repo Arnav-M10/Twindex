@@ -290,10 +290,12 @@ At $\pm40$: $\gamma\in[0.409264488,0.493096107]$ & 752 + 430 & 153 & 56 \\
 
 \FloatBarrier
 \section{Rational right-hand sides: quotients against recasting}
+\begin{sloppypar}
 The model is Goldbeter's oscillator (Proc. Natl. Acad. Sci. USA 88, 9107--9111 (1991), doi:10.1073/pnas.88.20.9107). The data are five values of the cyclin concentration at $t=0,1,\dots,4$, simulated at the default
 parameters of BioModels BIOMD0000000003 and rounded to 12 decimals, with bound $\pm0.01$. Early
 cyclin barely depends on the three rate constants, and the twins lie at or near the ends of their
 boxes. Table~\ref{tab:ablation} compares three constructions for the same three pairs of parameter vectors; the first vector is the same in all three, so four are distinct.
+\end{sloppypar}
 
 \emph{Stored envelopes on the quotients} (three states, 251 to 739 segments): all are VALID under both
 checkers; a pair takes 8 to 14\,s in the main checker and 10 to 16\,s in the second.
@@ -1067,6 +1069,27 @@ stage in bed & one datum & 125 & 569 & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{An example of use.} The influenza data at $\pm40$ pupils, from Python. Decimal numbers are read as exact fractions.
+{\footnotesize\begin{verbatim}
+import twindex as tw
+model = tw.Model("""
+    S' = -beta*S*I/763
+    I' =  beta*S*I/763 - gamma*I
+    """, start={"S": 760, "I": 3}, ranges={"beta": (1, 4), "gamma": (0.1, 1)})
+in_bed = [8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4]
+found = model.range(range(1, 14), {"I": in_bed}, noise=40, parameter="beta")
+print(found)
+found.save("proof")
+\end{verbatim}}
+\noindent This prints
+{\footnotesize\begin{verbatim}
+PROVED: if the model explains these data, beta is at least 1.60068 and at most 1.77459.
+PROVED: the range cannot be narrower than 1.60086 to 1.77441 (rounded). Both of these fit:
+  beta = 1.60086, gamma = 0.418241
+  beta = 1.77441, gamma = 0.451771
+\end{verbatim}}
+\noindent The last line writes the certificates, which \texttt{twindex check} verifies without the search.
 
 \paragraph{Releases and scripts.} Every release reads the certificates of the earlier ones. Release 0.18.5 replays all archived certificates of the article. The largest pavings are attached to releases 0.14.0 (Table~3, some in parts), 0.16.0 (best fit with a stage in bed), 0.18.0 and 0.18.1 (the other three-parameter claims of Table~2). Attached to 0.18.3 are 16 proofs behind Table~4: the ranges to six digits for BOD, SIR and theophylline and the two best fits without a stage in bed, each with the three searches, and the one for SIR with constant weights. They were made again for this purpose, with the same numbers of boxes, except 605 instead of 609 for theophylline with one datum per box (the range is rounded differently). Both checkers accept all 16 (\texttt{studies/results/table5\_replay.json}). For three of them, ranges with weights for BOD and theophylline, the second checker had first been undecided, because it stopped refining its time cells too early where an envelope is nearly tight; since release 0.18.3 it refines further. The proofs with one datum per box among these 16 come from halving only; those with free cuts, for all seven claims of Table~4, are attached to 0.18.4, and both checkers accept them (\texttt{table5\_replay.json}). In two of them the second checker could at first not decide 1 of 781 and 21 of 569 boxes, all accepted by the main checker: its bounds on ranges are coarser. We proved these 22 boxes again with wider envelopes, and halved four of them (\texttt{studies/repair.py}), so the archived proofs have 782 and 572 boxes; the counts and times in the tables are those of the search. Attached to 0.18.5 are the proofs with weights that were still missing for Table~4 and, for each curve of Fig.~3, the proof at the finest precision reached; both checkers accept them. The proofs behind the other counts were tested box by box in exact arithmetic during the search but not kept. The counts, times and sizes are in \texttt{studies/results} in the repository.
 \begin{center}\footnotesize
