@@ -634,5 +634,63 @@
   "least_eigenvalue": -13.594592344797167,
   "holds": true,
   "solved": true
+ },
+ {
+  "model": "bod",
+  "kind": "min theta2 at 3.2",
+  "theta": [
+   20.641174568009106,
+   0.4833768252438618
+  ],
+  "level": 0.999999999999997,
+  "days": [
+   3.0,
+   5.0
+  ],
+  "faces": [],
+  "multipliers": [
+   0.5433526011560693,
+   0.4566473988439306
+  ],
+  "face_multipliers": [],
+  "mu": 11.51209043607576,
+  "common_descent": 4.802813405114098,
+  "dimension_W": 0,
+  "obliqueness_of_W": null,
+  "corner": 14.113174569604835,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 0.0,
+  "least_eigenvalue": -11.483999476280106,
+  "holds": true,
+  "solved": true
+ },
+ {
+  "model": "bod",
+  "kind": "max theta2 at 3.2",
+  "theta": [
+   18.161940717697128,
+   0.6799482053558856
+  ],
+  "level": 1.000000000000009,
+  "days": [
+   2.0,
+   3.0
+  ],
+  "faces": [],
+  "multipliers": [
+   0.5392491467576783,
+   0.4607508532423216
+  ],
+  "face_multipliers": [],
+  "mu": 5.504166903250913,
+  "common_descent": 3.195823222206682,
+  "dimension_W": 0,
+  "obliqueness_of_W": null,
+  "corner": 13.7048266960515,
+  "least_eigenvalue_on_W": null,
+  "least_eigenvalue_on_Z": 0.0,
+  "least_eigenvalue": -22.41541301896312,
+  "holds": true,
+  "solved": true
  }
 ]

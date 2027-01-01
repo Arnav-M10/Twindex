@@ -377,7 +377,7 @@ SIR, the same (4 pairs, 2 witnesses) & 2 & 2 & 13 & 52--104 & 8--11 & 31 & 0.38 
 Stage in bed, best fit (paving, 2{,}791 boxes) & 3 & 3 & 13 & -- & -- & 100{,}720 & 61\,min$^{\mathrm e}$ & 2.9\,h$^{\mathrm e}$ \\
 Stage in bed, best fit (paving, 2{,}823 boxes) & 3 & 3 & 13 & -- & -- & 103{,}874 & 63\,min$^{\mathrm e}$ & 1.9\,h$^{\mathrm e}$ \\
 Stage in bed, best fit (2 witnesses) & 3 & 3 & 13 & 52, 104 & 11 & 23 & 0.24 & 0.56 \\
-Example (3) of the article, $m=200$ (paving and witness) & 2 & 2 & 2 & -- & -- & 294 & 0.19 & 0.19 \\
+Example (4) of the article, $m=200$ (paving and witness) & 2 & 2 & 2 & -- & -- & 294 & 0.19 & 0.19 \\
 SIR, $b=40$ (paving, one datum, 94 boxes) & 2 & 2 & 13 & -- & -- & 645 & 18 & 29$^{\mathrm c}$ \\
 Theophylline, $b=1$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 218 & 0.18 & 0.50 \\
 Theophylline, $b=0.4$ (pair) & 2 & 3 & 11 & 128, 128 & 26 & 214 & 0.18 & 1.8$^{\mathrm b}$ \\
@@ -560,9 +560,9 @@ their number is at least
 \]
 For $s_1<s\le s_0$ at least one box is needed, which gives the claim with a smaller $c$. \hfill$\square$
 
-\emph{Range ends.} Let $\theta^*$ be a maximiser of $\theta_j$ on $\Cy$, regular for $e_j$ and on no face but those of $A$, let $J$ hold all active data, and let (iii) hold for $W\ne\{0\}$. Then boxes that cover the part $\theta_j\ge\tau+\delta$ of $\Theta$, each refuted by one datum, number at least $c\,\delta^{-d/2}$. By~(6) of the article $\pi_0w_j=\sum_l\lambda_l\nabla f_l(\theta^*)\cdot w+\sum_{k\in A}\pi_kn_k\cdot w=0$ for $w\in W$, so $z_0+W$ with $z_0=\theta^*+\delta e_j$ lies in $\theta_j=\tau+\delta$ and has to be covered near $z_0$. Data outside $J$ refute nothing near $\theta^*$. For $l\in J$ and $x\in z_0+W$ with $|x-z_0|=\rho$, Taylor's formula at $\theta^*$ gives $f_l(x)-1\le C_5(\delta+\rho^2)$ and $|\nabla f_l(x)-\nabla f_l(\theta^*)|\le C_5(\delta+\rho)$. So the proof above applies with $z_0$ for $\theta^*$, $C_5\delta$ for $s$ and a further term $C_5\delta T$, which is absorbed in $\frac12\gamma T$ for small $\delta$. \hfill$\square$
+\emph{Range ends.} Let $\theta^*$ be a maximiser of $\theta_j$ on $\Cy$, regular for $e_j$ and on no face but those of $A$, let $J$ hold all active data, and let (iii) hold for $W\ne\{0\}$. Then boxes that cover the part $\theta_j\ge\tau+\delta$ of $\Theta$, each refuted by one datum, number at least $c\,\delta^{-d/2}$. By~(3) of the article $\pi_0w_j=\sum_l\lambda_l\nabla f_l(\theta^*)\cdot w+\sum_{k\in A}\pi_kn_k\cdot w=0$ for $w\in W$, so $z_0+W$ with $z_0=\theta^*+\delta e_j$ lies in $\theta_j=\tau+\delta$ and has to be covered near $z_0$. Data outside $J$ refute nothing near $\theta^*$. For $l\in J$ and $x\in z_0+W$ with $|x-z_0|=\rho$, Taylor's formula at $\theta^*$ gives $f_l(x)-1\le C_5(\delta+\rho^2)$ and $|\nabla f_l(x)-\nabla f_l(\theta^*)|\le C_5(\delta+\rho)$. So the proof above applies with $z_0$ for $\theta^*$, $C_5\delta$ for $s$ and a further term $C_5\delta T$, which is absorbed in $\frac12\gamma T$ for small $\delta$. \hfill$\square$
 
-\paragraph{Proof of Proposition 10.} \emph{Upper bound.} Let $|\cdot|$ be the maximum norm, $a_l=\nabla f_l(\theta^*)$, $b^*=1$ for ranges, and let $T$ be the closed cone of the directions $x$ with $n_k\cdot x\le0$ for $k\in A$ and, for ranges, $x\cdot e\ge0$; it contains all directions from $\theta^*$ into the set to be covered. By~(6) of the article
+\paragraph{Proof of Proposition 10.} \emph{Upper bound.} Let $|\cdot|$ be the maximum norm, $a_l=\nabla f_l(\theta^*)$, $b^*=1$ for ranges, and let $T$ be the closed cone of the directions $x$ with $n_k\cdot x\le0$ for $k\in A$ and, for ranges, $x\cdot e\ge0$; it contains all directions from $\theta^*$ into the set to be covered. By~(3) of the article
 \begin{equation}\label{eq:sumcone}\tag{$*$}
   \textstyle\sum_l\lambda_la_l\cdot x=\pi_0\,x\cdot e-\sum_{k\in A}\pi_kn_k\cdot x\ge0\qquad(x\in T).
 \end{equation}
@@ -589,7 +589,7 @@ As $\delta\le T\le t_0$, the last term is at most $\frac12nT$ if $t_0$ is small.
 
 (iii) For $\sigma\in\Sigma$ let $l$ be the datum of the assumption and $m_\sigma=\min_k\sigma_kg_{lk}>0$. On the box of all $\theta^*+x$ with $0\le\sigma_kx_k\le r$ for all $k$ we have $f_l-b^*\ge m_\sigma\sum_k|x_k|-C_7\bigl(\sum_k|x_k|\bigr)^2\ge0$ if $r$ is small, with equality only at $x=0$. So this box is refuted at the level $b^*-\delta$ of a best fit, and its part with $x_j\ge\delta$ is refuted for a range. These at most $2^P$ boxes cover the part of the set near $\theta^*$. The rest is covered by a bounded number of small boxes as in (i). For exact solutions only: an envelope of fixed size over such a box has an error that does not vanish with $\delta$. \hfill$\square$
 
-\paragraph{Proof of Proposition 11.} The notation is that of the proof of Proposition~10. For a range let $n_0=-e$ be the outward normal of the face $\theta_j=\tau+\delta$ of the set to be covered. Then (6) of the article reads $\sum_l\lambda_la_l+\sum_k\pi_kn_k=0$ with $\lambda_l,\pi_k>0$, where $k$ runs over $A$, and over $0$ for a range. As the multipliers are unique, the relations between the vectors $a_l$ and $n_k$ form a space of dimension one. Let $\theta=\theta^*+x$, $x\in T$ small, $x=y+z$, $z\in W$, $y\perp W$, and $H=\sum_l\lambda_l\nabla^2f_l(\theta^*)$.
+\paragraph{Proof of Proposition 11.} The notation is that of the proof of Proposition~10. For a range let $n_0=-e$ be the outward normal of the face $\theta_j=\tau+\delta$ of the set to be covered. Then (3) of the article reads $\sum_l\lambda_la_l+\sum_k\pi_kn_k=0$ with $\lambda_l,\pi_k>0$, where $k$ runs over $A$, and over $0$ for a range. As the multipliers are unique, the relations between the vectors $a_l$ and $n_k$ form a space of dimension one. Let $\theta=\theta^*+x$, $x\in T$ small, $x=y+z$, $z\in W$, $y\perp W$, and $H=\sum_l\lambda_l\nabla^2f_l(\theta^*)$.
 
 \emph{Far from $W$.} If $|y|\ge c|x|$ with a constant $c>0$, then \eqref{eq:anisotropic} gives an excess of at least $\kappa_0c|x|$, and one datum refutes a box around $\theta$ whose size is a fixed multiple of $|x|$.
 
@@ -652,7 +652,7 @@ slightly larger in total than those of the article. These are ordinary certifica
 \section{Weights that vary over the box}\label{sec:affine}
 This section contains the finite test of Theorem~7 of the article, the part of the proof of Theorem~8 that is not given there, the proof of Theorem~9, and examples. Constant weights can need more and more boxes as the bound approaches feasibility (the example below). They do not if the weighted sum of the Hessians at the optimum is positive definite on the whole space, as for two of the three models in Fig.~3 of the article; for the third, with a free $I(0)$, it is indefinite.
 
-\paragraph{The finite test.} To prove condition (5) of Theorem~7 on the leaf $\Lambda=\{\underline x_l\le x_l\le\overline x_l\}$, subtract $\sum_l\chi_l(x_l-\underline x_l)(\overline x_l-x_l)$, which is nonnegative there, with stored $\chi_l\ge0$, and bound monomials of order three or more by
+\paragraph{The finite test.} To prove condition (6) of Theorem~7 on the leaf $\Lambda=\{\underline x_l\le x_l\le\overline x_l\}$, subtract $\sum_l\chi_l(x_l-\underline x_l)(\overline x_l-x_l)$, which is nonnegative there, with stored $\chi_l\ge0$, and bound monomials of order three or more by
 $|x^\alpha|\le\frac12(x_a^2+x_b^2)$ for two of their factors. A quadratic form in $(1,x)$ remains, and it is enough that its rational
 matrix is positive definite. One checker uses exact elimination, the other leading principal minors.
 
@@ -722,7 +722,7 @@ $c_k$ in time. Choose in this order: $K$ with $d_0K/2>2A+C_0$; the mesh, with $K
   \varepsilon_k=\eta\,U_k(1+Khv),\qquad g_k=r^3U_k(1+Khv).
 \]
 Entry and jump conditions hold. On the tube $D_m$ differs in norm from its value at the left end of the segment at $\theta=c$ by at most $C_1(h+r+\max_kU_k(\eta+r^3))<d_0/2$. So $|D_m|\varepsilon_k'\ge\frac12d_0K\eta U_k$, more than the
-$2A\eta U_k+C_0\eta$ that inequality (4) of the article asks for, and likewise for $g_k$ with $r^3$.
+$2A\eta U_k+C_0\eta$ that inequality (5) of the article asks for, and likewise for $g_k$ with $r^3$.
 
 \emph{Paving.} In the proofs of Theorem~8 (i) and Theorem~S3 take $\epsilon=\eta$, weights and $\chi_k$ rounded to accuracy $\eta$, and this family. The losses that vanish with the family are now $O(\eta)$, and $\delta\ge2^{-m-1}$, so the matrix is positive definite for a fixed $r$ and large $m$. The number of these leaves is fixed; each has
 a bounded number of polynomials with $O(m)$ coefficients of $O(m)$ bits. Every other leaf lies in a neighbourhood of one of finitely many points, where one fixed candidate excludes every subbox for all large $m$ (the inequalities in the proof of Theorem~5 are strict on a neighbourhood, so one time mesh serves all its subboxes); only the ends of the leaves, with $O(m)$ bits, change. For a range take a rational level $\tau+\delta$ with $2^{-m-1}\le\delta\le2^{-m}$ and $O(m)$ bits; the slab between the cuts is kept.
@@ -755,7 +755,7 @@ $\mathbb R^\kappa$. If the multipliers of the faces $B\ne\emptyset$ vanish, the 
 $B=\emptyset$ exclude the critical values of $\Psi$. Let $H=\sum\lambda_i\nabla^2k_i$ and suppose that $w\in W\setminus\{0\}$ satisfies $w'\cdot Hw=0$ for all $w'\in W$. The vectors $P(\nabla k_i-\nabla k_l)$ span the complement of $W$ in $V$, because $\sum\lambda_iP\nabla k_i=0$. So $P(Hw+\sum\dot\lambda_i\nabla k_i)=0$ for some
 $\dot\lambda$ with sum zero, and $(w,\dot\lambda,0)$ is a tangent vector that $\Psi$ maps to zero, a contradiction. Thus $H$ is nondegenerate on $W$. Finally, by independence each $w\in W$ is the velocity of a curve in $F$ on which all active sides stay equal; the second derivative of their common value is $w\cdot Hw$, and it is nonnegative at a minimiser. So $H$ is positive definite on $W$. \hfill$\square$
 
-The condition in (b) fails, for example, if a parameter does not influence some observable or if the same quantity is measured twice. For given data the conditions (6) of the article are easier to check directly. If only the usual conditions with a critical cone hold, so that multipliers may vanish, our proof does not apply, and we do not claim a bounded number of boxes. The proposition concerns best fits only, not the ends of ranges; whether our models satisfy (a) or (b) was not checked.
+The condition in (b) fails, for example, if a parameter does not influence some observable or if the same quantity is measured twice. For given data the conditions (3) of the article are easier to check directly. If only the usual conditions with a critical cone hold, so that multipliers may vanish, our proof does not apply, and we do not claim a bounded number of boxes. The proposition concerns best fits only, not the ends of ranges; whether our models satisfy (a) or (b) was not checked.
 
 \paragraph{One example, three rates.} Let $\Theta=[-\frac1{32},\frac1{32}]^2$, $n=\theta_1+\theta_2$, $d=\theta_1-\theta_2$, and let two states start at zero with the constant rates
 $d^2-4n^2\pm n$, both measured at $t=1$ with value $-1$ and bound $1/(1+s)$. The residuals are $1+d^2-4n^2\pm n>0$, and the least feasible bound is $1$, met only at $\theta=0$.
@@ -767,7 +767,7 @@ $d^2-4n^2\pm n$, both measured at $t=1$ with value $-1$ and bound $1/(1+s)$. The
   \item Affine weights: one box for every $s>0$. The weights $(1\pm5n)/2$ are positive with sum one and give the violation $\frac{s}{1+s}+d^2+n^2$.
 \end{itemize}
 
-\paragraph{Proposition S5 (convex pieces).} \itshape In the example (3) of the article let $\Theta$ be covered by convex sets on each of which one datum refutes the bound $1-2^{-m}$. There are at least $m/14-1$ of them. \upshape
+\paragraph{Proposition S5 (convex pieces).} \itshape In the example (4) of the article let $\Theta$ be covered by convex sets on each of which one datum refutes the bound $1-2^{-m}$. There are at least $m/14-1$ of them. \upshape
 
 \emph{Proof.} Put $s=2^{-m}$. The residuals $r_1=1+2(n-d^2)-8n^2$ and $r_2=1-2(n-4d^2)-8n^2$ are positive on $\Theta$, so datum $i$ refutes a point if and only if $r_i>1-s$. Consider the points of $\Theta$ with $d=100^k\sqrt s\le\frac1{32}$, $k=0,1,\dots$, and $n=d^2/2$. There
 $r_1\le1-d^2\le1-s$, so each of them lies in a set that datum 2 refutes. Suppose one such set contains two of them, with $d=a$ and $d=Ka$, $K\ge100$. By convexity it contains the point of the segment between them with $d=\sqrt K\,a$, for which
@@ -834,7 +834,7 @@ likelihood region ($\sigma=b/2$). $^{\mathrm b}$ The interval reaches the box. N
 \section{Second-order conditions, counts, times and releases}
 Table~\ref{tab:conditions} lists the quantities in the conditions of Theorems~8 and~9 of the article, computed in floating point (\texttt{studies/optimality\_conditions.py}). Parameters are divided by the widths of their boxes; residuals are in pupils for best fits with a uniform bound and in multiples of the bound otherwise.
 \begin{table}[!ht]\centering\footnotesize
-\caption{Best fits, and ends of parameter ranges, for the influenza data and for theophylline at $\pm0.4$\,mg/L (last two rows; there the times are in hours). Days: active data. $\lambda$: smallest multiplier of a datum, the $\lambda_l$ having sum one. $\pi$: multiplier of an active face of the box. Next: least eigenvalue of the weighted Hessian on $W$ and on the space $Z$ of Table~1 of the article, in coordinates scaled by the box; where the latter is not positive, constant weights have no proven bound. In the last row it is zero: the concentration is proportional to $G_0$, so at a stationary point the row of the Hessian for $G_0$ vanishes on $Z$. Slope, for ranges: the largest $\zeta$ such that some direction $d$ into the box with $|d_k|\le1$ has $\nabla f_l\cdot d\le-\zeta$ for all active data and $n_k\cdot d\le-\zeta$ for the active faces; it is positive, as Theorem~9 (ii) requires. Last column: the part of Proposition~10 whose condition on the signs holds. Residuals in pupils for best fits with a uniform bound, else in multiples of the bound}\label{tab:conditions}
+\caption{Best fits, and ends of parameter ranges, for the influenza data, for theophylline at $\pm0.4$\,mg/L (times in hours) and for BOD at $\pm3.2$\,mg/L. Days: active data. $\lambda$: smallest multiplier of a datum, the $\lambda_l$ having sum one. $\pi$: multiplier of an active face of the box. Next: least eigenvalue of the weighted Hessian on $W$ and on the space $Z$ of Definition~1 of the article, in coordinates scaled by the box; where the latter is not positive, constant weights have no proven bound. In the last three rows it is zero: the output is proportional to one parameter ($G_0$ or $\theta_1$), so at a stationary point the row of the Hessian for it vanishes on $Z$. Slope, for ranges: the largest $\zeta$ such that some direction $d$ into the box with $|d_k|\le1$ has $\nabla f_l\cdot d\le-\zeta$ for all active data and $n_k\cdot d\le-\zeta$ for the active faces; it is positive, as Theorem~9 (ii) requires. Last column: the part of Proposition~10 whose condition on the signs holds. Residuals in pupils for best fits with a uniform bound, else in multiples of the bound}\label{tab:conditions}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lllrrrrrrl@{}}\toprule
 Model & Point & Days & $\lambda$ & $\pi$ & $\dim W$ & on $W$ & on $Z$ & slope & Prop.~10 \\ \midrule
@@ -852,12 +852,14 @@ SIR & max $\gamma$, $b=40$ & 4, 8 & 0.298 & -- & 0 & -- & $-24$ & 7.8 & (iii) \\
 Stage in bed & min $\beta$, $b=30$ & 4, 5, 11 & 0.130 & -- & 0 & -- & $50$ & 14.3 & (ii) \\
 Stage in bed & max $\beta$, $b=30$ & 3, 8, 11 & 0.028 & -- & 0 & -- & $2.7$ & 1.2 & (ii) \\
 SIR & min $\beta$, $10+30\%$ & 4, 13 & 0.415 & -- & 0 & -- & $10.2$ & 11.6 & (iii) \\
-SIR & max $\beta$, $10+30\%$ & 3, 8 & 0.297 & -- & 0 & -- & $-5.0$ & 11.3 & (iii) \\
+SIR & max $\beta$, $10+30\%$ & 3, 8 & 0.297 & -- & 0 & -- & $-5.0$ & 9.8 & (iii) \\
 SIR & min $\gamma$, $10+30\%$ & 3, 13 & 0.259 & -- & 0 & -- & $78$ & 6.1 & (iii) \\
 SIR & max $\gamma$, $10+30\%$ & 4, 8 & 0.343 & -- & 0 & -- & $-12.2$ & 3.3 & (iii) \\
 SIR & best factor, $10+20\%$ & 4, 8, 13 & 0.003 & -- & 0 & -- & $7.0$ & -- & (ii) \\
 Theophylline & min $k_a$ & 0.58, 2.02, 9 & 0.115 & -- & 0 & -- & $-1804$ & 8.3 & (ii) \\
 Theophylline & max $k_a$ & 0.27, 3.62, 24.17 & 0.219 & -- & 0 & -- & $0.0$ & 6.5 & (ii) \\
+BOD & min $\theta_2$ & 3, 5 & 0.457 & -- & 0 & -- & $0.0$ & 4.8 & (ii) \\
+BOD & max $\theta_2$ & 2, 3 & 0.461 & -- & 0 & -- & $0.0$ & 3.2 & (ii) \\
 \bottomrule\end{tabular}\end{table}
 
 \begin{table}[!ht]

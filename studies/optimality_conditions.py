@@ -18,6 +18,7 @@ from scipy.optimize import linprog
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import flu_models as fm  # noqa: E402
 from count_bounds import problem as count_problem  # noqa: E402
+from range_counts import problem as range_problem  # noqa: E402
 
 from twindex.ode import ODEModel, ODEProblem  # noqa: E402
 from twindex.search_limit import FloatModel, _misfit, numerical_best_fit, powers  # noqa: E402
@@ -169,6 +170,12 @@ def main():
         at, x = _edge(p, side, best, 0)
         rows.append(dict(model="theophylline", kind=f"{'max' if side else 'min'} ka at 0.4",
                          **conditions(p, x, 0, 1 if side else -1)))
+    p = range_problem("bod", F(16, 5), 1)
+    _, best = numerical_best_fit(p, samples=60, starts=4)
+    for side in (0, 1):
+        at, x = _edge(p, side, best, 1)
+        rows.append(dict(model="bod", kind=f"{'max' if side else 'min'} theta2 at 3.2",
+                         **conditions(p, x, 1, 1 if side else -1)))
     OUT.write_text(json.dumps(rows, indent=1) + "\n")
     for r in rows:
         print({k: (np.round(v, 5).tolist() if k in ("theta", "multipliers", "face_multipliers")
