@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.6] - 2027-01-01
+
+The library and both checkers are unchanged. This release adds proofs over the whole parameter range of the
+three-parameter influenza model, and a proof that the bounded-count theorem of the article applies to a real best fit.
+
+### Added
+
+- `whole_box_proofs.zip`, attached to the release: four proofs. Three show that no parameters in the whole range of the
+  influenza model with a free number of first cases fit 0.01% better than the best fit: 753 boxes with weights that vary
+  over the box, 967 with constant weights, 2,216 with one measurement per box. The fourth is the range with constant
+  weights (664 boxes). Both checkers accept all four: `studies/results/table5_replay.json`.
+- `studies/verified_conditions.py`: proves, with 40 ordinary certificates, that the best fit of the two-parameter
+  influenza model meets the conditions under which the number of boxes stays bounded as the precision grows. The
+  certificates are in `studies/results/verified_conditions/sir`, and both checkers accept them.
+
+### Fixed
+
+- In the proof with 2,216 boxes, the second checker could not decide one box that the main checker accepts, because its
+  error bound is coarser. That box has a new envelope, which both accept; the number of boxes is the same.
+
+### Changed
+
+- README and PyPI page: box counts near the best fit and over the whole range.
+
 ## [0.18.5] - 2026-12-31
 
 The library and both checkers are unchanged. This release completes the archive of proofs behind the article.

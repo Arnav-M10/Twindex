@@ -795,5 +795,65 @@
   "kib": 12,
   "verdict": "VALID",
   "cells": 8
+ },
+ {
+  "file": "whole_box/sir-i0-whole-box-1e-4-affine.json.gz",
+  "checker": "main",
+  "leaves": 753,
+  "kib": 33380,
+  "verdict": "VALID"
+ },
+ {
+  "file": "whole_box/sir-i0-whole-box-1e-4-affine.json.gz",
+  "checker": "second",
+  "leaves": 753,
+  "kib": 33380,
+  "verdict": "VALID",
+  "cells": 8
+ },
+ {
+  "file": "whole_box/sir-i0-whole-box-1e-4-constant.json.gz",
+  "checker": "main",
+  "leaves": 967,
+  "kib": 42785,
+  "verdict": "VALID"
+ },
+ {
+  "file": "whole_box/sir-i0-whole-box-1e-4-constant.json.gz",
+  "checker": "second",
+  "leaves": 967,
+  "kib": 42785,
+  "verdict": "VALID",
+  "cells": 8
+ },
+ {
+  "file": "whole_box/sir-i0-whole-box-1e-4-one.json.gz",
+  "checker": "main",
+  "leaves": 2216,
+  "kib": 39079,
+  "verdict": "VALID"
+ },
+ {
+  "file": "whole_box/sir-i0-whole-box-1e-4-one.json.gz",
+  "checker": "second",
+  "leaves": 2216,
+  "kib": 39079,
+  "verdict": "VALID",
+  "cells": 8
+ },
+ {
+  "file": "whole_box/sir-i0-range-constant.json.gz",
+  "checker": "main",
+  "leaves": 664,
+  "kib": 28722,
+  "verdict": "VALID"
+ },
+ {
+  "file": "whole_box/sir-i0-range-constant.json.gz",
+  "checker": "second",
+  "leaves": 664,
+  "kib": 28722,
+  "verdict": "VALID",
+  "cells": 8
  }
 ]
