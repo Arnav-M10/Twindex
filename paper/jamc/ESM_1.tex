@@ -862,6 +862,16 @@ BOD & min $\theta_2$ & 3, 5 & 0.457 & -- & 0 & -- & $0.0$ & 4.8 & (ii) \\
 BOD & max $\theta_2$ & 2, 3 & 0.461 & -- & 0 & -- & $0.0$ & 3.2 & (ii) \\
 \bottomrule\end{tabular}\end{table}
 
+\paragraph{A proof of the conditions for the best fit of SIR.} (\texttt{studies/verified\_conditions.py}.) Let $B\subseteq\Theta$ be a closed box that meets no face of $\Theta$, and let $J$ consist of $P+1$ data. Suppose that
+\begin{enumerate}
+\item[(a)] some parameter has $M\le\beta_+$, and every parameter of $\Theta$ outside the interior of $B$ has $M>\beta_+$;
+\item[(b)] on $B$ we have $M>\beta_-$, while the residuals of all data that are not in $J$ are below $\beta_-$ in absolute value;
+\item[(c)] for all $\theta\in B$ any $P$ of the $P+1$ gradients $\nabla h_i(u_\theta(t_i))$, $i\in J$, are linearly independent.
+\end{enumerate}
+\emph{Then every minimiser of $M$ is regular for $e=0$, with this $J$, $A=\emptyset$ and $W=\{0\}$.} Indeed, by (a) a minimiser $\theta^*$ lies in the interior of $B$, and by (b) only data of $J$ are active there, each with one sign since $M(\theta^*)>0$. By the necessary conditions of first order $\sum_l\lambda_l\nabla f_l(\theta^*)=0$ with $\lambda_l\ge0$, $\sum_l\lambda_l=1$ and $\lambda_l=0$ for data that are not active. If some $\lambda_l$ were zero, the other gradients would be linearly dependent, against (c). So all $\lambda_l$ are positive, all data of $J$ are active, and the gradients span $\mathbb R^P$.
+
+All three are proved by certificates of the article. In pupils, $\beta_-=24.798473$ and $\beta_+=24.848417$, and $B=[1.678266751,\,1.684266751]\times[0.451524\ldots,\,0.453324\ldots]$, with $1/500$ of the widths of $\Theta$. A witness and four pavings (62 boxes) prove (a), a paving of 5 boxes the first part of (b). For the rest, a value $g(\theta)$, continuous in $\theta$, stays between $l$ and $l'$ on the connected set $B$ if it does at the centre, by a witness, and if for no $\theta\in B$ it lies in $[l-K,l]$ or $[l',l'+K]$; each of these two claims is an exclusion by one artificial datum. This gives the second part of (b) and, for the model extended by the differential equations of $\partial S/\partial\theta_j$ and $\partial I/\partial\theta_j$, enclosures of the gradients over $B$. The infected fraction on days 4, 8 and 11 has derivatives in $[0.5425,0.5451]$, $[-0.2254,-0.2239]$ and $[-0.1166,-0.1143]$ with respect to $\beta$ and in $[-0.7255,-0.7173]$, $[-0.4418,-0.4370]$ and $[-0.2454,-0.2415]$ with respect to $\gamma$. The determinants of days 8 and 11, 4 and 11, and 4 and 8 lie in $[0.0026,0.0054]$, $[-0.2183,-0.2130]$ and $[-0.4043,-0.3977]$, so (c) holds. The solutions exist on all of $\Theta$ (Sect.~7.1 of the article), so Theorems~8(i) and~9(i) apply. Both checkers accept all 40 certificates.
+
 \begin{table}[!ht]
 \centering\footnotesize
 \caption{What each test could do with exact solutions: boxes needed so that no parameter fits within $(1-s)\,b_{\min}$, from samples and without proof. Boxes of parameters as in Fig.~3 of the article; the best fit lies off their centre. First-order conditions: a box may also be dropped if they show that it holds no minimiser. Along gradients: boxes with edges along the gradients of the active data. A dash: not finished. $^*$~May contain rounding errors (see text)}\label{tab:ideal}

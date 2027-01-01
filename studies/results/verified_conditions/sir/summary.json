@@ -1,0 +1,110 @@
+{
+ "model": "sir",
+ "box": [
+  [
+   "1678266751/1000000000",
+   "1684266751/1000000000"
+  ],
+  [
+   "1763769/3906250",
+   "7083201/15625000"
+  ]
+ ],
+ "lower": "24798473/1000000",
+ "upper": "24848417/1000000",
+ "active_days": [
+  "4",
+  "8",
+  "11"
+ ],
+ "slopes": [
+  [
+   [
+    0.542502,
+    0.545001
+   ],
+   [
+    -0.725405,
+    -0.717307
+   ]
+  ],
+  [
+   [
+    -0.225312,
+    -0.22393
+   ],
+   [
+    -0.441763,
+    -0.437048
+   ]
+  ],
+  [
+   [
+    -0.116525,
+    -0.114351
+   ],
+   [
+    -0.245385,
+    -0.241522
+   ]
+  ]
+ ],
+ "minors": [
+  [
+   0.002607587885,
+   0.005311309272
+  ],
+  [
+   -0.21826288801,
+   -0.213050940801
+  ],
+  [
+   -0.404203728123,
+   -0.397725970606
+  ]
+ ],
+ "same_sign": true,
+ "proved": true,
+ "certificates": [
+  "1_witness",
+  "2_outside_beta_below",
+  "2_outside_beta_above",
+  "2_outside_gamma_below",
+  "2_outside_gamma_above",
+  "3_inside",
+  "4_day1_low",
+  "4_day1_high",
+  "4_day2_low",
+  "4_day2_high",
+  "4_day3_low",
+  "4_day3_high",
+  "4_day5_low",
+  "4_day5_high",
+  "4_day6_low",
+  "4_day6_high",
+  "4_day7_low",
+  "4_day7_high",
+  "4_day9_low",
+  "4_day9_high",
+  "4_day10_low",
+  "4_day10_high",
+  "4_day12_low",
+  "4_day12_high",
+  "4_day13_low",
+  "4_day13_high",
+  "4_centre",
+  "5_day4_beta_low",
+  "5_day4_beta_high",
+  "5_day4_gamma_low",
+  "5_day4_gamma_high",
+  "5_day8_beta_low",
+  "5_day8_beta_high",
+  "5_day8_gamma_low",
+  "5_day8_gamma_high",
+  "5_day11_beta_low",
+  "5_day11_beta_high",
+  "5_day11_gamma_low",
+  "5_day11_gamma_high",
+  "5_centre"
+ ]
+}

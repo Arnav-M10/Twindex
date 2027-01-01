@@ -28,7 +28,7 @@ import numpy as np
 
 import twindex
 import twindex.search_limit as search
-from twindex.certificate_files import write_certificate_file
+from twindex.certificate_files import read_certificate_file, write_certificate_file
 from twindex.ode import ODEModel, ODEProblem
 
 OUT = Path(__file__).parent / "results" / "verified_conditions"
@@ -70,11 +70,15 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     kept = []
 
-    def keep(label, certificate):
+    def keep(label, make):
+        """Check and store the certificate that make() returns; one that exists is checked again."""
+        path = out / f"{label}.json.gz"
+        certificate = read_certificate_file(path) if path.exists() else make()
         assert certificate is not None, label
         report = twindex.check(certificate)
         assert report.verdict.name == "VALID", (label, report)
-        write_certificate_file(certificate, out / f"{label}.json.gz")
+        if not path.exists():
+            write_certificate_file(certificate, path)
         kept.append(label)
         print(label, len(certificate.get("candidates", [])) or "", flush=True)
 
@@ -89,15 +93,17 @@ def main():
     def at_level(bound, where):
         return search._at_level(ODEProblem(p.model, p.measurements, p.epsilon, where, 0), bound)
 
-    keep("1_witness", search._witness(at_level(upper, p.box), centre))
+    keep("1_witness", lambda: search._witness(at_level(upper, p.box), centre))
     rest = list(p.box)
     for k, (lo, hi) in enumerate(box):
         for side, ends in (("below", (rest[k][0], lo)), ("above", (hi, rest[k][1]))):
             where = [*rest[:k], ends, *rest[k + 1:]]
-            found = search.refute(at_level(upper, where), workers=2, max_seconds=20000)
-            keep(f"2_outside_{p.model.params[k]}_{side}", found.certificate)
+            problem = at_level(upper, where)
+            keep(f"2_outside_{p.model.params[k]}_{side}", lambda problem=problem: search.refute(
+                problem, workers=2, max_seconds=40000,
+                progress=lambda text: print(text, file=sys.stderr, flush=True)).certificate)
         rest[k] = (lo, hi)
-    keep("3_inside", search.refute(at_level(lower, box), near=near).certificate)
+    keep("3_inside", lambda: search.refute(at_level(lower, box), near=near).certificate)
 
     value = search._misfit(search.FloatModel(p), near)[:, 0] * float(p.epsilon)
     size = np.abs(value)
@@ -107,7 +113,7 @@ def main():
     def avoids(model, label, t, state, low, high):
         """Certificates that the state at t is not in the interval for any parameter in B."""
         q = ODEProblem(model, [(t, state, (low + high) / 2)], (high - low) / 2, box, 0)
-        keep(label, search.refute(q).certificate)
+        keep(label, lambda: search.refute(q).certificate)
 
     limit = lower * p.epsilon
     for i, (t, state, y) in enumerate(p.measurements):
@@ -117,7 +123,7 @@ def main():
                 avoids(p.model, f"4_day{t}_{label}", t, state, *ends)
     quiet = [i for i in range(len(size)) if i not in active]
     q = ODEProblem(p.model, [p.measurements[i] for i in quiet], limit, p.box, 0)
-    keep("4_centre", search._witness(q, centre))
+    keep("4_centre", lambda: search._witness(q, centre))
 
     model = extended(name)
     centre_values, slopes = [], []
@@ -126,10 +132,10 @@ def main():
     numbers = search._misfit(flow, near, order=1)
     for row, (i, s) in enumerate(itertools.product(active, model.params)):
         t, c = p.measurements[i][0], float(numbers[row, 0])
-        # twice the first-order change over B, and two percent
+        # the first-order change over B, and a little more
         change = sum(abs(float(d)) * float(b - a) / 2
                      for d, (a, b) in zip(numbers[row, 1:], box, strict=True))
-        pad = 2 * change + 0.02 * abs(c)
+        pad = 1.05 * change + 1e-4 + 2e-4 * abs(c)
         low, high = (F(round((c + e * pad) * 10 ** 6), 10 ** 6) for e in (-1, 1))
         avoids(model, f"5_day{t}_{s}_low", t, f"I_{s}", low - LONG, low)
         avoids(model, f"5_day{t}_{s}_high", t, f"I_{s}", high, high + LONG)
@@ -137,7 +143,7 @@ def main():
         slopes.append((low, high))
     q = ODEProblem(model, [m for m, _ in centre_values], 1, box, 0,
                    noise=tuple(b for _, b in centre_values))
-    keep("5_centre", search._witness(q, centre))
+    keep("5_centre", lambda: search._witness(q, centre))
     n = len(model.params)
     rows = [slopes[k * n:(k + 1) * n] for k in range(n + 1)]
     minors = [determinant([r for k, r in enumerate(rows) if k != left]) for left in range(n + 1)]
