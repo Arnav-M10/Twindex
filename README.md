@@ -572,16 +572,17 @@ sides: twins at 1.6009 and 1.7744, and every fit inside [1.5999, 1.7753].
 
 **Weighting the measurements makes sharp proofs short.** A proof cuts the parameter ranges into boxes and
 refutes each box. Most methods refute a box by one measurement at a time; Twindex can also combine several,
-with weights that vary over the box. Here is the flu model with a free number of first cases, and a proof that,
-in a region around the best fit, no parameters keep every miss within 99.99% of the smallest possible one:
+with weights that vary over the box. Here is the flu model with a free number of first cases, and a proof that
+no parameters keep every miss within 99.99% of the smallest possible one:
 
-| Each box is refuted by | Boxes in the proof |
-|---|---:|
-| one measurement | 858 |
-| several, with constant weights | 62 |
-| several, with weights that vary over the box | **35** |
+| Each box is refuted by | Boxes near the best fit | Boxes over the whole range |
+|---|---:|---:|
+| one measurement | 858 | 2,216 |
+| several, with constant weights | 62 | 967 |
+| several, with weights that vary over the box | **35** | **753** |
 
-It still takes 35 boxes at a precision 10,000 times finer. Both checkers accept all three proofs. Few boxes matter most for
+Near the best fit, in a region a tenth as wide in each parameter, it still takes 35 boxes at a precision 10,000 times
+finer. Both checkers accept all six proofs. Few boxes matter most for
 sharp claims: for rough ones, one measurement per box is often faster.
 
 For the two-parameter model, `twindex range` proves that every fit lies in [1.60077213, 1.77449732], with two

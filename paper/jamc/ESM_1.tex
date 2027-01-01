@@ -1073,6 +1073,8 @@ stage in bed & one datum & 125 & 569 & -- & -- & -- & -- \\
 \end{tabular}
 \end{table}
 
+\paragraph{The whole box.} For free $I(0)$ and $s=10^{-4}$ we also made proofs for the whole box of Table~3 of the article (release 0.18.5, low priority). They have 753 boxes with affine weights (32.6\,MiB), 967 with constant weights (41.8\,MiB) and 2{,}216 with one datum per box (38.2\,MiB). So affine weights save a factor of 2.9 there, against 25 in the box of Table~\ref{tab:counts}, because most boxes lie far from the best fit, where one datum refutes them as well.
+
 \paragraph{An example of use.} The influenza data at $\pm40$ pupils, from Python. Decimal numbers are read as exact fractions.
 {\footnotesize\begin{verbatim}
 import twindex as tw
