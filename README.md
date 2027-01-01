@@ -855,4 +855,4 @@ treated as a security issue; please report it privately ([SECURITY.md](SECURITY.
 
 ## License
 
-[MIT](LICENSE). Built by Arnav Mittal with Claude Code and Codex.
+[MIT](LICENSE).
