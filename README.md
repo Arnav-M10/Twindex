@@ -582,8 +582,9 @@ no parameters keep every miss within 99.99% of the smallest possible one:
 | several, with weights that vary over the box | **35** | **753** |
 
 Near the best fit, in a region a tenth as wide in each parameter, it still takes 35 boxes at a precision 10,000 times
-finer. Both checkers accept all six proofs. Few boxes matter most for
-sharp claims: for rough ones, one measurement per box is often faster.
+finer. Both checkers accept all six proofs. Near the best fit the weighted
+proof takes about 22 minutes to find and check, against 93 with one measurement per box. At a precision of 1% the two
+are about level, and for rougher claims one measurement per box is often faster.
 
 For the two-parameter model, `twindex range` proves that every fit lies in [1.60077213, 1.77449732], with two
 parameter sets that fit at 1.60077231 and 1.77449714, and it takes 50 boxes, the

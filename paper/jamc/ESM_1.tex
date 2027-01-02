@@ -1007,6 +1007,25 @@ Free $I(0)$, $\beta$, $\pm40$ & range, $10^{-3}$ & 781 / 11{,}603 / 1{,}356 & 66
 \end{tabular}
 \end{table}
 
+Table~\ref{tab:bestfit} times the three pure tests at the same two precisions for three models, with constant weights too (\texttt{studies/results/best\_fit\_times.json}). The runs were made one at a time at low priority, so they are slower than those of Table~\ref{tab:quiet} and vary more, in total by up to a factor of 1.4 between passes. Differences below that, such as those between one datum and affine weights for free $I(0)$ at $s=10^{-2}$, or between the two kinds of weights with a stage in bed, should not be relied on.
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{Best fits: excluded boxes / seconds of the search (wall time, two processes) + of the main checker (processor time), means of three passes for SIR and of two for the others unless marked. In brackets: the smallest and largest sum. Low priority, nothing else heavy running. Cuts as in Table~\ref{tab:sizes}; all proofs are VALID. A dash: not run}\label{tab:bestfit}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Model & $s$ & one datum & constant weights & affine weights \\
+\midrule
+SIR & $10^{-2}$ & 100 / 150 + 83 (209--281) & 59 / 232 + 234 (401--523) & 52 / 209 + 175 (348--420) \\
+ & $10^{-4}$ & 229 / 385 + 302 (590--794) & 71 / 256 + 223 (422--554) & 52 / 206 + 163 (355--392) \\
+Free $I(0)$ & $10^{-2}$ & 248 / 795 + 862 (1{,}628--1{,}686) & 42 / 772 + 1{,}152 (1{,}910--1{,}938) & 30 / 646 + 885 (1{,}515--1{,}547) \\
+ & $10^{-4}$ & 858 / 2{,}436 + 3{,}160 (one run) & 62 / 960 + 1{,}368 (1{,}944--2{,}712) & 35 / 637 + 689 (1{,}131--1{,}521) \\
+Stage in bed & $10^{-2}$ & 569 / 1{,}735 + 1{,}298 (2{,}834--3{,}231) & 101 / 1{,}100 + 1{,}149 (2{,}091--2{,}406) & 91 / 1{,}191 + 850 (1{,}916--2{,}167) \\
+ & $10^{-4}$ & -- & 151 / 1{,}491 + 1{,}581 (one run) & 127 / 1{,}753 + 1{,}244 (one run) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{table}[!ht]
 \centering\footnotesize
 \caption{Excluded boxes needed to prove the range of a parameter with margins of about $10^{-1}$ to $10^{-6}$ of its width. The searches with weights also find the range; the one with one datum is given it. Bounds for BOD and theophylline in mg/L}\label{tab:practical}
