@@ -131,8 +131,9 @@ no parameters keep every miss within 99.99% of the smallest possible one:
 
 Near the best fit, in a region a tenth as wide in each parameter, it still takes 35 boxes at a precision 10,000 times
 finer. Both checkers accept all six proofs. Near the best fit the weighted
-proof takes about 22 minutes to find and check, against 93 with one measurement per box. At a precision of 1% the two
-are about level, and for rougher claims one measurement per box is often faster.
+proof takes about 22 minutes to find and check, against 93 with one measurement per box. Over the whole range one
+measurement per box is faster (4.7 hours against 7.7), because most boxes lie far from the best fit and are easy. At a
+precision of 1% or coarser it is often faster too.
 
 ## What it covers
 

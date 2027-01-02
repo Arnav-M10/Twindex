@@ -996,7 +996,8 @@ with rates `d² − 4n² + n` and `d² − 4n² − n`. Both are measured at `t 
 
 * leaves that each use a **single datum** number at least `c s^(−1/2)`, whatever bounds the solutions (the
   lower bound of the paper, with the line `n = 0` as tangent space);
-* leaves with **constant weights** number at least `c log(1/s)`, whatever bounds the solutions.
+* leaves with **constant weights** number at least `c log(1/s)`, whatever bounds the solutions; `O(log(1/s))` always
+  suffice if the optima are regular, whatever the dimension of `W` (Proposition 11 of the article).
   Both residuals are positive, so the weights may be taken nonnegative with sum one. If a box contains
   `(a, −a)` and `(b, −b)` with `0 < 4a ≤ b`, it contains the corners `(a, −b)` and `(b, −a)`. The two
   weighted violations there, times `(1+s)`, average to `s + (1+s)((a+b)² − 4(b−a)²) ≤ s − (11/16) b²`, so one is not
@@ -1010,12 +1011,13 @@ each suffice here. For the example of `studies/short_proofs.py`, whose residuals
 least `m/14 − 1` at the bound `1 − 2^(−m)` (Proposition S5 of the supplement), and one box with affine weights is enough.
 
 If the active data pin the optimum down to first order (the subspace `W` is zero), one datum for each piece needs only
-`O(log(1/s))` axis-parallel boxes, or a bounded number of convex polytopes (Proposition 10 of the article). So affine
-weights matter for the number of pieces only where some direction is left free to first order.
+`O(log(1/s))` axis-parallel boxes, or a bounded number of convex polytopes (Proposition 10 of the article). So the power
+law appears only where some direction is left free to first order, and there constant weights already remove it
+(`studies/constant_weights_growth.py`); affine weights remove the logarithm that may remain.
 
 If boxes that hold no optimum may be dropped by a first-order test (one direction lowers every residual that can be the
 largest in the box), `O(log(1/s))` boxes suffice for every dimension of `W`, provided that the multipliers are unique
-(Proposition 11 of the article, for exact solutions; `studies/first_order_examples.py`). The power law is therefore a
+(Proposition S6 of the supplement, for exact solutions; `studies/first_order_examples.py`). The power law is therefore a
 property of the plain test with one datum; against first-order tests affine weights turn a logarithm into a constant.
 The checkers do not implement a first-order test.
 

@@ -529,7 +529,7 @@ leaves within $\delta$ of $\Cy$ has extent at most $\diam_j\Cy+2\delta$. \hfill$
 \paragraph{Exponentials, sines and cosines.} The same argument, which we only sketch, covers $\exp$, $\sin$ and $\cos$: while $u_\theta$ exists and no denominator vanishes, the atoms evaluated along $u_\theta$ solve the recast
 system, which is rational, and their initial values over a small box can be enclosed as tightly as needed.
 
-\section{One datum per box: Theorem 6, Propositions 10 and 11}
+\section{Numbers of boxes: Theorem 6, Propositions 10, 11 and S6}
 We first prove Theorem~6 of the article. Here $f_j$ stands for the $f_l-1$ of the article, so that a datum refutes a point where some $f_j$ is positive. Constants $C_1,C_2,\dots$ do not depend on $s$; $|\cdot|$ is here the Euclidean norm, but any norm gives the same statement. Boxes are intersected with $\Theta$. As in the theorem, the $f_j$ with $j\in J$ are twice continuously differentiable on $\mathcal B$, which is convex (in particular the solutions exist up to the data there), with every second partial derivative at most $C$ in absolute value and $C$, $\gamma$ independent of $s$.
 
 \emph{One function per box.} If datum $i$ refutes a box, then $|h_i(u_\theta(t_i))-y_i|>b_i$ on all of it. The box is
@@ -589,7 +589,11 @@ As $\delta\le T\le t_0$, the last term is at most $\frac12nT$ if $t_0$ is small.
 
 (iii) For $\sigma\in\Sigma$ let $l$ be the datum of the assumption and $m_\sigma=\min_k\sigma_kg_{lk}>0$. On the box of all $\theta^*+x$ with $0\le\sigma_kx_k\le r$ for all $k$ we have $f_l-b^*\ge m_\sigma\sum_k|x_k|-C_7\bigl(\sum_k|x_k|\bigr)^2\ge0$ if $r$ is small, with equality only at $x=0$. So this box is refuted at the level $b^*-\delta$ of a best fit, and its part with $x_j\ge\delta$ is refuted for a range. These at most $2^P$ boxes cover the part of the set near $\theta^*$. The rest is covered by a bounded number of small boxes as in (i). For exact solutions only: an envelope of fixed size over such a box has an error that does not vanish with $\delta$. \hfill$\square$
 
-\paragraph{Proof of Proposition 11.} The notation is that of the proof of Proposition~10. For a range let $n_0=-e$ be the outward normal of the face $\theta_j=\tau+\delta$ of the set to be covered. Then (3) of the article reads $\sum_l\lambda_la_l+\sum_k\pi_kn_k=0$ with $\lambda_l,\pi_k>0$, where $k$ runs over $A$, and over $0$ for a range. As the multipliers are unique, the relations between the vectors $a_l$ and $n_k$ form a space of dimension one. Let $\theta=\theta^*+x$, $x\in T$ small, $x=y+z$, $z\in W$, $y\perp W$, and $H=\sum_l\lambda_l\nabla^2f_l(\theta^*)$.
+\paragraph{First-order tests.} Goldsztejn et al.\ (2014, cited in the article) also drop boxes by conditions of first-order optimality. Call a box \emph{idle} if some direction $v$ does not point out of the set to be covered at any of its faces that the box meets, and $v\cdot\nabla f_l(\theta)<0$ for all $\theta$ in the box and all $l$ that are largest somewhere in it. Then $v$ lowers $M$, so $M$ has no minimum over the set in this box; if all other boxes are refuted, the claim is still proved.
+
+\paragraph{Proposition S6 (one datum or a first-order test).} \itshape Under the assumptions of Theorem~8 of the article, let $J$ and $A$ hold all active data and faces at every $\theta^*$, and let the multipliers with $\sum\lambda_l=1$ be unique. Then for small $\delta$ some $O(\log(1/\delta))$ boxes suffice, each refuted by one datum or idle, for exact solutions and whatever the dimension of $W$. \upshape
+
+\emph{Proof.} The notation is that of the proof of Proposition~10. For a range let $n_0=-e$ be the outward normal of the face $\theta_j=\tau+\delta$ of the set to be covered. Then (3) of the article reads $\sum_l\lambda_la_l+\sum_k\pi_kn_k=0$ with $\lambda_l,\pi_k>0$, where $k$ runs over $A$, and over $0$ for a range. As the multipliers are unique, the relations between the vectors $a_l$ and $n_k$ form a space of dimension one. Let $\theta=\theta^*+x$, $x\in T$ small, $x=y+z$, $z\in W$, $y\perp W$, and $H=\sum_l\lambda_l\nabla^2f_l(\theta^*)$.
 
 \emph{Far from $W$.} If $|y|\ge c|x|$ with a constant $c>0$, then \eqref{eq:anisotropic} gives an excess of at least $\kappa_0c|x|$, and one datum refutes a box around $\theta$ whose size is a fixed multiple of $|x|$.
 
@@ -602,7 +606,35 @@ These $g$ form a closed convex set. Let $g_0$ be its point closest to $0$, and $
 
 \emph{Counting.} Points with $|x|$ below a multiple of $\delta$ lie, for a best fit, in a box that one datum refutes; for a range there are none with $|x|<\delta$. The points with $h\le|x|\le2h$ are covered by a bounded number of cubes, of a size proportional to $h$ and cut off at the boundary of the set. The sum over $h=2^i\delta$ up to a fixed size is $O(\log(1/\delta))$, and the rest is covered as in Proposition~10. \hfill$\square$
 
-At all 22 optima of Table~\ref{tab:conditions} the multipliers are unique: the active data and faces are one more than the rank of their gradients for best fits, and for range ends the gradients are linearly independent. The counts in the article for example~(4), and 126, 217, 299, 381 and 476 boxes at $\delta=10^{-3},\dots,10^{-7}$ for an example with three parameters and $\dim W=2$, are from \texttt{studies/first\_order\_examples.py}, on samples and in floating point.
+At all 22 optima of Table~\ref{tab:conditions} the multipliers are unique: the active data and faces are one more than the rank of their gradients for best fits, and for range ends the gradients are linearly independent. For example~(4) we count 59 idle or refuted boxes at $\delta=10^{-4}$ and 309 at $10^{-14}$; these counts, and 126, 217, 299, 381 and 476 boxes at $\delta=10^{-3},\dots,10^{-7}$ for an example with three parameters and $\dim W=2$, are from \texttt{studies/first\_order\_examples.py}, on samples and in floating point.
+
+\paragraph{Proof of Proposition 11.} The notation is that of the proof of Proposition~10, with $\sum_l\lambda_l=1$, $H=\sum_l\lambda_l\nabla^2f_l(\theta^*)$, $|\cdot|$ the maximum norm, $\theta=\theta^*+x$, $x\in T$ and $x=y+z$, $z\in W$, $y\perp W$. Put $\beta=b^*-\delta$ for a best fit and $\beta=1$ for a range, and $\Psi=\sum_l\lambda_l(f_l-\beta)$ with the constant weights $\lambda_l$. By Taylor's formula and \eqref{eq:sumcone}
+\[
+  \Psi(\theta^*+x)=\delta_0+\ell(x)+\tfrac12x^THx+O(|x|^3),\qquad \ell(x)=\pi_0\,x\cdot e-\sum_{k\in A}\pi_kn_k\cdot x\ge0\quad(x\in T),
+\]
+with $\delta_0=\delta$ for a best fit and $\delta_0=0$ for a range, where $\ell(x)\ge\pi_0\delta$ on the set to be covered. As $H$ is positive definite on $W$, there are $c,\kappa_3>0$ with $\frac12x^THx\ge\kappa_3|x|^2$ whenever $|y|\le2c|x|$.
+
+\emph{Far from $W$.} If $|y|\ge c|x|$, then \eqref{eq:anisotropic} gives one datum an excess of at least $\kappa_0c|x|$. So it refutes each box that contains $\theta$ and has a size of at most a fixed multiple of $|x|$, and, if this multiple is small, the box passes the test of Theorem~4, as in the proof of Proposition~10.
+
+\emph{Near $W$.} Let $|y|<c|x|$, and let a box of half-width at most $r=\rho|x|$ contain $\theta$, cut off at the boundary of the set to be covered. Embed it in a cube $\Lambda'$ of half-width $r$ with rational centre $\theta^*+x_c$; for small $\rho$ the vector $x_c$ has $|y_c|\le2c|x_c|$ and $\frac12|x|\le|x_c|\le2|x|$. Let $\xi\in[-1,1]^P$ be the coordinates of the cube, with $\xi_k$ in $[\underline\xi_k,\overline\xi_k]$ on the leaf. By the estimates (a) and (b) of Sect.~S14, with $\Phi=\Psi$, the form tested for (6) is at least
+\[
+  \delta_0+\ell(x_c+r\xi)+\tfrac12x_c^THx_c+r\,x_c^TH\xi+\tfrac12r^2\xi^TH\xi-C\bigl(|x|^3+r|x|^2|\xi|_2+r^2|x||\xi|_2^2+\omega\bigr) .
+\]
+The term $\ell$ is a sum over $k\in A$ and, for ranges, $k=j$ of terms $c_k+m_kr(\pm\xi_k)$ with $m_k>0$, each nonnegative on the leaf, where $\pm\xi_k$ grows inwards from an end $\zeta_k$ of its interval, of length $L_k$. Subtracting $\frac{m_kr}{L_k}(\xi_k-\underline\xi_k)(\overline\xi_k-\xi_k)$ leaves its value at that end, which is nonnegative (at least $\pi_0\delta$ in all for a range), plus the square $\frac{m_kr}{L_k}(\pm\xi_k-\zeta_k)^2$. Subtract further $Kr^2\sum_k(\xi_k-\underline\xi_k)(\overline\xi_k-\xi_k)$. This adds $Kr^2|\xi|_2^2$ and changes the constant and the linear coefficients by at most a multiple of $Kr^2$. What is left is at least
+\[
+  \kappa_4|x|^2-C'(Kr^2+|x|^3+\omega)-C'(r|x|+Kr^2)|\xi|_2+(K-C')r^2|\xi|_2^2 .
+\]
+Choose first $K$ large, with $(K-C')\kappa_4\ge4C'^2$, then $\rho$ small, with $K\rho$ small, then $|x|\le\varrho_0$ small, and last $\omega$ small against $r^2$. As $r=\rho|x|$, the constant is at least $\frac34\kappa_4|x|^2$ and the coefficient of $|\xi|_2$ at most $\frac54C'r|x|$, so the form is positive definite. Rational numbers close to $\lambda_l$, $m_k$ and $K$ do as well.
+
+\emph{Close to $\theta^*$.} If $|x|\le\rho_1\sqrt\delta$ on a box of half-width at most $\rho_1\sqrt\delta$, put $r=\rho_1\sqrt\delta$. After the same subtractions the constant is at least $\pi\delta-C'(1+K)\rho_1^2\delta$, with $\pi=1$ for a best fit and $\pi=\pi_0$ for a range, the linear part at most $C'(1+K)\rho_1^2\delta\,|\xi|_2$, and the quadratic part at least $(K-C')\rho_1^2\delta\,|\xi|_2^2$, up to terms that are small for small $\delta$ and $\omega$. For small $\rho_1$ the form is positive definite.
+
+\emph{Counting.} As in the proof of Proposition~10, take dyadic cubes of a size proportional to $h=2^i\rho_1\sqrt\delta$ for the points with $h\le|x|\le2h$, $i=0,1,\dots$, up to a fixed size, and of a size proportional to $\sqrt\delta$ for those with $|x|\le\rho_1\sqrt\delta$, all cut off at the boundary of the set. Each step takes a bounded number of cubes, so there are $O(\log(1/\delta))$ in all, and a bounded number covers the rest as before.
+
+If $H$ is positive definite on $Z$ at every optimum, the proofs of Theorems~8 and~S3 hold with $L=0$, that is, with constant weights. \hfill$\square$
+
+In floating point (\texttt{studies/constant\_weights\_growth.py}, one start square off the optimum, halving only) constant weights need 4, 10, 17, 27, 35, 42, 52, 60, 69, 80 and 88 boxes for example~(4) at $\delta=10^{-2},10^{-3},\dots,10^{-12}$ and 2, 8, 17, 31, 43, 53, 65, 72, 85, 95 and 107 for the example with three rates in Sect.~S14, about ten for each further decimal digit; one datum per box needs 26, 136, 535, 1{,}615, 6{,}128 and 20{,}442, and 14, 104, 420, 1{,}517, 4{,}958 and 15{,}081, at $\delta=10^{-2},\dots,10^{-7}$.
+
+\paragraph{Examples for first-order tests and for zero multipliers.} \emph{Active data with multiplier zero do not help.} Let the residuals near $0$ be $1\pm n+d^2$ and $1-d$ with $n=\theta_1+\theta_2$, $d=\theta_1-\theta_2$. All three are active at the best fit $0$, and their gradients span the plane, but the third has multiplier zero. On the half-line $n=0$, $d>\delta$ it refutes nothing at the level $1-\delta$, and a box that contains $(a,-a)$ and $(b,-b)$, $\frac\delta2<a<b$, also contains $(a,-b)$ and $(b,-a)$, where $n=\mp(b-a)$ and $d=a+b$. So if one of the first two data refutes it, $b-a<\delta+(a+b)^2$. As in the proof of Theorem~6, at least $c\,\delta^{-1/2}$ boxes are needed. Definition~1 takes this into account: here $J$ holds the first two data, and $\dim W=1$.
 
 \emph{A logarithm is needed for example~(4).} Let $\delta\le\frac1{32}$. Suppose that a box contains the points with $n=0$ and $d=d_0$, $d=d_1$, where $2\delta\le d_0$ and $4d_0\le d_1\le\frac1{16}$. It then contains all points with $\theta_1\in[\frac{d_0}2,\frac{d_1}2]$ and $\theta_2\in[-\frac{d_1}2,-\frac{d_0}2]$. Let $f_1$ and $f_2$ be the two residuals of the article. No datum refutes the box: at the corner with $n=-\frac12(d_1-d_0)\le-\frac38d_1$ we have $f_1\le1+2n\le1-\delta$, and at the one with $n=\frac12(d_1-d_0)$ and $d=\frac12(d_0+d_1)\le\frac58d_1$ we have $f_2\le1-\frac34d_1+8d^2\le1-\frac12d_1\le1-\delta$. Both are largest somewhere in it: $f_2$ where $n=0$, and $f_1$ at the second corner, since $f_1\ge f_2$ if and only if $n\ge\frac52d^2$. If the box were idle with the direction $v$, and $v_n$, $v_d$ are the changes of $n$ and $d$ along $v$, the derivatives at $n=0$ would give $2v_n-4dv_d<0$ and $-2v_n+16dv_d<0$ for $d=d_0$ and $d=d_1$. So $8d\,v_d<v_n<2d'v_d$ for all $d,d'\in\{d_0,d_1\}$; $d=d'$ gives $v_d<0$, and $d=d_0$, $d'=d_1$ give $d_1<4d_0$, a contradiction. Hence no box of a proof contains two of the points $n=0$, $d=2\delta\,4^k\le\frac1{16}$, $k=0,1,\dots$, and at least $\log_4(1/\delta)-\frac52$ boxes are needed.
 
@@ -650,7 +682,7 @@ slightly larger in total than those of the article. These are ordinary certifica
 (\texttt{studies/results/weighted\_practice} in the repository, commit \texttt{53d7bd2}).
 
 \section{Weights that vary over the box}\label{sec:affine}
-This section contains the finite test of Theorem~7 of the article, the part of the proof of Theorem~8 that is not given there, the proof of Theorem~9, and examples. Constant weights can need more and more boxes as the bound approaches feasibility (the example below). They do not if the weighted sum of the Hessians at the optimum is positive definite on the whole space, as for two of the three models in Fig.~3 of the article; for the third, with a free $I(0)$, it is indefinite.
+This section contains the finite test of Theorem~7 of the article, the part of the proof of Theorem~8 that is not given there, the proof of Theorem~9, and examples. Constant weights can need more and more boxes as the bound approaches feasibility (the example below). By Proposition~11 their number grows at most like a logarithm, and it is bounded if the weighted sum of the Hessians at the optimum is positive definite on the space $Z$ of Definition~1, as for two of the three models in Fig.~3 of the article; for the third, with a free $I(0)$, it is indefinite.
 
 \paragraph{The finite test.} To prove condition (6) of Theorem~7 on the leaf $\Lambda=\{\underline x_l\le x_l\le\overline x_l\}$, subtract $\sum_l\chi_l(x_l-\underline x_l)(\overline x_l-x_l)$, which is nonnegative there, with stored $\chi_l\ge0$, and bound monomials of order three or more by
 $|x^\alpha|\le\frac12(x_a^2+x_b^2)$ for two of their factors. A quadratic form in $(1,x)$ remains, and it is enough that its rational
@@ -761,7 +793,7 @@ The condition in (b) fails, for example, if a parameter does not influence some 
 $d^2-4n^2\pm n$, both measured at $t=1$ with value $-1$ and bound $1/(1+s)$. The residuals are $1+d^2-4n^2\pm n>0$, and the least feasible bound is $1$, met only at $\theta=0$.
 \begin{itemize}
   \item Boxes refuted by one datum each: at least $c\,s^{-1/2}$, by Theorem~6 with $W=\{n=0\}$.
-  \item Boxes refuted by constant weights: at least $c\log(1/s)$. As the residuals are positive, the weights may be taken nonnegative with sum one. A box containing $(a,-a)$ and $(b,-b)$ with
+  \item Boxes refuted by constant weights: at least $c\log(1/s)$, so the bound of Proposition~11 is sharp. As the residuals are positive, the weights may be taken nonnegative with sum one. A box containing $(a,-a)$ and $(b,-b)$ with
         $0<4a\le b$ contains $(a,-b)$ and $(b,-a)$, where the weighted violations, times $1+s$, have the mean $s+(1+s)((a+b)^2-4(b-a)^2)\le s-\frac{11}{16}b^2$. So no box contains two of the points $(a,-a)$ with
         $a=2\sqrt s\,4^k\le\frac1{32}$.
   \item Affine weights: one box for every $s>0$. The weights $(1\pm5n)/2$ are positive with sum one and give the violation $\frac{s}{1+s}+d^2+n^2$.
@@ -834,7 +866,7 @@ likelihood region ($\sigma=b/2$). $^{\mathrm b}$ The interval reaches the box. N
 \section{Second-order conditions, counts, times and releases}
 Table~\ref{tab:conditions} lists the quantities in the conditions of Theorems~8 and~9 of the article, computed in floating point (\texttt{studies/optimality\_conditions.py}). Parameters are divided by the widths of their boxes; residuals are in pupils for best fits with a uniform bound and in multiples of the bound otherwise.
 \begin{table}[!ht]\centering\footnotesize
-\caption{Best fits, and ends of parameter ranges, for the influenza data, for theophylline at $\pm0.4$\,mg/L (times in hours) and for BOD at $\pm3.2$\,mg/L. Days: active data. $\lambda$: smallest multiplier of a datum, the $\lambda_l$ having sum one. $\pi$: multiplier of an active face of the box. Next: least eigenvalue of the weighted Hessian on $W$ and on the space $Z$ of Definition~1 of the article, in coordinates scaled by the box; where the latter is not positive, constant weights have no proven bound. In the last three rows it is zero: the output is proportional to one parameter ($G_0$ or $\theta_1$), so at a stationary point the row of the Hessian for it vanishes on $Z$. Slope, for ranges: the largest $\zeta$ such that some direction $d$ into the box with $|d_k|\le1$ has $\nabla f_l\cdot d\le-\zeta$ for all active data and $n_k\cdot d\le-\zeta$ for the active faces; it is positive, as Theorem~9 (ii) requires. Last column: the part of Proposition~10 whose condition on the signs holds. Residuals in pupils for best fits with a uniform bound, else in multiples of the bound}\label{tab:conditions}
+\caption{Best fits, and ends of parameter ranges, for the influenza data, for theophylline at $\pm0.4$\,mg/L (times in hours) and for BOD at $\pm3.2$\,mg/L. Days: active data. $\lambda$: smallest multiplier of a datum, the $\lambda_l$ having sum one. $\pi$: multiplier of an active face of the box. Next: least eigenvalue of the weighted Hessian on $W$ and on the space $Z$ of Definition~1 of the article, in coordinates scaled by the box; where the latter is not positive, the bound for constant weights is a logarithm. In the last three rows it is zero: the output is proportional to one parameter ($G_0$ or $\theta_1$), so at a stationary point the row of the Hessian for it vanishes on $Z$. Slope, for ranges: the largest $\zeta$ such that some direction $d$ into the box with $|d_k|\le1$ has $\nabla f_l\cdot d\le-\zeta$ for all active data and $n_k\cdot d\le-\zeta$ for the active faces; it is positive, as Theorem~9 (ii) requires. Last column: the part of Proposition~10 whose condition on the signs holds. Residuals in pupils for best fits with a uniform bound, else in multiples of the bound}\label{tab:conditions}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lllrrrrrrl@{}}\toprule
 Model & Point & Days & $\lambda$ & $\pi$ & $\dim W$ & on $W$ & on $Z$ & slope & Prop.~10 \\ \midrule
@@ -1007,7 +1039,7 @@ Free $I(0)$, $\beta$, $\pm40$ & range, $10^{-3}$ & 781 / 11{,}603 / 1{,}356 & 66
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:bestfit} times the three pure tests at the same two precisions for three models, with constant weights too (\texttt{studies/results/best\_fit\_times.json}). The runs were made one at a time at low priority, so they are slower than those of Table~\ref{tab:quiet} and vary more, in total by up to a factor of 1.4 between passes. Differences below that, such as those between one datum and affine weights for free $I(0)$ at $s=10^{-2}$, or between the two kinds of weights with a stage in bed, should not be relied on.
+Table~\ref{tab:bestfit} times the three pure tests at the same two precisions for three models, with constant weights too (\texttt{studies/results/best\_fit\_times.json}). The runs were made one at a time at low priority, so they are slower than those of Table~\ref{tab:quiet} and vary more, in total by up to a factor of 1.4 between passes. Differences below that, such as those between one datum and affine weights for free $I(0)$ at $s=10^{-2}$, or between the two kinds of weights with a stage in bed, should not be relied on. The compressed proofs, in the order of the rows, have 1{,}015, 2{,}634, 5{,}515, 17{,}102 and 20{,}684\,KiB with one datum (the last row was not run), 1{,}198, 1{,}262, 2{,}701, 3{,}747, 7{,}064 and 12{,}247 with constant and 949, 1{,}001, 2{,}131, 2{,}173, 6{,}219 and 10{,}170 with affine weights.
 \begin{table}[!ht]
 \centering\footnotesize
 \caption{Best fits: excluded boxes / seconds of the search (wall time, two processes) + of the main checker (processor time), means of three passes for SIR and of two for the others unless marked. In brackets: the smallest and largest sum. Low priority, nothing else heavy running. Cuts as in Table~\ref{tab:sizes}; all proofs are VALID. A dash: not run}\label{tab:bestfit}
@@ -1067,7 +1099,24 @@ stage in bed & $\beta$ & $\pm30$ & $[2.68251,3.61650]$ & $2.68346$, $3.61556$ & 
 \end{tabular}
 \end{table}
 
-\paragraph{Proofs from the linear programs.} \texttt{studies/lp\_certificate.py} takes every box that the programs exclude and every slab that they cut off (if thicker than 2\% of the box) as a leaf, and has the exact test with affine weights prove it; a leaf that fails is halved. For free $I(0)$ and $s=10^{-1},10^{-2},10^{-4}$ the programs proposed 35, 62 and 103 leaves, 9, 8 and 6 were halved, and the VALID proofs have 44, 70 and 109. For SIR and $s=10^{-4}$ they proposed 197, 5 were halved, and the proof has 202. At low priority the programs took 9, 19, 32 and 439\,s, and everything before the final check 651, 933, 1{,}076 and 677\,s. The proof for free $I(0)$ at $s=10^{-2}$ has 4{,}049\,KiB and that for SIR 1{,}769\,KiB, against 2{,}131 and 1{,}001 with affine weights in Table~\ref{tab:sizes}. We did not tune this combination.
+\paragraph{Proofs from the linear programs.} \texttt{studies/lp\_certificate.py} takes every box that the programs exclude and every slab that they cut off (if thicker than 2\% of the box) as a leaf, and has the exact test with affine weights prove it; a leaf that fails is halved. Table~\ref{tab:lp} compares such proofs with those of our search. We did not tune this combination.
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{Proofs made from the boxes and slabs of the linear programs, against those of our search with affine weights, all at low priority. Found: seconds (wall time) before the final check, of which the programs take the part in brackets; checked: processor time of the main checker in seconds. Values of our search from Table~\ref{tab:bestfit} where given there. A dash: not recorded}\label{tab:lp}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{from linear programs} & \multicolumn{4}{c}{affine weights} \\ \cmidrule(lr){3-6}\cmidrule(l){7-10}
+Model & $s$ & leaves & found & checked & KiB & leaves & found & checked & KiB \\
+\midrule
+Free $I(0)$ & $10^{-1}$ & 44 & 651 (9) & 1{,}046 & 2{,}507 & 23 & 522 & -- & -- \\
+ & $10^{-2}$ & 70 & 933 (19) & 1{,}614 & 4{,}049 & 30 & 646 & 885 & 2{,}131 \\
+ & $10^{-4}$ & 109 & 1{,}076 (32) & 1{,}846 & 4{,}769 & 35 & 637 & 689 & 2{,}173 \\
+SIR & $10^{-4}$ & 202 & 677 (439) & 383 & 1{,}769 & 52 & 206 & 163 & 1{,}001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 \begin{table}[!ht]
 \centering\footnotesize
@@ -1102,7 +1151,7 @@ stage in bed & one datum & 125 & 569 & -- & -- & -- & -- \\
 \end{tabular}
 \end{table}
 
-\paragraph{The whole box.} For free $I(0)$ and $s=10^{-4}$ we also made proofs for the whole box of Table~3 of the article (release 0.18.6, low priority). They have 753 boxes with affine weights (32.6\,MiB), 967 with constant weights (41.8\,MiB) and 2{,}216 with one datum per box (38.2\,MiB). So affine weights save a factor of 2.9 there, against 25 in the box of Table~\ref{tab:counts}, because most boxes lie far from the best fit, where one datum refutes them as well. In one of the 2{,}216 boxes the second checker, whose bound of the Jacobian over the tube is coarser, could not confirm the envelope that the search had stored; we replaced it by another envelope for the same box, which both checkers accept.
+\paragraph{The whole box.} For free $I(0)$ and $s=10^{-4}$ we also made proofs for the whole box of Table~3 of the article (release 0.18.6, low priority). They have 753 boxes with affine weights (32.6\,MiB), 967 with constant weights (41.8\,MiB) and 2{,}216 with one datum per box (38.2\,MiB). So affine weights save a factor of 2.9 there, against 25 in the box of Table~\ref{tab:counts}, because most boxes lie far from the best fit, where one datum refutes them as well. They do not save time: with the three searches running at once the search took 17{,}173, 20{,}770 and 11{,}121\,s and the main checker 10{,}472, 13{,}724 and 5{,}651\,s, so one datum per box was 1.6 times faster than affine weights in all. In one of the 2{,}216 boxes the second checker, whose bound of the Jacobian over the tube is coarser, could not confirm the envelope that the search had stored; we replaced it by another envelope for the same box, which both checkers accept.
 
 \paragraph{An example of use.} The influenza data at $\pm40$ pupils, from Python. Decimal numbers are read as exact fractions.
 {\footnotesize\begin{verbatim}
